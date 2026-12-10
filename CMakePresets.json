@@ -10,7 +10,7 @@
       "name": "windows-msvc-ninja-base",
       "hidden": true,
       "generator": "Ninja",
-      "binaryDir": "${sourceDir}/../../build/wubaiji_engine3d/${presetName}",
+      "binaryDir": "${sourceDir}/build/wubaiji_engine3d/${presetName}",
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
@@ -25,6 +25,8 @@
         "strategy": "external"
       },
       "cacheVariables": {
+        "CMAKE_C_COMPILER": "cl",
+        "CMAKE_CXX_COMPILER": "cl",
         "CMAKE_CXX_STANDARD": "20",
         "CMAKE_CXX_STANDARD_REQUIRED": "ON",
         "CMAKE_CXX_EXTENSIONS": "OFF",
@@ -36,7 +38,7 @@
       "vendor": {
         "wubaiji.org/engine3d": {
           "sourceSubdir": "native/wubaiji_engine3d",
-          "configureCommand": "cmake -S native/wubaiji_engine3d --preset ${presetName}"
+          "configureCommand": "cmake --preset ${presetName}"
         }
       }
     },

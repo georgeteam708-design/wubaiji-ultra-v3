@@ -10,6 +10,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
+
 jobs:
   conventional-commits:
     name: Conventional Commits 1.0.0
@@ -49,39 +53,51 @@ jobs:
         run: cargo clippy --all-targets --all-features -- -D warnings
       - name: Cargo test
         run: cargo test --all-targets
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@cargo-deny
       - name: License & advisory gate (cargo-deny)
-        uses: EmbarkStudios/cargo-deny-action@v2
-        with:
-          arguments: --manifest-path crates/Cargo.toml check
+        run: cargo deny check
 
   cpp-dx12-gates:
     name: C++20 DX12 Engine (CMake / Ninja / CTest)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
+      - name: Verify Git LFS runtime binaries
+        shell: pwsh
+        run: |
+          $fsrDll = "resources/engine3d/fsr3/amd_fidelityfx_dx12.dll"
+          if (-not (Test-Path $fsrDll) -or (Get-Item $fsrDll).Length -lt 10240) {
+            throw "Git LFS binary missing or still a pointer: $fsrDll"
+          }
       - name: Configure native/wubaiji_engine3d
-        run: |
-          if (Test-Path "native/wubaiji_engine3d/CMakeLists.txt") {
-            cmake --preset windows-x64-relwithdebinfo
-          } else {
-            Write-Output "native/wubaiji_engine3d/CMakeLists.txt not present yet; skipping."
-          }
         shell: pwsh
+        run: cmake --preset windows-x64-relwithdebinfo
       - name: Build native/wubaiji_engine3d
-        run: |
-          if (Test-Path "build/wubaiji_engine3d/windows-x64-relwithdebinfo/build.ninja") {
-            cmake --build --preset windows-x64-relwithdebinfo --parallel
-          }
         shell: pwsh
+        run: |
+          cmake --build --preset windows-x64-relwithdebinfo --parallel
+          $builtDll = "build/wubaiji_engine3d/windows-x64-relwithdebinfo/bin/wubaiji_engine3d.dll"
+          if (-not (Test-Path $builtDll)) {
+            throw "Expected built engine DLL missing: $builtDll"
+          }
       - name: Run CTest
-        run: |
-          if (Test-Path "build/wubaiji_engine3d/windows-x64-relwithdebinfo/CTestTestfile.cmake") {
-            ctest --preset windows-x64-relwithdebinfo --output-on-failure
-          }
         shell: pwsh
+        run: |
+          $hasHwGpu = @(Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue | Where-Object {
+            $_.Name -and ($_.Name -notmatch 'Microsoft Basic Display|Microsoft Remote Display|Hyper-V Video|Virtual')
+          }).Count -gt 0
+          if ($hasHwGpu) {
+            ctest --preset windows-x64-relwithdebinfo --output-on-failure
+          } else {
+            Write-Output "No physical DX12 GPU detected (WARP software runner); skipping hardware-timestamp benchmark dx12_perf_bench."
+            ctest --preset windows-x64-relwithdebinfo --output-on-failure --exclude-regex "^dx12_perf_bench$"
+          }
 
   python-gates:
     name: Python 3.13 (ruff / pyright / mypy / import-linter / deptry / governance / pytest)
@@ -118,8 +134,8 @@ jobs:
         run: uv run python -m tools.quality.check_commercial_gates --static
       - name: Pytest unit, contract & static governance suites
         run: |
-          uv run pytest -m "unit or contract"
-          uv run pytest tests/e2e/test_static_commercial_audit.py tests/e2e/test_commercial_governance_gates.py -m "e2e and not gui"
+          uv run python -m pytest -m "unit or contract"
+          uv run python -m pytest tests/e2e/test_static_commercial_audit.py tests/e2e/test_commercial_governance_gates.py -m "e2e and not gui"
         shell: pwsh
       - name: Upload static governance scorecard artifact
         if: always()
@@ -148,12 +164,63 @@ jobs:
         run: uv run maturin develop --uv --manifest-path crates/wubaiji_core/Cargo.toml --release
       - name: Runtime diagnostics doctor
         run: uv run python -m tools.debug.diag_doctor
+      - name: Ensure CI desktop resolution >= 1600x1000
+        shell: pwsh
+        run: |
+          Add-Type -TypeDefinition @"
+          using System;
+          using System.Runtime.InteropServices;
+          public static class CiDisplayMode {
+              [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+              public struct DEVMODEW {
+                  [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
+                  public ushort dmSpecVersion, dmDriverVersion, dmSize, dmDriverExtra;
+                  public uint dmFields;
+                  public int dmPositionX, dmPositionY;
+                  public uint dmDisplayOrientation, dmDisplayFixedOutput;
+                  public short dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate;
+                  [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
+                  public ushort dmLogPixels;
+                  public uint dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency;
+                  public uint dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2;
+                  public uint dmPanningWidth, dmPanningHeight;
+              }
+              [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+              public static extern bool EnumDisplaySettingsW(IntPtr dev, int modeNum, ref DEVMODEW dm);
+              [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+              public static extern int ChangeDisplaySettingsW(ref DEVMODEW dm, uint flags);
+          }
+          "@
+          $cur = New-Object CiDisplayMode+DEVMODEW
+          $cur.dmSize = [Runtime.InteropServices.Marshal]::SizeOf($cur)
+          if ([CiDisplayMode]::EnumDisplaySettingsW([IntPtr]::Zero, -1, [ref]$cur)) {
+            Write-Output "Initial CI display mode: $($cur.dmPelsWidth)x$($cur.dmPelsHeight) @ $($cur.dmBitsPerPel)bpp"
+            if ($cur.dmPelsWidth -lt 1600 -or $cur.dmPelsHeight -lt 1000) {
+              $best = $null
+              for ($i = 0; $i -lt 512; $i++) {
+                $dm = New-Object CiDisplayMode+DEVMODEW
+                $dm.dmSize = [Runtime.InteropServices.Marshal]::SizeOf($dm)
+                if (-not [CiDisplayMode]::EnumDisplaySettingsW([IntPtr]::Zero, $i, [ref]$dm)) { break }
+                if ($dm.dmPelsWidth -ge 1600 -and $dm.dmPelsHeight -ge 1000 -and $dm.dmBitsPerPel -ge 24) {
+                  if ($null -eq $best -or ($dm.dmPelsWidth * $dm.dmPelsHeight) -lt ($best.dmPelsWidth * $best.dmPelsHeight)) {
+                    $best = $dm
+                  }
+                }
+              }
+              if ($null -ne $best) {
+                $rc = [CiDisplayMode]::ChangeDisplaySettingsW([ref]$best, 0)
+                Write-Output "Requested CI display mode $($best.dmPelsWidth)x$($best.dmPelsHeight): ChangeDisplaySettingsW rc=$rc"
+              } else {
+                Write-Output "No >=1600x1000 virtual display mode advertised; continuing with current mode."
+              }
+            }
+          }
       - name: Run Windows visible-window GUI visual governance gates
         shell: pwsh
         run: |
           $env:QT_QPA_PLATFORM = "windows"
           $env:WUBAIJI_NO_SPLASH = "1"
-          uv run pytest tests/e2e/test_windows_visible_gui.py tests/e2e/test_commercial_governance_gates.py -m gui -v
+          uv run python -m pytest tests/e2e/test_windows_visible_gui.py tests/e2e/test_commercial_governance_gates.py -m gui -v
       - name: Upload GUI visual scorecard & captures
         if: always()
         uses: actions/upload-artifact@v4

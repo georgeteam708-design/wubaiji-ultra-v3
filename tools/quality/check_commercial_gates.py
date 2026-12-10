@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
@@ -114,9 +115,18 @@ def _run_subprocess_gate(
     env = dict(os.environ, PYTHONUTF8="1")
     if env_override:
         env.update(env_override)
-    proc = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, check=False)
+    proc = subprocess.run(
+        cmd,
+        cwd=cwd,
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
     passed = proc.returncode == 0
-    combined = (proc.stdout + "\n" + proc.stderr).strip()
+    combined = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
     findings: list[GateFinding] = []
     if not passed:
         tail = [line.strip() for line in combined.splitlines() if line.strip()][-6:]
@@ -564,7 +574,14 @@ def build_arg_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _ensure_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    _ensure_utf8_stdio()
     args = build_arg_parser().parse_args(list(argv) if argv is not None else None)
     run_static = bool(args.static or args.all or not (args.static or args.rust or args.gui or args.release or args.all))
     run_rust = bool(args.rust or args.all)

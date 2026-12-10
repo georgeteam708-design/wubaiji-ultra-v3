@@ -112,9 +112,23 @@ def _capture_hwnd_qimage(hwnd: int, rect: tuple[int, int, int, int], win: Any) -
 
     if qimg is None:
         screen = win.screen()
-        pix = screen.grabWindow(hwnd) if screen is not None else win.grab()
-        qimg = pix.toImage()
+        if screen is not None:
+            candidate = screen.grabWindow(hwnd).toImage()
+            if not candidate.isNull() and _non_black_ratio_from_qimage(candidate) > 0.01:
+                qimg = candidate
+    if qimg is None:
+        qimg = win.grab().toImage()
     return qimg
+
+
+def _position_main_window(win: Any, gui: Any) -> None:
+    """Place main window at canonical 1440x900, avoiding top-left margin waste on compact CI screens."""
+    screen = gui.primaryScreen()
+    avail = screen.availableGeometry() if screen is not None else None
+    if avail is not None and (avail.width() < 1480 or avail.height() < 930):
+        win.setGeometry(avail.left(), avail.top(), 1440, 900)
+    else:
+        win.setGeometry(40, 30, 1440, 900)
 
 
 def _capture_visible_window(win: Any, out_path: Path) -> dict[str, Any]:
@@ -163,9 +177,13 @@ def test_windows_visible_main_window_6_layouts_flip_minimal_visual_modes_and_bla
 
     from wubaiji.app import discover_and_register_panels
     from wubaiji.ui.shell.main_window import MainWindow
+    from wubaiji.ui.theme.fonts import build_editor_ivory_palette, install_brand_fonts
     from wubaiji.ui.theme.stylesheet import apply_master_stylesheet
 
     _SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    gui.setStyle("Fusion")
+    gui.setPalette(build_editor_ivory_palette())
+    install_brand_fonts(gui)
     apply_master_stylesheet(gui)
 
     ctx = create_application_context(settings_path=tmp_path / "visible_gui_settings.json")
@@ -176,7 +194,7 @@ def test_windows_visible_main_window_6_layouts_flip_minimal_visual_modes_and_bla
     captures: dict[str, dict[str, Any]] = {}
     oarsmen_ratio: float = 0.0
     try:
-        win.setGeometry(40, 30, 1440, 900)
+        _position_main_window(win, gui)
         win.show()
         win.raise_()
         win.activateWindow()

@@ -10,6 +10,7 @@ import ast
 import copy
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -1045,8 +1046,17 @@ def _run_ruff_mccabe(
             "json",
             str(src_root),
         ]
-        proc = subprocess.run(cmd, cwd=repo_root, capture_output=True, text=True, check=False)
-        raw = proc.stdout.strip()
+        proc = subprocess.run(
+            cmd,
+            cwd=repo_root,
+            env=dict(os.environ, PYTHONUTF8="1"),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        raw = (proc.stdout or "").strip()
         if raw.startswith("["):
             items: list[dict[str, Any]] = json.loads(raw)
             findings: list[GateFinding] = []
