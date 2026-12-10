@@ -1,0 +1,931 @@
+// Unified FlatBuffers wire contract for Wubaiji ULTRA DX12 3D Engine
+// Shared by BOTH:
+//   1. In-process docked DX12 C ABI (wubaiji_dx12_submit_command_fb / query_fb / poll_events_fb)
+//   2. Standalone `--fountain3d` NNG Named Pipe IPC (wubaiji_ipc)
+//
+// Zero JS-string / window.lite.* marshaling. Zero base64 DMX frames.
+
+namespace wubaiji.engine3d.wire;
+
+// ============================================================================
+// Primitive Math Structs (zero-overhead inline FlatBuffers structs)
+// ============================================================================
+
+struct Vec2f {
+  x: float;
+  y: float;
+}
+
+struct Vec3f {
+  x: float;
+  y: float;
+  z: float;
+}
+
+struct Vec4f {
+  x: float;
+  y: float;
+  z: float;
+  w: float;
+}
+
+struct Aabb3f {
+  min: Vec3f;
+  max: Vec3f;
+}
+
+struct ColorRgb {
+  r: float;
+  g: float;
+  b: float;
+}
+
+// ============================================================================
+// Shared Enums
+// ============================================================================
+
+enum Visual3DMode : ubyte {
+  FantasyAAA = 0,         // Mode 0: PBR fantasy photorealistic
+  Stylized2DGraphic = 1,  // Mode 1: Inked 2D graphic silhouette & watercolor
+  AnimeGenshin = 2        // Mode 2: Petalwake + painted-valley + optional Soft Kuwahara
+}
+
+enum UpscaleMode : ubyte {
+  Native = 0,
+  AutoDrs = 1,
+  XeSS = 2,
+  Fsr3 = 3,
+  Fsr1 = 4
+}
+
+enum FrameSource : ubyte {
+  Unspecified = 0,
+  FinalOutputJournal = 1,
+  StoppedLayers = 2
+}
+
+enum ToolMode : ubyte {
+  Select = 0,
+  Move = 1,
+  Rotate = 2,
+  Scale = 3,
+  Place = 4,
+  CadBlueprint = 5
+}
+
+enum TransformSpace : ubyte {
+  World = 0,
+  Local = 1
+}
+
+enum PivotMode : ubyte {
+  Median = 0,
+  Individual = 1,
+  Active = 2,
+  Cursor3D = 3
+}
+
+enum SelectionMode : ubyte {
+  Marquee = 0,
+  Circle = 1,
+  Lasso = 2
+}
+
+enum CameraPreset : ubyte {
+  Perspective = 0,
+  Top = 1,
+  Front = 2,
+  Right = 3,
+  Back = 4,
+  Left = 5,
+  Bottom = 6,
+  Isometric = 7,
+  StageHero = 8
+}
+
+enum VisualMediaKind : ubyte {
+  Model3D = 0,          // FBX / GLB scene asset
+  DroneSwarm = 1,       // DDSF drone swarm
+  Firework = 2,         // Read-only visual firework / qfpyro
+  LaserPreview = 3,     // BEYOND visual laser preview
+  VideoWaterscreen = 4, // GPU video / waterscreen (water reflection off by default)
+  VirtualFillLight = 5  // Virtual fill light emitter
+}
+
+enum OfflineAction : ubyte {
+  Begin = 0,
+  Step = 1,
+  Advance = 2,
+  Chunk = 3,
+  Proof = 4,
+  Finish = 5,
+  Cancel = 6,
+  Status = 7,
+  Release = 8
+}
+
+// ============================================================================
+// IPC Stream Payloads (FinalFrame + ConfirmedHold + ProgrammeClock)
+// Exact semantic parity with legacy E3F1/E3H1 ControlAuthority + FinalInbox.
+// ============================================================================
+
+struct FinalRow {
+  revision: ulong;
+  universe: uint;
+  payload: [ubyte:512];
+}
+
+struct FrameClock {
+  seconds: double;
+  authored_seconds: double;
+  captured_at: double;
+  epoch_started_at: double;
+}
+
+struct HoldClock {
+  seconds: double;
+  confirmed_at: double;
+  epoch_started_at: double;
+}
+
+struct PhysicalInput {
+  owner_epoch: ulong;
+  ordinal: ulong;
+  seconds: double;
+  origin: double;
+}
+
+table FinalFrame {
+  generation: ulong;
+  document_revision: ulong;
+  epoch: ulong;
+  sequence: ulong;
+  initial_unsubmitted_prefix: ulong;
+  source: FrameSource = Unspecified;
+  playing: bool = false;
+  clock: FrameClock (required);
+  physical_input: PhysicalInput;
+  rows: [FinalRow] (required);
+}
+
+table ConfirmedHold {
+  generation: ulong;
+  document_revision: ulong;
+  epoch: ulong;
+  actual_sequence: ulong;
+  source_observer_epoch: ulong;
+  clock: HoldClock (required);
+  physical_input: PhysicalInput;
+}
+
+table ProgrammeClockUpdate {
+  token: string;
+  programme_id: string;
+  revision: ulong;
+  position_us: long;
+  playing: bool = false;
+}
+
+// ============================================================================
+// Scene / Camera / Environment / Quality Shared Tables
+// ============================================================================
+
+table CameraPose {
+  eye: Vec3f;
+  target: Vec3f;
+  up: Vec3f;
+  fov_deg: float = 45.0;
+  yaw: float = 0.0;
+  pitch: float = 0.12;
+  roll: float = 0.0;
+  distance: float = 24.0;
+  ortho: bool = false;
+}
+
+table CameraBookmark {
+  key: string (required);
+  pose: CameraPose (required);
+}
+
+table WeatherPoint {
+  wind_m_s: Vec3f;
+  rain_mm_h: float = 0.0;
+  wetness: float = 0.0;
+  fog_extinction_per_m: float = 0.0;
+  cloud_cover: float = 0.0;
+  gust_amplitude_m_s: float = 0.0;
+}
+
+table WeatherKey {
+  time_seconds: double = 0.0;
+  state: WeatherPoint;
+}
+
+table LightingPolicy {
+  enabled: bool = false;
+  integrated_lamps: bool = true;
+  lamp_intensity: float = 10.0;
+  range_m: float = 22.0;
+  inner_degrees: float = 25.0;
+  outer_degrees: float = 60.0;
+  source_radius_m: float = 0.15;
+  source_response: float = 0.18;
+  volume_response: float = 1.0;
+  night_lamp_only: bool = false;
+}
+
+table EnvironmentArt {
+  sky: bool = true;
+  weather: bool = true;
+  ocean: bool = true;
+  cloud_coverage_bias: float = 0.0;
+  cloud_altitude_km: float = 1.4;
+  wave_scale: float = 1.0;
+  aerial: bool = false;
+  aerial_distance_m: float = 4200.0;
+  stars: bool = true;
+  aurora: bool = false;
+  moon: bool = true;
+}
+
+table ImportedWaterNormal {
+  path: string;
+  origin: Vec2f;
+  tangent_u: Vec2f;
+  tangent_v: Vec2f;
+  inverse_period: Vec2f;
+  bump_scale: float = 0.0;
+}
+
+table EnvironmentConfig {
+  visual_mode: Visual3DMode = FantasyAAA;
+  soft_kuwahara: bool = false;
+  hdr_preview: bool = true;
+  solar_hour: float = 10.5;
+  day_length_seconds: float = 0.0;
+  azimuth_radians: float = 0.4;
+  sunlight_scale: float = 1.0;
+  water_body_color: ColorRgb;
+  cloud_cover: float = 0.0;
+  fog_extinction: float = 0.0;
+  rain_mm_h: float = 0.0;
+  wind_xz: Vec2f;
+  snow_density: float = 0.0;
+  wetness: float = 0.0;
+  gust_amplitude: float = 0.0;
+  gust_period_seconds: float = 8.0;
+  atmosphere_enabled: bool = true;
+  rain_enabled: bool = true;
+  water_y: float = -0.02;
+  contact_splash: bool = true;
+  wind_enabled: bool = false;
+  water_enabled: bool = true;
+  reflection_enabled: bool = true;
+  rain_quality: int = 1;
+  clouds_enabled: bool = true;
+  device_overlay: bool = true;
+  art: EnvironmentArt;
+  lighting_policy: LightingPolicy;
+  weather_keys: [WeatherKey];
+  imported_water_normal: ImportedWaterNormal;
+}
+
+table QualityConfig {
+  upscale_mode: UpscaleMode = AutoDrs;
+  xess_quality: ubyte = 2;       // 0=ultra_perf..4=ultra_quality
+  fsr_quality: ubyte = 2;
+  frame_gen_enabled: bool = false;
+  rcas_sharpness: float = 0.25;
+  render_scale: float = 1.0;
+  shadow_quality: ubyte = 2;
+  particle_budget: uint = 250000;
+  hdr_display_enabled: bool = false;
+  max_fps: uint = 120;
+  b390_profile_json: string;     // Optional extended tuning knobs
+}
+
+table FixturePoseUpdate {
+  fixture_id: string (required);
+  position: Vec3f;
+  rotation_deg: Vec3f;
+  scale: float = 1.0;
+}
+
+table FixtureRigEntry {
+  id: string (required);
+  name: string;
+  label: string;
+  family: string;
+  device_library_id: string;
+  universe: uint = 0;
+  base_offset: int = -1;
+  anchor: Vec3f;
+  rotation_deg: Vec3f;
+  light_mode: string;
+  water_input_ids: [string];
+  pipe_loss: float = 0.0;
+  check_valve_decay: float = 0.0;
+  alc_enabled: bool = false;
+  alc_target_id: string;
+  alc_gain: float = 1.0;
+  move_in_dry: bool = false;
+  // Structured fixture-specific decoder parameters (channels, joints, airburst LUTs)
+  spec_json: string;
+}
+
+table VisualObjectRef {
+  kind: VisualMediaKind = Model3D;
+  role: string;
+  id: string;
+}
+
+table SceneAssetEntry {
+  id: string (required);
+  name: string;
+  asset_path: string;
+  position: Vec3f;
+  rotation_deg: Vec3f;
+  scale: Vec3f;
+  visible: bool = true;
+  locked: bool = false;
+}
+
+table VirtualFillPointEntry {
+  id: string (required);
+  position: Vec3f;
+  color: ColorRgb;
+  intensity: float = 1.0;
+  range_m: float = 15.0;
+  enabled: bool = true;
+}
+
+table VisualObjectEntry {
+  ref: VisualObjectRef (required);
+  name: string;
+  source_path: string;
+  position: Vec3f;
+  rotation_deg: Vec3f;
+  scale: Vec3f;
+  visible: bool = true;
+  water_reflection_enabled: bool = false; // Waterscreen reflection OFF by default
+  params_json: string;
+}
+
+table SpatialRailEntry {
+  id: string;
+  points: [Vec3f];
+  color: Vec4f;
+  width_m: float = 0.12;
+  dashed: bool = false;
+}
+
+table SpatialGhostEntry {
+  fixture_id: string;
+  position: Vec3f;
+  yaw_rad: float = 0.0;
+  color: Vec4f;
+}
+
+table SafeFrameConfig {
+  enabled: bool = false;
+  aspect_ratio: float = 1.7777778;
+  opacity: float = 0.55;
+}
+
+// ============================================================================
+// Commands (Python / Rust -> C++20 DX12 Engine)
+// ============================================================================
+
+table CmdConfigureScene {
+  token: string (required);
+  document_revision: ulong = 0;
+  generation: ulong = 0;
+  domain_universes: [uint];
+  fixtures: [FixtureRigEntry];
+  environment: EnvironmentConfig;
+  quality: QualityConfig;
+  camera: CameraPose;
+  show_idle: bool = true;
+  ordered_control_delivery: bool = false;
+  rig_models_json: string;
+  limit_width: uint = 0;
+  limit_height: uint = 0;
+  limit_fps: uint = 0;
+}
+
+table CmdUpsertFixture {
+  fixture: FixtureRigEntry (required);
+}
+
+table CmdMoveFixtures {
+  updates: [FixturePoseUpdate] (required);
+  commit_undo: bool = true;
+}
+
+table CmdSetSelection {
+  fixture_ids: [string];
+  visual_object: VisualObjectRef;
+  selection_mode: SelectionMode = Marquee;
+  isolate_selected: bool = false;
+  has_isolate_flag: bool = false;
+}
+
+table CmdBoxSelect {
+  x0: float;
+  y0: float;
+  x1: float;
+  y1: float;
+  modifiers: uint = 0;
+}
+
+table CmdSetCamera {
+  pose: CameraPose;
+  has_preset: bool = false;
+  preset: CameraPreset = Perspective;
+  frame_all: bool = false;
+  frame_selection: bool = false;
+  frame_model_id: string;
+  bookmarks: [CameraBookmark];
+  store_bookmark_key: string;
+  recall_bookmark_key: string;
+  toggle_ortho: bool = false;
+  set_lock_to_view: bool = false;
+  lock_to_view: bool = false;
+  toggle_export_camera_view: bool = false;
+  set_walk_fly: bool = false;
+  walk_fly: bool = false;
+  set_underwater_inspect: bool = false;
+  underwater_inspect: bool = false;
+}
+
+table CmdSetEnvironment {
+  environment: EnvironmentConfig (required);
+  mode_transition_instant: bool = false;
+  mode_transition_override: float = -1.0;
+}
+
+table CmdSetQuality {
+  quality: QualityConfig (required);
+}
+
+table CmdSetViewportTools {
+  has_tool: bool = false;
+  tool: ToolMode = Select;
+  cancel_tool: bool = false;
+  has_transform_space: bool = false;
+  transform_space: TransformSpace = World;
+  has_pivot_mode: bool = false;
+  pivot_mode: PivotMode = Median;
+  has_cad_precision: bool = false;
+  cad_precision_m: float = 0.05;
+  has_overlays_mask: bool = false;
+  overlays_mask: uint = 4294967295;
+  has_category_visibility_mask: bool = false;
+  category_visibility_mask: uint = 4294967295;
+  safe_frame: SafeFrameConfig;
+  has_show_idle: bool = false;
+  show_idle: bool = true;
+  has_names_visible: bool = false;
+  names_visible: bool = false;
+  clear_hover_preview: bool = false;
+  has_live_mode: bool = false;
+  live_mode: bool = false;
+}
+
+table CmdSetSceneAssets {
+  assets: [SceneAssetEntry];
+  has_assets: bool = false;
+  virtual_fill_points: [VirtualFillPointEntry];
+  has_virtual_fills: bool = false;
+  point_layout_json: string;
+  library_ghost_op: ubyte = 0; // 0=none, 1=prepare, 2=move, 3=clear
+  library_ghost_payload_json: string;
+  library_ghost_xy: Vec2f;
+}
+
+table CmdSetVisualMedia {
+  objects: [VisualObjectEntry];
+  has_objects: bool = false;
+  programme_visual_sources_json: string;
+  has_programme_visual_sources: bool = false;
+  laser_test_pattern: int = -1; // -1=unchanged, 0=off, >0=pattern id
+  trigger_firework_id: string;
+  trigger_firework_origin: Vec3f;
+  trigger_firework_dir: Vec3f;
+  trigger_firework_color: ColorRgb;
+  trigger_firework_apex_m: float = 24.0;
+}
+
+table CmdSetSpatialOverlays {
+  rails: [SpatialRailEntry];
+  has_rails: bool = false;
+  ghosts: [SpatialGhostEntry];
+  has_ghosts: bool = false;
+  topview_guides_json: string;
+  curve_guides_json: string;
+  has_live_imag_camera: bool = false;
+  live_imag_enabled: bool = false;
+  live_imag_camera: CameraPose;
+}
+
+table CmdOfflineVideoControl {
+  action: OfflineAction = Status;
+  job_id: string;
+  width: uint = 1920;
+  height: uint = 1080;
+  fps: float = 60.0;
+  hdr: bool = false;
+  hdr_white_nits: float = 203.0;
+  hdr_peak_nits: float = 1000.0;
+  freeze_xess_fg: bool = true;
+  show_seconds: double = 0.0;
+  authored_seconds: double = 0.0;
+  frame_index: long = 0;
+}
+
+table CmdRecordingControl {
+  start: bool = false;
+  record_id: string;
+}
+
+union CommandPayload {
+  CmdConfigureScene,
+  CmdUpsertFixture,
+  CmdMoveFixtures,
+  CmdSetSelection,
+  CmdBoxSelect,
+  CmdSetCamera,
+  CmdSetEnvironment,
+  CmdSetQuality,
+  CmdSetViewportTools,
+  CmdSetSceneAssets,
+  CmdSetVisualMedia,
+  CmdSetSpatialOverlays,
+  CmdOfflineVideoControl,
+  CmdRecordingControl
+}
+
+table EngineCommand {
+  command_id: ulong = 0;
+  token: string;
+  payload: CommandPayload;
+}
+
+// ============================================================================
+// Synchronous Queries & Replies
+// ============================================================================
+
+table QueryInspect {}
+table QueryCapabilities {}
+table QueryGpuHardware {}
+table QueryCameraState {}
+table QueryViewStateSnapshot {}
+table QuerySelectionHandle {}
+table QueryOrderedControlStatus {}
+table QueryProgrammeVisualStatus {}
+table QueryOfflineVideoStatus {}
+table QueryFixtureNamesOverlay {}
+table QueryDeviceLibraryCatalog {
+  family_filter: string;
+}
+
+table QueryWorkspaceDefaults {}
+
+table QueryValidateAdmission {
+  section: string;
+  environment: EnvironmentConfig;
+  fixtures: [FixtureRigEntry];
+  domain_universes: [uint];
+  packet_capacity: ulong = 262144;
+  fixed_step_seconds: double = 0.008333333333333333;
+  maximum_ports: uint = 65536;
+  payload_json: string;
+}
+
+table QueryHitTest {
+  x: float;
+  y: float;
+  include_asset: bool = true;
+  operator_mode: bool = false;
+}
+
+table QueryScenePoint {
+  x: float;
+  y: float;
+}
+
+table QueryFrameTiming {
+  reset: bool = false;
+}
+
+table QueryDisplayFrameStatistics {}
+
+table QueryControlPresentReceipts {
+  after_cursor: ulong = 0;
+  limit: uint = 64;
+}
+
+table QuerySnapshotPng {
+  width: uint = 0;   // 0 => current viewport size
+  height: uint = 0;
+}
+
+table QueryOperatorRead3D {
+  request_id: string;
+  include_fixtures: bool = true;
+  include_visuals: bool = true;
+}
+
+union QueryPayload {
+  QueryInspect,
+  QueryCapabilities,
+  QueryGpuHardware,
+  QueryCameraState,
+  QueryViewStateSnapshot,
+  QuerySelectionHandle,
+  QueryOrderedControlStatus,
+  QueryProgrammeVisualStatus,
+  QueryOfflineVideoStatus,
+  QueryFixtureNamesOverlay,
+  QueryDeviceLibraryCatalog,
+  QueryWorkspaceDefaults,
+  QueryValidateAdmission,
+  QueryHitTest,
+  QueryScenePoint,
+  QueryFrameTiming,
+  QueryDisplayFrameStatistics,
+  QueryControlPresentReceipts,
+  QuerySnapshotPng,
+  QueryOperatorRead3D
+}
+
+table EngineQuery {
+  query_id: ulong = 0;
+  payload: QueryPayload;
+}
+
+table ReplyCameraState {
+  pose: CameraPose (required);
+  moving: bool = false;
+  authored: bool = false;
+  walk_fly: bool = false;
+}
+
+table ReplyHitTest {
+  hit: bool = false;
+  fixture_id: string;
+  asset_id: string;
+  visual_object: VisualObjectRef;
+  world_point: Vec3f;
+  distance_m: float = 0.0;
+}
+
+table ReplyScenePoint {
+  valid: bool = false;
+  point: Vec3f;
+}
+
+table ReplySelectionHandle {
+  visible: bool = false;
+  screen_xy: Vec2f;
+}
+
+table ReplyGpuHardware {
+  adapter_name: string;
+  vendor_id: uint;
+  device_id: uint;
+  dedicated_vram_mb: ulong;
+  is_warp: bool = false;
+  hdr_capable: bool = false;
+  xess_available: bool = false;
+  xess_fg_available: bool = false;
+  fsr3_available: bool = false;
+}
+
+table ReplySnapshotPng {
+  width: uint;
+  height: uint;
+  png_bytes: [ubyte];
+  sha256_hex: string;
+}
+
+table ReplyGenericJson {
+  // Structured JSON fallback for complex diagnostic/receipt/catalog replies
+  json_utf8: string (required);
+}
+
+union QueryReplyPayload {
+  ReplyCameraState,
+  ReplyHitTest,
+  ReplyScenePoint,
+  ReplySelectionHandle,
+  ReplyGpuHardware,
+  ReplySnapshotPng,
+  ReplyGenericJson
+}
+
+table EngineQueryReply {
+  query_id: ulong = 0;
+  ok: bool = true;
+  error_message: string;
+  payload: QueryReplyPayload;
+}
+
+// ============================================================================
+// Asynchronous Batched Events (C++20 DX12 Engine -> Rust / Python UI)
+// ============================================================================
+
+table EvtReady {
+  token: string;
+  backend: string;
+  adapter_name: string;
+  is_warp: bool = false;
+}
+
+table EvtCapabilities {
+  hdr_capable: bool = false;
+  xess_available: bool = false;
+  xess_fg_available: bool = false;
+  fsr3_available: bool = false;
+  offline_video_supported: bool = true;
+  supported_modes: [Visual3DMode];
+}
+
+table EvtAck {
+  token: string;
+  sequence: long;
+  tick: long;
+  applied_frames: ulong;
+}
+
+table EvtCameraChanged {
+  pose: CameraPose (required);
+  authored: bool = false;
+}
+
+table EvtCameraBookmark {
+  key: string (required);
+  action: string; // "stored" | "recalled"
+  pose: CameraPose;
+}
+
+table EvtSelectionChanged {
+  fixture_ids: [string];
+  visual_object: VisualObjectRef;
+}
+
+table EvtSelectionHandle {
+  visible: bool = false;
+  screen_xy: Vec2f;
+}
+
+table EvtFixtureTransform {
+  updates: [FixturePoseUpdate];
+  commit: bool = false;
+  operation: string; // "move" | "rotate" | "scale"
+}
+
+table EvtFixtureUpserted {
+  fixture_id: string (required);
+}
+
+table EvtVisualObjectEvent {
+  ref: VisualObjectRef (required);
+  transformed: bool = false;
+  position: Vec3f;
+  rotation_deg: Vec3f;
+}
+
+table EvtSceneAssetEvent {
+  asset_id: string (required);
+  transformed: bool = false;
+  position: Vec3f;
+  rotation_deg: Vec3f;
+  scale: Vec3f;
+}
+
+table EvtLibraryDrop {
+  device_library_id: string;
+  world_position: Vec3f;
+  screen_xy: Vec2f;
+}
+
+table EvtModelsReady {
+  loaded_count: uint;
+  failed_count: uint;
+}
+
+table EvtProgrammeVisualReady {
+  token: string;
+  programme_id: string;
+  revision: ulong;
+  ok: bool = true;
+  summary_json: string;
+}
+
+table EvtStats {
+  fps: float;
+  frame_ms: float;
+  gpu_ms: float;
+  draw_calls: uint;
+  active_particles: uint;
+  vram_used_mb: float;
+  upscaler_active: UpscaleMode = Native;
+  visual_mode: Visual3DMode = FantasyAAA;
+}
+
+table EvtViewportUxState {
+  tool: ToolMode = Select;
+  transform_space: TransformSpace = World;
+  pivot_mode: PivotMode = Median;
+  selection_mode: SelectionMode = Marquee;
+  ortho: bool = false;
+  walk_fly: bool = false;
+  isolated_count: uint = 0;
+  lock_camera_to_view: bool = false;
+  export_camera_view: bool = false;
+  underwater_inspect: bool = false;
+  modal_operation: string;
+  modal_axis: int = -1;
+  modal_numeric: string;
+}
+
+table EvtAxisGizmoSnap {
+  preset: CameraPreset = Perspective;
+}
+
+table EvtRecordDone {
+  record_id: string;
+  frame_count: ulong;
+  ok: bool = true;
+}
+
+table EvtDeviceRecovered {
+  attempt: uint;
+}
+
+table EvtError {
+  code: string (required); // e.g. "configure_failed" | "ordered_control_failed" | "render_error"
+  message: string (required);
+}
+
+table EvtGenericJson {
+  slot: string (required);
+  payload_json: string (required);
+}
+
+union EventPayload {
+  EvtReady,
+  EvtCapabilities,
+  EvtAck,
+  EvtCameraChanged,
+  EvtCameraBookmark,
+  EvtSelectionChanged,
+  EvtSelectionHandle,
+  EvtFixtureTransform,
+  EvtFixtureUpserted,
+  EvtVisualObjectEvent,
+  EvtSceneAssetEvent,
+  EvtLibraryDrop,
+  EvtModelsReady,
+  EvtProgrammeVisualReady,
+  EvtStats,
+  EvtViewportUxState,
+  EvtAxisGizmoSnap,
+  EvtRecordDone,
+  EvtDeviceRecovered,
+  EvtError,
+  EvtGenericJson
+}
+
+table EngineEvent {
+  event_seq: ulong = 0;
+  timestamp_us: long = 0;
+  payload: EventPayload;
+}
+
+table EventBatch {
+  events: [EngineEvent] (required);
+}
+
+// ============================================================================
+// Root Wire Envelope (Shared by C ABI & NNG Named Pipe IPC)
+// ============================================================================
+
+union WirePayload {
+  EngineCommand,
+  EngineQuery,
+  EngineQueryReply,
+  EventBatch,
+  FinalFrame,
+  ConfirmedHold,
+  ProgrammeClockUpdate
+}
+
+table WireEnvelope {
+  schema_version: uint = 3;
+  payload: WirePayload;
+}
+
+root_type WireEnvelope;
+file_identifier "WB3D";

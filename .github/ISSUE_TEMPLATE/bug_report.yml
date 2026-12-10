@@ -1,0 +1,47 @@
+name: Bug Report
+description: Report a defect in 雾白纪 ULTRA v3 (DMX, Timeline, DX12 3D, UI, Codecs, or Governance)
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Please run `python -m tools.debug.diag_doctor` and include its summary if possible.
+  - type: dropdown
+    id: subsystem
+    attributes:
+      label: Subsystem
+      options:
+        - DMX / Network / SafetyInterlock
+        - Timeline / Effects / Matrix
+        - 3D DX12 Engine / Viewport
+        - UI Shell / Workspace Panel / Theme
+        - Import / Export Codec
+        - AI / FastMCP
+        - Build / Packaging / Governance Gates
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Include a minimal `ScenarioHarness` snippet, `panel_sandbox` command, or showfile details.
+      placeholder: |
+        1. Run `python -m tools.debug.panel_sandbox ...`
+        2. Trigger ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Environment & `diag_doctor` Output
+      description: Windows version, GPU driver, and output of `.venv\Scripts\python.exe -m tools.debug.diag_doctor`.
+      render: shell

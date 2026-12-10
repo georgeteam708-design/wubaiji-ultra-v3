@@ -1,0 +1,587 @@
+{
+  "file": "far.bin",
+  "sha256": "488f9224c055b788726c2ee0728fdd4413985973b40759f31444f4fa571ba92f",
+  "vertices": 14700,
+  "triangles": 4900,
+  "bytes": 705600,
+  "part_ranges": [
+    {
+      "part_id": "base.mount_plate",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "Fig2 base",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 0,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P02.motor_body",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "2",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 324,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P02.gearbox",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "2",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 648,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P02.motor_endcap",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "2",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 972,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P02.drive_coupler",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "2",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1296,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P13.lower_seat",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "13",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1488,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P14.lower_clamp",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1680,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P01.vertical_inlet",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "1",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1872,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P01.lower_rotary_seal",
+      "node_id": 1,
+      "material": "seal",
+      "source_component_ref": "1",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2064,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P03.tee_cross",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "3",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2256,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P03.capped_port",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "3 capped port",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2448,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P03.cap_hex",
+      "node_id": 1,
+      "material": "case",
+      "source_component_ref": "3",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2640,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P04.extension",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "4",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2784,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P04.union",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "4",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2976,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P04.union.2",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "4",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3168,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P06.motor_support",
+      "node_id": 1,
+      "material": "case",
+      "source_component_ref": "6 support drawn in Fig1",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3360,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P06.support_cross",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "Fig1 support",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3684,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P05.side_u_pipe",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "5",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4008,
+      "vertex_count": 468
+    },
+    {
+      "part_id": "P05.upper_union",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "5/6",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4476,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P06.rotary_drive_case",
+      "node_id": 1,
+      "material": "case",
+      "source_component_ref": "6",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4668,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P06.drive_endplate",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "6",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4992,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P06.motor_body",
+      "node_id": 1,
+      "material": "case",
+      "source_component_ref": "6 motor body visible in Fig2",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5316,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P06.motor_rear_cap",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "6",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5640,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P07.swing_bearing",
+      "node_id": 2,
+      "material": "edge",
+      "source_component_ref": "7",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5964,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P07.rotating_elbow",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "7",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6156,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "P08.vertical_rotary_bearing",
+      "node_id": 2,
+      "material": "edge",
+      "source_component_ref": "8",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6444,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P08.rotary_gear_case",
+      "node_id": 2,
+      "material": "case",
+      "source_component_ref": "8",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6636,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P08.motor_body",
+      "node_id": 2,
+      "material": "case",
+      "source_component_ref": "8",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6960,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P08.mount_flange",
+      "node_id": 2,
+      "material": "edge",
+      "source_component_ref": "8",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7284,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P09.terminal_pipe",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "9",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7608,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P09.roll_seal",
+      "node_id": 3,
+      "material": "seal",
+      "source_component_ref": "9",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7800,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P09.nozzle_union",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "9/10",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7992,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P10.fan_outer_face",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "10",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8184,
+      "vertex_count": 36
+    },
+    {
+      "part_id": "P10.fan_inner_face",
+      "node_id": 3,
+      "material": "dark",
+      "source_component_ref": "10 cavity",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8220,
+      "vertex_count": 36
+    },
+    {
+      "part_id": "P10.fan_outer_face.2",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "10",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8256,
+      "vertex_count": 36
+    },
+    {
+      "part_id": "P10.fan_inner_face.2",
+      "node_id": 3,
+      "material": "dark",
+      "source_component_ref": "10 cavity",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8292,
+      "vertex_count": 36
+    },
+    {
+      "part_id": "P10.fan_side_wall",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "10",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8328,
+      "vertex_count": 6
+    },
+    {
+      "part_id": "P10.fan_side_wall.2",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "10",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8334,
+      "vertex_count": 6
+    },
+    {
+      "part_id": "P10.outlet_1",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8340,
+      "vertex_count": 240
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_1",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8580,
+      "vertex_count": 48
+    },
+    {
+      "part_id": "P10.outlet_2",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8628,
+      "vertex_count": 240
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_2",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8868,
+      "vertex_count": 48
+    },
+    {
+      "part_id": "P10.outlet_3",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8916,
+      "vertex_count": 240
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_3",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9156,
+      "vertex_count": 48
+    },
+    {
+      "part_id": "P10.outlet_4",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9204,
+      "vertex_count": 240
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_4",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9444,
+      "vertex_count": 48
+    },
+    {
+      "part_id": "P10.outlet_5",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9492,
+      "vertex_count": 240
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_5",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9732,
+      "vertex_count": 48
+    },
+    {
+      "part_id": "P10.outlet_6",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9780,
+      "vertex_count": 240
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_6",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10020,
+      "vertex_count": 48
+    },
+    {
+      "part_id": "P12.support_spring",
+      "node_id": 4,
+      "material": "wire",
+      "source_component_ref": "12",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10068,
+      "vertex_count": 1296
+    },
+    {
+      "part_id": "P11.attached_cable",
+      "node_id": 4,
+      "material": "black",
+      "source_component_ref": "11",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 11364,
+      "vertex_count": 1296
+    },
+    {
+      "part_id": "P11.lower_motor_lead",
+      "node_id": 0,
+      "material": "black",
+      "source_component_ref": "11 fixed lower lead to first motor; authored route",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 12660,
+      "vertex_count": 108
+    },
+    {
+      "part_id": "P11.lower_cable_gland",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "11 terminal display detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 12768,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P11.upper_motor_lead",
+      "node_id": 1,
+      "material": "black",
+      "source_component_ref": "11 upper lead to second motor; authored route",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 12960,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "P11.upper_cable_gland",
+      "node_id": 1,
+      "material": "dark",
+      "source_component_ref": "11 terminal display detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 13140,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P11.third_motor_flex_lead",
+      "node_id": 5,
+      "material": "black",
+      "source_component_ref": "11 inter-motor cable; neutral route assumption",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 13332,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P11.third_motor_gland",
+      "node_id": 2,
+      "material": "dark",
+      "source_component_ref": "11 terminal to third motor",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 13476,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P15.upper_seat",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 13668,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P15.upper_clamp",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "Fig2 upper clamp",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 13860,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P16.moving_stop",
+      "node_id": 1,
+      "material": "case",
+      "source_component_ref": "16",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 14052,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P17.fixed_stop",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "17",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 14376,
+      "vertex_count": 324
+    }
+  ],
+  "bounds": {
+    "min": [
+      -1.3226697444915771,
+      0.0,
+      -0.6524999737739563
+    ],
+    "max": [
+      0.8999999761581421,
+      3.83992338180542,
+      0.550000011920929
+    ]
+  },
+  "tessellation": {
+    "radial": 8,
+    "bevel": 1,
+    "tube": 6,
+    "curve": 12,
+    "fasteners": false
+  },
+  "bin_ref": "../../_blobs/488f9224c055b788726c2ee0728fdd4413985973b40759f31444f4fa571ba92f.bin.zlib"
+}

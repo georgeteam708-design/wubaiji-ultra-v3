@@ -1,0 +1,198 @@
+"""GlobalAudioSourceBar: device selector, WASAPI loopback, file loader, VU meter, beat/BPM & beat_this."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from PySide6.QtCore import QObject, QRectF, QRunnable, Qt, QThreadPool, Signal
+from PySide6.QtGui import QColor, QPainter, QPaintEvent, QPen
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QSlider,
+    QWidget,
+)
+
+from wubaiji.ui.panels.audio.viewmodel import AudioSourceMode, AudioSourceViewModel
+from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
+from wubaiji.ui.theme.tokens import GLASS_TOKENS, RHINE_PALETTE
+
+
+class VuMeterWidget(QWidget):
+    """Lightweight Warm-Ivory HiDPI QPainter stereo/mono VU meter with peak hold."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._level = 0.0
+        self._peak = 0.0
+        self.setFixedSize(96, 14)
+
+    def set_levels(self, level: float, peak: float) -> None:
+        self._level = max(0.0, min(1.0, float(level)))
+        self._peak = max(0.0, min(1.0, float(peak)))
+        self.update()
+
+    def paintEvent(self, event: QPaintEvent) -> None:  # noqa: N802
+        _ = event
+        p = QPainter(self)
+        w, h = self.width(), self.height()
+        rect = QRectF(0.5, 0.5, max(1.0, w - 1.0), max(1.0, h - 1.0))
+        p.fillRect(rect, QColor(RHINE_PALETTE["track_bg"]))
+        p.setPen(QPen(QColor(RHINE_PALETTE["border"]), 1.0))
+        p.drawRect(rect)
+        bar_w = int(self._level * max(0, w - 2))
+        if bar_w > 0:
+            g_w = min(bar_w, int((w - 2) * 0.7))
+            p.fillRect(1, 1, g_w, h - 2, QColor(GLASS_TOKENS["fl_meter_lo"]))
+            if bar_w > g_w:
+                y_w = min(bar_w - g_w, int((w - 2) * 0.2))
+                p.fillRect(1 + g_w, 1, y_w, h - 2, QColor(GLASS_TOKENS["fl_meter_mid"]))
+                if bar_w > g_w + y_w:
+                    p.fillRect(1 + g_w + y_w, 1, bar_w - g_w - y_w, h - 2, QColor(GLASS_TOKENS["fl_meter_hi"]))
+        if self._peak > 0.01:
+            px = 1 + int(self._peak * (w - 2))
+            p.setPen(QPen(QColor(RHINE_PALETTE["ink"]), 1.5))
+            p.drawLine(px, 1, px, h - 2)
+        p.end()
+
+
+class _AnalyzeSignals(QObject):
+    done = Signal(str)
+
+
+class _BeatThisTask(QRunnable):
+    def __init__(self, vm: AudioSourceViewModel, path: str, signals: _AnalyzeSignals) -> None:
+        super().__init__()
+        self._vm = vm
+        self._path = path
+        self._signals = signals
+
+    def run(self) -> None:
+        self._vm.analyze_beat_this(self._path, use_neural=True)
+        self._signals.done.emit(self._vm.status_text)
+
+
+class GlobalAudioSourceBar(QWidget):
+    """Global audio source switcher, WASAPI loopback toggle, VU meter, BPM readout, and beat_this."""
+
+    source_changed = Signal(str)
+    analysis_finished = Signal(str)
+
+    def __init__(self, ctx: Any = None, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._vm = AudioSourceViewModel(
+            audio_engine=getattr(ctx, "audio", None),
+            session=getattr(ctx, "session", None),
+            events=getattr(ctx, "events", None),
+        )
+        self._signals = _AnalyzeSignals(self)
+        self._signals.done.connect(self._on_analyze_done)
+        self.setObjectName("global_audio_source_bar")
+        self._build_ui()
+        self.refresh()
+
+    def _build_ui(self) -> None:
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(6, 2, 6, 2)
+        lay.setSpacing(6)
+
+        self._mode_combo = QComboBox(self)
+        self._mode_combo.addItem("时间线文件", AudioSourceMode.FILE)
+        self._mode_combo.addItem("麦克风输入", AudioSourceMode.MICROPHONE)
+        self._mode_combo.addItem("WASAPI 内录", AudioSourceMode.WASAPI_LOOPBACK)
+        self._mode_combo.addItem("模拟信号", AudioSourceMode.SIMULATE)
+        self._mode_combo.currentIndexChanged.connect(self._on_mode_changed)
+        lay.addWidget(self._mode_combo)
+
+        self._device_combo = QComboBox(self)
+        for dev in self._vm.list_devices():
+            self._device_combo.addItem(dev.name, dev.device_id)
+        self._device_combo.currentIndexChanged.connect(
+            lambda: self._vm.select_device(str(self._device_combo.currentData() or ""))
+        )
+        lay.addWidget(self._device_combo)
+
+        self._loopback_chk = QCheckBox("WASAPI Loopback", self)
+        self._loopback_chk.toggled.connect(self._on_loopback_toggled)
+        lay.addWidget(self._loopback_chk)
+
+        load_btn = QPushButton("载入音频…", self)
+        set_widget_semantic_props(load_btn, role="pill", repolish=False)
+        load_btn.clicked.connect(self._choose_file)
+        lay.addWidget(load_btn)
+
+        lay.addWidget(QLabel("增益:", self))
+        self._gain_slider = QSlider(Qt.Orientation.Horizontal, self)
+        self._gain_slider.setRange(-24, 24)
+        self._gain_slider.setValue(0)
+        self._gain_slider.setFixedWidth(72)
+        self._gain_slider.valueChanged.connect(lambda v: self._vm.set_gain_db(float(v)))
+        lay.addWidget(self._gain_slider)
+
+        self._vu = VuMeterWidget(self)
+        lay.addWidget(self._vu)
+
+        self._bpm_lbl = QLabel("120.0 BPM", self)
+        set_widget_semantic_props(self._bpm_lbl, role="readout", repolish=False)
+        lay.addWidget(self._bpm_lbl)
+
+        self._analyze_btn = QPushButton("beat_this 分析 (<5s)", self)
+        set_widget_semantic_props(self._analyze_btn, role="pill", repolish=False)
+        self._analyze_btn.clicked.connect(self._run_beat_this)
+        lay.addWidget(self._analyze_btn)
+
+        self._status_lbl = QLabel("就绪", self)
+        set_widget_semantic_props(self._status_lbl, role="status_label", repolish=False)
+        lay.addWidget(self._status_lbl)
+
+    def refresh(self) -> None:
+        self._vu.set_levels(self._vm.vu_level, self._vm.vu_peak)
+        self._bpm_lbl.setText(f"{self._vm.bpm:.1f} BPM · {self._vm.section_label}")
+        self._status_lbl.setText(self._vm.status_text)
+
+    def _on_mode_changed(self) -> None:
+        mode = self._mode_combo.currentData()
+        if isinstance(mode, AudioSourceMode):
+            self._vm.set_mode(mode)
+            self._loopback_chk.blockSignals(True)
+            self._loopback_chk.setChecked(self._vm.wasapi_loopback)
+            self._loopback_chk.blockSignals(False)
+            self.source_changed.emit(mode.value)
+
+    def _on_loopback_toggled(self, checked: bool) -> None:
+        self._vm.set_wasapi_loopback(checked)
+        idx = self._mode_combo.findData(self._vm.mode)
+        if idx >= 0:
+            self._mode_combo.blockSignals(True)
+            self._mode_combo.setCurrentIndex(idx)
+            self._mode_combo.blockSignals(False)
+        self.source_changed.emit(self._vm.mode.value)
+
+    def _choose_file(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self,
+            "选择音频文件",
+            "",
+            "Audio Files (*.wav *.mp3 *.flac *.ogg *.m4a);;All Files (*)",
+        )
+        if path:
+            self._vm.load_audio_file(path)
+            self.refresh()
+
+    def _run_beat_this(self) -> None:
+        if not self._vm.loaded_path:
+            self._choose_file()
+        if not self._vm.loaded_path:
+            return
+        self._analyze_btn.setEnabled(False)
+        self._status_lbl.setText("正在运行 beat_this 节拍与乐段分析…")
+        QThreadPool.globalInstance().start(_BeatThisTask(self._vm, self._vm.loaded_path, self._signals))
+
+    def _on_analyze_done(self, status: str) -> None:
+        self._analyze_btn.setEnabled(True)
+        self.refresh()
+        self.analysis_finished.emit(status)

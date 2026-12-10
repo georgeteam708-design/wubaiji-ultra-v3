@@ -1,0 +1,657 @@
+{
+  "schema_version": "wubaiji.contract_ast_sandbox/v1",
+  "effect_program_v3": {
+    "program": {
+      "kind": "qascade.effect_program",
+      "version": 3,
+      "name": "oracle_spatial_fountain_v3",
+      "description": "Deterministic golden test program for effect_program/v3",
+      "macros": [
+        {
+          "key": "macro_1",
+          "label": "速度",
+          "type": "float",
+          "default": 1.5,
+          "min_val": 0.1,
+          "max_val": 8.0,
+          "step": 0.1,
+          "unit": "Hz"
+        },
+        {
+          "key": "macro_2",
+          "label": "相位",
+          "type": "float",
+          "default": 0.75,
+          "min_val": 0.0,
+          "max_val": 4.0,
+          "step": 0.05,
+          "unit": ""
+        },
+        {
+          "key": "macro_3",
+          "label": "基线",
+          "type": "float",
+          "default": 40.0,
+          "min_val": 0.0,
+          "max_val": 200.0,
+          "step": 1.0,
+          "unit": ""
+        }
+      ],
+      "variables": [
+        {
+          "name": "phase",
+          "expr": "t * macro_1 * tau + u * macro_2 * pi + x * 0.5"
+        },
+        {
+          "name": "wave",
+          "expr": "0.5 + 0.5 * sin(phase)"
+        },
+        {
+          "name": "neighbor_avg",
+          "expr": "0.5 * (roll(wave, 1) + roll(wave, -1))"
+        }
+      ],
+      "outputs": {
+        "pump": "clip(macro_3 + (255 - macro_3) * (0.7 * wave + 0.3 * neighbor_avg), 0, 255)",
+        "dimmer": "clip(255 * where(wave > 0.25, wave, 0.0), 0, 255)",
+        "motor_x": "clip(128 + 90 * cos(phase * 0.5), 0, 255)"
+      }
+    },
+    "fixture_ids": [
+      "fx_0",
+      "fx_1",
+      "fx_2",
+      "fx_3",
+      "fx_4",
+      "fx_5",
+      "fx_6",
+      "fx_7"
+    ],
+    "positions": {
+      "fx_0": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "fx_1": {
+        "x": 2.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "fx_2": {
+        "x": 4.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "fx_3": {
+        "x": 6.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "fx_4": {
+        "x": 0.0,
+        "y": 2.0,
+        "z": 0.0
+      },
+      "fx_5": {
+        "x": 2.0,
+        "y": 2.0,
+        "z": 0.0
+      },
+      "fx_6": {
+        "x": 4.0,
+        "y": 2.0,
+        "z": 0.0
+      },
+      "fx_7": {
+        "x": 6.0,
+        "y": 2.0,
+        "z": 0.0
+      }
+    },
+    "evaluations": [
+      {
+        "t": 0.0,
+        "outputs": {
+          "pump": [
+            164,
+            182,
+            213,
+            237,
+            251,
+            253,
+            243,
+            215
+          ],
+          "dimmer": [
+            128,
+            170,
+            207,
+            235,
+            252,
+            254,
+            242,
+            218
+          ],
+          "motor_x": [
+            218,
+            217,
+            213,
+            207,
+            198,
+            188,
+            176,
+            162
+          ]
+        }
+      },
+      {
+        "t": 0.25,
+        "outputs": {
+          "pump": [
+            192,
+            193,
+            159,
+            124,
+            91,
+            65,
+            48,
+            68
+          ],
+          "dimmer": [
+            218,
+            183,
+            142,
+            99,
+            0,
+            0,
+            0,
+            0
+          ],
+          "motor_x": [
+            162,
+            148,
+            133,
+            118,
+            103,
+            89,
+            76,
+            64
+          ]
+        }
+      },
+      {
+        "t": 0.5,
+        "outputs": {
+          "pump": [
+            68,
+            48,
+            65,
+            91,
+            124,
+            159,
+            193,
+            192
+          ],
+          "dimmer": [
+            0,
+            0,
+            0,
+            0,
+            99,
+            142,
+            183,
+            218
+          ],
+          "motor_x": [
+            64,
+            55,
+            47,
+            42,
+            39,
+            38,
+            40,
+            45
+          ]
+        }
+      },
+      {
+        "t": 1.0,
+        "outputs": {
+          "pump": [
+            131,
+            113,
+            82,
+            58,
+            44,
+            42,
+            52,
+            80
+          ],
+          "dimmer": [
+            128,
+            85,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "motor_x": [
+            128,
+            143,
+            158,
+            172,
+            184,
+            195,
+            204,
+            211
+          ]
+        }
+      },
+      {
+        "t": 2.0,
+        "outputs": {
+          "pump": [
+            164,
+            182,
+            213,
+            237,
+            251,
+            253,
+            243,
+            215
+          ],
+          "dimmer": [
+            127,
+            170,
+            207,
+            235,
+            252,
+            254,
+            242,
+            218
+          ],
+          "motor_x": [
+            38,
+            39,
+            43,
+            49,
+            58,
+            68,
+            80,
+            94
+          ]
+        }
+      }
+    ]
+  },
+  "effect_program_v2_iterated": {
+    "program": {
+      "kind": "qascade.effect_program",
+      "version": 2,
+      "name": "oracle_iterated_wave_v2",
+      "description": "Bounded iteration golden vector",
+      "params": [
+        {
+          "key": "decay",
+          "label": "衰减",
+          "type": "float",
+          "default": 0.85,
+          "min_val": 0.1,
+          "max_val": 0.99,
+          "step": 0.01,
+          "unit": ""
+        }
+      ],
+      "variables": [
+        {
+          "name": "seed_amp",
+          "expr": "200.0 * (1.0 - u * 0.5)"
+        }
+      ],
+      "iteration": {
+        "dt": 0.05,
+        "steps": "floor(t / dt)",
+        "max_steps": 16,
+        "overflow": "hold",
+        "states": [
+          {
+            "name": "vel",
+            "shape": "fixture",
+            "init": "seed_amp"
+          }
+        ],
+        "variables": [
+          {
+            "name": "diffused",
+            "expr": "0.5 * vel + 0.25 * (roll(vel, 1) + roll(vel, -1))"
+          }
+        ],
+        "update": {
+          "vel": "diffused * decay"
+        }
+      },
+      "outputs": {
+        "pump": "clip(vel, 0, 255)"
+      }
+    },
+    "evaluations": [
+      {
+        "t": 0.0,
+        "outputs": {
+          "pump": [
+            200,
+            186,
+            171,
+            157,
+            143,
+            129,
+            114,
+            100
+          ]
+        }
+      },
+      {
+        "t": 0.1,
+        "outputs": {
+          "pump": [
+            119,
+            129,
+            124,
+            114,
+            103,
+            93,
+            88,
+            98
+          ]
+        }
+      },
+      {
+        "t": 0.25,
+        "outputs": {
+          "pump": [
+            70,
+            74,
+            73,
+            69,
+            64,
+            60,
+            59,
+            63
+          ]
+        }
+      },
+      {
+        "t": 0.5,
+        "outputs": {
+          "pump": [
+            30,
+            31,
+            31,
+            30,
+            29,
+            28,
+            28,
+            29
+          ]
+        }
+      },
+      {
+        "t": 1.5,
+        "outputs": {
+          "pump": [
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11
+          ]
+        }
+      }
+    ]
+  },
+  "clip_post_program": {
+    "plain_program": {
+      "name": "oracle_clip_post",
+      "enabled": true,
+      "parameters": {
+        "param_1": 0.6,
+        "param_2": 20.0
+      },
+      "outputs": {
+        "pump": "clip(pump * param_1 + param_2 * sin(t * 2 * pi + u * pi), 0, 255)",
+        "dimmer": "clip(maximum(dimmer, ref_pump * 0.8), 0, 255)"
+      }
+    },
+    "plain_outputs": {
+      "pump": [
+        20.0,
+        42.019377,
+        60.469796,
+        76.450419,
+        91.549581,
+        107.530204,
+        125.980623,
+        133.0
+      ],
+      "dimmer": [
+        80.0,
+        80.0,
+        80.0,
+        80.0,
+        160.0,
+        160.0,
+        160.0,
+        160.0
+      ]
+    },
+    "signal_chain_program": {
+      "name": "oracle_post_signal_chain",
+      "enabled": true,
+      "parameters": {},
+      "outputs": {
+        "pump": "pump"
+      },
+      "signal_chain": [
+        {
+          "kind": "signal_gain",
+          "params": {
+            "gain": 1.25,
+            "offset": 0.05
+          }
+        },
+        {
+          "kind": "signal_limit",
+          "params": {
+            "min": 0.1,
+            "max": 0.9
+          }
+        },
+        {
+          "kind": "signal_quantize",
+          "params": {
+            "steps": 8
+          }
+        }
+      ]
+    },
+    "signal_chain_outputs": {
+      "pump": [
+        0.0,
+        72.857143,
+        109.285714,
+        145.714286,
+        218.571429,
+        255.0,
+        255.0,
+        255.0
+      ]
+    }
+  },
+  "sandbox_rejections": [
+    {
+      "target": "strict_expr",
+      "label": "lambda_forbidden",
+      "expr": "lambda x: x",
+      "rejected": true,
+      "error": "StrictExpressionError: strict mode forbids: Lambda"
+    },
+    {
+      "target": "strict_expr",
+      "label": "dunder_import",
+      "expr": "__import__('os').system('echo hi')",
+      "rejected": true,
+      "error": "StrictExpressionError: only whitelisted vector functions are callable"
+    },
+    {
+      "target": "strict_expr",
+      "label": "private_attr_access",
+      "expr": "x.__class__",
+      "rejected": true,
+      "error": "StrictExpressionError: strict mode forbids: Attribute"
+    },
+    {
+      "target": "strict_expr",
+      "label": "private_var_name",
+      "expr": "_secret + 1",
+      "rejected": true,
+      "error": "StrictExpressionError: Name is not allowed: _secret"
+    },
+    {
+      "target": "strict_expr",
+      "label": "subscript_forbidden_in_strict",
+      "expr": "x[0]",
+      "rejected": true,
+      "error": "StrictExpressionError: strict mode forbids: Subscript"
+    },
+    {
+      "target": "strict_expr",
+      "label": "list_comp_forbidden",
+      "expr": "[i for i in x]",
+      "rejected": true,
+      "error": "StrictExpressionError: strict mode forbids: ListComp"
+    },
+    {
+      "target": "strict_expr",
+      "label": "dict_literal_forbidden",
+      "expr": "{'a': 1}",
+      "rejected": true,
+      "error": "StrictExpressionError: strict mode forbids: Dict"
+    },
+    {
+      "target": "strict_expr",
+      "label": "walrus_namedexpr_forbidden",
+      "expr": "(y := x + 1)",
+      "rejected": true,
+      "error": "StrictExpressionError: strict mode forbids: NamedExpr"
+    },
+    {
+      "target": "strict_expr",
+      "label": "keyword_arg_forbidden",
+      "expr": "clip(x, a_min=0, a_max=1)",
+      "rejected": true,
+      "error": "StrictExpressionError: keyword arguments are not allowed"
+    },
+    {
+      "target": "strict_expr",
+      "label": "unknown_func_eval",
+      "expr": "eval('1+1')",
+      "rejected": true,
+      "error": "StrictExpressionError: only whitelisted vector functions are callable"
+    },
+    {
+      "target": "strict_expr",
+      "label": "pow_exp_gt_8",
+      "expr": "x ** 9",
+      "rejected": true,
+      "error": "StrictExpressionError: power exponent must be an integer constant with |e| <= 8"
+    },
+    {
+      "target": "strict_expr",
+      "label": "pow_non_const_exp",
+      "expr": "x ** y",
+      "rejected": true,
+      "error": "StrictExpressionError: power exponent must be an integer constant with |e| <= 8"
+    },
+    {
+      "target": "strict_expr",
+      "label": "literal_gt_1e6",
+      "expr": "x + 1000001",
+      "rejected": true,
+      "error": "StrictExpressionError: numeric literal out of range: 1000001"
+    },
+    {
+      "target": "strict_expr",
+      "label": "depth_gt_16",
+      "expr": "((((((((((((((((((((x)))))))))))))))))))) + 1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+",
+      "rejected": true,
+      "error": "StrictExpressionError: expression exceeds nesting depth 16"
+    },
+    {
+      "target": "strict_expr",
+      "label": "nodes_gt_256",
+      "expr": "x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + ",
+      "rejected": true,
+      "error": "StrictExpressionError: expression exceeds depth 16"
+    },
+    {
+      "target": "strict_expr",
+      "label": "call_depth_18_gt_16",
+      "expr": "sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(x))))))))))))))))))",
+      "rejected": true,
+      "error": "StrictExpressionError: expression exceeds nesting depth 16"
+    },
+    {
+      "target": "clip_post_runtime",
+      "label": "nan_sqrt_neg",
+      "expr": "sqrt(-1.0 + x * 0)",
+      "rejected": true,
+      "error": "ValueError: 后处理表达式结果无效"
+    },
+    {
+      "target": "clip_post_runtime",
+      "label": "div_by_zero",
+      "expr": "1.0 / (x * 0.0)",
+      "rejected": true,
+      "error": "ValueError: 后处理表达式结果无效"
+    },
+    {
+      "target": "clip_post_budget",
+      "label": "fixtures_9000_gt_8192",
+      "rejected": true,
+      "error": "ValueError: 后处理设备数量超出上限"
+    },
+    {
+      "target": "legacy_safe_eval",
+      "label": "legacy_3arg_pow",
+      "expr": "pow(2, 3, 5)",
+      "rejected": true,
+      "error": "UnsafeExpressionError: 3-argument pow is not allowed"
+    },
+    {
+      "target": "legacy_safe_eval",
+      "label": "legacy_os_attr",
+      "expr": "np.__dict__",
+      "rejected": true,
+      "error": "UnsafeExpressionError: Private attribute is not allowed: __dict__"
+    },
+    {
+      "target": "effect_v2_iter",
+      "label": "iter_overflow_error_rejected",
+      "rejected": true,
+      "error": "ProgramEvalError: iteration steps 30 exceeds max_steps 16 (overflow=error)"
+    },
+    {
+      "target": "effect_v3_schema",
+      "label": "v3_non_canonical_macro_key_rejected",
+      "rejected": true,
+      "error": "ProgramInvalidError: v3 macros must be ordered macro_1 through macro_3, macro_4 or macro_5"
+    }
+  ]
+}

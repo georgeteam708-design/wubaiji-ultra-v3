@@ -1,0 +1,210 @@
+{
+  "status": "authored reference mesh snapshot; runtime integration not asserted",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4468,
+      "sha256": "9ed917fb02eec330a4d035c8a1889db494b358c3a6bc7c1ec8d1819af13b338b"
+    },
+    {
+      "path": "asset_validation.json",
+      "bytes": 9340,
+      "sha256": "4d2f20a65a40baf6f0946a64e16dedca9fc9d343b47c5aa98200d96804ef302f"
+    },
+    {
+      "path": "cn204220380u_fig1_fig2_fan/far.bin",
+      "bytes": 705600,
+      "sha256": "488f9224c055b788726c2ee0728fdd4413985973b40759f31444f4fa571ba92f"
+    },
+    {
+      "path": "cn204220380u_fig1_fig2_fan/far.parts.json",
+      "bytes": 16907,
+      "sha256": "87b8769c100d63a7a5ce127c7f0569a9a7b11ffdee21713c44262bf784026291"
+    },
+    {
+      "path": "cn204220380u_fig1_fig2_fan/high.bin",
+      "bytes": 5439744,
+      "sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459"
+    },
+    {
+      "path": "cn204220380u_fig1_fig2_fan/high.parts.json",
+      "bytes": 44340,
+      "sha256": "6a874d61b3b7bf1e3c1beed45be764f963f8990e5a371a7ab00b7332f27180a8"
+    },
+    {
+      "path": "cn204220380u_fig1_fig2_fan/medium.bin",
+      "bytes": 2759040,
+      "sha256": "dd0ee9e609c23536c1e27845f72151b6ac4b557fb2d37ce936d9a7daa48f06b5"
+    },
+    {
+      "path": "cn204220380u_fig1_fig2_fan/medium.parts.json",
+      "bytes": 44265,
+      "sha256": "350ac0b8f4f20263baef1b7dfeec096e8b7bafafeab31df38982ea752365aec6"
+    },
+    {
+      "path": "cn204220380u_fig1_fig2_fan/model.json",
+      "bytes": 16368,
+      "sha256": "4dbbcf2905f5c1bd719f2ac1d7d91c573dd3451c6cbe9af4904acff3270de1f4"
+    },
+    {
+      "path": "cn214717848u_axial_deflector_vario/far.bin",
+      "bytes": 445248,
+      "sha256": "a166dbccbcc25fc0b851209df5382e7bac402d22d09982fd1286e737806e9718"
+    },
+    {
+      "path": "cn214717848u_axial_deflector_vario/far.parts.json",
+      "bytes": 10685,
+      "sha256": "c80a495fa4e8313f55a80a3e299bdcf703a088e60fa5e69acbd8eb0182faa5fe"
+    },
+    {
+      "path": "cn214717848u_axial_deflector_vario/high.bin",
+      "bytes": 2665728,
+      "sha256": "869912fae57067b4523589e32e1a99bb4176036ea5e9f3395d53cbea874cf846"
+    },
+    {
+      "path": "cn214717848u_axial_deflector_vario/high.parts.json",
+      "bytes": 20571,
+      "sha256": "bb1efaedbe6a3d11e87ab6dd325b6ce43de31012970bf80594e53075ea7d76ad"
+    },
+    {
+      "path": "cn214717848u_axial_deflector_vario/medium.bin",
+      "bytes": 1434240,
+      "sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924"
+    },
+    {
+      "path": "cn214717848u_axial_deflector_vario/medium.parts.json",
+      "bytes": 20538,
+      "sha256": "48e8b7d08c8531f6bb248d4d08cd9cb47c85d36e5fb48a82630a1588ddac2056"
+    },
+    {
+      "path": "cn214717848u_axial_deflector_vario/model.json",
+      "bytes": 11020,
+      "sha256": "d27f4b12263a72a95038f4cc1377aff6dd8b10ae5f71f8b5a41e8f6e007ab634"
+    },
+    {
+      "path": "fan_part_coverage.md",
+      "bytes": 2375,
+      "sha256": "f7219f60da236b017ff76fcd8a62cadefdbb676ed82ed8c331a52b98ab5f3a6f"
+    },
+    {
+      "path": "generation/generate.py",
+      "bytes": 43772,
+      "sha256": "fe302f4af1414bfbb9be7d0b3ee3592ac9b6865270d35ab9460c0aa977ff0ed8"
+    },
+    {
+      "path": "generation/reviewed_primitives.py",
+      "bytes": 5498,
+      "sha256": "5269d728e50e5abf29077345451aba479cf8b7c12453dec84fb7d09760590cde"
+    },
+    {
+      "path": "sources_and_rights.md",
+      "bytes": 2199,
+      "sha256": "316f44f2bce8b028fbe417492f3c6b091cd90ed0734b52d00db68039820eccd8"
+    },
+    {
+      "path": "us4852801a_fig12_multipore_airburst/far.bin",
+      "bytes": 598464,
+      "sha256": "b993aa8e28f9151a5d230cfa84e428295f4acf3da18c35b67dd9bc6c732651ef"
+    },
+    {
+      "path": "us4852801a_fig12_multipore_airburst/far.parts.json",
+      "bytes": 16345,
+      "sha256": "9e69726f427b28615db657060bd364a89cd938b202f81c734668bdd3b3f08add"
+    },
+    {
+      "path": "us4852801a_fig12_multipore_airburst/high.bin",
+      "bytes": 2485440,
+      "sha256": "a902a08f626691bd1132da3ac0e6192764dbeb0ed8ee8fab4e71e0d164a34d00"
+    },
+    {
+      "path": "us4852801a_fig12_multipore_airburst/high.parts.json",
+      "bytes": 27114,
+      "sha256": "5a547bd75f73b6a048fa3ac666417ee72a356beff4b9300272d7c7fde056cd20"
+    },
+    {
+      "path": "us4852801a_fig12_multipore_airburst/medium.bin",
+      "bytes": 1400256,
+      "sha256": "0e34cf58970306457e850203c2f0967fb82a55d61a9b782b42428902c8356949"
+    },
+    {
+      "path": "us4852801a_fig12_multipore_airburst/medium.parts.json",
+      "bytes": 27094,
+      "sha256": "09ada50835ced8657cc4836adaa4f634914a9293020e29f62f23008d80d32fbb"
+    },
+    {
+      "path": "us4852801a_fig12_multipore_airburst/model.json",
+      "bytes": 18666,
+      "sha256": "19614fa8fedb9483488dd13ba00059f69df38040058768949879dc52c51772a9"
+    },
+    {
+      "path": "us4852801a_fig6_single_airburst/far.bin",
+      "bytes": 240192,
+      "sha256": "ffd39418520ad345980fc4b8f541661383732883e8395886ec0ef05f9fab006d"
+    },
+    {
+      "path": "us4852801a_fig6_single_airburst/far.parts.json",
+      "bytes": 5908,
+      "sha256": "d4e52a8dcbac324f673decf14a9ff5daa216c27529f99deb6afdfb2eaa81b8db"
+    },
+    {
+      "path": "us4852801a_fig6_single_airburst/high.bin",
+      "bytes": 1910016,
+      "sha256": "c50d3a2bd236feff27abec11826b66c6854bc63918c1cd0b1909bd9b5a701d80"
+    },
+    {
+      "path": "us4852801a_fig6_single_airburst/high.parts.json",
+      "bytes": 19366,
+      "sha256": "0b7efdf2f5b93508698ba37f0102df2164f84eb68e7033a29e35e801d76d9910"
+    },
+    {
+      "path": "us4852801a_fig6_single_airburst/medium.bin",
+      "bytes": 1063296,
+      "sha256": "b0183059a003b0ad8662d4a1797d9feaaa5ba39117cc6202b0d3d562da400a24"
+    },
+    {
+      "path": "us4852801a_fig6_single_airburst/medium.parts.json",
+      "bytes": 19342,
+      "sha256": "946fcb5dee8c516c8717f8214b48d7ced5c4dac4997977a1670c1c2336bc2eb7"
+    },
+    {
+      "path": "us4852801a_fig6_single_airburst/model.json",
+      "bytes": 8879,
+      "sha256": "d80f7a6c726ecc7ff2e26549f69ab2318a60f9a6d958562280646a5fc67dd6eb"
+    },
+    {
+      "path": "us6250570b1_dual_supply_swirl_vario/far.bin",
+      "bytes": 258624,
+      "sha256": "7b2429901df012842f2cc418766cbf61f4d62616b1158b2b493c14c6619209bb"
+    },
+    {
+      "path": "us6250570b1_dual_supply_swirl_vario/far.parts.json",
+      "bytes": 9780,
+      "sha256": "36e2c3e0c5a68fc1f61ad62c13239c60de8ef6c0b85e2e7ca9cdc0ffec42fd7a"
+    },
+    {
+      "path": "us6250570b1_dual_supply_swirl_vario/high.bin",
+      "bytes": 991296,
+      "sha256": "5131f066d7a6dd9ce885a4de2697ad817c81760082145adb7a24f0ffc3520470"
+    },
+    {
+      "path": "us6250570b1_dual_supply_swirl_vario/high.parts.json",
+      "bytes": 9812,
+      "sha256": "c2b75bfff3ebdc635f93406fd9c9d0735b36bca924e86373358a233842e2812d"
+    },
+    {
+      "path": "us6250570b1_dual_supply_swirl_vario/medium.bin",
+      "bytes": 502848,
+      "sha256": "e0f4f60a7dfc8d10693766d52fc9b3c5829dc730c187f8eae8ae6211897508fe"
+    },
+    {
+      "path": "us6250570b1_dual_supply_swirl_vario/medium.parts.json",
+      "bytes": 9788,
+      "sha256": "5e781cbed4c8b188a3346e7f117a3ad7eb32516c8b9926535c8f130ac8965db9"
+    },
+    {
+      "path": "us6250570b1_dual_supply_swirl_vario/model.json",
+      "bytes": 8711,
+      "sha256": "b9a8aba9527041d24e191722431bb9a1c92f2d2abaa633cdb434e38ffb9c635e"
+    }
+  ]
+}

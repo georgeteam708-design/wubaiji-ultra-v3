@@ -1,0 +1,317 @@
+{
+  "file": "far.bin",
+  "sha256": "7b2429901df012842f2cc418766cbf61f4d62616b1158b2b493c14c6619209bb",
+  "vertices": 5388,
+  "triangles": 1796,
+  "bytes": 258624,
+  "part_ranges": [
+    {
+      "part_id": "P22.main_lower_tube",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "12/22 Fig1",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 0,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P26.threaded_coupler",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "26",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 192,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P26.coupler_hex.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "26 perforated hex union",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 384,
+      "vertex_count": 108
+    },
+    {
+      "part_id": "P28.flow_straightener_tube",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "28 array of parallel tubes; display count authored",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 492,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P28.flow_straightener_tube.2",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "28 array of parallel tubes; display count authored",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 684,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P28.flow_straightener_tube.3",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "28 array of parallel tubes; display count authored",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 876,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P28.flow_straightener_tube.4",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "28 array of parallel tubes; display count authored",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1068,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P28.flow_straightener_tube.5",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "28 array of parallel tubes; display count authored",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1260,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P28.flow_straightener_tube.6",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "28 array of parallel tubes; display count authored",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1452,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P28.flow_straightener_tube.7",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "28 array of parallel tubes; display count authored",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1644,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P34.plenum_outer_wall",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "32/34",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1836,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P36.plenum_top",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "36/40",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2028,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P38.plenum_bottom",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "38/42",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2220,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P46.upper_weld",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "46 welded attachment",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2412,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P48.lower_weld",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "48",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2604,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P50.tangential_inlet",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "50 Fig2 tangential plenum entry",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2796,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P50.port_lip",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "50",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2988,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P22.main_upper_tube",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "18/22",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3180,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P64.contracting_tip",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "64/66/68 Fig1",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3372,
+      "vertex_count": 576
+    },
+    {
+      "part_id": "P64.tip_union",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "64 source joining fastener type not calibrated",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3948,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P54.diffuser_collar_quadrant_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "54 Fig2 annular collar with analytical through-bores",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4140,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P56.tangential_bore_1",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "56A-D/60A-D Fig2; genuine tangential bore, unmeasured normalized dimensions",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4284,
+      "vertex_count": 48
+    },
+    {
+      "part_id": "P54.diffuser_collar_quadrant_2",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "54 Fig2 annular collar with analytical through-bores",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4332,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P56.tangential_bore_2",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "56A-D/60A-D Fig2; genuine tangential bore, unmeasured normalized dimensions",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4476,
+      "vertex_count": 48
+    },
+    {
+      "part_id": "P54.diffuser_collar_quadrant_3",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "54 Fig2 annular collar with analytical through-bores",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4524,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P56.tangential_bore_3",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "56A-D/60A-D Fig2; genuine tangential bore, unmeasured normalized dimensions",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4668,
+      "vertex_count": 48
+    },
+    {
+      "part_id": "P54.diffuser_collar_quadrant_4",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "54 Fig2 annular collar with analytical through-bores",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4716,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P56.tangential_bore_4",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "56A-D/60A-D Fig2; genuine tangential bore, unmeasured normalized dimensions",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4860,
+      "vertex_count": 48
+    },
+    {
+      "part_id": "P54.collar_endface",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "54 Fig2",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4908,
+      "vertex_count": 48
+    },
+    {
+      "part_id": "P54.collar_endface.2",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "54 Fig2",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4956,
+      "vertex_count": 48
+    },
+    {
+      "part_id": "P39.mixing_tube_lower",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "39/16",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5004,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P39.mixing_tube_upper",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "39/16",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5196,
+      "vertex_count": 192
+    }
+  ],
+  "bounds": {
+    "min": [
+      -0.5699999928474426,
+      0.02500000037252903,
+      -0.5699999928474426
+    ],
+    "max": [
+      0.5800000429153442,
+      2.4800000190734863,
+      0.8474999666213989
+    ]
+  },
+  "tessellation": {
+    "radial": 8,
+    "bevel": 1,
+    "tube": 6,
+    "curve": 12,
+    "fasteners": false
+  },
+  "bin_ref": "../../_blobs/7b2429901df012842f2cc418766cbf61f4d62616b1158b2b493c14c6619209bb.bin.zlib"
+}

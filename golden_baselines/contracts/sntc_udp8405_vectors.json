@@ -1,0 +1,176 @@
+{
+  "schema_version": "wubaiji.contract_sntc_udp8405/v1",
+  "port": 8405,
+  "packet_length_bytes": 16,
+  "wire_layout": "b'SNTC'(4B) + fps(1B) + hours(1B) + minutes(1B) + seconds(1B) + frame(1B) + state(1B) + sender_id(4B) + sum16_be(2B)",
+  "states": {
+    "STOP": 0,
+    "PLAY": 1,
+    "JUMP": 2
+  },
+  "valid_cases": [
+    {
+      "label": "zero_stop_30fps",
+      "frame_number": 0,
+      "fps": 30,
+      "state": "STOP",
+      "state_int": 0,
+      "sender_id_hex": "57424a55",
+      "packet_len": 16,
+      "packet_hex": "534e54431e000000000057424a55028e",
+      "fields": {
+        "magic": "SNTC",
+        "fps": 30,
+        "hours": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "frame": 0,
+        "state": 0,
+        "sender_id_hex": "57424a55",
+        "checksum_be16": 654
+      }
+    },
+    {
+      "label": "frame1_play_30fps",
+      "frame_number": 1,
+      "fps": 30,
+      "state": "PLAY",
+      "state_int": 1,
+      "sender_id_hex": "57424a55",
+      "packet_len": 16,
+      "packet_hex": "534e54431e000000010157424a550290",
+      "fields": {
+        "magic": "SNTC",
+        "fps": 30,
+        "hours": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "frame": 1,
+        "state": 1,
+        "sender_id_hex": "57424a55",
+        "checksum_be16": 656
+      }
+    },
+    {
+      "label": "1min_jump_25fps",
+      "frame_number": 1512,
+      "fps": 25,
+      "state": "JUMP",
+      "state_int": 2,
+      "sender_id_hex": "51415343",
+      "packet_len": 16,
+      "packet_hex": "534e5443190001000c02514153430288",
+      "fields": {
+        "magic": "SNTC",
+        "fps": 25,
+        "hours": 0,
+        "minutes": 1,
+        "seconds": 0,
+        "frame": 12,
+        "state": 2,
+        "sender_id_hex": "51415343",
+        "checksum_be16": 648
+      }
+    },
+    {
+      "label": "1h23m45s19f_play_40fps",
+      "frame_number": 201019,
+      "fps": 40,
+      "state": "PLAY",
+      "state_int": 1,
+      "sender_id_hex": "57424a55",
+      "packet_len": 16,
+      "packet_hex": "534e54432801172d130157424a5502f1",
+      "fields": {
+        "magic": "SNTC",
+        "fps": 40,
+        "hours": 1,
+        "minutes": 23,
+        "seconds": 45,
+        "frame": 19,
+        "state": 1,
+        "sender_id_hex": "57424a55",
+        "checksum_be16": 753
+      }
+    },
+    {
+      "label": "max_24h_minus_1_30fps",
+      "frame_number": 2591999,
+      "fps": 30,
+      "state": "PLAY",
+      "state_int": 1,
+      "sender_id_hex": "01020304",
+      "packet_len": 16,
+      "packet_hex": "534e54431e173b3b1d0101020304020b",
+      "fields": {
+        "magic": "SNTC",
+        "fps": 30,
+        "hours": 23,
+        "minutes": 59,
+        "seconds": 59,
+        "frame": 29,
+        "state": 1,
+        "sender_id_hex": "01020304",
+        "checksum_be16": 523
+      }
+    },
+    {
+      "label": "high_fps_255",
+      "frame_number": 2804,
+      "fps": 255,
+      "state": "JUMP",
+      "state_int": 2,
+      "sender_id_hex": "fffefdfc",
+      "packet_len": 16,
+      "packet_hex": "534e5443ff00000afe02fffefdfc0737",
+      "fields": {
+        "magic": "SNTC",
+        "fps": 255,
+        "hours": 0,
+        "minutes": 0,
+        "seconds": 10,
+        "frame": 254,
+        "state": 2,
+        "sender_id_hex": "fffefdfc",
+        "checksum_be16": 1847
+      }
+    }
+  ],
+  "rejection_cases": [
+    {
+      "label": "fps_0_rejected",
+      "rejected": true,
+      "error": "ValueError: SNTC frame rate must be an integer from 1 to 255"
+    },
+    {
+      "label": "fps_256_rejected",
+      "rejected": true,
+      "error": "ValueError: SNTC frame rate must be an integer from 1 to 255"
+    },
+    {
+      "label": "frame_negative_rejected",
+      "rejected": true,
+      "error": "ValueError: SNTC frame number must be within the first 24 hours"
+    },
+    {
+      "label": "frame_24h_overflow_rejected",
+      "rejected": true,
+      "error": "ValueError: SNTC frame number must be within the first 24 hours"
+    },
+    {
+      "label": "sender_id_3b_rejected",
+      "rejected": true,
+      "error": "ValueError: SNTC sender ID must be exactly four bytes"
+    },
+    {
+      "label": "sender_id_5b_rejected",
+      "rejected": true,
+      "error": "ValueError: SNTC sender ID must be exactly four bytes"
+    },
+    {
+      "label": "invalid_state_int_rejected",
+      "rejected": true,
+      "error": "ValueError: SNTC clock state must be STOP, PLAY or JUMP"
+    }
+  ]
+}

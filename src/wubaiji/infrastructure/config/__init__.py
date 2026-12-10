@@ -1,0 +1,63 @@
+"""Headless application configuration & legacy QSettings migration."""
+
+from __future__ import annotations
+
+from .legacy_qsettings_migrator import (
+    LEGACY_QSETTINGS_APPS,
+    LEGACY_QSETTINGS_ORG,
+    MIGRATION_MARKER_KEY,
+    MigrationReport,
+    RegistryReader,
+    Win32RegistryReader,
+    migrate_from_legacy_qsettings,
+    migrate_into_store,
+    migrate_legacy_buckets,
+    read_legacy_registry,
+    read_qsettings_ini_dir,
+)
+from .settings import (
+    AI_EFFECT_HOME_ENV,
+    AI_EFFECT_REGISTRY_FILENAME,
+    AI_EFFECT_REGISTRY_KIND,
+    APP_DIR_NAME,
+    DEFAULT_SHORTCUTS,
+    LEGACY_AI_LAB_DIR,
+    AiEffectPathResolution,
+    AppSettings,
+    AppSettingsStore,
+    BackupPolicySettings,
+    ai_effect_registry_path,
+    default_config_dir,
+    default_data_dir,
+    default_settings_path,
+    resolve_ai_effect_paths,
+)
+
+__all__ = [
+    "AI_EFFECT_HOME_ENV",
+    "AI_EFFECT_REGISTRY_FILENAME",
+    "AI_EFFECT_REGISTRY_KIND",
+    "APP_DIR_NAME",
+    "DEFAULT_SHORTCUTS",
+    "LEGACY_AI_LAB_DIR",
+    "LEGACY_QSETTINGS_APPS",
+    "LEGACY_QSETTINGS_ORG",
+    "MIGRATION_MARKER_KEY",
+    "AiEffectPathResolution",
+    "AppSettings",
+    "AppSettingsStore",
+    "BackupPolicySettings",
+    "MigrationReport",
+    "RegistryReader",
+    "Win32RegistryReader",
+    "ai_effect_registry_path",
+    "default_config_dir",
+    "default_data_dir",
+    "default_settings_path",
+    "migrate_from_legacy_qsettings",
+    "migrate_into_store",
+    "migrate_legacy_buckets",
+    "read_legacy_registry",
+    "read_qsettings_ini_dir",
+    "resolve_ai_effect_paths",
+]

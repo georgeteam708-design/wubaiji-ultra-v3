@@ -1,0 +1,176 @@
+from collections.abc import Buffer
+from typing import TypedDict
+
+DMX_CHANNELS: int
+
+class ParsedSacnPacket(TypedDict):
+    universe: int
+    sequence: int
+    priority: int
+    terminated: bool
+    cid: bytes
+    channels: bytes
+
+class ParsedSntcPacket(TypedDict):
+    fps: int
+    hour: int
+    minute: int
+    second: int
+    frame: int
+    state: int
+    sender_id: bytes
+    position_seconds: float
+
+class PacerStatsDict(TypedDict):
+    ticks: int
+    overruns: int
+    packets_sent: int
+    bytes_sent: int
+    keepalives_sent: int
+    skipped_unchanged: int
+    send_errors: int
+    last_jitter_us: float
+    max_jitter_us: float
+    mean_jitter_us: float
+    running: bool
+    hz: float
+
+def apply_grand_master(frame: bytes | bytearray | memoryview | Buffer, gain: float) -> bytes: ...
+def motor_8bit_to_16bit_pair(logical_value: float) -> tuple[int, int]: ...
+def encode_artnet_dmx(
+    universe_1based: int,
+    data_512: bytes | bytearray | memoryview | Buffer,
+    sequence: int = 0,
+) -> bytes: ...
+def encode_artnet_dmx_padded(
+    universe_1based: int,
+    data: bytes | bytearray | memoryview | Buffer,
+    sequence: int = 0,
+) -> bytes: ...
+def parse_artnet_dmx(
+    packet: bytes | bytearray | memoryview | Buffer,
+) -> tuple[int, int, bytes] | None: ...
+def encode_artnet_poll(talk_to_me: int = 0, priority: int = 0) -> bytes: ...
+def encode_sacn_dmx(
+    universe_1based: int,
+    data_512: bytes | bytearray | memoryview | Buffer,
+    sequence: int,
+    cid_16: bytes | bytearray | memoryview | Buffer,
+    source_name: str = "Wubaiji ULTRA",
+    priority: int = 100,
+) -> bytes: ...
+def encode_sacn_dmx_slice(
+    universe_1based: int,
+    data: bytes | bytearray | memoryview | Buffer,
+    sequence: int,
+    cid_16: bytes | bytearray | memoryview | Buffer,
+    source_name: str = "Wubaiji ULTRA",
+    priority: int = 100,
+) -> bytes: ...
+def parse_sacn_dmx(
+    packet: bytes | bytearray | memoryview | Buffer,
+) -> ParsedSacnPacket | None: ...
+def encode_beyond_sntc(
+    seconds: float,
+    fps: float = 25.0,
+    state: int = 1,
+    sender_id: bytes | bytearray | memoryview | Buffer | None = None,
+) -> bytes: ...
+def encode_sntc_clock_frame(
+    frame_number: int,
+    fps: int = 25,
+    state: int = 1,
+    sender_id: bytes | bytearray | memoryview | Buffer | None = None,
+) -> bytes: ...
+def parse_beyond_sntc(
+    packet: bytes | bytearray | memoryview | Buffer,
+) -> ParsedSntcPacket | None: ...
+
+class DmxMixerEngine:
+    def __init__(self) -> None: ...
+    def set_idle_defaults(
+        self,
+        universe: int,
+        values: bytes | bytearray | memoryview | Buffer,
+        mask: bytes | bytearray | memoryview | Buffer,
+    ) -> None: ...
+    def set_xy_reference(
+        self,
+        universe: int,
+        offsets: bytes | bytearray | memoryview | Buffer,
+        mask: bytes | bytearray | memoryview | Buffer,
+    ) -> None: ...
+    def set_xy_reference_from_project_json(
+        self,
+        project_json: bytes | bytearray | memoryview | Buffer | str,
+    ) -> int: ...
+    def set_xy_reference_clip_freeze(self, clip_freeze: bool) -> None: ...
+    def set_direct_anchor(
+        self,
+        universe: int,
+        anchor: bytes | bytearray | memoryview | Buffer,
+    ) -> None: ...
+    def set_output_filter(
+        self,
+        universe: int,
+        allow_mask: bytes | bytearray | memoryview | Buffer | None,
+    ) -> None: ...
+    def set_grand_master(self, gain: float) -> None: ...
+    def grand_master(self) -> float: ...
+    def set_shape_gain(self, gain: float) -> None: ...
+    def shape_gain(self) -> float: ...
+    def set_layer_gain(self, layer_id: str, gain: float) -> None: ...
+    def submit_layer(
+        self,
+        layer_id: str,
+        universe: int,
+        channels: bytes | bytearray | memoryview | Buffer,
+        active_mask: bytes | bytearray | memoryview | Buffer,
+        gain: float = 1.0,
+        anchor: bytes | bytearray | memoryview | Buffer | None = None,
+    ) -> None: ...
+    def notify_clip_takeover(
+        self,
+        universe: int,
+        active_mask: bytes | bytearray | memoryview | Buffer,
+    ) -> None: ...
+    def clear_layer(self, layer_id: str, universe: int | None = None) -> None: ...
+    def release_all(self) -> None: ...
+    def reset_sent_baseline(self) -> None: ...
+    def known_universes(self) -> list[int]: ...
+    def virtual_snapshot(self, universe: int) -> bytes | None: ...
+    def physical_snapshot(self, universe: int) -> bytes | None: ...
+    def mix_universe(self, universe: int) -> tuple[bytes, bytes]: ...
+    def mix_dirty_batch(self) -> list[tuple[int, bytes, bool]]: ...
+    def channel_owners(self, universe: int) -> list[list[str]]: ...
+
+class SafetyInterlockEngine:
+    def __init__(self) -> None: ...
+    def set_rules(self, rules_json: bytes | bytearray | memoryview | Buffer | str) -> None: ...
+    def arm(self) -> None: ...
+    def disarm(self) -> None: ...
+    def trigger_blackout(self) -> None: ...
+    def reset(self) -> None: ...
+    def state(self) -> int: ...
+    def max_device_state(self) -> int: ...
+    def device_state(self, index: int) -> int | None: ...
+    def is_armed(self) -> bool: ...
+    def rule_count(self) -> int: ...
+    def process(
+        self,
+        universe: int,
+        frame: bytes | bytearray | memoryview | Buffer,
+    ) -> bytes: ...
+
+class OutputPacer:
+    def __init__(self, hz: float = 40.0) -> None: ...
+    def start(
+        self,
+        mixer: DmxMixerEngine,
+        safety: SafetyInterlockEngine,
+        routes_json: bytes | bytearray | memoryview | Buffer | str,
+    ) -> None: ...
+    def stop(self) -> None: ...
+    def is_running(self) -> bool: ...
+    def hz(self) -> float: ...
+    def stats(self) -> PacerStatsDict: ...

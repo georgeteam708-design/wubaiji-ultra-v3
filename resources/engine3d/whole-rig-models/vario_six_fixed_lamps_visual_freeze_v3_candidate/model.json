@@ -1,0 +1,833 @@
+{
+  "schema": "integrated-device-visual-candidate/v1",
+  "model_id": "vario_six_fixed_lamps_visual_freeze_v3_candidate",
+  "lods": {
+    "high": {
+      "file": "high.bin",
+      "sha256": "401e18230eae7a4afb818175fd0725a13117ce461419a55db3bac4a003436d41",
+      "vertices": 196464,
+      "triangles": 65488,
+      "bytes": 9430272,
+      "bounds": {
+        "min": [
+          -0.9800000190734863,
+          0.0,
+          -0.6348344683647156
+        ],
+        "max": [
+          0.7799999713897705,
+          3.0160000324249268,
+          0.6348344683647156
+        ]
+      },
+      "tessellation": {
+        "radial": 32,
+        "bevel": 3,
+        "tube": 12,
+        "curve": 48,
+        "fasteners": true
+      },
+      "parts_file": "high.parts.json"
+    },
+    "medium": {
+      "file": "medium.bin",
+      "sha256": "143f624eebd395839413597870858415eeb7920c2e058f7dfea6a9ce93c226cd",
+      "vertices": 89976,
+      "triangles": 29992,
+      "bytes": 4318848,
+      "bounds": {
+        "min": [
+          -0.9800000190734863,
+          0.0,
+          -0.6348344683647156
+        ],
+        "max": [
+          0.7799999713897705,
+          3.0160000324249268,
+          0.6348344683647156
+        ]
+      },
+      "tessellation": {
+        "radial": 16,
+        "bevel": 2,
+        "tube": 8,
+        "curve": 24,
+        "fasteners": true
+      },
+      "parts_file": "medium.parts.json"
+    },
+    "far": {
+      "file": "far.bin",
+      "sha256": "7eb9309de0e312af4362f9f16017f20be6842d9dbdba8b1494f31eaf1df5eb50",
+      "vertices": 31260,
+      "triangles": 10420,
+      "bytes": 1500480,
+      "bounds": {
+        "min": [
+          -0.9800000190734863,
+          0.0,
+          -0.6340345144271851
+        ],
+        "max": [
+          0.7799999713897705,
+          3.0160000324249268,
+          0.6340345144271851
+        ]
+      },
+      "tessellation": {
+        "radial": 8,
+        "bevel": 1,
+        "tube": 6,
+        "curve": 12,
+        "fasteners": false
+      },
+      "parts_file": "far.parts.json"
+    }
+  },
+  "classification": "private_visual_candidate_not_promoted",
+  "calibration_status": "normalized_reference_proportions_unmeasured",
+  "coordinate_system": "right-handed +Y up, column vectors",
+  "length_unit": "authored_model_unit",
+  "metric_scale": null,
+  "physical_dimensions_calibrated": false,
+  "automatic_placement": false,
+  "geometry_ready": false,
+  "physics_calibrated": false,
+  "installation_calibrated": false,
+  "source_figures_redistributed": false,
+  "mesh_format": {
+    "stride_bytes": 48,
+    "float32_fields": [
+      "position3",
+      "normal3",
+      "sRGB3",
+      "metallic",
+      "roughness",
+      "legacy_group_zero"
+    ],
+    "byte_order": "little"
+  },
+  "bind_convention": "common assembled neutral bind space; node delta matrices; no reparenting into separate fixture identities",
+  "nodes": [
+    {
+      "node_id": 0,
+      "name": "fixed_body_motor_and_housing",
+      "parent_id": null,
+      "kind": "fixed"
+    },
+    {
+      "node_id": 1,
+      "name": "internally_connected_shaft_and_near_rim_deflector",
+      "parent_id": 0,
+      "kind": "slider_crank_slider",
+      "axis_bind": [
+        0,
+        1,
+        0
+      ],
+      "pivot_bind": [
+        0,
+        1.23,
+        0
+      ],
+      "control_semantic": "crank_angle_rad",
+      "closure": {
+        "radius": 0.18,
+        "rod_length": 0.65,
+        "center_y": 0.4,
+        "neutral_angle_rad": 0.0,
+        "neutral_slider_y": 1.23
+      },
+      "equation": "slider_y=cy+r*cos(theta)+sqrt(L*L-r*r*sin(theta)^2); delta_y=slider_y-neutral_slider_y",
+      "status": "Patent-reference mechanism; original hidden crank proportions preserved. Near-mouth cap position and bounded inspection stop authored, not measured hardware.",
+      "inspection_angle_rad": {
+        "min": 0.0,
+        "max": 0.8473446657357633,
+        "status": "authored bounded preview subset only; not factory limits or full-turn admission"
+      }
+    },
+    {
+      "node_id": 2,
+      "name": "drive_crank",
+      "parent_id": 0,
+      "kind": "revolute",
+      "axis_bind": [
+        1,
+        0,
+        0
+      ],
+      "pivot_bind": [
+        0,
+        0.4,
+        0
+      ],
+      "control_semantic": "crank_angle_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null
+      },
+      "inspection_angle_rad": {
+        "min": 0.0,
+        "max": 0.8473446657357633,
+        "status": "authored bounded preview subset only; not factory limits or full-turn admission"
+      },
+      "status": "Patent-reference mechanism; original hidden crank proportions preserved. Near-mouth cap position and bounded inspection stop authored, not measured hardware."
+    },
+    {
+      "node_id": 3,
+      "name": "connecting_rod",
+      "parent_id": 0,
+      "kind": "slider_crank_rod",
+      "axis_bind": [
+        1,
+        0,
+        0
+      ],
+      "pivot_bind": [
+        0,
+        0.5800000000000001,
+        0
+      ],
+      "control_semantic": "crank_angle_rad",
+      "equation": "A=(0,cy+r*cos(theta),r*sin(theta)); B=(0,slider_y,0); rigid delta maps neutral A/B to A/B; length remains L",
+      "closure": {
+        "radius": 0.18,
+        "rod_length": 0.65,
+        "center_y": 0.4,
+        "neutral_angle_rad": 0.0
+      },
+      "inspection_angle_rad": {
+        "min": 0.0,
+        "max": 0.8473446657357633,
+        "status": "authored bounded preview subset only; not factory limits or full-turn admission"
+      },
+      "status": "Patent-reference mechanism; original hidden crank proportions preserved. Near-mouth cap position and bounded inspection stop authored, not measured hardware."
+    }
+  ],
+  "outlets": [
+    {
+      "outlet_id": "annular_nozzle_exit",
+      "node_id": 0,
+      "position_bind": [
+        0,
+        2.94,
+        0
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.22,
+      "pattern_control": "internal axial near-rim deflector; fixed nozzle and six lamps do not move",
+      "deflector_node_id": 1
+    }
+  ],
+  "lamps": [
+    {
+      "lamp_id": "fixed_waterfilm_lamp_1",
+      "mount_node_id": 0,
+      "lens_center_bind": [
+        0.57,
+        2.72,
+        0.0
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.11960000000000001,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred",
+      "mounting_kind": "fixed_to_body_not_deflector",
+      "usage": "water_film_illumination_visual_reference",
+      "layout_azimuth_degrees": 0,
+      "spatial_pair_id": 1
+    },
+    {
+      "lamp_id": "fixed_waterfilm_lamp_2",
+      "mount_node_id": 0,
+      "lens_center_bind": [
+        0.28500000000000003,
+        2.72,
+        0.49363448015712996
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.11960000000000001,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred",
+      "mounting_kind": "fixed_to_body_not_deflector",
+      "usage": "water_film_illumination_visual_reference",
+      "layout_azimuth_degrees": 60,
+      "spatial_pair_id": 1
+    },
+    {
+      "lamp_id": "fixed_waterfilm_lamp_3",
+      "mount_node_id": 0,
+      "lens_center_bind": [
+        -0.28499999999999986,
+        2.72,
+        0.49363448015713
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.11960000000000001,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred",
+      "mounting_kind": "fixed_to_body_not_deflector",
+      "usage": "water_film_illumination_visual_reference",
+      "layout_azimuth_degrees": 120,
+      "spatial_pair_id": 2
+    },
+    {
+      "lamp_id": "fixed_waterfilm_lamp_4",
+      "mount_node_id": 0,
+      "lens_center_bind": [
+        -0.57,
+        2.72,
+        6.980486755139913e-17
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.11960000000000001,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred",
+      "mounting_kind": "fixed_to_body_not_deflector",
+      "usage": "water_film_illumination_visual_reference",
+      "layout_azimuth_degrees": 180,
+      "spatial_pair_id": 2
+    },
+    {
+      "lamp_id": "fixed_waterfilm_lamp_5",
+      "mount_node_id": 0,
+      "lens_center_bind": [
+        -0.28500000000000025,
+        2.72,
+        -0.49363448015712985
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.11960000000000001,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred",
+      "mounting_kind": "fixed_to_body_not_deflector",
+      "usage": "water_film_illumination_visual_reference",
+      "layout_azimuth_degrees": 240,
+      "spatial_pair_id": 3
+    },
+    {
+      "lamp_id": "fixed_waterfilm_lamp_6",
+      "mount_node_id": 0,
+      "lens_center_bind": [
+        0.28500000000000003,
+        2.72,
+        -0.49363448015712996
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.11960000000000001,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred",
+      "mounting_kind": "fixed_to_body_not_deflector",
+      "usage": "water_film_illumination_visual_reference",
+      "layout_azimuth_degrees": 300,
+      "spatial_pair_id": 3
+    }
+  ],
+  "notes": [
+    "Near-mouth cap, internally connected shaft, fixed nozzle, body and bounded inspection stroke remain exactly as last shown.",
+    "Only six fixed lamps are moved radially .11 units outward, preserving regular hexagon and 2-2-2 spatial pairs.",
+    "Same common collar, slightly longer individual arms; no large separate surrounding frame and no new DMX grouping.",
+    "This is the single frozen candidate visual version for downstream integration; profile/DMX/library/canonical unchanged.",
+    "No geometry clipping, reduced angle envelope, hidden collision parts, or physical pressure/flow/scale claims."
+  ],
+  "source_refs": {
+    "V_HOLLOW": {
+      "evidence_class": "direct_video_pixels",
+      "private_file": "evidence/hengyuan_video_references/hollow_jet_t054103.png",
+      "time_interval_seconds": [
+        54.103,
+        54.21
+      ],
+      "observed": "three distinct circular LED lamps on shared three-lobe bracket; six visible optical cells per front lamp; no continuous ring lamp"
+    },
+    "V_HOLLOW_BODY": {
+      "evidence_class": "direct_video_pixels",
+      "private_file": "evidence/hengyuan_video_references/hollow_jet_t035208.png",
+      "time_interval_seconds": [
+        35.208,
+        35.52
+      ],
+      "observed": "fixed vertical tube, long rail base, finned side/rear enclosure and horizontal cylindrical shell; internal functions unknown"
+    },
+    "V_FAN": {
+      "evidence_class": "direct_video_pixels",
+      "private_file": "evidence/hengyuan_video_references/wide_rail_t061566.png",
+      "time_interval_seconds": [
+        61.566495,
+        61.566495
+      ],
+      "observed": "separate disk LED heads, external fan head side profile; total lamp count unobserved"
+    },
+    "V_AIR": {
+      "evidence_class": "direct_video_pixels",
+      "private_file": "evidence/hengyuan_video_references/air_burst_t071985.png",
+      "time_interval_seconds": [
+        71.984853,
+        71.984853
+      ],
+      "observed": "tall shoulder-topped principal cylinder with long outlet, adjacent shorter narrower cylinder; no internals"
+    },
+    "U_LAMP": {
+      "evidence_class": "user_requested_authored_design",
+      "source": "trusted user transcript and ../lamp_linkage/four_lamp_authored_reference.json",
+      "observed": "four surrounding fixed supports, each lamp its own axes, linkage; not WET four-linked product evidence"
+    },
+    "U_FAN": {
+      "evidence_class": "user_requested_authored_design",
+      "source": "trusted user transcript",
+      "observed": "retain approved 2D body, add device-local axial rotation and replace nozzle with fan head"
+    },
+    "U_AIR": {
+      "evidence_class": "user_requested_authored_design",
+      "source": "trusted user transcript",
+      "observed": "air tank plus water tank, pressure-regulator visual on top of water tank, no pump; pressure command and valve-open command only"
+    },
+    "U_HOLLOW": {
+      "evidence_class": "user_requested_authored_design",
+      "source": "trusted user transcript",
+      "observed": "fixed enhanced straight-running jet; no effects motor, swivel or deflector"
+    },
+    "T_VARIO": {
+      "evidence_class": "other_manufacturer_patent_reference",
+      "private_file": "research/device_mechanics_20261027/private_refs/CN214717848U_page-09.png",
+      "source": "CN214717848U Fig1-3",
+      "observed": "fixed nozzle; wider-top frustum and shaft move axially; NOT Hengyuan mechanical identification"
+    },
+    "T_FAN": {
+      "evidence_class": "other_manufacturer_patent_reference",
+      "source": "CN204220380U Fig1-2 / existing reviewed authored mesh",
+      "observed": "hollow fan chamber and distributed bores; count and dimensions authored, not Hengyuan exact head"
+    },
+    "A_STYLE": {
+      "evidence_class": "authored_visual_proportion",
+      "source": "this generator",
+      "observed": "editable normalized proportions, materials, fastening details; not measured dimensions"
+    },
+    "RECOVERED": {
+      "evidence_class": "user_approved_teaching_asset",
+      "source": "../approved_nozzle/manifest.json and hierarchy.json",
+      "observed": "approved two-axis detailed teaching model, not manufacturer CAD"
+    },
+    "U_VISUAL_FREEZE_20261027": {
+      "evidence_class": "user_requested_small_visual_adjustment",
+      "source": "trusted user transcript: necks slightly too long; vario/air lamps slightly too near; finish this visual revision then integrate actual workflow",
+      "observed": "Shorten displayed vertical necks slightly, retain smooth connection; moderately space fixed lights radially. Visual direction approval is not mechanical, metric or workflow acceptance."
+    }
+  },
+  "source_asset_hashes": {
+    "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/high.bin": "47ed29edebfdf036d0fc9fff155aa03148980e75c442142c0bf99c8787191deb",
+    "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/medium.bin": "63eaaf0687d231b5d8cc05a2b60df027f9ae32de48b89e8cdd9c0ecb3a40a9bc",
+    "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0"
+  },
+  "generator_sha256": "6e07b1a6868118c88e435c9dd5301d05d1140cf23ecab8ff69588f01602bb429",
+  "reviewed_primitive_source_sha256": "5269d728e50e5abf29077345451aba479cf8b7c12453dec84fb7d09760590cde",
+  "object_boundary": {
+    "parent_fixture_uuid": "supplied once by existing scene fixture",
+    "child_objects": "render components/joints/optical mounts only",
+    "independent_child_fixtures": false,
+    "new_dmx_addresses": false,
+    "profile_identity_changed": false
+  },
+  "readiness": {
+    "geometry_numerical_validation": "passed",
+    "independent_visual_review": "pending",
+    "native_pose_integration": "not promoted",
+    "metric_calibration": "unknown",
+    "lamp_photometry": "unknown",
+    "hardware_control_mapping": "unchanged, not inferred"
+  },
+  "inspection_pose_contract": {
+    "kind": "bounded_original_slider_crank_inspection",
+    "control_semantic": "crank_angle_rad",
+    "neutral_angle_rad": 0.0,
+    "alternate_angle_rad": 0.8473446657357633,
+    "allowed_inspection_angle_rad": [
+      0.0,
+      0.8473446657357633
+    ],
+    "neutral_slider_y": 1.23,
+    "axial_delta_reference_range": [
+      -0.075,
+      0.0
+    ],
+    "deflector_top_bind_y": 2.975,
+    "deflector_bottom_bind_y": 2.9,
+    "fixed_nozzle_rim_y": 2.94,
+    "maximum_bare_shaft_gap_between_rim_and_deflector": 0.0,
+    "shaft_continuously_connected_to_original_clevis": true,
+    "geometry_is_not_physical_stroke_calibration": true,
+    "outside_range_action": "reject rather than apply original full 0.36 stroke to revised cap"
+  },
+  "mechanism_parameters": {
+    "body_radius": {
+      "value": 0.235,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "nozzle_inner_radius": {
+      "value": 0.165,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "nozzle_top_inner_radius": {
+      "value": 0.22,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "nozzle_top_y": {
+      "value": 2.94,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "deflector_bottom_radius": {
+      "value": 0.075,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "deflector_top_radius": {
+      "value": 0.205,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "deflector_height": {
+      "value": 0.075,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "crank_radius": {
+      "value": 0.18,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "rod_length": {
+      "value": 0.65,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "crank_center_y": {
+      "value": 0.4,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "neutral_crank_angle_rad": {
+      "value": 0.0,
+      "unit": "radians",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "slider_neutral_y": {
+      "value": 1.23,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "deflector_neutral_top_y": {
+      "value": 2.975,
+      "unit": "normalized_reference_unit",
+      "provenance": "Current revised near-rim authored geometry; NOT factory measurement",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "shaft_radius": {
+      "value": 0.034,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "deflector_neutral_bottom_y": {
+      "value": 2.9,
+      "unit": "normalized_reference_unit",
+      "provenance": "Current revised near-rim authored geometry; NOT factory measurement",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "shaft_neutral_top_y": {
+      "value": 2.995,
+      "unit": "normalized_reference_unit",
+      "provenance": "Current revised near-rim authored geometry; NOT factory measurement",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "internal_unrestricted_theoretical_crank_stroke": {
+      "value": 0.36,
+      "unit": "normalized_reference_unit",
+      "provenance": "Unrestricted theoretical excursion of preserved authored internal crank (2r). NOT admitted for revised near-rim cap; NOT factory stroke.",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured",
+      "admitted_for_revised_cap": false
+    },
+    "admitted_inspection_excursion": {
+      "value": 0.075,
+      "unit": "normalized_reference_unit",
+      "provenance": "Bounded authored inspection excursion selected for revised near-rim cap, not measured factory stroke",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured",
+      "admitted_for_revised_cap": true
+    },
+    "admitted_inspection_end_angle_rad": {
+      "value": 0.8473446657357633,
+      "unit": "radians",
+      "provenance": "Authored angle subset corresponding to -0.075 normalized axial displacement; not calibrated hardware limit",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    }
+  },
+  "source_patent_reference_parameters": {
+    "body_radius": {
+      "value": 0.235,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "nozzle_inner_radius": {
+      "value": 0.165,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "nozzle_top_inner_radius": {
+      "value": 0.22,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "nozzle_top_y": {
+      "value": 2.94,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "deflector_bottom_radius": {
+      "value": 0.075,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "deflector_top_radius": {
+      "value": 0.205,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "deflector_height": {
+      "value": 0.075,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "crank_radius": {
+      "value": 0.18,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "rod_length": {
+      "value": 0.65,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "crank_center_y": {
+      "value": 0.4,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "neutral_crank_angle_rad": {
+      "value": 0.0,
+      "unit": "radians",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "slider_neutral_y": {
+      "value": 1.23,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "deflector_neutral_top_y": {
+      "value": 3.3,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "shaft_radius": {
+      "value": 0.034,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "stroke_reference": {
+      "value": 0.36,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    }
+  },
+  "display_name_zh": "百变·六固定水膜灯收口版",
+  "lamp_layout": {
+    "physical_lamp_count": 6,
+    "layout": "regular hexagon; three spatial pairs 2-2-2",
+    "radius_before": 0.46,
+    "radius_after": 0.57,
+    "radial_delta": 0.11,
+    "center_bind": [
+      0,
+      2.72,
+      0
+    ],
+    "mount_node_id": 0,
+    "fixed_through_deflector_motion": true,
+    "spatial_pairs": [
+      [
+        "fixed_waterfilm_lamp_1",
+        "fixed_waterfilm_lamp_2"
+      ],
+      [
+        "fixed_waterfilm_lamp_3",
+        "fixed_waterfilm_lamp_4"
+      ],
+      [
+        "fixed_waterfilm_lamp_5",
+        "fixed_waterfilm_lamp_6"
+      ]
+    ],
+    "pairs_are_not_dmx_groups": true
+  },
+  "lamp_installation_status": "six fixed lamps with slightly expanded authored compact support, not measured hardware",
+  "prior_displayed_model_id": "axial_deflector_vario_compact_six_fixed_lamps_v2_candidate",
+  "prior_displayed_model_sha256": "1ac25d6d5f79d03b153644567728c4d3f6338c15879073cb0ad9d8f25f855515",
+  "isolated_generator_sha256": "ad4d9d141878c7e78ca6c3867173296f9a6195309aa3bd360a34a7855de6244e",
+  "visual_freeze_recipe": "generate_device_visual_freeze_20261027.py",
+  "user_visual_acceptance": "pending small-adjustment preview; user direction accepted, not full technical acceptance"
+}

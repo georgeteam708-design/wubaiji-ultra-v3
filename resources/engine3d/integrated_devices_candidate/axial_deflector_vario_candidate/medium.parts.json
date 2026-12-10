@@ -1,0 +1,1229 @@
+{
+  "file": "medium.bin",
+  "sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+  "vertices": 29880,
+  "triangles": 9960,
+  "bytes": 1434240,
+  "bounds": {
+    "min": [
+      -0.9800000190734863,
+      0.0,
+      -0.35999998450279236
+    ],
+    "max": [
+      0.7799999713897705,
+      3.370500087738037,
+      0.35999998450279236
+    ]
+  },
+  "part_ranges": [
+    {
+      "part_id": "P20.base_plate.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20 Fig1",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 0,
+      "source_vertex_count": 900,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 0,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P20.left_case_wall.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 900,
+      "source_vertex_count": 900,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 900,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P20.right_case_wall.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 1800,
+      "source_vertex_count": 900,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 1800,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P20.back_case_wall.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 2700,
+      "source_vertex_count": 900,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 2700,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P20.front_cover.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20 opaque assembled enclosure",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 3600,
+      "source_vertex_count": 900,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 3600,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P20.top_plate.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 4500,
+      "source_vertex_count": 900,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 4500,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P20.cover_fastener.washer.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20 editorial cover fastener",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 5400,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 5400,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P20.cover_fastener.head.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20 editorial cover fastener",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 5784,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 5784,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P20.cover_fastener.socket.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20 editorial cover fastener",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 5928,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 5928,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P20.cover_fastener.washer.2.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20 editorial cover fastener",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 6072,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 6072,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P20.cover_fastener.head.2.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20 editorial cover fastener",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 6456,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 6456,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P20.cover_fastener.socket.2.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20 editorial cover fastener",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 6600,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 6600,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P20.cover_fastener.washer.3.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20 editorial cover fastener",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 6744,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 6744,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P20.cover_fastener.head.3.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20 editorial cover fastener",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 7128,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 7128,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P20.cover_fastener.socket.3.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20 editorial cover fastener",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 7272,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 7272,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P20.cover_fastener.washer.4.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20 editorial cover fastener",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 7416,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 7416,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P20.cover_fastener.head.4.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20 editorial cover fastener",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 7800,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 7800,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P20.cover_fastener.socket.4.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20 editorial cover fastener",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 7944,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 7944,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P40.motor_upper.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "40 Fig1",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 8088,
+      "source_vertex_count": 900,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 8088,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P40.motor_mount.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "40",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 8988,
+      "source_vertex_count": 900,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 8988,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P40.motor_lower.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "40 Fig1",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 9888,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 9888,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P40.motor_lower_end.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "40",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 10272,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 10272,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P40.motor_drive_shaft.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "40 to311",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 10656,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 10656,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P50.sensor.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "50",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 11040,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 11040,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P50.sensor_cable.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "50",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 11424,
+      "source_vertex_count": 96,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 11424,
+      "vertex_count": 96
+    },
+    {
+      "part_id": "P40.power_cable.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "40 Fig1 power lead",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 11520,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 11520,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P122.fixed_junction.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "122",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 11664,
+      "source_vertex_count": 576,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 11664,
+      "vertex_count": 576
+    },
+    {
+      "part_id": "P1221.side_water_inlet.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "1221 Fig1",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 12240,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 12240,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P16.seal_flange.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 12624,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 12624,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P16.flange_fastener.washer.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 13008,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 13008,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P16.flange_fastener.head.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 13392,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 13392,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P16.flange_fastener.socket.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 13536,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 13536,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P16.flange_fastener.washer.2.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 13680,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 13680,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P16.flange_fastener.head.2.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 14064,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 14064,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P16.flange_fastener.socket.2.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 14208,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 14208,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P16.flange_fastener.washer.3.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 14352,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 14352,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P16.flange_fastener.head.3.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 14736,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 14736,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P16.flange_fastener.socket.3.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 14880,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 14880,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P16.flange_fastener.washer.4.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 15024,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 15024,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P16.flange_fastener.head.4.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 15408,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 15408,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P16.flange_fastener.socket.4.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 15552,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 15552,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P16.flange_fastener.washer.5.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 15696,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 15696,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P16.flange_fastener.head.5.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 16080,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 16080,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P16.flange_fastener.socket.5.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 16224,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 16224,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P16.flange_fastener.washer.6.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 16368,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 16368,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P16.flange_fastener.head.6.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 16752,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 16752,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P16.flange_fastener.socket.6.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 16896,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 16896,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P16.flange_fastener.washer.7.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 17040,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 17040,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P16.flange_fastener.head.7.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 17424,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 17424,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P16.flange_fastener.socket.7.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 17568,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 17568,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P16.flange_fastener.washer.8.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 17712,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 17712,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P16.flange_fastener.head.8.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 18096,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 18096,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P16.flange_fastener.socket.8.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 18240,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 18240,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P121.nozzle_body.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "121/1211/1212/1213",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 18384,
+      "source_vertex_count": 576,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 18384,
+      "vertex_count": 576
+    },
+    {
+      "part_id": "P151.guide_outer.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "151",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 18960,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 18960,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P152.first_bushing.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "152",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 19344,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 19344,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P151.guide_spoke.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "151 Fig4 four axial-depth radial guide webs",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 19728,
+      "source_vertex_count": 900,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 19728,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P151.guide_spoke.2.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "151 Fig4 four axial-depth radial guide webs",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 20628,
+      "source_vertex_count": 900,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 20628,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P151.guide_spoke.3.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "151 Fig4 four axial-depth radial guide webs",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 21528,
+      "source_vertex_count": 900,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 21528,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P151.guide_spoke.4.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "151 Fig4 four axial-depth radial guide webs",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 22428,
+      "source_vertex_count": 900,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 22428,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P153.retaining_ring.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "153",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 23328,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 23328,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P153.retaining_ring.2.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "153",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 23712,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 23712,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P211.second_guide.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "211",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 24096,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 24096,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P212.second_bushing.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "212",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 24480,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 24480,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P213.retaining_ring.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "213",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 24864,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 24864,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P13.transmission_shaft.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "13",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 25248,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 25248,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P11.deflector_frustum.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "11/111/112",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 25632,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 25632,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P14.lock_nut.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "14",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 26016,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 26016,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P14.shaft_tip.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "14",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 26160,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 26160,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P311.crank_hub.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "311",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 26544,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 26544,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P311.crank_arm.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "311",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 26928,
+      "source_vertex_count": 900,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 26928,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P311.crank_pin.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "311",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 27828,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 27828,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P312.connecting_rod.source1",
+      "node_id": 3,
+      "material": "preserved_source",
+      "source_component_ref": "312",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 28212,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 28212,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P312.slider_pin.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "312 upper pin",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 28596,
+      "source_vertex_count": 384,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 28596,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P13.clevis.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "13 to312",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_VARIO"
+      ],
+      "source_file": "patent_devices/cn214717848u_axial_deflector_vario/medium.bin",
+      "source_first_vertex": 28980,
+      "source_vertex_count": 900,
+      "source_bytes_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "first_vertex": 28980,
+      "vertex_count": 900
+    }
+  ],
+  "tessellation": {
+    "radial": 16,
+    "bevel": 2,
+    "tube": 8,
+    "curve": 24,
+    "fasteners": true
+  },
+  "bin_ref": "../../_blobs/2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924.bin.zlib"
+}

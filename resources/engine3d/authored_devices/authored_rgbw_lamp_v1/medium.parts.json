@@ -1,0 +1,83 @@
+{
+  "file": "medium.bin",
+  "sha256": "54fa54fdd2c8500e24f34465c19ab0556889c4ece14847358abecdfd53274d94",
+  "vertices": 4008,
+  "triangles": 1336,
+  "bytes": 192384,
+  "part_ranges": [
+    {
+      "part_id": "lamp.base",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 0,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "lamp.bracket-1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 480,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "lamp.bracket1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 804,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "lamp.housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 1128,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "lamp.front_rim",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 1608,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "lamp.optical_face",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 2088,
+      "vertex_count": 480,
+      "optical_role": "inspection_lens"
+    },
+    {
+      "part_id": "lamp.cooling_ring0",
+      "node_id": 0,
+      "material": "body",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 2568,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "lamp.cooling_ring1",
+      "node_id": 0,
+      "material": "body",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 3048,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "lamp.cooling_ring2",
+      "node_id": 0,
+      "material": "body",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 3528,
+      "vertex_count": 480
+    }
+  ],
+  "bin_ref": "../../_blobs/54fa54fdd2c8500e24f34465c19ab0556889c4ece14847358abecdfd53274d94.bin.zlib"
+}

@@ -1,0 +1,1465 @@
+{
+  "schema": "qascade-precomputed-lod-v1",
+  "algorithm": "meshoptimizer-v1.0",
+  "commit": "73583c335e541c139821d0de2bf5f12960a04941",
+  "vendorSha256": "b8fb6180d6ec894aa2a1a2b3c4415274f47e43d3f1fd5dc1c38177939f382db2",
+  "lockPolicy": "screen_lod.protectedOutlet-v1",
+  "baselineErrors": [
+    0.003,
+    0.01,
+    0.03,
+    0.1,
+    0.3
+  ],
+  "intermediateErrors": [
+    0.015,
+    0.02,
+    0.025
+  ],
+  "provenance": {
+    "originalReportSha256": "e15c512375b0ce2819ed5b67d9d418edadb4210bbb81225b2e43d847c06540bd",
+    "intermediateReportSha256": "e17848442a1326589346aca99813609cd731e7eb2266778117b4d586114da8bd",
+    "sourceReceiptSha256": "0931dd041e3bc6787bdd2c628cec925a27970caaada212d422e8e0bf4732a53b",
+    "packerSha256": "5a1c8777caa9387b162a3d9f6311b3f466b729c81f1121c8f17cd4a66a0c7047",
+    "scope": "Existing exact v1.0 indices only; mixed error is not an image-quality certificate"
+  },
+  "groups": [
+    {
+      "asset": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate",
+      "lod": "far",
+      "node": 0,
+      "lamp": null,
+      "outlet": null,
+      "inputs": {
+        "position": {
+          "type": "Float32Array",
+          "length": 12036,
+          "bytes": 48144,
+          "sha256": "13a041b208d3f262d3330b535097d187ed49cc48b3ce906946d64a9c8e083a4a"
+        },
+        "normal": {
+          "type": "Float32Array",
+          "length": 12036,
+          "bytes": 48144,
+          "sha256": "a89a18a00eed3987cc5078f6770722673b19a59b3ca7ef93accdedcdab9b3d85"
+        },
+        "color": {
+          "type": "Float32Array",
+          "length": 12036,
+          "bytes": 48144,
+          "sha256": "2e6b8b9d93a0d8af826c1fb7055bdc823c020497228659599c35138430e06e11"
+        },
+        "indices": {
+          "type": "Uint16Array",
+          "length": 13308,
+          "bytes": 26616,
+          "sha256": "b38e0d3208315d521d321709061874c1a6307f6541c870ca329dc3e7f5c15d8e"
+        },
+        "locks": null
+      },
+      "layout": {
+        "position": {
+          "itemSize": 3,
+          "normalized": false,
+          "packedItemSize": 3,
+          "packedNormalized": false
+        },
+        "normal": {
+          "itemSize": 3,
+          "normalized": false,
+          "packedItemSize": 4,
+          "packedNormalized": true
+        },
+        "color": {
+          "itemSize": 3,
+          "normalized": false,
+          "packedItemSize": 4,
+          "packedNormalized": true
+        }
+      },
+      "ranges": [
+        [
+          0,
+          324
+        ],
+        [
+          324,
+          324
+        ],
+        [
+          648,
+          192
+        ],
+        [
+          840,
+          192
+        ],
+        [
+          1032,
+          192
+        ],
+        [
+          1224,
+          192
+        ],
+        [
+          1416,
+          324
+        ],
+        [
+          1740,
+          324
+        ],
+        [
+          2064,
+          324
+        ],
+        [
+          2388,
+          192
+        ],
+        [
+          2580,
+          192
+        ],
+        [
+          2772,
+          192
+        ],
+        [
+          2964,
+          324
+        ],
+        [
+          3288,
+          324
+        ],
+        [
+          3612,
+          192
+        ],
+        [
+          3804,
+          192
+        ],
+        [
+          3996,
+          192
+        ],
+        [
+          4188,
+          192
+        ],
+        [
+          4380,
+          192
+        ],
+        [
+          4572,
+          192
+        ],
+        [
+          4764,
+          192
+        ],
+        [
+          11448,
+          192
+        ],
+        [
+          11640,
+          192
+        ],
+        [
+          11832,
+          324
+        ],
+        [
+          12156,
+          324
+        ],
+        [
+          12480,
+          192
+        ],
+        [
+          12672,
+          192
+        ],
+        [
+          12864,
+          192
+        ],
+        [
+          13056,
+          192
+        ],
+        [
+          14208,
+          192
+        ],
+        [
+          14400,
+          192
+        ],
+        [
+          14592,
+          192
+        ],
+        [
+          19152,
+          324
+        ],
+        [
+          19476,
+          324
+        ],
+        [
+          19800,
+          192
+        ],
+        [
+          19992,
+          192
+        ],
+        [
+          20184,
+          192
+        ],
+        [
+          20376,
+          192
+        ],
+        [
+          21528,
+          192
+        ],
+        [
+          21720,
+          192
+        ],
+        [
+          21912,
+          192
+        ],
+        [
+          26472,
+          324
+        ],
+        [
+          26796,
+          324
+        ],
+        [
+          27120,
+          192
+        ],
+        [
+          27312,
+          192
+        ],
+        [
+          27504,
+          192
+        ],
+        [
+          27696,
+          192
+        ],
+        [
+          28848,
+          192
+        ],
+        [
+          29040,
+          192
+        ],
+        [
+          29232,
+          192
+        ],
+        [
+          33792,
+          324
+        ],
+        [
+          34116,
+          324
+        ],
+        [
+          34440,
+          192
+        ],
+        [
+          34632,
+          192
+        ],
+        [
+          34824,
+          192
+        ],
+        [
+          35016,
+          192
+        ],
+        [
+          36168,
+          192
+        ],
+        [
+          36360,
+          192
+        ],
+        [
+          36552,
+          192
+        ]
+      ],
+      "partIds": [
+        "mounting_base.source1",
+        "base_dark_gasket.source1",
+        "isolation_foot.source1",
+        "isolation_foot.source2",
+        "isolation_foot.source3",
+        "isolation_foot.source4",
+        "service_plate.source1",
+        "upright_foot.source1",
+        "upright_web.source1",
+        "fixed_journal.source1",
+        "bearing_bezel.source1",
+        "bearing_seal.source1",
+        "upright_foot.source2",
+        "upright_web.source2",
+        "fixed_journal.source2",
+        "bearing_bezel.source2",
+        "bearing_seal.source2",
+        "x_drive_body.source1",
+        "x_drive_end.source1",
+        "x_drive_inlay.source1",
+        "x_drive_hub.source1",
+        "supply_bulkhead.source1",
+        "supply_collar.source1",
+        "lamp_1.shared_base_corner_ear",
+        "lamp_1.short_mount_neck",
+        "lamp_1.existing_mount_bolt_clearance",
+        "lamp_1.fixed_post",
+        "lamp_1.foot_pad",
+        "lamp_1.outer_bearing",
+        "lamp_1.fixed_post.2",
+        "lamp_1.foot_pad.2",
+        "lamp_1.outer_bearing.2",
+        "lamp_2.shared_base_corner_ear",
+        "lamp_2.short_mount_neck",
+        "lamp_2.existing_mount_bolt_clearance",
+        "lamp_2.fixed_post",
+        "lamp_2.foot_pad",
+        "lamp_2.outer_bearing",
+        "lamp_2.fixed_post.2",
+        "lamp_2.foot_pad.2",
+        "lamp_2.outer_bearing.2",
+        "lamp_3.shared_base_corner_ear",
+        "lamp_3.short_mount_neck",
+        "lamp_3.existing_mount_bolt_clearance",
+        "lamp_3.fixed_post",
+        "lamp_3.foot_pad",
+        "lamp_3.outer_bearing",
+        "lamp_3.fixed_post.2",
+        "lamp_3.foot_pad.2",
+        "lamp_3.outer_bearing.2",
+        "lamp_4.shared_base_corner_ear",
+        "lamp_4.short_mount_neck",
+        "lamp_4.existing_mount_bolt_clearance",
+        "lamp_4.fixed_post",
+        "lamp_4.foot_pad",
+        "lamp_4.outer_bearing",
+        "lamp_4.fixed_post.2",
+        "lamp_4.foot_pad.2",
+        "lamp_4.outer_bearing.2"
+      ],
+      "sources": {
+        "model.json": "92ef98d7dfcb67c740a7040faed99318a893bc599c6911f5a947c22622a18aad",
+        "far.parts.json": "d1d9a431b2853ce47f9e5320abebc8b229717837678084577d90b0dfc2e4c17e",
+        "far.bin": "3a8f5d4887559aabc7931b6256f9fcfc382b869cb059f30b79b9c4762baf6094"
+      },
+      "file": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate.bin",
+      "bytes": 78276,
+      "sha256": "264ebf5c94877d76eee28c1caef26d81455d96c4889dbd13692e26fb8d5e089f",
+      "levels": [
+        {
+          "targetError": 0.003,
+          "baseline": true,
+          "offset": 0,
+          "file": "v1.0-error-0.003.bin",
+          "type": "Uint16Array",
+          "length": 11736,
+          "bytes": 23472,
+          "sha256": "ec1c99ee526cdaa19293a9158f0bb8fbdb369a7c6316e3a052d77fc07fbefdb3",
+          "endianness": "LE",
+          "relativeError": 0.002920677652582526,
+          "scale": 2.82071852684021,
+          "lodError": 0.008238409565567706
+        },
+        {
+          "targetError": 0.01,
+          "baseline": true,
+          "offset": 23472,
+          "file": "v1.0-error-0.01.bin",
+          "type": "Uint16Array",
+          "length": 7410,
+          "bytes": 14820,
+          "sha256": "1081d651f70f0de5e978129bc2240c1734a3f069fd97f91eaf60d8e8ae226a4e",
+          "endianness": "LE",
+          "relativeError": 0.00987644586712122,
+          "scale": 2.82071852684021,
+          "lodError": 0.027858673836723247
+        },
+        {
+          "targetError": 0.015,
+          "baseline": false,
+          "offset": 38292,
+          "file": "v1.0-error-0.015.bin",
+          "type": "Uint16Array",
+          "length": 6090,
+          "bytes": 12180,
+          "sha256": "15fa1dad794c285e4421b372fdcff49e80457910c496ec4c978b1dea15d3ff5f",
+          "endianness": "LE",
+          "relativeError": 0.014873788692057133,
+          "scale": 2.82071852684021,
+          "lodError": 0.04195477132799197
+        },
+        {
+          "targetError": 0.02,
+          "baseline": false,
+          "offset": 50472,
+          "file": "v1.0-error-0.02.bin",
+          "type": "Uint16Array",
+          "length": 4704,
+          "bytes": 9408,
+          "sha256": "c564816fac718f50f3b9dbac7cf88aaf3de00d9af64f3367ec98587cd0003510",
+          "endianness": "LE",
+          "relativeError": 0.019728971645236015,
+          "scale": 2.82071852684021,
+          "lodError": 0.05564987583522241
+        },
+        {
+          "targetError": 0.025,
+          "baseline": false,
+          "offset": 59880,
+          "file": "v1.0-error-0.025.bin",
+          "type": "Uint16Array",
+          "length": 3912,
+          "bytes": 7824,
+          "sha256": "6909ef8c1feaffa5cbc161a5dd49065b129541ad00432245874d4a64cde431e6",
+          "endianness": "LE",
+          "relativeError": 0.024426789954304695,
+          "scale": 2.82071852684021,
+          "lodError": 0.06890109897534158
+        },
+        {
+          "targetError": 0.03,
+          "baseline": true,
+          "offset": 67704,
+          "file": "v1.0-error-0.03.bin",
+          "type": "Uint16Array",
+          "length": 3306,
+          "bytes": 6612,
+          "sha256": "daa1c84ad5f94c3a17d3da3d1ca4b3ee06c651273e49a55266a74e07917d4b88",
+          "endianness": "LE",
+          "relativeError": 0.02994648739695549,
+          "scale": 2.82071852684021,
+          "lodError": 0.0844706118143792
+        },
+        {
+          "targetError": 0.1,
+          "baseline": true,
+          "offset": 74316,
+          "file": "v1.0-error-0.1.bin",
+          "type": "Uint16Array",
+          "length": 1284,
+          "bytes": 2568,
+          "sha256": "00c07e40fe86bf9cd3e24d465c207ea4e017770c3505a31c523aa2ce0c1edaf6",
+          "endianness": "LE",
+          "relativeError": 0.09937750548124313,
+          "scale": 2.82071852684021,
+          "lodError": 0.280315970862107
+        },
+        {
+          "targetError": 0.3,
+          "baseline": true,
+          "offset": 76884,
+          "file": "v1.0-error-0.3.bin",
+          "type": "Uint16Array",
+          "length": 696,
+          "bytes": 1392,
+          "sha256": "818cc5c736595d5420d3df53770769b5535ae1deaedca5f9b47b3911fb8fe7d2",
+          "endianness": "LE",
+          "relativeError": 0.2930254340171814,
+          "scale": 2.82071852684021,
+          "lodError": 0.8265422705676571
+        }
+      ]
+    },
+    {
+      "asset": "airburst_four_fixed_lamps_visual_freeze_v3_candidate",
+      "lod": "far",
+      "node": 0,
+      "lamp": null,
+      "outlet": {
+        "position": [
+          0,
+          3.189,
+          0
+        ],
+        "slotWidth": 0
+      },
+      "inputs": {
+        "position": {
+          "type": "Float32Array",
+          "length": 13245,
+          "bytes": 52980,
+          "sha256": "2d163623babd5e785865a1b4c69c9850542e76abb8a6269ccca9f7b396ed0d43"
+        },
+        "normal": {
+          "type": "Float32Array",
+          "length": 13245,
+          "bytes": 52980,
+          "sha256": "8cfda742d731909a350357b28bf4d3331b710761eb550ab543a7af98d30c84ef"
+        },
+        "color": {
+          "type": "Float32Array",
+          "length": 13245,
+          "bytes": 52980,
+          "sha256": "aff57620274a9b145242a68c0cdc94df8465117a5dfc05c6f26ee604c2d6e330"
+        },
+        "indices": {
+          "type": "Uint16Array",
+          "length": 12972,
+          "bytes": 25944,
+          "sha256": "e076ea0bce87af43b637e6c8d46a2317317b47bfbfa743d7de54d18adaa6ba94"
+        },
+        "locks": {
+          "type": "Uint8Array",
+          "length": 4415,
+          "bytes": 4415,
+          "sha256": "bdf3529f2e0131d2fe22e5c80a8d229cfae3d3a2e204a144c5c45c07d76ff11f"
+        }
+      },
+      "layout": {
+        "position": {
+          "itemSize": 3,
+          "normalized": false,
+          "packedItemSize": 3,
+          "packedNormalized": false
+        },
+        "normal": {
+          "itemSize": 3,
+          "normalized": false,
+          "packedItemSize": 4,
+          "packedNormalized": true
+        },
+        "color": {
+          "itemSize": 3,
+          "normalized": false,
+          "packedItemSize": 4,
+          "packedNormalized": true
+        }
+      },
+      "ranges": [
+        [
+          0,
+          504
+        ],
+        [
+          504,
+          192
+        ],
+        [
+          696,
+          192
+        ],
+        [
+          888,
+          288
+        ],
+        [
+          1176,
+          324
+        ],
+        [
+          1500,
+          324
+        ],
+        [
+          1824,
+          324
+        ],
+        [
+          2148,
+          324
+        ],
+        [
+          2472,
+          192
+        ],
+        [
+          2664,
+          192
+        ],
+        [
+          2856,
+          324
+        ],
+        [
+          3180,
+          192
+        ],
+        [
+          3372,
+          192
+        ],
+        [
+          3564,
+          192
+        ],
+        [
+          3756,
+          192
+        ],
+        [
+          3948,
+          192
+        ],
+        [
+          4140,
+          192
+        ],
+        [
+          4332,
+          336
+        ],
+        [
+          4668,
+          192
+        ],
+        [
+          4860,
+          192
+        ],
+        [
+          5052,
+          192
+        ],
+        [
+          5436,
+          192
+        ],
+        [
+          5820,
+          192
+        ],
+        [
+          6204,
+          192
+        ],
+        [
+          6588,
+          192
+        ],
+        [
+          6972,
+          192
+        ],
+        [
+          7356,
+          192
+        ],
+        [
+          7548,
+          192
+        ],
+        [
+          7740,
+          336
+        ],
+        [
+          8076,
+          192
+        ],
+        [
+          8268,
+          192
+        ],
+        [
+          8460,
+          192
+        ],
+        [
+          8844,
+          192
+        ],
+        [
+          9228,
+          192
+        ],
+        [
+          9612,
+          192
+        ],
+        [
+          9996,
+          192
+        ],
+        [
+          10380,
+          192
+        ],
+        [
+          10764,
+          192
+        ],
+        [
+          10956,
+          192
+        ],
+        [
+          11148,
+          336
+        ],
+        [
+          11484,
+          192
+        ],
+        [
+          11676,
+          192
+        ],
+        [
+          11868,
+          192
+        ],
+        [
+          12252,
+          192
+        ],
+        [
+          12636,
+          192
+        ],
+        [
+          13020,
+          192
+        ],
+        [
+          13404,
+          192
+        ],
+        [
+          13788,
+          192
+        ],
+        [
+          14172,
+          192
+        ],
+        [
+          14364,
+          192
+        ],
+        [
+          14556,
+          336
+        ],
+        [
+          14892,
+          192
+        ],
+        [
+          15084,
+          192
+        ],
+        [
+          15276,
+          192
+        ],
+        [
+          15660,
+          192
+        ],
+        [
+          16044,
+          192
+        ],
+        [
+          16428,
+          192
+        ],
+        [
+          16812,
+          192
+        ],
+        [
+          17196,
+          192
+        ]
+      ],
+      "partIds": [
+        "water_tank.visible_outer_shell.source1",
+        "water_tank.visible_circumferential_seam.source1",
+        "water_tank.outlet_lip.source1",
+        "air_tank.visible_outer_shell.source1",
+        "water_tank.visible_foot.source1",
+        "water_tank.visible_foot.2.source1",
+        "water_tank.visible_foot.3.source1",
+        "air_tank.visible_lower_support.source1",
+        "visible_lower_connection.source1",
+        "valve_open.external_body.source1",
+        "valve_open.external_actuator.source1",
+        "top_regulator.visible_mount.source1",
+        "top_regulator.external_valve_body.source1",
+        "top_regulator.external_adjustment_cap.source1",
+        "fixed_light_bracket.nonpenetrating_visual_collar",
+        "fixed_light_bracket.short_shared_arm",
+        "fixed_light_bracket.back_mount",
+        "air_fixed_lamp_1.turned_housing",
+        "air_fixed_lamp_1.rim",
+        "air_fixed_lamp_1.recessed_optical_face",
+        "air_fixed_lamp_1.cell_bezel",
+        "air_fixed_lamp_1.cell_bezel.2",
+        "air_fixed_lamp_1.cell_bezel.3",
+        "air_fixed_lamp_1.cell_bezel.4",
+        "air_fixed_lamp_1.cell_bezel.5",
+        "air_fixed_lamp_1.cell_bezel.6",
+        "fixed_light_bracket.short_shared_arm.2",
+        "fixed_light_bracket.back_mount.2",
+        "air_fixed_lamp_2.turned_housing",
+        "air_fixed_lamp_2.rim",
+        "air_fixed_lamp_2.recessed_optical_face",
+        "air_fixed_lamp_2.cell_bezel",
+        "air_fixed_lamp_2.cell_bezel.2",
+        "air_fixed_lamp_2.cell_bezel.3",
+        "air_fixed_lamp_2.cell_bezel.4",
+        "air_fixed_lamp_2.cell_bezel.5",
+        "air_fixed_lamp_2.cell_bezel.6",
+        "fixed_light_bracket.short_shared_arm.3",
+        "fixed_light_bracket.back_mount.3",
+        "air_fixed_lamp_3.turned_housing",
+        "air_fixed_lamp_3.rim",
+        "air_fixed_lamp_3.recessed_optical_face",
+        "air_fixed_lamp_3.cell_bezel",
+        "air_fixed_lamp_3.cell_bezel.2",
+        "air_fixed_lamp_3.cell_bezel.3",
+        "air_fixed_lamp_3.cell_bezel.4",
+        "air_fixed_lamp_3.cell_bezel.5",
+        "air_fixed_lamp_3.cell_bezel.6",
+        "fixed_light_bracket.short_shared_arm.4",
+        "fixed_light_bracket.back_mount.4",
+        "air_fixed_lamp_4.turned_housing",
+        "air_fixed_lamp_4.rim",
+        "air_fixed_lamp_4.recessed_optical_face",
+        "air_fixed_lamp_4.cell_bezel",
+        "air_fixed_lamp_4.cell_bezel.2",
+        "air_fixed_lamp_4.cell_bezel.3",
+        "air_fixed_lamp_4.cell_bezel.4",
+        "air_fixed_lamp_4.cell_bezel.5",
+        "air_fixed_lamp_4.cell_bezel.6"
+      ],
+      "sources": {
+        "model.json": "8f47863d35f867516003605bec477b9d0c0ad08a527cc11e5945337f0e7f23bd",
+        "far.parts.json": "8cd67c5bbb0ce4ff6992199c3825b40de31dbf93e2a2b2419f2f6ed9931c7f57",
+        "far.bin": "bac53a10db24a296f2fbb9185e41303b3aa9cebe86d1c3c9ed39fe66298d2fd6"
+      },
+      "file": "airburst_four_fixed_lamps_visual_freeze_v3_candidate.bin",
+      "bytes": 62184,
+      "sha256": "592f2225d534c08410b4c05062573f86ea90f7359f587861f1ff72f1a6186e70",
+      "levels": [
+        {
+          "targetError": 0.003,
+          "baseline": true,
+          "offset": 0,
+          "file": "v1.0-error-0.003.bin",
+          "type": "Uint16Array",
+          "length": 10734,
+          "bytes": 21468,
+          "sha256": "bd3f71a671f65c908651b49f0e571450424126637f2094fd97421a8fa08de712",
+          "endianness": "LE",
+          "relativeError": 0.002951669506728649,
+          "scale": 3.1465001106262207,
+          "lodError": 0.009287428429453737
+        },
+        {
+          "targetError": 0.01,
+          "baseline": true,
+          "offset": 21468,
+          "file": "v1.0-error-0.01.bin",
+          "type": "Uint16Array",
+          "length": 5844,
+          "bytes": 11688,
+          "sha256": "c4a04120fbb825cd276b5ef39aefd04e20c1175a664520bac6d402544a5a9d15",
+          "endianness": "LE",
+          "relativeError": 0.009984004311263561,
+          "scale": 3.1465001106262207,
+          "lodError": 0.03141467066988346
+        },
+        {
+          "targetError": 0.015,
+          "baseline": false,
+          "offset": 33156,
+          "file": "v1.0-error-0.015.bin",
+          "type": "Uint16Array",
+          "length": 4542,
+          "bytes": 9084,
+          "sha256": "e13a0dff4ae5ec01275ff17aa390f7c820c05efb614b76602b210e221950b847",
+          "endianness": "LE",
+          "relativeError": 0.01458833273500204,
+          "scale": 3.1465001106262207,
+          "lodError": 0.04590219056453604
+        },
+        {
+          "targetError": 0.02,
+          "baseline": false,
+          "offset": 42240,
+          "file": "v1.0-error-0.02.bin",
+          "type": "Uint16Array",
+          "length": 3642,
+          "bytes": 7284,
+          "sha256": "90896ca7998ce582edad1f9e559505d1a7675b4be7b1eaf2ae07e74ae6c39723",
+          "endianness": "LE",
+          "relativeError": 0.019748615100979805,
+          "scale": 3.1465001106262207,
+          "lodError": 0.06213901959994761
+        },
+        {
+          "targetError": 0.025,
+          "baseline": false,
+          "offset": 49524,
+          "file": "v1.0-error-0.025.bin",
+          "type": "Uint16Array",
+          "length": 2772,
+          "bytes": 5544,
+          "sha256": "020c1232200834b3b86cab3a212fa062c2ab4bb915dbdfee8d3750033852b83a",
+          "endianness": "LE",
+          "relativeError": 0.024771101772785187,
+          "scale": 3.1465001106262207,
+          "lodError": 0.07794227446840196
+        },
+        {
+          "targetError": 0.03,
+          "baseline": true,
+          "offset": 55068,
+          "file": "v1.0-error-0.03.bin",
+          "type": "Uint16Array",
+          "length": 2460,
+          "bytes": 4920,
+          "sha256": "d90e7682e41333efe7f89421567d15d35bc114d46ba149db12c7c82aa6c169ac",
+          "endianness": "LE",
+          "relativeError": 0.029545549303293228,
+          "scale": 3.1465001106262207,
+          "lodError": 0.0929650741513246
+        },
+        {
+          "targetError": 0.1,
+          "baseline": true,
+          "offset": 59988,
+          "file": "v1.0-error-0.1.bin",
+          "type": "Uint16Array",
+          "length": 732,
+          "bytes": 1464,
+          "sha256": "51f8f8527c4860c5e1ad1a70138a91163cf6e586139083e9fea4937487da2ed0",
+          "endianness": "LE",
+          "relativeError": 0.09878864139318466,
+          "scale": 3.1465001106262207,
+          "lodError": 0.3108384710722696
+        },
+        {
+          "targetError": 0.3,
+          "baseline": true,
+          "offset": 61452,
+          "file": "v1.0-error-0.3.bin",
+          "type": "Uint16Array",
+          "length": 366,
+          "bytes": 732,
+          "sha256": "c210eb5b1cd99c0256f7eb04ab12d7c9c5251860c888a281bb7bf79c324d76cb",
+          "endianness": "LE",
+          "relativeError": 0.2555202543735504,
+          "scale": 3.1465001106262207,
+          "lodError": 0.8039945086536164
+        }
+      ]
+    },
+    {
+      "asset": "duckbill3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate",
+      "lod": "far",
+      "node": 0,
+      "lamp": null,
+      "outlet": null,
+      "inputs": {
+        "position": {
+          "type": "Float32Array",
+          "length": 12036,
+          "bytes": 48144,
+          "sha256": "13a041b208d3f262d3330b535097d187ed49cc48b3ce906946d64a9c8e083a4a"
+        },
+        "normal": {
+          "type": "Float32Array",
+          "length": 12036,
+          "bytes": 48144,
+          "sha256": "a89a18a00eed3987cc5078f6770722673b19a59b3ca7ef93accdedcdab9b3d85"
+        },
+        "color": {
+          "type": "Float32Array",
+          "length": 12036,
+          "bytes": 48144,
+          "sha256": "2e6b8b9d93a0d8af826c1fb7055bdc823c020497228659599c35138430e06e11"
+        },
+        "indices": {
+          "type": "Uint16Array",
+          "length": 13308,
+          "bytes": 26616,
+          "sha256": "b38e0d3208315d521d321709061874c1a6307f6541c870ca329dc3e7f5c15d8e"
+        },
+        "locks": null
+      },
+      "layout": {
+        "position": {
+          "itemSize": 3,
+          "normalized": false,
+          "packedItemSize": 3,
+          "packedNormalized": false
+        },
+        "normal": {
+          "itemSize": 3,
+          "normalized": false,
+          "packedItemSize": 4,
+          "packedNormalized": true
+        },
+        "color": {
+          "itemSize": 3,
+          "normalized": false,
+          "packedItemSize": 4,
+          "packedNormalized": true
+        }
+      },
+      "ranges": [
+        [
+          0,
+          324
+        ],
+        [
+          324,
+          324
+        ],
+        [
+          648,
+          192
+        ],
+        [
+          840,
+          192
+        ],
+        [
+          1032,
+          192
+        ],
+        [
+          1224,
+          192
+        ],
+        [
+          1416,
+          324
+        ],
+        [
+          1740,
+          324
+        ],
+        [
+          2064,
+          324
+        ],
+        [
+          2388,
+          192
+        ],
+        [
+          2580,
+          192
+        ],
+        [
+          2772,
+          192
+        ],
+        [
+          2964,
+          324
+        ],
+        [
+          3288,
+          324
+        ],
+        [
+          3612,
+          192
+        ],
+        [
+          3804,
+          192
+        ],
+        [
+          3996,
+          192
+        ],
+        [
+          4188,
+          192
+        ],
+        [
+          4380,
+          192
+        ],
+        [
+          4572,
+          192
+        ],
+        [
+          4764,
+          192
+        ],
+        [
+          11448,
+          192
+        ],
+        [
+          11640,
+          192
+        ],
+        [
+          13692,
+          324
+        ],
+        [
+          14016,
+          324
+        ],
+        [
+          14340,
+          192
+        ],
+        [
+          14532,
+          192
+        ],
+        [
+          14724,
+          192
+        ],
+        [
+          14916,
+          192
+        ],
+        [
+          16068,
+          192
+        ],
+        [
+          16260,
+          192
+        ],
+        [
+          16452,
+          192
+        ],
+        [
+          21012,
+          324
+        ],
+        [
+          21336,
+          324
+        ],
+        [
+          21660,
+          192
+        ],
+        [
+          21852,
+          192
+        ],
+        [
+          22044,
+          192
+        ],
+        [
+          22236,
+          192
+        ],
+        [
+          23388,
+          192
+        ],
+        [
+          23580,
+          192
+        ],
+        [
+          23772,
+          192
+        ],
+        [
+          28332,
+          324
+        ],
+        [
+          28656,
+          324
+        ],
+        [
+          28980,
+          192
+        ],
+        [
+          29172,
+          192
+        ],
+        [
+          29364,
+          192
+        ],
+        [
+          29556,
+          192
+        ],
+        [
+          30708,
+          192
+        ],
+        [
+          30900,
+          192
+        ],
+        [
+          31092,
+          192
+        ],
+        [
+          35652,
+          324
+        ],
+        [
+          35976,
+          324
+        ],
+        [
+          36300,
+          192
+        ],
+        [
+          36492,
+          192
+        ],
+        [
+          36684,
+          192
+        ],
+        [
+          36876,
+          192
+        ],
+        [
+          38028,
+          192
+        ],
+        [
+          38220,
+          192
+        ],
+        [
+          38412,
+          192
+        ]
+      ],
+      "partIds": [
+        "mounting_base.source1",
+        "base_dark_gasket.source1",
+        "isolation_foot.source1",
+        "isolation_foot.source2",
+        "isolation_foot.source3",
+        "isolation_foot.source4",
+        "service_plate.source1",
+        "upright_foot.source1",
+        "upright_web.source1",
+        "fixed_journal.source1",
+        "bearing_bezel.source1",
+        "bearing_seal.source1",
+        "upright_foot.source2",
+        "upright_web.source2",
+        "fixed_journal.source2",
+        "bearing_bezel.source2",
+        "bearing_seal.source2",
+        "x_drive_body.source1",
+        "x_drive_end.source1",
+        "x_drive_inlay.source1",
+        "x_drive_hub.source1",
+        "supply_bulkhead.source1",
+        "supply_collar.source1",
+        "lamp_1.shared_base_corner_ear",
+        "lamp_1.short_mount_neck",
+        "lamp_1.existing_mount_bolt_clearance",
+        "lamp_1.fixed_post",
+        "lamp_1.foot_pad",
+        "lamp_1.outer_bearing",
+        "lamp_1.fixed_post.2",
+        "lamp_1.foot_pad.2",
+        "lamp_1.outer_bearing.2",
+        "lamp_2.shared_base_corner_ear",
+        "lamp_2.short_mount_neck",
+        "lamp_2.existing_mount_bolt_clearance",
+        "lamp_2.fixed_post",
+        "lamp_2.foot_pad",
+        "lamp_2.outer_bearing",
+        "lamp_2.fixed_post.2",
+        "lamp_2.foot_pad.2",
+        "lamp_2.outer_bearing.2",
+        "lamp_3.shared_base_corner_ear",
+        "lamp_3.short_mount_neck",
+        "lamp_3.existing_mount_bolt_clearance",
+        "lamp_3.fixed_post",
+        "lamp_3.foot_pad",
+        "lamp_3.outer_bearing",
+        "lamp_3.fixed_post.2",
+        "lamp_3.foot_pad.2",
+        "lamp_3.outer_bearing.2",
+        "lamp_4.shared_base_corner_ear",
+        "lamp_4.short_mount_neck",
+        "lamp_4.existing_mount_bolt_clearance",
+        "lamp_4.fixed_post",
+        "lamp_4.foot_pad",
+        "lamp_4.outer_bearing",
+        "lamp_4.fixed_post.2",
+        "lamp_4.foot_pad.2",
+        "lamp_4.outer_bearing.2"
+      ],
+      "sources": {
+        "model.json": "74872636683d8df229ff4e2bcbbde1a256ede1b54df7e1bae655de61fbb1475e",
+        "far.parts.json": "74725056a195c1b72171f595bb6f4290a96e7a8917d06895b9ad78588cc100f9",
+        "far.bin": "1313b971aa98a5d3ddc49ddd578cbd367b4e14d170e7cdcf76ae13b59d13f84c"
+      },
+      "file": "duckbill3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate.bin",
+      "bytes": 78276,
+      "sha256": "264ebf5c94877d76eee28c1caef26d81455d96c4889dbd13692e26fb8d5e089f",
+      "levels": [
+        {
+          "targetError": 0.003,
+          "baseline": true,
+          "offset": 0,
+          "file": "v1.0-error-0.003.bin",
+          "type": "Uint16Array",
+          "length": 11736,
+          "bytes": 23472,
+          "sha256": "ec1c99ee526cdaa19293a9158f0bb8fbdb369a7c6316e3a052d77fc07fbefdb3",
+          "endianness": "LE",
+          "relativeError": 0.002920677652582526,
+          "scale": 2.82071852684021,
+          "lodError": 0.008238409565567706
+        },
+        {
+          "targetError": 0.01,
+          "baseline": true,
+          "offset": 23472,
+          "file": "v1.0-error-0.01.bin",
+          "type": "Uint16Array",
+          "length": 7410,
+          "bytes": 14820,
+          "sha256": "1081d651f70f0de5e978129bc2240c1734a3f069fd97f91eaf60d8e8ae226a4e",
+          "endianness": "LE",
+          "relativeError": 0.00987644586712122,
+          "scale": 2.82071852684021,
+          "lodError": 0.027858673836723247
+        },
+        {
+          "targetError": 0.015,
+          "baseline": false,
+          "offset": 38292,
+          "file": "v1.0-error-0.015.bin",
+          "type": "Uint16Array",
+          "length": 6090,
+          "bytes": 12180,
+          "sha256": "15fa1dad794c285e4421b372fdcff49e80457910c496ec4c978b1dea15d3ff5f",
+          "endianness": "LE",
+          "relativeError": 0.014873788692057133,
+          "scale": 2.82071852684021,
+          "lodError": 0.04195477132799197
+        },
+        {
+          "targetError": 0.02,
+          "baseline": false,
+          "offset": 50472,
+          "file": "v1.0-error-0.02.bin",
+          "type": "Uint16Array",
+          "length": 4704,
+          "bytes": 9408,
+          "sha256": "c564816fac718f50f3b9dbac7cf88aaf3de00d9af64f3367ec98587cd0003510",
+          "endianness": "LE",
+          "relativeError": 0.019728971645236015,
+          "scale": 2.82071852684021,
+          "lodError": 0.05564987583522241
+        },
+        {
+          "targetError": 0.025,
+          "baseline": false,
+          "offset": 59880,
+          "file": "v1.0-error-0.025.bin",
+          "type": "Uint16Array",
+          "length": 3912,
+          "bytes": 7824,
+          "sha256": "6909ef8c1feaffa5cbc161a5dd49065b129541ad00432245874d4a64cde431e6",
+          "endianness": "LE",
+          "relativeError": 0.024426789954304695,
+          "scale": 2.82071852684021,
+          "lodError": 0.06890109897534158
+        },
+        {
+          "targetError": 0.03,
+          "baseline": true,
+          "offset": 67704,
+          "file": "v1.0-error-0.03.bin",
+          "type": "Uint16Array",
+          "length": 3306,
+          "bytes": 6612,
+          "sha256": "daa1c84ad5f94c3a17d3da3d1ca4b3ee06c651273e49a55266a74e07917d4b88",
+          "endianness": "LE",
+          "relativeError": 0.02994648739695549,
+          "scale": 2.82071852684021,
+          "lodError": 0.0844706118143792
+        },
+        {
+          "targetError": 0.1,
+          "baseline": true,
+          "offset": 74316,
+          "file": "v1.0-error-0.1.bin",
+          "type": "Uint16Array",
+          "length": 1284,
+          "bytes": 2568,
+          "sha256": "00c07e40fe86bf9cd3e24d465c207ea4e017770c3505a31c523aa2ce0c1edaf6",
+          "endianness": "LE",
+          "relativeError": 0.09937750548124313,
+          "scale": 2.82071852684021,
+          "lodError": 0.280315970862107
+        },
+        {
+          "targetError": 0.3,
+          "baseline": true,
+          "offset": 76884,
+          "file": "v1.0-error-0.3.bin",
+          "type": "Uint16Array",
+          "length": 696,
+          "bytes": 1392,
+          "sha256": "818cc5c736595d5420d3df53770769b5535ae1deaedca5f9b47b3911fb8fe7d2",
+          "endianness": "LE",
+          "relativeError": 0.2930254340171814,
+          "scale": 2.82071852684021,
+          "lodError": 0.8265422705676571
+        }
+      ]
+    }
+  ]
+}

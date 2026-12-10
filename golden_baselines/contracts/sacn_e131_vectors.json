@@ -1,0 +1,160 @@
+{
+  "schema_version": "wubaiji.contract_sacn_e131/v1",
+  "port": 5568,
+  "cid_byte_slice": [
+    22,
+    38
+  ],
+  "fixed_test_cid_hex": "57554241494a495f4f5241434c455f31",
+  "source_name_hex": "516173636164652056312e3000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "source_timeout_sec": 2.5,
+  "seq_stale_window": 20,
+  "packet_cases": [
+    {
+      "label": "u1_seq0_4b",
+      "universe": 1,
+      "priority": 100,
+      "seq_in": 0,
+      "wire_seq_byte": 0,
+      "multicast_addr": "239.255.0.1",
+      "packet_len": 130,
+      "packet_sha256": "83270e2fecbe3f3b604894f5bfef6662a73eb4490c54350b38b91f26885e168a",
+      "packet_hex": "001000004153432d45312e313700000070720000000457554241494a495f4f5241434c455f31705c00000002516173636164652056312e300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000064000000000001700f02a10000000100050011223344",
+      "header_fields": [
+        1,
+        0,
+        100,
+        false
+      ],
+      "parsed_universe": 1,
+      "parsed_512b_sha256": "46150ad8f8d3f4b0f94a12cbacdbe6a9ac3843ee1f9f1b25c23cc06504199169"
+    },
+    {
+      "label": "u1_seq255_wrap",
+      "universe": 1,
+      "priority": 100,
+      "seq_in": 255,
+      "wire_seq_byte": 255,
+      "multicast_addr": "239.255.0.1",
+      "packet_len": 128,
+      "packet_sha256": "334da6778d4c97ea7131c4b1b863819f4229d0b1f562377f093ba0757ac2a72a",
+      "packet_hex": "001000004153432d45312e313700000070700000000457554241494a495f4f5241434c455f31705a00000002516173636164652056312e3000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000640000ff000001700d02a100000001000300aabb",
+      "header_fields": [
+        1,
+        255,
+        100,
+        false
+      ],
+      "parsed_universe": 1,
+      "parsed_512b_sha256": "899fe5623280abcf9ba8cabacc45bd58009281c063471a7817c9f5cc90c4074f"
+    },
+    {
+      "label": "u1_seq256_mod256_to_0",
+      "universe": 1,
+      "priority": 100,
+      "seq_in": 256,
+      "wire_seq_byte": 0,
+      "multicast_addr": "239.255.0.1",
+      "packet_len": 128,
+      "packet_sha256": "c0a65d86cdfd42e1a007cffce92cbe185fe32f1a07883a687606d77d5b41fe0b",
+      "packet_hex": "001000004153432d45312e313700000070700000000457554241494a495f4f5241434c455f31705a00000002516173636164652056312e300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000064000000000001700d02a100000001000300aabb",
+      "header_fields": [
+        1,
+        0,
+        100,
+        false
+      ],
+      "parsed_universe": 1,
+      "parsed_512b_sha256": "899fe5623280abcf9ba8cabacc45bd58009281c063471a7817c9f5cc90c4074f"
+    },
+    {
+      "label": "u1_seq257_mod256_to_1",
+      "universe": 1,
+      "priority": 100,
+      "seq_in": 257,
+      "wire_seq_byte": 1,
+      "multicast_addr": "239.255.0.1",
+      "packet_len": 128,
+      "packet_sha256": "7fe09aed1a2a201eeb90bf55d5bd115cfd2b7439e5c77cdfacd6a448a6a86114",
+      "packet_hex": "001000004153432d45312e313700000070700000000457554241494a495f4f5241434c455f31705a00000002516173636164652056312e300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000064000001000001700d02a100000001000300aabb",
+      "header_fields": [
+        1,
+        1,
+        100,
+        false
+      ],
+      "parsed_universe": 1,
+      "parsed_512b_sha256": "899fe5623280abcf9ba8cabacc45bd58009281c063471a7817c9f5cc90c4074f"
+    },
+    {
+      "label": "u256_prio200_512b",
+      "universe": 256,
+      "priority": 200,
+      "seq_in": 42,
+      "wire_seq_byte": 42,
+      "multicast_addr": "239.255.1.0",
+      "packet_len": 638,
+      "packet_sha256": "f0813e337352aca6a3a231128939add3529ca4e5b71f3dce9bdf8cf4c7d0de50",
+      "packet_hex": "001000004153432d45312e3137000000726e0000000457554241494a495f4f5241434c455f31725800000002516173636164652056312e3000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c800002a000100720b02a10000000102010005121f2c...35424f5c697683909daab7c4d1deebf8",
+      "header_fields": [
+        256,
+        42,
+        200,
+        false
+      ],
+      "parsed_universe": 256,
+      "parsed_512b_sha256": "ba4a839bac50899418b0f2de7e3be1cb1112d90b4a7412cddb472cd67137a82f"
+    },
+    {
+      "label": "u63999_max_universe",
+      "universe": 63999,
+      "priority": 150,
+      "seq_in": 128,
+      "wire_seq_byte": 128,
+      "multicast_addr": "239.255.249.255",
+      "packet_len": 132,
+      "packet_sha256": "1d0ebe5f0fc808f0ac56685e53878f32413982a6046f3a13ccabb2755c121d5b",
+      "packet_hex": "001000004153432d45312e313700000070740000000457554241494a495f4f5241434c455f31705e00000002516173636164652056312e30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009600008000f9ff701102a100000001000700010203040506",
+      "header_fields": [
+        63999,
+        128,
+        150,
+        false
+      ],
+      "parsed_universe": 63999,
+      "parsed_512b_sha256": "ca3b019455e015ff1fa67d7cd7a0f316761c74dece714f2236a4861a7b1203bf"
+    }
+  ],
+  "edge_cases": [
+    {
+      "label": "stream_terminated_flag_0x40",
+      "header_fields": [
+        1,
+        7,
+        100,
+        true
+      ],
+      "parsed_valid": true
+    },
+    {
+      "label": "nonzero_start_code_0x17_rejected",
+      "header_fields": [
+        1,
+        7,
+        100,
+        false
+      ],
+      "parsed_valid": false
+    },
+    {
+      "label": "universe_0_rejected",
+      "header_fields": null,
+      "parsed_valid": false
+    },
+    {
+      "label": "universe_64000_rejected",
+      "header_fields": null,
+      "parsed_valid": false
+    }
+  ]
+}

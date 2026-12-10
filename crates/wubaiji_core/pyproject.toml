@@ -1,0 +1,16 @@
+[build-system]
+requires = ["maturin>=1.8,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "wubaiji-core"
+version = "0.1.0"
+description = "Rust native compute core for Wubaiji ULTRA"
+requires-python = ">=3.13"
+license = { text = "MIT" }
+
+[tool.maturin]
+bindings = "pyo3"
+python-source = "python"
+module-name = "_wubaiji_core._wubaiji_core"
+features = ["extension-module"]

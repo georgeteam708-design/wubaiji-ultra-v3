@@ -1,0 +1,323 @@
+{
+  "schema": "patent-device-mesh/v1",
+  "model_id": "us4852801a_fig6_single_airburst",
+  "classification": "patent_reference_reconstruction",
+  "calibration_status": "not_manufacturer_measured",
+  "coordinate_system": "right-handed +Y up; normalized editable reference units",
+  "mesh_format": {
+    "stride_bytes": 48,
+    "float32_fields": [
+      "position3",
+      "normal3",
+      "sRGB3",
+      "metallic",
+      "roughness",
+      "legacy_group_zero"
+    ],
+    "byte_order": "little"
+  },
+  "bind_convention": "All vertices authored in common neutral bind space. delta_world=parent_delta*T(pivot_bind)*R(axis_bind,q)*T(-pivot_bind); translations similarly in named local axis. Node IDs come from part ranges, not legacy_group.",
+  "lods": {
+    "high": {
+      "file": "high.bin",
+      "sha256": "c50d3a2bd236feff27abec11826b66c6854bc63918c1cd0b1909bd9b5a701d80",
+      "vertices": 39792,
+      "triangles": 13264,
+      "bytes": 1910016,
+      "bounds": {
+        "min": [
+          -0.5489999651908875,
+          0.0020000003278255463,
+          -0.4399999976158142
+        ],
+        "max": [
+          0.4399999976158142,
+          3.7799999713897705,
+          0.4399999976158142
+        ]
+      },
+      "tessellation": {
+        "radial": 32,
+        "bevel": 3,
+        "tube": 12,
+        "curve": 48,
+        "fasteners": true
+      },
+      "parts_file": "high.parts.json"
+    },
+    "medium": {
+      "file": "medium.bin",
+      "sha256": "b0183059a003b0ad8662d4a1797d9feaaa5ba39117cc6202b0d3d562da400a24",
+      "vertices": 22152,
+      "triangles": 7384,
+      "bytes": 1063296,
+      "bounds": {
+        "min": [
+          -0.5489999651908875,
+          0.0020000003278255463,
+          -0.4399999976158142
+        ],
+        "max": [
+          0.4399999976158142,
+          3.7799999713897705,
+          0.4399999976158142
+        ]
+      },
+      "tessellation": {
+        "radial": 16,
+        "bevel": 2,
+        "tube": 8,
+        "curve": 24,
+        "fasteners": true
+      },
+      "parts_file": "medium.parts.json"
+    },
+    "far": {
+      "file": "far.bin",
+      "sha256": "ffd39418520ad345980fc4b8f541661383732883e8395886ec0ef05f9fab006d",
+      "vertices": 5004,
+      "triangles": 1668,
+      "bytes": 240192,
+      "bounds": {
+        "min": [
+          -0.5489999651908875,
+          0.0020000003278255463,
+          -0.4399999976158142
+        ],
+        "max": [
+          0.4399999976158142,
+          3.7799999713897705,
+          0.4399999976158142
+        ]
+      },
+      "tessellation": {
+        "radial": 8,
+        "bevel": 1,
+        "tube": 6,
+        "curve": 12,
+        "fasteners": false
+      },
+      "parts_file": "far.parts.json"
+    }
+  },
+  "nodes": [
+    {
+      "node_id": 0,
+      "name": "fixed_vessel_and_support",
+      "parent_id": null,
+      "kind": "fixed"
+    },
+    {
+      "node_id": 1,
+      "name": "refill_flap",
+      "parent_id": 0,
+      "kind": "revolute",
+      "pivot_bind": [
+        -0.125,
+        0.462,
+        0
+      ],
+      "axis_bind": [
+        0,
+        0,
+        1
+      ],
+      "control_semantic": "passive_refill_flap_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null,
+        "status": "hinge direction from Fig7; numeric travel not disclosed"
+      },
+      "status": "closed neutral pose; pressure-responsive flap, not motor aiming"
+    }
+  ],
+  "parameters": {
+    "storage_outer_radius": {
+      "value": 0.25,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "storage_bore_radius": {
+      "value": 0.225,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "storage_bottom_y": {
+      "value": 0.4,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "storage_top_y": {
+      "value": 3.12,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "outlet_y": {
+      "value": 3.78,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "outlet_bore_radius": {
+      "value": 0.055,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "nozzle_flange_radius": {
+      "value": 0.31,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "base_flange_radius": {
+      "value": 0.36,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "refill_port_radius": {
+      "value": 0.11,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "flapper_radius": {
+      "value": 0.13,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "air_port_bore_radius": {
+      "value": 0.05,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "leg_spread": {
+      "value": 0.47,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    }
+  },
+  "source_refs": [
+    {
+      "url": "https://patents.google.com/patent/US4852801A/en",
+      "figures": [
+        "Fig6",
+        "Fig7",
+        "Fig8"
+      ],
+      "parts": "22,24,26,28,32,34,44,46,48",
+      "actual_figure_viewed": true
+    }
+  ],
+  "outlets": [
+    {
+      "outlet_id": "main_jet",
+      "node_id": 0,
+      "position_bind": [
+        0,
+        3.78,
+        0
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.055
+    }
+  ],
+  "notes": [
+    "New authored normalized patent-reference reconstruction, not manufacturer CAD, measured dimensions, or construction/pressure-vessel design.",
+    "Mechanical dimensions, tessellation and material display values are editable assumptions; source part topology is separately cited.",
+    "No patent page or illustration is packaged in product resources.",
+    "No private project layout, IDs, license fields, authoring values or control-channel mapping is embedded.",
+    "Single storage-cylinder embodiment only; no multipore chamber, lighting, nozzle gimbal or invented rotational actuator.",
+    "Pulse and refill phases are distinct; no pressure, valve sizing, firing duration or safe operating limit is asserted.",
+    "Refill flap/internal surfaces retained even when obscured in external assembled view."
+  ],
+  "materials": {
+    "status": "editorial rendering values, not source material measurements",
+    "table": {
+      "steel": [
+        "#AEB4B2",
+        0.72,
+        0.34
+      ],
+      "edge": [
+        "#D1D4CF",
+        0.8,
+        0.25
+      ],
+      "case": [
+        "#737C7B",
+        0.66,
+        0.34
+      ],
+      "dark": [
+        "#343D40",
+        0.6,
+        0.38
+      ],
+      "black": [
+        "#171E22",
+        0.12,
+        0.58
+      ],
+      "bore": [
+        "#070B0D",
+        0.02,
+        0.63
+      ],
+      "seal": [
+        "#222B2B",
+        0.02,
+        0.72
+      ],
+      "wire": [
+        "#87928F",
+        0.8,
+        0.27
+      ],
+      "glass": [
+        "#B6D6DD",
+        0.02,
+        0.14
+      ]
+    }
+  },
+  "source_figures_redistributed": false,
+  "generator_sha256": "fe302f4af1414bfbb9be7d0b3ee3592ac9b6865270d35ab9460c0aa977ff0ed8",
+  "reviewed_primitive_source_sha256": "5269d728e50e5abf29077345451aba479cf8b7c12453dec84fb7d09760590cde"
+}

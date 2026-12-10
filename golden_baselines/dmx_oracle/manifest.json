@@ -1,0 +1,68 @@
+{
+  "schema_version": "wubaiji.dmx_oracle_manifest/v1",
+  "generated_at_utc": "2026-12-09T11:35:50.213539+00:00",
+  "reference_root": "<external-v2-oracle>",
+  "real_shows": [
+    {
+      "slug": "narcissus_cross",
+      "source_file": "水仙十字.dmxt",
+      "oracle_file": "real_narcissus_cross_oracle.json",
+      "raw_frames_file": "real_narcissus_cross_raw_frames.json.gz",
+      "oracle_sha256": "c95e61f2d1d5f39812754cb916fc96c3463323baeeb33b8c050037129ab738aa",
+      "sequential_timestamps": 279,
+      "seek_steps": 8,
+      "grand_master_gains": 5,
+      "total_universe_frames": 1752,
+      "raw_frame_snapshots": 44,
+      "roundtrip_ok": true,
+      "determinism_verified": true
+    },
+    {
+      "slug": "snezhnaya_7_0",
+      "source_file": "喷泉编曲至冬7.0.dmxt",
+      "oracle_file": "real_snezhnaya_7_0_oracle.json",
+      "raw_frames_file": "real_snezhnaya_7_0_raw_frames.json.gz",
+      "oracle_sha256": "7960dcad0026a7933499fdcdbd636ff9464c8163ff6e5299cd20d456e8601f8c",
+      "sequential_timestamps": 287,
+      "seek_steps": 8,
+      "grand_master_gains": 5,
+      "total_universe_frames": 5180,
+      "raw_frame_snapshots": 44,
+      "roundtrip_ok": true,
+      "determinism_verified": true
+    },
+    {
+      "slug": "to_the_moon",
+      "source_file": "To The Moon项目.dmxt",
+      "oracle_file": "real_to_the_moon_oracle.json",
+      "raw_frames_file": "real_to_the_moon_raw_frames.json.gz",
+      "oracle_sha256": "91ce706506a84b5e4a5b71e72317f92d54106fb5de837cff71b924103163c9bd",
+      "sequential_timestamps": 286,
+      "seek_steps": 8,
+      "grand_master_gains": 5,
+      "total_universe_frames": 7281,
+      "raw_frame_snapshots": 44,
+      "roundtrip_ok": true,
+      "determinism_verified": true
+    }
+  ],
+  "synthetic": {
+    "oracle_file": "synthetic_scenarios_oracle.json",
+    "raw_frames_file": "synthetic_scenarios_raw_frames.json.gz",
+    "oracle_sha256": "e972268eb4ec565a02e0a770b9fe438660e68e92d347038b134ad973d173fe24",
+    "scenario_names": [
+      "16bit_coarse_fine_motors",
+      "hold_mode_consumption",
+      "light_tracking_water_to_rgbw",
+      "wing_group_sequential_fades",
+      "multilayer_mixer_ltp_shape_clip",
+      "safety_interlock_6state",
+      "clip_post_program_playback",
+      "effect_presets_23_families"
+    ],
+    "effect_categories_recorded": 23,
+    "raw_frame_snapshots": 187
+  },
+  "total_real_universe_frames": 14213,
+  "total_raw_frame_snapshots": 319
+}

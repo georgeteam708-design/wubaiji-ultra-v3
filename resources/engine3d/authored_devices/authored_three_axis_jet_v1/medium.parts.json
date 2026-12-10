@@ -1,0 +1,210 @@
+{
+  "file": "medium.bin",
+  "sha256": "c979d160c6e7a0b52f04b9fb6b847f37a2ac5a35265a81195f944d5e02578748",
+  "vertices": 11436,
+  "triangles": 3812,
+  "bytes": 548928,
+  "part_ranges": [
+    {
+      "part_id": "base.plate",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 0,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "base.bearing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 480,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "yaw.turntable",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 960,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "yaw.drive",
+      "node_id": 0,
+      "material": "body",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 1440,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "feed.fixed_riser",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 1764,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "outer.fixed_arm-1",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 2244,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "outer.trunnion-1",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 2724,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "outer.yoke_side-1",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 3204,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "outer.yoke_cross-1",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 3684,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "inner.yoke-1",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 4164,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "inner.trunnion-1",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 4644,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "inner.link-1",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 5124,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "inner.nozzle_support-1",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 5604,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "outer.fixed_arm1",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 6084,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "outer.trunnion1",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 6564,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "outer.yoke_side1",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 7044,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "outer.yoke_cross1",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 7524,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "inner.yoke1",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 8004,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "inner.trunnion1",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 8484,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "inner.link1",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 8964,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "inner.nozzle_support1",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 9444,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "outer.motor",
+      "node_id": 1,
+      "material": "body",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 9924,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "inner.motor",
+      "node_id": 2,
+      "material": "body",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 10248,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "nozzle.open_wall",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 10572,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "nozzle.collar",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 10956,
+      "vertex_count": 480
+    }
+  ],
+  "bin_ref": "../../_blobs/c979d160c6e7a0b52f04b9fb6b847f37a2ac5a35265a81195f944d5e02578748.bin.zlib"
+}

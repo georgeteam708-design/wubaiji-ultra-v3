@@ -1,0 +1,107 @@
+{
+  "format": "e3d.private-visual-library-1",
+  "private_local_only": true,
+  "assembly_contract": "one original fixture UUID and declared complete channel footprint; no user-built pump/lamp subfixtures",
+  "families": [
+    {
+      "id": "two_axis_jet",
+      "label": "二维喷头",
+      "profile_families": [
+        "two_axis_jet"
+      ],
+      "requirement": "原二维机构与喷头；灯属于同一台设备，不另建灯具",
+      "pending_reason": "恢复的演示资产未标定米制尺度、锚点和一体灯架；不自动套用到现场实例"
+    },
+    {
+      "id": "three_axis_fan",
+      "label": "三维扇形喷头",
+      "profile_families": [
+        "fan_jet"
+      ],
+      "requirement": "二维机构基础上增加设备自身第三轴并换扇形头；整台一体机",
+      "pending_reason": "三轴扇形头整机模型与内置灯绑定待核验；不以单独三轴驱动器或固定扇头冒充"
+    },
+    {
+      "id": "axial_vario",
+      "label": "顶部压制百变",
+      "profile_families": [
+        "axial_vario"
+      ],
+      "requirement": "圆锥形顶部压制机构，从直立水柱到顶部压制开合；不替换成双供水旋流型号",
+      "pending_reason": "CN214717848U仅支持机构拓扑参考；厂家同机、尺寸与DMX行程映射未标定"
+    },
+    {
+      "id": "airburst",
+      "label": "气爆",
+      "profile_families": [
+        "airburst"
+      ],
+      "requirement": "气罐＋储水罐，储水罐顶部调压阀；喷水之后爆气；无泵；调压命令与阀开命令",
+      "pending_reason": "完整双罐一体机模型待核验；保留每个历史profile原始通道字段，不把pump字串全局改成压力"
+    },
+    {
+      "id": "hollow_jet",
+      "label": "中空射流",
+      "profile_families": [
+        "hollow_jet"
+      ],
+      "requirement": "加强版直流喷头跑泉；无电机、无额外特殊效果；整台一体机",
+      "pending_reason": "整机模型与灯绑定待核验；不借用电机、气爆或可变机构"
+    }
+  ],
+  "models": [
+    {
+      "model_id": "original-film-two-axis-demo-v1",
+      "physical_family": "two_axis_jet",
+      "source_signatures": [
+        "5897afef3012e04cbd69bdd9322e99432fcf6b3f545ca002ded2a2f868934b1b",
+        "6031b6c4a703107caf895871bbd70db0ee4af3e671122bbbaede7eef2f5a8695",
+        "67b615eef9ccd797d6b0564fb9ad68cb8675aa51bce939a1b05ef5c51cd7ed13",
+        "2f0467680817b2a86f7d2ca4de44ba1223bd82421b4cf28665635e00359ff7bb",
+        "24748ba23e7b3066c6b78a6f051a185e14ccd21d1e39084a8004bdacbc84f1a7",
+        "6810fcba992ad381f8c710d3b106ce73cd86232d770c2e089e79fba2e13e9f09"
+      ],
+      "joint_basis": [
+        {
+          "semantic": "motor_x",
+          "role": "rotate",
+          "unit": "deg",
+          "axis": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "semantic": "motor_y",
+          "role": "rotate",
+          "unit": "deg",
+          "axis": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "calibrated": false,
+      "automatic_placement": false,
+      "geometry_status": "reviewed_explicit_demo_only",
+      "physical_dimensions_calibrated": false,
+      "metric_scale": null,
+      "placement_anchor": null,
+      "lamp_rig_verified": false,
+      "evidence": [
+        {
+          "evidence_class": "authored",
+          "source": "native/engine3d/resources/approved_nozzle",
+          "scope": "Recovered original-film Rx outer / Rz inner teaching mechanism; not manufacturer CAD or calibrated full integrated hardware"
+        },
+        {
+          "evidence_class": "user_requirement",
+          "source": "private conversation 2026-10-27",
+          "scope": "All devices are integrated whole fixtures; preserve original patch format"
+        }
+      ]
+    }
+  ]
+}

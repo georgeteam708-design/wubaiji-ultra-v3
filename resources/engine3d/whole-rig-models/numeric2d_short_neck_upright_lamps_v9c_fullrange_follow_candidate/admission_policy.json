@@ -1,0 +1,474 @@
+{
+  "format": "engine3d-integrated-rig-admission-1",
+  "source_model_id": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate",
+  "author_reference_acknowledged": true,
+  "note": "v9c authored full-range follow reference; uncalibrated, not manufacturer travel.",
+  "optical_parts_by_lod": {
+    "high": [
+      {
+        "part_id": "lamp_1.cell_lens",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.2",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.3",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.4",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.5",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.6",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_2.cell_lens",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.2",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.3",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.4",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.5",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.6",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_3.cell_lens",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.2",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.3",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.4",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.5",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.6",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_4.cell_lens",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.2",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.3",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.4",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.5",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.6",
+        "lamp_id": "lamp_4"
+      }
+    ],
+    "medium": [
+      {
+        "part_id": "lamp_1.cell_lens",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.2",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.3",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.4",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.5",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.6",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_2.cell_lens",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.2",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.3",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.4",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.5",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.6",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_3.cell_lens",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.2",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.3",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.4",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.5",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.6",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_4.cell_lens",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.2",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.3",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.4",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.5",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.6",
+        "lamp_id": "lamp_4"
+      }
+    ],
+    "far": [
+      {
+        "part_id": "lamp_1.cell_lens",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.2",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.3",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.4",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.5",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.6",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_2.cell_lens",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.2",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.3",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.4",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.5",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.6",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_3.cell_lens",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.2",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.3",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.4",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.5",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.6",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_4.cell_lens",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.2",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.3",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.4",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.5",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.6",
+        "lamp_id": "lamp_4"
+      }
+    ]
+  },
+  "source_hose": {
+    "node_id": 3,
+    "fixed_node_id": 0,
+    "moving_node_id": 2,
+    "moving_endpoint_bind": [
+      0,
+      0.66,
+      0
+    ],
+    "weight_z_begin": -0.45,
+    "weight_z_end": -0.015,
+    "minimum_relative_jacobian": 0.05,
+    "provenance": "Original approved_nozzle_pass.cpp group3 displacement formula; positive-Jacobian gate, not a physical strain calibration",
+    "contract": "approved-nozzle-group3-v1"
+  },
+  "authored_supports": {
+    "format": "explicit-authored-variable-supports-1",
+    "not_manufacturer_mechanism": true,
+    "provenance": "v9c: approved v9b lamp gimbals follow the actual head rotation about their own pivots; v9b closed-chain rods (+/-0.24 rad inspection envelope) removed; no command scaling",
+    "frame_follow": [
+      {
+        "node_id": 10,
+        "driver_node_id": 1,
+        "target_pivot_bind": [
+          0.936359268788263,
+          0.9,
+          0.7315306787408306
+        ],
+        "driver_pivot_bind": [
+          0,
+          1.1,
+          0
+        ]
+      },
+      {
+        "node_id": 11,
+        "driver_node_id": 2,
+        "target_pivot_bind": [
+          0.936359268788263,
+          0.9,
+          0.7315306787408306
+        ],
+        "driver_pivot_bind": [
+          0,
+          1.1,
+          0
+        ]
+      },
+      {
+        "node_id": 14,
+        "driver_node_id": 1,
+        "target_pivot_bind": [
+          -0.936359268788263,
+          0.9,
+          0.7315306787408306
+        ],
+        "driver_pivot_bind": [
+          0,
+          1.1,
+          0
+        ]
+      },
+      {
+        "node_id": 15,
+        "driver_node_id": 2,
+        "target_pivot_bind": [
+          -0.936359268788263,
+          0.9,
+          0.7315306787408306
+        ],
+        "driver_pivot_bind": [
+          0,
+          1.1,
+          0
+        ]
+      },
+      {
+        "node_id": 18,
+        "driver_node_id": 1,
+        "target_pivot_bind": [
+          -0.936359268788263,
+          0.9,
+          -0.7315306787408306
+        ],
+        "driver_pivot_bind": [
+          0,
+          1.1,
+          0
+        ]
+      },
+      {
+        "node_id": 19,
+        "driver_node_id": 2,
+        "target_pivot_bind": [
+          -0.936359268788263,
+          0.9,
+          -0.7315306787408306
+        ],
+        "driver_pivot_bind": [
+          0,
+          1.1,
+          0
+        ]
+      },
+      {
+        "node_id": 22,
+        "driver_node_id": 1,
+        "target_pivot_bind": [
+          0.936359268788263,
+          0.9,
+          -0.7315306787408306
+        ],
+        "driver_pivot_bind": [
+          0,
+          1.1,
+          0
+        ]
+      },
+      {
+        "node_id": 23,
+        "driver_node_id": 2,
+        "target_pivot_bind": [
+          0.936359268788263,
+          0.9,
+          -0.7315306787408306
+        ],
+        "driver_pivot_bind": [
+          0,
+          1.1,
+          0
+        ]
+      }
+    ],
+    "variable_links": []
+  },
+  "host_pinned_files": [
+    {
+      "path": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate/far.bin",
+      "bytes": 2150208,
+      "sha256": "a37cb9e8e0629d7579ca2d7ae02d29105d44940f999e6fcff3f4e72cf4df30ad"
+    },
+    {
+      "path": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate/far.parts.json",
+      "bytes": 159166,
+      "sha256": "9c1a8f29bf9240822983c3d8339ac503d5b2388e7dcbe76e2a5d89e42e4602d0"
+    },
+    {
+      "path": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate/high.bin",
+      "bytes": 16504704,
+      "sha256": "8ee180f2581b643ae85dd657875b6c07e8f73c659dc605caa31d5f96d91d4ec9"
+    },
+    {
+      "path": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate/high.parts.json",
+      "bytes": 271529,
+      "sha256": "90a65c47d94381ac47da4b0916140e07ecc4337c9937a7e7e2448bc6b7267e78"
+    },
+    {
+      "path": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate/medium.bin",
+      "bytes": 9525888,
+      "sha256": "3a63a0c9dc98f5e3c121ac9fef2d4f9a481043f75c6c9933d9e0327375e04a34"
+    },
+    {
+      "path": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate/medium.parts.json",
+      "bytes": 212940,
+      "sha256": "e04ec7d60b9bfbef5f5e351f4a03a904df1de753854914b3848f4f2dec6bac98"
+    },
+    {
+      "path": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate/model.json",
+      "bytes": 25300,
+      "sha256": "96ca30fbc3787a2a1b4c733651bc32eccfca731c0883bad7083551352d2812a6"
+    }
+  ]
+}

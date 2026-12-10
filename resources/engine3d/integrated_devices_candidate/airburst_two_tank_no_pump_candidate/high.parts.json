@@ -1,0 +1,425 @@
+{
+  "file": "high.bin",
+  "sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+  "vertices": 28212,
+  "triangles": 9404,
+  "bytes": 1354176,
+  "bounds": {
+    "min": [
+      -0.29449671506881714,
+      0.04249999672174454,
+      -0.3399999737739563
+    ],
+    "max": [
+      0.6100000143051147,
+      3.189000129699707,
+      0.24300000071525574
+    ]
+  },
+  "part_ranges": [
+    {
+      "part_id": "water_tank.visible_outer_shell",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 0,
+      "vertex_count": 2016
+    },
+    {
+      "part_id": "water_tank.visible_circumferential_seam",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 2016,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "water_tank.outlet_lip",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 2784,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_tank.visible_outer_shell",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 3552,
+      "vertex_count": 1152
+    },
+    {
+      "part_id": "water_tank.visible_foot",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 4704,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "water_tank.foot_detail.washer",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 6468,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "water_tank.foot_detail.head",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 7236,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "water_tank.foot_detail.socket",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 7380,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "water_tank.visible_foot.2",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 7524,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "water_tank.foot_detail.washer.2",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 9288,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "water_tank.foot_detail.head.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 10056,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "water_tank.foot_detail.socket.2",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 10200,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "water_tank.visible_foot.3",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 10344,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "water_tank.foot_detail.washer.3",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 12108,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "water_tank.foot_detail.head.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 12876,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "water_tank.foot_detail.socket.3",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 13020,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_tank.visible_lower_support",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 13164,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "visible_lower_connection",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 14928,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "valve_open.external_body",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_AIR"
+      ],
+      "first_vertex": 15696,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "valve_open.external_actuator",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_AIR"
+      ],
+      "first_vertex": 16464,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "top_regulator.visible_mount",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_AIR"
+      ],
+      "first_vertex": 18228,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.external_valve_body",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_AIR"
+      ],
+      "first_vertex": 18996,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.external_adjustment_cap",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_AIR"
+      ],
+      "first_vertex": 19764,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 20532,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.2",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 21300,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.3",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 22068,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.4",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 22836,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.5",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 23604,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.6",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 24372,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.7",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 25140,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.8",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 25908,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.9",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 26676,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.10",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 27444,
+      "vertex_count": 768
+    }
+  ],
+  "tessellation": {
+    "radial": 32,
+    "bevel": 3,
+    "tube": 12,
+    "curve": 48,
+    "fasteners": true
+  },
+  "bin_ref": "../../_blobs/bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2.bin.zlib"
+}

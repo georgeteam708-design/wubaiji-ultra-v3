@@ -1,0 +1,1081 @@
+{
+  "file": "far.bin",
+  "sha256": "bac53a10db24a296f2fbb9185e41303b3aa9cebe86d1c3c9ed39fe66298d2fd6",
+  "vertices": 17580,
+  "triangles": 5860,
+  "bytes": 843840,
+  "bounds": {
+    "min": [
+      -0.49601125717163086,
+      0.04249999672174454,
+      -0.49601125717163086
+    ],
+    "max": [
+      0.6100000143051147,
+      3.189000129699707,
+      0.49601125717163086
+    ]
+  },
+  "part_ranges": [
+    {
+      "part_id": "water_tank.visible_outer_shell.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/far.bin",
+      "source_first_vertex": 0,
+      "source_vertex_count": 504,
+      "source_bytes_sha256": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92",
+      "first_vertex": 0,
+      "vertex_count": 504
+    },
+    {
+      "part_id": "water_tank.visible_circumferential_seam.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/far.bin",
+      "source_first_vertex": 504,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92",
+      "first_vertex": 504,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "water_tank.outlet_lip.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/far.bin",
+      "source_first_vertex": 696,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92",
+      "first_vertex": 696,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_tank.visible_outer_shell.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/far.bin",
+      "source_first_vertex": 888,
+      "source_vertex_count": 288,
+      "source_bytes_sha256": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92",
+      "first_vertex": 888,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "water_tank.visible_foot.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/far.bin",
+      "source_first_vertex": 1176,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92",
+      "first_vertex": 1176,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "water_tank.visible_foot.2.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/far.bin",
+      "source_first_vertex": 1500,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92",
+      "first_vertex": 1500,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "water_tank.visible_foot.3.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/far.bin",
+      "source_first_vertex": 1824,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92",
+      "first_vertex": 1824,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "air_tank.visible_lower_support.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/far.bin",
+      "source_first_vertex": 2148,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92",
+      "first_vertex": 2148,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "visible_lower_connection.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/far.bin",
+      "source_first_vertex": 2472,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92",
+      "first_vertex": 2472,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "valve_open.external_body.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/far.bin",
+      "source_first_vertex": 2664,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92",
+      "first_vertex": 2664,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "valve_open.external_actuator.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/far.bin",
+      "source_first_vertex": 2856,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92",
+      "first_vertex": 2856,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "top_regulator.visible_mount.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/far.bin",
+      "source_first_vertex": 3180,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92",
+      "first_vertex": 3180,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "top_regulator.external_valve_body.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/far.bin",
+      "source_first_vertex": 3372,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92",
+      "first_vertex": 3372,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "top_regulator.external_adjustment_cap.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/far.bin",
+      "source_first_vertex": 3564,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92",
+      "first_vertex": 3564,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_light_bracket.nonpenetrating_visual_collar",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 3756,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_light_bracket.short_shared_arm",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 3948,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_light_bracket.back_mount",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 4140,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_1.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 4332,
+      "vertex_count": 336
+    },
+    {
+      "part_id": "air_fixed_lamp_1.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 4668,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_1.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 4860,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 5052,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 5244,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 5436,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 5628,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 5820,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 6012,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 6204,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 6396,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 6588,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 6780,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 6972,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 7164,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_light_bracket.short_shared_arm.2",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 7356,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_light_bracket.back_mount.2",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 7548,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_2.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 7740,
+      "vertex_count": 336
+    },
+    {
+      "part_id": "air_fixed_lamp_2.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 8076,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_2.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 8268,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 8460,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 8652,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 8844,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 9036,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 9228,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 9420,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 9612,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 9804,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 9996,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 10188,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 10380,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 10572,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_light_bracket.short_shared_arm.3",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 10764,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_light_bracket.back_mount.3",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 10956,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_3.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 11148,
+      "vertex_count": 336
+    },
+    {
+      "part_id": "air_fixed_lamp_3.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 11484,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_3.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 11676,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 11868,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 12060,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 12252,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 12444,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 12636,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 12828,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 13020,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 13212,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 13404,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 13596,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 13788,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 13980,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_light_bracket.short_shared_arm.4",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 14172,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_light_bracket.back_mount.4",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 14364,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_4.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 14556,
+      "vertex_count": 336
+    },
+    {
+      "part_id": "air_fixed_lamp_4.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 14892,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_4.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 15084,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 15276,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 15468,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 15660,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 15852,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 16044,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 16236,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 16428,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 16620,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 16812,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 17004,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 17196,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 17388,
+      "vertex_count": 192
+    }
+  ],
+  "tessellation": {
+    "radial": 8,
+    "bevel": 1,
+    "tube": 6,
+    "curve": 12,
+    "fasteners": false
+  },
+  "bin_ref": "../../_blobs/bac53a10db24a296f2fbb9185e41303b3aa9cebe86d1c3c9ed39fe66298d2fd6.bin.zlib"
+}

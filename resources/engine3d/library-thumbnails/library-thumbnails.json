@@ -1,0 +1,48 @@
+{
+  "format": "engine3d-library-thumbnails-1",
+  "provenance": "Whole-rig thumbs: rendered by installed native engine3d.dll from whole-rig/reference assets (isolated fixture, default pose, 512px -> 256px). original-film-two-axis-demo-v1: software Lambert raster of packaged approved_nozzle_lo.bin teaching mesh (same camera framing as approved_nozzle_egl), project-owned art; not manufacturer CAD; not a forged whole-rig. No third-party imagery. R3 2026-11-06: two-axis/duckbill/vario/airburst cards re-rendered by the three.js 3D view (tools/probes/R3-library-thumbnails.py, one fixture, lamps on, 256 px) so card faces match the model the 3D view binds.",
+  "records": [
+    {
+      "model_id": "airburst_four_fixed_lamps_visual_freeze_v3_candidate",
+      "file": "airburst_four_fixed_lamps_visual_freeze_v3_candidate.png",
+      "bytes": 53517,
+      "sha256": "155816fc9d6f089fc632019aa49de14a642474464b0ba2023986cee6a039fa45"
+    },
+    {
+      "model_id": "duckbill3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate",
+      "file": "duckbill3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate.png",
+      "bytes": 60672,
+      "sha256": "f81b93e6c67f301b775c0034bb6575016cc8460be6c00b0bae5e3b24d076eef0"
+    },
+    {
+      "model_id": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate",
+      "file": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate.png",
+      "bytes": 61783,
+      "sha256": "d1ff9755163627a0f2aff21636ae768be7a902f8bc6404117775ead1f1cee5a7"
+    },
+    {
+      "model_id": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate",
+      "file": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate.png",
+      "bytes": 60733,
+      "sha256": "481bf81cfa67b56cc9ee7d8506cbb1d288d84fdbab2f828dc44224d30fabc215"
+    },
+    {
+      "model_id": "original-film-two-axis-demo-v1",
+      "file": "original-film-two-axis-demo-v1.png",
+      "bytes": 56698,
+      "sha256": "c6c7698094df54336f55e88d8bfc44aa3d7d9e06b5d02f7533fbba6a7372b35d"
+    },
+    {
+      "model_id": "phoenix3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate",
+      "file": "phoenix3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate.png",
+      "bytes": 62170,
+      "sha256": "def4010b46895cf5c00ba3af410c1ff5edb1bdd68c7fdc4b85b4547887f54e6e"
+    },
+    {
+      "model_id": "vario_six_fixed_lamps_visual_freeze_v3_candidate",
+      "file": "vario_six_fixed_lamps_visual_freeze_v3_candidate.png",
+      "bytes": 53813,
+      "sha256": "b876d90b4b7f0f93935d7c0d22207e9a33845542ebb9e5b93dc8cbfd30158f3f"
+    }
+  ]
+}

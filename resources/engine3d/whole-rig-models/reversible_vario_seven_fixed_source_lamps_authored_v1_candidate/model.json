@@ -1,0 +1,331 @@
+{
+  "schema": "integrated-device-visual-candidate/v1",
+  "model_id": "reversible_vario_seven_fixed_source_lamps_authored_v1_candidate",
+  "classification": "private_visual_candidate_not_promoted",
+  "length_unit": "authored_model_unit",
+  "metric_scale": null,
+  "coordinate_system": "right-handed +Y up, column vectors",
+  "mesh_format": {
+    "stride_bytes": 48,
+    "float32_fields": [
+      "position3",
+      "normal3",
+      "sRGB3",
+      "metallic",
+      "roughness",
+      "legacy_group_zero"
+    ],
+    "byte_order": "little"
+  },
+  "physical_dimensions_calibrated": false,
+  "automatic_placement": false,
+  "geometry_ready": false,
+  "physics_calibrated": false,
+  "installation_calibrated": false,
+  "source_figures_redistributed": false,
+  "lods": {
+    "high": {
+      "file": "high.bin",
+      "sha256": "fc6f892cfeb49ac45510945b6e7e60a4372d8ac67a141401e5e27ea320cad540",
+      "vertices": 180396,
+      "triangles": 60132,
+      "bytes": 8659008,
+      "bounds": {
+        "min": [
+          -0.9890720248222351,
+          0.02500000037252903,
+          -1.0556350946426392
+        ],
+        "max": [
+          1.0781999826431274,
+          2.588749885559082,
+          1.0556350946426392
+        ]
+      },
+      "parts_file": "high.parts.json"
+    },
+    "medium": {
+      "file": "medium.bin",
+      "sha256": "2d180e91fcd07c0f1370a121c7fc27a53ceb743f3af8f22402e610578b57d86a",
+      "vertices": 78252,
+      "triangles": 26084,
+      "bytes": 3756096,
+      "bounds": {
+        "min": [
+          -0.9890720248222351,
+          0.02500000037252903,
+          -1.0556350946426392
+        ],
+        "max": [
+          1.0781999826431274,
+          2.588749885559082,
+          1.0556350946426392
+        ]
+      },
+      "parts_file": "medium.parts.json"
+    },
+    "far": {
+      "file": "far.bin",
+      "sha256": "4991cf3a60a8ee7c8b10148bf7746cbc17e7b47b168901dd58b7472f0619ba97",
+      "vertices": 29868,
+      "triangles": 9956,
+      "bytes": 1433664,
+      "bounds": {
+        "min": [
+          -0.9890720248222351,
+          0.02500000037252903,
+          -1.0556350946426392
+        ],
+        "max": [
+          1.0781999826431274,
+          2.559000015258789,
+          1.0556350946426392
+        ]
+      },
+      "parts_file": "far.parts.json"
+    }
+  },
+  "nodes": [
+    {
+      "node_id": 0,
+      "name": "complete_fixed_dual_supply_body_and_seven_optics",
+      "kind": "fixed",
+      "parent_id": null
+    }
+  ],
+  "original_source_body_id": "us6250570b1_dual_supply_swirl_vario",
+  "original_source_unchanged": true,
+  "source_control_contract": {
+    "physical_family": "reversible_vario",
+    "roles": [
+      "supply_forward",
+      "supply_reverse"
+    ],
+    "mechanical_joints": [],
+    "actuator": "none; independent axial/tangential hydraulic inputs",
+    "calibrated": false,
+    "original_source_definition_and_profile_changed": false
+  },
+  "lamp_layout": {
+    "count": 7,
+    "center_bind": [
+      0,
+      2.55,
+      0
+    ],
+    "radius_reference": 0.9,
+    "all_fixed_node": 0,
+    "not_the_original_six_head_axial_variant": true,
+    "electrical_wiring_inferred": false
+  },
+  "notes": [
+    "New authored normalized patent-reference reconstruction, not manufacturer CAD, measured dimensions, or construction/pressure-vessel design.",
+    "Mechanical dimensions, tessellation and material display values are editable assumptions; source part topology is separately cited.",
+    "No patent page or illustration is packaged in product resources.",
+    "No private project layout, IDs, license fields, authoring values or control-channel mapping is embedded.",
+    "Distinct no-moving-internal-parts hydraulic swirl embodiment; no deflector, crank, motor or body rotation is added.",
+    "Axial inlet, parallel flow-straightener tubes, annular secondary plenum, tangential inlet, four tangential passages and narrowing outlet are separately represented.",
+    "Annular collar has four analytical tangential through-bores; dimensions remain authored normalized values. Assembly is visual reference, not a pressure-vessel or CFD model.",
+    "Two hydraulic controls remain independent; no numerical pressure, flow coefficient, cone-angle law or calibrated transfer function is asserted.",
+    "Seven distinct physical opaque inspection heads are a separate authored layout for the original logical seven-luminaire source package.",
+    "No manufacturer CAD identity, physical scale, seven-head mechanical installation or flow transfer law is asserted.",
+    "Original six-head axial-deflector source remains unchanged and must not be relabeled as this two-supply topology."
+  ],
+  "generator_sha256": "6319c7dd3ddc5786d010fcd91d922c1da79bdb4a5fbadce152c66239e5bba82a",
+  "reviewed_primitive_sha256": "5269d728e50e5abf29077345451aba479cf8b7c12453dec84fb7d09760590cde",
+  "outlets": [
+    {
+      "outlet_id": "mixed_flow_exit",
+      "node_id": 0,
+      "position_bind": [
+        0,
+        2.48,
+        0
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.06,
+      "pattern_control": "independent axial and tangential hydraulic inputs; no moving internal parts"
+    }
+  ],
+  "lamps": [
+    {
+      "lamp_id": "independent_source_lamp_1",
+      "mount_node_id": 0,
+      "lens_center_bind": [
+        0.9,
+        2.55,
+        0.0
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.15180000000000002,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_LAMP",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred",
+      "original_optic_mesh_reference": "lamp_1",
+      "author_layout_azimuth_degrees": 0.0,
+      "independent_source_mapping_required": true
+    },
+    {
+      "lamp_id": "independent_source_lamp_2",
+      "mount_node_id": 0,
+      "lens_center_bind": [
+        0.5611408216728603,
+        2.55,
+        0.7036483342212269
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.15180000000000002,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_LAMP",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred",
+      "original_optic_mesh_reference": "lamp_1",
+      "author_layout_azimuth_degrees": 51.42857142857143,
+      "independent_source_mapping_required": true
+    },
+    {
+      "lamp_id": "independent_source_lamp_3",
+      "mount_node_id": 0,
+      "lens_center_bind": [
+        -0.20026884056068292,
+        2.55,
+        0.8774351209636413
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.15180000000000002,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_LAMP",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred",
+      "original_optic_mesh_reference": "lamp_1",
+      "author_layout_azimuth_degrees": 102.85714285714286,
+      "independent_source_mapping_required": true
+    },
+    {
+      "lamp_id": "independent_source_lamp_4",
+      "mount_node_id": 0,
+      "lens_center_bind": [
+        -0.8108719811121772,
+        2.55,
+        0.3904953652058024
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.15180000000000002,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_LAMP",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred",
+      "original_optic_mesh_reference": "lamp_1",
+      "author_layout_azimuth_degrees": 154.28571428571428,
+      "independent_source_mapping_required": true
+    },
+    {
+      "lamp_id": "independent_source_lamp_5",
+      "mount_node_id": 0,
+      "lens_center_bind": [
+        -0.8108719811121773,
+        2.55,
+        -0.3904953652058022
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.15180000000000002,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_LAMP",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred",
+      "original_optic_mesh_reference": "lamp_1",
+      "author_layout_azimuth_degrees": 205.71428571428572,
+      "independent_source_mapping_required": true
+    },
+    {
+      "lamp_id": "independent_source_lamp_6",
+      "mount_node_id": 0,
+      "lens_center_bind": [
+        -0.20026884056068314,
+        2.55,
+        -0.8774351209636413
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.15180000000000002,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_LAMP",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred",
+      "original_optic_mesh_reference": "lamp_1",
+      "author_layout_azimuth_degrees": 257.14285714285717,
+      "independent_source_mapping_required": true
+    },
+    {
+      "lamp_id": "independent_source_lamp_7",
+      "mount_node_id": 0,
+      "lens_center_bind": [
+        0.5611408216728601,
+        2.55,
+        -0.703648334221227
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.15180000000000002,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_LAMP",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred",
+      "original_optic_mesh_reference": "lamp_1",
+      "author_layout_azimuth_degrees": 308.57142857142856,
+      "independent_source_mapping_required": true
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "upstream": "https://github.com/takram-design-engineering/three-geospatial",
+  "npm": "@takram/three-atmosphere@0.19.1",
+  "license": "MIT; upstream Bruneton BSD notices retained in bundled code",
+  "build": "esbuild0.25.12; exact three root external; addons EXRLoader/fflate bundled; entry SkyMaterial,AtmosphereParameters; ignore-scripts",
+  "assets": "unaltered package binary half-float LUTs; combined scattering without optional higher-order LUT",
+  "nightExtension": "NIGHT-PROVENANCE.json; same installed versions, adds public StarsGeometry/StarsMaterial exports",
+  "files": {
+    "stars.bin": "2fa0fd8318c85e9b0c8e318d84278d00e0610784e57a20e06b5715763bf4d5d6",
+    "Takram-MIT-LICENSE.txt": "00846a358b3d0c38070523fc09e8bb2996d4515ca83b4cc18612e8a362398ffb",
+    "irradiance.bin": "126bd4ff0419e04c877639caf9e3cd64a139ae511cf315a23a0c989fc47b51a5",
+    "scattering.bin": "82c505fe6e3b7f1995c650cc8a1478f42bd510029bf63845e9485c078aef6617",
+    "sky-atmosphere.js": "243613383f7cbb9fd87a605fbd9ef3d21c331c6f30fd97322e846e2a1440d7ce",
+    "Takram-LICENSE.txt": "1a9c00435da97a791264668c42a6c81243d6fffa1cfc4645d178028a9725dced",
+    "THIRD-PARTY-NOTICES.txt": "2ae82d827d4ca04403fba4224e5f1d2b9a67dbf2cab6c7e7c985e21910755646",
+    "transmittance.bin": "a2a0dd1464048d92e7bfdf385a9108e8d9c3e2748684f1f64523587d5894180a",
+    "Water-LICENSE.txt": "5bb9655fcebc65cd1490a70064b840b9a9427033660b1fadeffda9f90509de7f"
+  }
+}

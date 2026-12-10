@@ -1,0 +1,349 @@
+{
+  "schema_version": "wubaiji.ui_visual_baseline_spec/v1",
+  "generated_at_utc": "2026-12-09T11:40:30.880882+00:00",
+  "qt_qpa_platform": "windows",
+  "reference_exe": "<external-v2-oracle>/dist/雾白纪ULTRA_v2_0_0_plain/雾白纪ULTRA/雾白纪ULTRA.exe",
+  "reference_exe_cwd": "<external-v2-oracle>/dist/雾白纪ULTRA_v2_0_0_plain/雾白纪ULTRA",
+  "reference_exe_exists": true,
+  "reference_source_entry": "<external-v2-oracle>/main.py",
+  "canonical_geometries": [
+    {
+      "id": "primary_1440x900",
+      "width": 1440,
+      "height": 900,
+      "x": 80,
+      "y": 40
+    },
+    {
+      "id": "fhd_1920x1080",
+      "width": 1920,
+      "height": 1080,
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "dpi_scale_targets": [
+    {
+      "percent": 100,
+      "qt_scale_factor": "1.0",
+      "dpi": 96
+    },
+    {
+      "percent": 150,
+      "qt_scale_factor": "1.5",
+      "dpi": 144
+    },
+    {
+      "percent": 200,
+      "qt_scale_factor": "2.0",
+      "dpi": 192
+    }
+  ],
+  "layout_bbox_tolerance_logical_px": 2,
+  "slot_count": 18,
+  "slots": [
+    {
+      "slot_id": "classic_construction_landing",
+      "mode": "classic",
+      "work_area": "construction",
+      "title": "Classic 3D 建造 (Default Landing)",
+      "shortcut": "Ctrl+Shift+1",
+      "expected_panels": [
+        "scene3d_view",
+        "scene3d_objects",
+        "scene3d_library",
+        "scene3d_properties"
+      ],
+      "contains_dx12": true,
+      "min_ssim": 0.98,
+      "max_mean_rgb_diff": 3.0,
+      "min_non_black_ratio": 0.15
+    },
+    {
+      "slot_id": "classic_arrangement_timeline",
+      "mode": "classic",
+      "work_area": "arrangement",
+      "title": "Classic 编曲与时间线",
+      "shortcut": "Ctrl+Shift+2",
+      "expected_panels": [
+        "timeline",
+        "programme",
+        "programmer",
+        "topview"
+      ],
+      "contains_dx12": false,
+      "min_ssim": 0.99,
+      "max_mean_rgb_diff": 1.5,
+      "min_non_black_ratio": 0.25
+    },
+    {
+      "slot_id": "classic_control_network",
+      "mode": "classic",
+      "work_area": "control",
+      "title": "Classic 控制接入与输出",
+      "shortcut": "Ctrl+Shift+3",
+      "expected_panels": [
+        "network",
+        "monitor",
+        "fixture_groups",
+        "patch"
+      ],
+      "contains_dx12": false,
+      "min_ssim": 0.99,
+      "max_mean_rgb_diff": 1.5,
+      "min_non_black_ratio": 0.25
+    },
+    {
+      "slot_id": "classic_oarsmen_stage",
+      "mode": "classic",
+      "work_area": "oarsmen",
+      "title": "Classic 平面编排舞台 (Boat Oarsmen 92%+ GPU Stage)",
+      "shortcut": null,
+      "expected_panels": [
+        "oarsmen_stage",
+        "dispatch",
+        "timeline"
+      ],
+      "contains_dx12": true,
+      "min_ssim": 0.98,
+      "max_mean_rgb_diff": 3.0,
+      "min_non_black_ratio": 0.15
+    },
+    {
+      "slot_id": "classic_quad_all",
+      "mode": "classic",
+      "work_area": "quad",
+      "title": "Classic 四分屏全能",
+      "shortcut": "Ctrl+Shift+4",
+      "expected_panels": [
+        "scene3d_view",
+        "scene3d_properties",
+        "programmer",
+        "timeline",
+        "scene3d_library",
+        "effects",
+        "topview"
+      ],
+      "contains_dx12": true,
+      "min_ssim": 0.98,
+      "max_mean_rgb_diff": 3.0,
+      "min_non_black_ratio": 0.15
+    },
+    {
+      "slot_id": "minimal_mode_studio",
+      "mode": "minimal",
+      "work_area": "minimal_studio",
+      "title": "Minimal Mode (统一效果创作台 + 效果存储台 SceneVault + 极简时间线)",
+      "shortcut": "Ctrl+Shift+M",
+      "expected_panels": [
+        "scene3d_view",
+        "programmer",
+        "dispatch",
+        "timeline"
+      ],
+      "expected_title_overrides": {
+        "programmer": "统一效果创作台",
+        "dispatch": "效果存储台",
+        "timeline": "极简时间线"
+      },
+      "contains_dx12": true,
+      "min_ssim": 0.98,
+      "max_mean_rgb_diff": 3.0,
+      "min_non_black_ratio": 0.15
+    },
+    {
+      "slot_id": "minimal_mode_radial_menu",
+      "mode": "minimal",
+      "work_area": "minimal_studio",
+      "title": "MinimalTimeline 8-Sector Liquid Glass Radial Menu (394x394)",
+      "interaction": "Hold RMB >= 120ms on DMX clip; verify 8 primary sectors + direction sub-ring",
+      "contains_dx12": false,
+      "min_ssim": 0.99,
+      "max_mean_rgb_diff": 1.5,
+      "min_non_black_ratio": 0.2
+    },
+    {
+      "slot_id": "minimal_mode_parameter_lanes",
+      "mode": "minimal",
+      "work_area": "minimal_studio",
+      "title": "MinimalTimeline BEYOND Expandable Bezier/ARM Parameter Lanes",
+      "interaction": "Click bottom 9px edge of clip with effect_program_v3 or post_process_programs",
+      "contains_dx12": false,
+      "min_ssim": 0.99,
+      "max_mean_rgb_diff": 1.5,
+      "min_non_black_ratio": 0.25
+    },
+    {
+      "slot_id": "flip_transition_midpoint_190ms",
+      "mode": "transition",
+      "work_area": "classic_to_minimal",
+      "title": "380ms Interruptible FLIP Liquid Glass Transition Midpoint (0 DX12 Black-Frame)",
+      "interaction": "Trigger Ctrl+Shift+M; capture at ~190ms; verify live _GpuOverlay & non-black DX12 hero",
+      "contains_dx12": true,
+      "min_ssim": 0.95,
+      "max_mean_rgb_diff": 6.0,
+      "min_non_black_ratio": 0.2
+    },
+    {
+      "slot_id": "panel_effect_browser",
+      "mode": "classic",
+      "work_area": "arrangement",
+      "title": "效果预设库 (Rhine Lab Dossier / CD Showcase)",
+      "shortcut": "Ctrl+3",
+      "expected_panels": [
+        "effects"
+      ],
+      "contains_dx12": false,
+      "min_ssim": 0.99,
+      "max_mean_rgb_diff": 1.5,
+      "min_non_black_ratio": 0.25
+    },
+    {
+      "slot_id": "panel_matrix_slideshow",
+      "mode": "classic",
+      "work_area": "arrangement",
+      "title": "矩阵幻灯片 (Matrix PPT + Pixel Engine)",
+      "shortcut": "Ctrl+7",
+      "expected_panels": [
+        "matrix"
+      ],
+      "contains_dx12": false,
+      "min_ssim": 0.99,
+      "max_mean_rgb_diff": 1.5,
+      "min_non_black_ratio": 0.25
+    },
+    {
+      "slot_id": "panel_modifier_studio",
+      "mode": "classic",
+      "work_area": "arrangement",
+      "title": "5-in-1 信号修改器工坊 (Modifier Studio)",
+      "shortcut": null,
+      "expected_panels": [
+        "modifier_studio"
+      ],
+      "contains_dx12": false,
+      "min_ssim": 0.99,
+      "max_mean_rgb_diff": 1.5,
+      "min_non_black_ratio": 0.25
+    },
+    {
+      "slot_id": "panel_clip_studio",
+      "mode": "classic",
+      "work_area": "arrangement",
+      "title": "Clip 附加处理 (Clip Studio)",
+      "shortcut": "Ctrl+8",
+      "expected_panels": [
+        "clip_studio"
+      ],
+      "contains_dx12": false,
+      "min_ssim": 0.99,
+      "max_mean_rgb_diff": 1.5,
+      "min_non_black_ratio": 0.25
+    },
+    {
+      "slot_id": "panel_route_animator",
+      "mode": "classic",
+      "work_area": "arrangement",
+      "title": "跑动编排 (Route Animator)",
+      "shortcut": null,
+      "expected_panels": [
+        "route_animator"
+      ],
+      "contains_dx12": false,
+      "min_ssim": 0.99,
+      "max_mean_rgb_diff": 1.5,
+      "min_non_black_ratio": 0.25
+    },
+    {
+      "slot_id": "panel_processor_linker",
+      "mode": "classic",
+      "work_area": "control",
+      "title": "关联器 Linker (Track Linker / SelfMap)",
+      "shortcut": null,
+      "expected_panels": [
+        "processor"
+      ],
+      "contains_dx12": false,
+      "min_ssim": 0.99,
+      "max_mean_rgb_diff": 1.5,
+      "min_non_black_ratio": 0.25
+    },
+    {
+      "slot_id": "scene3d_mode0_fantasy_aaa",
+      "mode": "classic",
+      "work_area": "construction",
+      "title": "3D Engine Mode 0 (Fantasy AAA)",
+      "visual_3d_mode": 0,
+      "contains_dx12": true,
+      "min_ssim": 0.98,
+      "max_mean_rgb_diff": 3.0,
+      "min_non_black_ratio": 0.15
+    },
+    {
+      "slot_id": "scene3d_mode1_stylized_2d",
+      "mode": "classic",
+      "work_area": "construction",
+      "title": "3D Engine Mode 1 (Stylized 2D Graphic)",
+      "visual_3d_mode": 1,
+      "contains_dx12": true,
+      "min_ssim": 0.98,
+      "max_mean_rgb_diff": 3.0,
+      "min_non_black_ratio": 0.15
+    },
+    {
+      "slot_id": "scene3d_mode2_anime_genshin",
+      "mode": "classic",
+      "work_area": "construction",
+      "title": "3D Engine Mode 2 (Anime / Genshin petalwake + painted-valley)",
+      "visual_3d_mode": 2,
+      "contains_dx12": true,
+      "min_ssim": 0.98,
+      "max_mean_rgb_diff": 3.0,
+      "min_non_black_ratio": 0.15
+    }
+  ],
+  "interaction_journeys": [
+    {
+      "id": "journey_mode_flip_zero_interrupt",
+      "steps": [
+        "Open real show 水仙十字.dmxt in Classic Mode (construction)",
+        "Start playback (Space) -> verify DMX output flowing",
+        "Press Ctrl+Shift+M to switch to Minimal Mode -> verify 380ms FLIP overlay, 0 DX12 black frames, uninterrupted playback",
+        "Rapidly press Ctrl+Shift+M mid-transition (~120ms) -> verify smooth spring velocity reversal",
+        "Verify ui_mode persistence across cold restart"
+      ]
+    },
+    {
+      "id": "journey_scene_vault_drop_defaults",
+      "steps": [
+        "In Minimal Mode SceneVault, confirm inline defaults: duration=4.0s, hold_mode='none', fade_in=0.3s, fade_out=0.3s, live=True",
+        "Click scene (< 6px drag) -> verify immediate live trigger without drag ghost",
+        "Drag scene (>= 6px cross-slot) onto DMX track -> verify 156x33 drag ghost and non-modal drop preview"
+      ]
+    },
+    {
+      "id": "journey_radial_wheel_and_pen_brush",
+      "steps": [
+        "Pen tool (or Alt+LMB drag >= 0.024s) on DMX track -> creates placeholder clip '制作效果'",
+        "Right-button hold >= 120ms on clip -> 8-sector radial wheel opens (394px logical diameter)",
+        "Drag >= 70px through '过渡方向' (-45 deg) -> direction sub-ring opens with 8 directions",
+        "Release on '左 → 右' (ltr) -> undoable clip fade direction update committed"
+      ]
+    },
+    {
+      "id": "journey_dpi_layout_fidelity",
+      "steps": [
+        "Run primary layout capture at QT_SCALE_FACTOR = 1.0 (100%), 1.5 (150%), 2.0 (200%)",
+        "Assert zero clipped toolbar buttons, zero overlapping tabs, and bounding-box delta <= 2 logical px"
+      ]
+    },
+    {
+      "id": "journey_heavy_show_no_stall",
+      "steps": [
+        "Load 喷泉编曲至冬7.0.dmxt (4,889 fixtures, night show) with DX12 viewport visible",
+        "Play for 30s and measure frame intervals -> assert zero >100ms frame stalls"
+      ]
+    }
+  ],
+  "matrix_total_captures": 54
+}

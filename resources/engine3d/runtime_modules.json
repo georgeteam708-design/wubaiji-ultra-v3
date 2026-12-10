@@ -1,0 +1,18 @@
+{
+  "schema": "wubaiji-runtime-upscalers-v1",
+  "optional_modules": {
+    "xess3": {
+      "path": "xess3",
+      "file_count": 5,
+      "bytes": 101328714,
+      "fallback": "Built-in DX12 HLSL FSR 1.0"
+    },
+    "fsr3": {
+      "path": "fsr3",
+      "file_count": 3,
+      "bytes": 6677381,
+      "fallback": "Built-in DX12 HLSL FSR 1.0"
+    }
+  },
+  "excluded_gpl_codecs": true
+}

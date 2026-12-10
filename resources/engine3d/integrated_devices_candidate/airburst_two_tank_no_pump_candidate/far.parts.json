@@ -1,0 +1,197 @@
+{
+  "file": "far.bin",
+  "sha256": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92",
+  "vertices": 3756,
+  "triangles": 1252,
+  "bytes": 180288,
+  "bounds": {
+    "min": [
+      -0.29449671506881714,
+      0.04249999672174454,
+      -0.3399999737739563
+    ],
+    "max": [
+      0.6100000143051147,
+      3.189000129699707,
+      0.24300000071525574
+    ]
+  },
+  "part_ranges": [
+    {
+      "part_id": "water_tank.visible_outer_shell",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 0,
+      "vertex_count": 504
+    },
+    {
+      "part_id": "water_tank.visible_circumferential_seam",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 504,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "water_tank.outlet_lip",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 696,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "air_tank.visible_outer_shell",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 888,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "water_tank.visible_foot",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 1176,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "water_tank.visible_foot.2",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 1500,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "water_tank.visible_foot.3",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 1824,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "air_tank.visible_lower_support",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 2148,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "visible_lower_connection",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "first_vertex": 2472,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "valve_open.external_body",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_AIR"
+      ],
+      "first_vertex": 2664,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "valve_open.external_actuator",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_AIR"
+      ],
+      "first_vertex": 2856,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "top_regulator.visible_mount",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_AIR"
+      ],
+      "first_vertex": 3180,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "top_regulator.external_valve_body",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_AIR"
+      ],
+      "first_vertex": 3372,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "top_regulator.external_adjustment_cap",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_AIR"
+      ],
+      "first_vertex": 3564,
+      "vertex_count": 192
+    }
+  ],
+  "tessellation": {
+    "radial": 8,
+    "bevel": 1,
+    "tube": 6,
+    "curve": 12,
+    "fasteners": false
+  },
+  "bin_ref": "../../_blobs/9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92.bin.zlib"
+}

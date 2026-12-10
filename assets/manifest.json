@@ -1,0 +1,16 @@
+{
+  "schema": "wubaiji-assets-manifest-v1",
+  "source_assets_plus_manual_bytes": 147100763,
+  "target_assets_bytes": 18001719,
+  "brand_files": 9,
+  "brand_bytes": 16994013,
+  "ui_audio_files": 4,
+  "ui_audio_bytes": 15109,
+  "manual_bytes": 992597,
+  "max_relative_path_chars": 58,
+  "max_absolute_path_chars": 109,
+  "disallowed_files_count": 0,
+  "excluded_dead_threejs": true,
+  "excluded_legacy_manual": true,
+  "excluded_third_party_docs": true
+}

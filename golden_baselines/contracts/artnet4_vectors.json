@@ -1,0 +1,344 @@
+{
+  "schema_version": "wubaiji.contract_artnet4/v1",
+  "port": 6454,
+  "header_hex": "4172742d4e657400",
+  "opcodes": {
+    "DMX": 20480,
+    "POLL": 8192,
+    "REPLY": 8448,
+    "TIMECODE": 38656
+  },
+  "artdmx_cases": [
+    {
+      "label": "empty_0b_padded_to_2",
+      "input_universe": 0,
+      "input_len": 0,
+      "input_hex_head": "",
+      "packet_len": 20,
+      "wire_length_field": 2,
+      "wire_universe_field": 0,
+      "packet_sha256": "82ddabf7ac507e409a4f394a2590c5526cb1b9317b185c9e292da0f9adf5f6de",
+      "packet_hex": "4172742d4e6574000050000e0000000000020000",
+      "parsed_universe": 0,
+      "parsed_512b_sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+      "label": "single_1b_padded_to_2",
+      "input_universe": 1,
+      "input_len": 1,
+      "input_hex_head": "ab",
+      "packet_len": 20,
+      "wire_length_field": 2,
+      "wire_universe_field": 1,
+      "packet_sha256": "3a86e3d4e0579a5e8b9dc5e087ae1d4cf6e6d7e313c16a829f075eb504aec041",
+      "packet_hex": "4172742d4e6574000050000e000001000002ab00",
+      "parsed_universe": 1,
+      "parsed_512b_sha256": "8f8efe570bd715185db4ca6dcae3e4a721c2629017fa2cefc2b07819ead6301f"
+    },
+    {
+      "label": "even_2b",
+      "input_universe": 15,
+      "input_len": 2,
+      "input_hex_head": "0102",
+      "packet_len": 20,
+      "wire_length_field": 2,
+      "wire_universe_field": 15,
+      "packet_sha256": "0474d1ca24ba025e61c68ef01ac3c71efd55c47bc16dbea6a37dc3e9f447c48e",
+      "packet_hex": "4172742d4e6574000050000e00000f0000020102",
+      "parsed_universe": 15,
+      "parsed_512b_sha256": "3f95b587ca431e3af604c480312e682ea790635ef5b70fc3c3726b1511b64dee"
+    },
+    {
+      "label": "odd_3b_padded_to_4",
+      "input_universe": 16,
+      "input_len": 3,
+      "input_hex_head": "102030",
+      "packet_len": 22,
+      "wire_length_field": 4,
+      "wire_universe_field": 16,
+      "packet_sha256": "9fcbcfed4540a8c0c4327e1935f61c1e3db724fb40cb43d05c3875c02b3c1101",
+      "packet_hex": "4172742d4e6574000050000e00001000000410203000",
+      "parsed_universe": 16,
+      "parsed_512b_sha256": "511f7b459e4db74aba16961e3f092a405f3b00ab308d3cd37fa3b75575c8252a"
+    },
+    {
+      "label": "odd_17b_padded_to_18",
+      "input_universe": 256,
+      "input_len": 17,
+      "input_hex_head": "0102030405060708090a0b0c0d0e0f10",
+      "packet_len": 36,
+      "wire_length_field": 18,
+      "wire_universe_field": 256,
+      "packet_sha256": "ba015da98877edcc06909135f06ca543ac860d5ab89e9bdd3b1bd9deb0b718fd",
+      "packet_hex": "4172742d4e6574000050000e0000000100120102030405060708090a0b0c0d0e0f101100",
+      "parsed_universe": 256,
+      "parsed_512b_sha256": "b03fd3571c6cdb8beade29533cc6dbb454d8f72e21953e07289c0d1d8c6515f7"
+    },
+    {
+      "label": "full_512b",
+      "input_universe": 32767,
+      "input_len": 512,
+      "input_hex_head": "030a11181f262d343b424950575e656c",
+      "packet_len": 530,
+      "wire_length_field": 512,
+      "wire_universe_field": 32767,
+      "packet_sha256": "19feedb395d2ea1cc712b82e8735023ba6538d496e557a0112381aa65e32b0e9",
+      "packet_hex": "4172742d4e6574000050000e0000ff7f0200030a11181f262d343b424950575e...939aa1a8afb6bdc4cbd2d9e0e7eef5fc",
+      "parsed_universe": 32767,
+      "parsed_512b_sha256": "c9d8e3352f9f790d8b0be13cb1c18ed7963009888be04acc065ee5efbd934076"
+    },
+    {
+      "label": "universe_wrap_32768",
+      "input_universe": 32768,
+      "input_len": 4,
+      "input_hex_head": "ff804020",
+      "packet_len": 22,
+      "wire_length_field": 4,
+      "wire_universe_field": 0,
+      "packet_sha256": "b20d8b9e04ff6d3c8466ec223d4786bc7e65c07f0bedbb655578bb498db491db",
+      "packet_hex": "4172742d4e6574000050000e000000000004ff804020",
+      "parsed_universe": 0,
+      "parsed_512b_sha256": "3f86e4dd502d2a57653264711afc0840762e4c8a89983d27ede78cfb5df107ee"
+    },
+    {
+      "label": "oversize_600b_truncated_to_512",
+      "input_universe": 42,
+      "input_len": 600,
+      "input_hex_head": "000102030405060708090a0b0c0d0e0f",
+      "packet_len": 530,
+      "wire_length_field": 512,
+      "wire_universe_field": 42,
+      "packet_sha256": "bc7e9fc6cf1bd1a32090c689564cd8b9daba8f1f1739181de92123370e499804",
+      "packet_hex": "4172742d4e6574000050000e00002a000200000102030405060708090a0b0c0d...f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "parsed_universe": 42,
+      "parsed_512b_sha256": "110009dcee21620b166f3abfecb5eff7a873be729d1c2d53822e7acc5f34eb9b"
+    }
+  ],
+  "artpoll_cases": [
+    {
+      "talk_to_me_in": 0,
+      "priority_in": 0,
+      "packet_len": 14,
+      "packet_hex": "4172742d4e6574000020000e0000",
+      "parsed": {
+        "talk_to_me": 0,
+        "priority": 0
+      }
+    },
+    {
+      "talk_to_me_in": 1,
+      "priority_in": 16,
+      "packet_len": 14,
+      "packet_hex": "4172742d4e6574000020000e0110",
+      "parsed": {
+        "talk_to_me": 1,
+        "priority": 16
+      }
+    },
+    {
+      "talk_to_me_in": 3,
+      "priority_in": 128,
+      "packet_len": 14,
+      "packet_hex": "4172742d4e6574000020000e0380",
+      "parsed": {
+        "talk_to_me": 3,
+        "priority": 128
+      }
+    },
+    {
+      "talk_to_me_in": 255,
+      "priority_in": 255,
+      "packet_len": 14,
+      "packet_hex": "4172742d4e6574000020000e03ff",
+      "parsed": {
+        "talk_to_me": 3,
+        "priority": 255
+      }
+    }
+  ],
+  "artpollreply_cases": [
+    {
+      "ip_in": "192.168.1.50",
+      "port_in": 6454,
+      "short_in": "Wubaiji DMX",
+      "long_in": "Wubaiji ULTRA Art-Net 4 Node",
+      "packet_len": 239,
+      "packet_sha256": "1af2f9ff4c878832ca0020c00e18f1ad5a113ef64f2cc0327f325f8856f3e895",
+      "packet_hex_head64": "4172742d4e6574000021000ec0a80132193600010000ffff000057756261696a6920444d580000000000000057756261696a6920554c545241204172742d4e65",
+      "parsed": {
+        "ip": "192.168.1.50",
+        "port": 6454,
+        "short_name": "Wubaiji DMX",
+        "long_name": "Wubaiji ULTRA Art-Net 4 Node"
+      }
+    },
+    {
+      "ip_in": "invalid-ip",
+      "port_in": 6454,
+      "short_in": "Fallback",
+      "long_in": "Invalid IP falls back to 127.0.0.1",
+      "packet_len": 239,
+      "packet_sha256": "b0e65aab837c3f389df2bb75b0c4823d6f148792d87233950514473e5adbec1c",
+      "packet_hex_head64": "4172742d4e6574000021000e7f000001193600010000ffff000046616c6c6261636b00000000000000000000496e76616c69642049502066616c6c7320626163",
+      "parsed": {
+        "ip": "127.0.0.1",
+        "port": 6454,
+        "short_name": "Fallback",
+        "long_name": "Invalid IP falls back to 127.0.0.1"
+      }
+    }
+  ],
+  "arttimecode_cases": [
+    {
+      "input": {
+        "h": 0,
+        "m": 0,
+        "s": 0,
+        "f": 0,
+        "tc_type": 0
+      },
+      "packet_hex": "4172742d4e6574000097000e00000000000000",
+      "valid": true,
+      "seconds": 0.0,
+      "parsed": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "h": 0,
+        "m": 1,
+        "s": 2,
+        "f": 12,
+        "tc_type": 1
+      },
+      "packet_hex": "4172742d4e6574000097000e00000c02010001",
+      "valid": true,
+      "seconds": 62.48,
+      "parsed": [
+        0,
+        1,
+        2,
+        12,
+        1
+      ]
+    },
+    {
+      "input": {
+        "h": 0,
+        "m": 1,
+        "s": 0,
+        "f": 2,
+        "tc_type": 2
+      },
+      "packet_hex": "4172742d4e6574000097000e00000200010002",
+      "valid": true,
+      "seconds": 60.06,
+      "parsed": [
+        0,
+        1,
+        0,
+        2,
+        2
+      ]
+    },
+    {
+      "input": {
+        "h": 0,
+        "m": 1,
+        "s": 0,
+        "f": 0,
+        "tc_type": 2
+      },
+      "packet_hex": "4172742d4e6574000097000e00000000010002",
+      "valid": false,
+      "seconds": null,
+      "parsed": null
+    },
+    {
+      "input": {
+        "h": 0,
+        "m": 10,
+        "s": 0,
+        "f": 0,
+        "tc_type": 2
+      },
+      "packet_hex": "4172742d4e6574000097000e000000000a0002",
+      "valid": true,
+      "seconds": 599.9994,
+      "parsed": [
+        0,
+        10,
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "input": {
+        "h": 1,
+        "m": 23,
+        "s": 45,
+        "f": 29,
+        "tc_type": 3
+      },
+      "packet_hex": "4172742d4e6574000097000e00001d2d170103",
+      "valid": true,
+      "seconds": 5025.966666666666,
+      "parsed": [
+        1,
+        23,
+        45,
+        29,
+        3
+      ]
+    },
+    {
+      "input": {
+        "h": 24,
+        "m": 0,
+        "s": 0,
+        "f": 0,
+        "tc_type": 3
+      },
+      "packet_hex": "4172742d4e6574000097000e00000000001803",
+      "valid": false,
+      "seconds": null,
+      "parsed": null
+    },
+    {
+      "input": {
+        "h": 0,
+        "m": 0,
+        "s": 0,
+        "f": 24,
+        "tc_type": 0
+      },
+      "packet_hex": "4172742d4e6574000097000e00001800000000",
+      "valid": false,
+      "seconds": null,
+      "parsed": null
+    }
+  ],
+  "invalid_packets": [
+    {
+      "label": "bad_header",
+      "hex": "4e6f744172744e000050000e000000000002aabb",
+      "parsed": null
+    },
+    {
+      "label": "length_1_rejected",
+      "hex": "4172742d4e6574000050000e000000000001ff",
+      "parsed": null
+    },
+    {
+      "label": "truncated_payload",
+      "hex": "4172742d4e6574000050000e00000000000a0102",
+      "parsed": null
+    }
+  ]
+}

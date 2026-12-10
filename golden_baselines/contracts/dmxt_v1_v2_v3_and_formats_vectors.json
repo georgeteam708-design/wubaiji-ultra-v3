@@ -1,0 +1,162 @@
+{
+  "schema_version": "wubaiji.contract_formats/v1",
+  "dmxt_v1_upgrade": {
+    "loaded_name": "legacy_v1_show",
+    "program_count": 1,
+    "track_count": 1,
+    "clip_default_hold_mode": "none",
+    "clip_default_playback_rate": 1.0,
+    "clip_default_fade_groups": 1,
+    "clip_frame0_head4": [
+      128,
+      255,
+      0,
+      0
+    ]
+  },
+  "dmxt_v3_roundtrip": {
+    "saved_ok": true,
+    "loaded_ok": true,
+    "file_bytes": 4725,
+    "name_equal": true,
+    "bpm_equal": true,
+    "hold_mode_equal": true,
+    "fade_group_mirror_equal": true,
+    "effect_v3_preserved": true,
+    "macro_values_preserved": true,
+    "post_programs_preserved": true,
+    "frame0_head12_equal": true,
+    "substore_delay_presets_preserved": true
+  },
+  "dfix_zipcrypto": {
+    "synthetic_password_utf8": "wubaiji-zipcrypto-vector",
+    "synthetic_keys_hex": [
+      "0x6AA0113B",
+      "0x7688FA5E",
+      "0x2027ACFE"
+    ],
+    "zipcrypto_keystream_32b_hex": "f9de5fbe461ff7e7c4aeea6b62360d6bdd0cac6ca3d45ada1e6f1f080d986b76",
+    "raw_deflate_wbits": -15,
+    "sample_xml_sha256": "ee6b5fe5186cd0cfc795cb63117a760871c10939a2b8d4507d0bde95675a08d2",
+    "sample_raw_deflate_hex": "7bbf7bbf8d7d456e8e42596a5171667e9ead92a19e8192426a5e727e4a665ebaad5269499aae8592bd1d2f974d70655e72517e5e7e516e7c40627276627aaa5b664eaa02941d5259900ad4ad646713e2965951525a94aae059ec989e5e949a9e5862abe49698539caaa46f67a38fdd183b00",
+    "structural_invariants": [
+      "Exactly 1 root TFixture (IsAggregat=False, PatchedMode=Mode GUID); nested TFixture breaks DEPENCE control",
+      "Feature.LinkedObjects.LinkedGUID MUST reference target's SpecifiedObjectGUID (not own GUID)",
+      "Package.xml MUST start with UTF-8 BOM + <?xml version='1.0' encoding='utf-8'?> + CRLF",
+      "ZIP member uses standard ZipCrypto (flag=0x0001, method=8 raw deflate -15) with Info-ZIP internal CRC table"
+    ]
+  },
+  "mvr_gdtf": {
+    "proxy_gdtf": {
+      "filename": "Qascade@Layout-6849665fe4c8588d9631df2cf2eb1953.gdtf",
+      "mode": "Layout Patch",
+      "footprint": 6,
+      "is_layout_proxy": true,
+      "inspected_manufacturer": "Qascade",
+      "inspected_modes": [
+        {
+          "name": "Layout Patch",
+          "footprint": 6,
+          "breaks": {
+            "1": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          "channel_count": 6
+        }
+      ]
+    },
+    "export_mvr": {
+      "ok": true,
+      "message_prefix": "已导出 2 台设备",
+      "fixture_count_readback": 2,
+      "first_fixture_addresses": [
+        {
+          "universe": 1,
+          "address": 1,
+          "dmx_break": 0
+        }
+      ]
+    },
+    "explicit_mvr16_roundtrip": {
+      "fixture_count": 1,
+      "first_name": "FountainJet-01",
+      "first_absolute_dmx": 529,
+      "parse_dmx_address_529": {
+        "universe": 2,
+        "address": 17,
+        "dmx_break": 1
+      },
+      "identity_matrix_mvr_text": "{1.000000,0.000000,0.000000}{0.000000,1.000000,0.000000}{0.000000,0.000000,1.000000}{0.000000,0.000000,0.000000}",
+      "identity_matrix_roundtrip_ok": true
+    },
+    "mvr_xchange_framing": {
+      "wire_hex": "4d5652580000003f7b2254797065223a224d56525f4a4f494e222c2253746174696f6e55554944223a22616161222c2253746174696f6e4e616d65223a2257756261696a69227d",
+      "parsed_type": "MVR_JOIN",
+      "parsed_payload": {
+        "StationUUID": "aaa",
+        "StationName": "Wubaiji"
+      }
+    }
+  },
+  "otio": {
+    "roundtrip": {
+      "file_bytes": 12242,
+      "programme_name": "Act I",
+      "track_count": 1,
+      "clip_count": 1,
+      "marker_count": 1,
+      "first_marker": {
+        "t": 2.0,
+        "text": "Drop",
+        "color": "#EF994B"
+      }
+    },
+    "security_rejections": [
+      {
+        "label": "duplicate_json_key",
+        "rejected": true,
+        "error": "Invalid OTIO JSON: Duplicate JSON member: 'name'"
+      },
+      {
+        "label": "nan_number",
+        "rejected": true,
+        "error": "Invalid OTIO JSON: Non-finite JSON number: NaN"
+      },
+      {
+        "label": "otio_ref_forbidden",
+        "rejected": true,
+        "error": "Serialized OTIO object references are outside this import"
+      },
+      {
+        "label": "unsupported_schema",
+        "rejected": true,
+        "error": "Unsupported OTIO schema: 'Evil.99'"
+      },
+      {
+        "label": "javascript_url_forbidden",
+        "rejected": true,
+        "error": "Invalid media reference"
+      },
+      {
+        "label": "non_otio_extension",
+        "rejected": true,
+        "error": "Select an .otio JSON file"
+      }
+    ]
+  },
+  "qfpyro": {
+    "source_file": "grand_finale_showcase.qfpyro.json",
+    "event_count_standard": 32000000,
+    "blob_bytes_standard": 30561,
+    "blob_sha256_standard": "f53179df68c5f2d855b4b077a4fbf4eb119551248784f2b0a0ede75e29d07a1b",
+    "event_count_extended": 32000000,
+    "blob_bytes_extended": 45237,
+    "blob_sha256_extended": "6f41e00aeb988fe9c61cd69ef2a2352fbcb11b1c4e4236de78462da149e6de90"
+  }
+}

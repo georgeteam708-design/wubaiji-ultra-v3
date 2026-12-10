@@ -1,0 +1,4559 @@
+{
+  "schema": "wubaiji-mesh-manifest-v1",
+  "summary": {
+    "integrated_and_whole_rig_source_bytes": 746923699,
+    "all_3d_groups_source_bytes": 776188306,
+    "raw_mesh_bin_bytes": 761544000,
+    "deduped_unique_blobs": 115,
+    "deduped_blobs_compressed_bytes": 45187388,
+    "target_3d_models_total_bytes": 59453387,
+    "mesh_compression_ratio": 0.0593,
+    "model_count": 42,
+    "xess3_bytes": 101328714,
+    "fsr3_bytes": 6677381
+  },
+  "groups": {
+    "integrated_devices_candidate": {
+      "model_count": 19,
+      "source_total_bytes": 456499969,
+      "source_runtime_bytes": 456427579,
+      "target_metadata_bytes": 6664121
+    },
+    "whole-rig-models": {
+      "model_count": 13,
+      "source_total_bytes": 290423730,
+      "source_runtime_bytes": 290416827,
+      "target_metadata_bytes": 7131678
+    },
+    "authored_devices": {
+      "model_count": 5,
+      "source_total_bytes": 5924042,
+      "source_runtime_bytes": 5924042,
+      "target_metadata_bytes": 77377
+    },
+    "patent_devices": {
+      "model_count": 5,
+      "source_total_bytes": 23340565,
+      "source_runtime_bytes": 23291295,
+      "target_metadata_bytes": 392823
+    }
+  },
+  "blobs": {
+    "04df53b6124d3896d77bda5f94d52bd0ef245ad43ad04433ff1c349f9832fd9c": {
+      "blob_file": "04df53b6124d3896d77bda5f94d52bd0ef245ad43ad04433ff1c349f9832fd9c.bin.zlib",
+      "raw_bytes": 1051200,
+      "compressed_bytes": 59085,
+      "compressed_sha256": "62f718ff36425b897d3ddb7a4a982b30115645470c9a5338a8e1a319e3244f7e",
+      "vertex_count": 21900,
+      "bbox_min": [
+        -0.23999999463558197,
+        0.0,
+        -0.23999999463558197
+      ],
+      "bbox_max": [
+        0.2524999976158142,
+        0.6399999856948853,
+        0.23999999463558197
+      ],
+      "ref_count": 1
+    },
+    "060fb174974a3e4f2d2f18b97531ebba00c4c91dd9f57406b44fc15833cd8b01": {
+      "blob_file": "060fb174974a3e4f2d2f18b97531ebba00c4c91dd9f57406b44fc15833cd8b01.bin.zlib",
+      "raw_bytes": 2749248,
+      "compressed_bytes": 189127,
+      "compressed_sha256": "1f0b68654ccfe241658cc50d2b12dd48714c879edfb92249fc6d6418476e77eb",
+      "vertex_count": 57276,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.9000000953674316,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "0666a375aae5b92c08e5d0182a5bfe6a1a1ac31877213ee8c948086a45756c94": {
+      "blob_file": "0666a375aae5b92c08e5d0182a5bfe6a1a1ac31877213ee8c948086a45756c94.bin.zlib",
+      "raw_bytes": 130752,
+      "compressed_bytes": 6722,
+      "compressed_sha256": "3ca9cfff499dda41f07ba16353ae7b63661559690c5984f0155ef5d2a7c66e74",
+      "vertex_count": 2724,
+      "bbox_min": [
+        -0.18000000715255737,
+        -0.020000003278255463,
+        -0.10000000149011612
+      ],
+      "bbox_max": [
+        0.23999999463558197,
+        0.23000000417232513,
+        0.10000000149011612
+      ],
+      "ref_count": 1
+    },
+    "079cd20d9b05371a9631f3265809d5a3f7f1d8ef52f1bae9e6dec2ccf89adfd8": {
+      "blob_file": "079cd20d9b05371a9631f3265809d5a3f7f1d8ef52f1bae9e6dec2ccf89adfd8.bin.zlib",
+      "raw_bytes": 843840,
+      "compressed_bytes": 52058,
+      "compressed_sha256": "6456c3e2a69acc333d31822d4a60788aed6a94d1a04746001ec0b97ed0eaa6aa",
+      "vertex_count": 17580,
+      "bbox_min": [
+        -0.4288361072540283,
+        0.04249999672174454,
+        -0.4288361072540283
+      ],
+      "bbox_max": [
+        0.6100000143051147,
+        3.189000129699707,
+        0.4288361072540283
+      ],
+      "ref_count": 1
+    },
+    "07be52a0aa393c9e5c35668e48d8b02b79818b5e6ef9b213f262876617595563": {
+      "blob_file": "07be52a0aa393c9e5c35668e48d8b02b79818b5e6ef9b213f262876617595563.bin.zlib",
+      "raw_bytes": 9567936,
+      "compressed_bytes": 593465,
+      "compressed_sha256": "1d9807c17724c032d66759d0b79afe3a9b1c84179b16408c17b6761ef08a7300",
+      "vertex_count": 199332,
+      "bbox_min": [
+        -1.410359263420105,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.410359263420105,
+        2.2305397987365723,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "08f04b3b6b898d8b3fdfe158bc2d3230d972d8427955229281c6511f3fa45089": {
+      "blob_file": "08f04b3b6b898d8b3fdfe158bc2d3230d972d8427955229281c6511f3fa45089.bin.zlib",
+      "raw_bytes": 17979264,
+      "compressed_bytes": 1147829,
+      "compressed_sha256": "84cff1434a9b23a8b29ed516b6ee07df45acde25311bc100aa3170b025690f80",
+      "vertex_count": 374568,
+      "bbox_min": [
+        -1.2663592100143433,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.2663592100143433,
+        2.3510000705718994,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "0914f18e4d82993ae18aabc0cec9cd11c38ae3ee802fe5af9769658a896f2012": {
+      "blob_file": "0914f18e4d82993ae18aabc0cec9cd11c38ae3ee802fe5af9769658a896f2012.bin.zlib",
+      "raw_bytes": 3511872,
+      "compressed_bytes": 201189,
+      "compressed_sha256": "630ed21266e419be47282d375e68b048b17531c15db78c37bf2888e772483435",
+      "vertex_count": 73164,
+      "bbox_min": [
+        -5.400000095367432,
+        0.03999999910593033,
+        -3.950000047683716
+      ],
+      "bbox_max": [
+        5.400000095367432,
+        3.450000047683716,
+        3.950000047683716
+      ],
+      "ref_count": 1
+    },
+    "0925de9914e7741c2946e7ff507a853cd7307c83bec94c8f98ea2ec393d24562": {
+      "blob_file": "0925de9914e7741c2946e7ff507a853cd7307c83bec94c8f98ea2ec393d24562.bin.zlib",
+      "raw_bytes": 19244736,
+      "compressed_bytes": 1240181,
+      "compressed_sha256": "e4c070e2806d280d2b2006090701f0032da34e383e98169f0c828bb29c4847a0",
+      "vertex_count": 400932,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        1.9149999618530273,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0": {
+      "blob_file": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0.bin.zlib",
+      "raw_bytes": 1500480,
+      "compressed_bytes": 91599,
+      "compressed_sha256": "1f029d53f0547f0782e0220a4425db8a8772e86ce84859c4f4766f3bdf5ce9a3",
+      "vertex_count": 31260,
+      "bbox_min": [
+        -0.9800000190734863,
+        0.0,
+        -0.5387716889381409
+      ],
+      "bbox_max": [
+        0.7799999713897705,
+        3.0160000324249268,
+        0.5387716889381409
+      ],
+      "ref_count": 1
+    },
+    "0e18533c321ea9722ad5e51e8c7df367508a6da0dc3e98e163458d765fc1450e": {
+      "blob_file": "0e18533c321ea9722ad5e51e8c7df367508a6da0dc3e98e163458d765fc1450e.bin.zlib",
+      "raw_bytes": 7624512,
+      "compressed_bytes": 450674,
+      "compressed_sha256": "7a188a83eb7f65ff5dab6c626de978dbd0afa3904f7a0c334e3c63d5f93f301d",
+      "vertex_count": 158844,
+      "bbox_min": [
+        -5.400000095367432,
+        0.03999999910593033,
+        -3.950000047683716
+      ],
+      "bbox_max": [
+        5.400000095367432,
+        3.450000047683716,
+        3.950000047683716
+      ],
+      "ref_count": 1
+    },
+    "0e34cf58970306457e850203c2f0967fb82a55d61a9b782b42428902c8356949": {
+      "blob_file": "0e34cf58970306457e850203c2f0967fb82a55d61a9b782b42428902c8356949.bin.zlib",
+      "raw_bytes": 1400256,
+      "compressed_bytes": 92674,
+      "compressed_sha256": "b4ee5663f6fbcb66b6e1d018ff46aa52d4d535d6122ef7308f351e48e830d400",
+      "vertex_count": 29172,
+      "bbox_min": [
+        -1.3900001049041748,
+        0.014351153746247292,
+        -0.8188247084617615
+      ],
+      "bbox_max": [
+        0.9800000190734863,
+        1.6067500114440918,
+        0.8188247084617615
+      ],
+      "ref_count": 1
+    },
+    "0fb1f19691577ed7e243a3ace71ddb0c938420d627215a82a9a06a34afe42626": {
+      "blob_file": "0fb1f19691577ed7e243a3ace71ddb0c938420d627215a82a9a06a34afe42626.bin.zlib",
+      "raw_bytes": 16588224,
+      "compressed_bytes": 1033871,
+      "compressed_sha256": "e7710e88e4c33f1b06f216dcd857c55c60e208282485f59a4b2ca3b2fbb104f0",
+      "vertex_count": 345588,
+      "bbox_min": [
+        -1.410359263420105,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.410359263420105,
+        2.2305397987365723,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "10a8e369250ff5b8c41c348bd0b3790c5e92caa114714c2c71dd41a58d8575f7": {
+      "blob_file": "10a8e369250ff5b8c41c348bd0b3790c5e92caa114714c2c71dd41a58d8575f7.bin.zlib",
+      "raw_bytes": 2545344,
+      "compressed_bytes": 161505,
+      "compressed_sha256": "cef7c87bb5482bdb7644e19c5d67c73fc9c4e03be439355af09377e7ac8e18ad",
+      "vertex_count": 53028,
+      "bbox_min": [
+        -0.49601125717163086,
+        0.04249999672174454,
+        -0.49601125717163086
+      ],
+      "bbox_max": [
+        0.6100000143051147,
+        3.189000129699707,
+        0.49601125717163086
+      ],
+      "ref_count": 1
+    },
+    "1313b971aa98a5d3ddc49ddd578cbd367b4e14d170e7cdcf76ae13b59d13f84c": {
+      "blob_file": "1313b971aa98a5d3ddc49ddd578cbd367b4e14d170e7cdcf76ae13b59d13f84c.bin.zlib",
+      "raw_bytes": 2117952,
+      "compressed_bytes": 134430,
+      "compressed_sha256": "249f06f1d4a49ed296f7eb4c6028d03495fbcd3d94b23382a06be2a9320f6260",
+      "vertex_count": 44124,
+      "bbox_min": [
+        -1.410359263420105,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.410359263420105,
+        2.260999917984009,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "143f624eebd395839413597870858415eeb7920c2e058f7dfea6a9ce93c226cd": {
+      "blob_file": "143f624eebd395839413597870858415eeb7920c2e058f7dfea6a9ce93c226cd.bin.zlib",
+      "raw_bytes": 4318848,
+      "compressed_bytes": 270156,
+      "compressed_sha256": "7803d8d749896c8d02f8f022e60d0fcd8f52eb714ca0376e4f06749f42f0b3e9",
+      "vertex_count": 89976,
+      "bbox_min": [
+        -0.9800000190734863,
+        0.0,
+        -0.6348344683647156
+      ],
+      "bbox_max": [
+        0.7799999713897705,
+        3.0160000324249268,
+        0.6348344683647156
+      ],
+      "ref_count": 2
+    },
+    "164a2fe595e9f2a46d11c4ba152a8968dfb9fa778df894e53c8fcb436a785757": {
+      "blob_file": "164a2fe595e9f2a46d11c4ba152a8968dfb9fa778df894e53c8fcb436a785757.bin.zlib",
+      "raw_bytes": 2171520,
+      "compressed_bytes": 137654,
+      "compressed_sha256": "c89aef49ec3db8e62a292e00b051ca432e5624f5b26226ed5628ed155b3e2f54",
+      "vertex_count": 45240,
+      "bbox_min": [
+        -1.410359263420105,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.410359263420105,
+        2.2305397987365723,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "1dd2f7d0be529ac6b78bbd3fa39679d72dedb921126cdc1bb58047a5368dcc54": {
+      "blob_file": "1dd2f7d0be529ac6b78bbd3fa39679d72dedb921126cdc1bb58047a5368dcc54.bin.zlib",
+      "raw_bytes": 11233152,
+      "compressed_bytes": 730407,
+      "compressed_sha256": "90869552bc7b661310392b461bea670db4f865848df4beb2848ebb9f69d3de67",
+      "vertex_count": 234024,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.6110000610351562,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "200bd77e6121a045d8288e976bb4c119ec2e951449a3dc01f23a533aa2139b8b": {
+      "blob_file": "200bd77e6121a045d8288e976bb4c119ec2e951449a3dc01f23a533aa2139b8b.bin.zlib",
+      "raw_bytes": 11039616,
+      "compressed_bytes": 714788,
+      "compressed_sha256": "85516adff1ccb29ee14b0c05c4558e9711c3bea8ecc9bdb7c13470ac4fe4e471",
+      "vertex_count": 229992,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.9000000953674316,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "24ef42f4eab9c751f0b6c7a28974d36de422ea9b4d99bc13c4c55782b2e38708": {
+      "blob_file": "24ef42f4eab9c751f0b6c7a28974d36de422ea9b4d99bc13c4c55782b2e38708.bin.zlib",
+      "raw_bytes": 1529280,
+      "compressed_bytes": 85315,
+      "compressed_sha256": "6d2ce9f64f9dc85e32fe12b53a57e43aed2df72b816a086b9ae7f53f1bdb2305",
+      "vertex_count": 31860,
+      "bbox_min": [
+        -5.400000095367432,
+        0.03999999910593033,
+        -3.950000047683716
+      ],
+      "bbox_max": [
+        5.400000095367432,
+        3.450000047683716,
+        3.950000047683716
+      ],
+      "ref_count": 1
+    },
+    "2840b9bd716008a96362990a380e39faea2bda51ab846ae11c497fe35129956e": {
+      "blob_file": "2840b9bd716008a96362990a380e39faea2bda51ab846ae11c497fe35129956e.bin.zlib",
+      "raw_bytes": 11146176,
+      "compressed_bytes": 720360,
+      "compressed_sha256": "0f2c2129a89575fe81ab05e46a765a71ae12e8814ddd9738fb7760e4ee2a7a56",
+      "vertex_count": 232212,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.869539976119995,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924": {
+      "blob_file": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924.bin.zlib",
+      "raw_bytes": 1434240,
+      "compressed_bytes": 86343,
+      "compressed_sha256": "d18defa1fa3c3c72430cdc4c817befa6ecbba9e348561c14cd880975854e4ec1",
+      "vertex_count": 29880,
+      "bbox_min": [
+        -0.9800000190734863,
+        0.0,
+        -0.35999998450279236
+      ],
+      "bbox_max": [
+        0.7799999713897705,
+        3.370500087738037,
+        0.35999998450279236
+      ],
+      "ref_count": 2
+    },
+    "2b3a61a98adec7d1d0ca0fad87e4f4411918dbf397f034da7126189623599445": {
+      "blob_file": "2b3a61a98adec7d1d0ca0fad87e4f4411918dbf397f034da7126189623599445.bin.zlib",
+      "raw_bytes": 9461376,
+      "compressed_bytes": 587858,
+      "compressed_sha256": "394b40cb8f08fb81bd5d1942fdc76b85be10eb0de5fe24f5a0d4e1b8719c98e1",
+      "vertex_count": 197112,
+      "bbox_min": [
+        -1.410359263420105,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.410359263420105,
+        2.260999917984009,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "2d14b628110bf0bb59e74cae944b34bc43b05c97bc61b3809fe92c26885acc92": {
+      "blob_file": "2d14b628110bf0bb59e74cae944b34bc43b05c97bc61b3809fe92c26885acc92.bin.zlib",
+      "raw_bytes": 2957760,
+      "compressed_bytes": 180210,
+      "compressed_sha256": "30ac89f30d717cccb63bf2a6e7440d3239c1169d069aef08475c89012e3598fc",
+      "vertex_count": 61620,
+      "bbox_min": [
+        -0.6165509223937988,
+        0.017500001937150955,
+        -1.75
+      ],
+      "bbox_max": [
+        0.6165509223937988,
+        1.959999918937683,
+        1.5941600799560547
+      ],
+      "ref_count": 1
+    },
+    "2d180e91fcd07c0f1370a121c7fc27a53ceb743f3af8f22402e610578b57d86a": {
+      "blob_file": "2d180e91fcd07c0f1370a121c7fc27a53ceb743f3af8f22402e610578b57d86a.bin.zlib",
+      "raw_bytes": 3756096,
+      "compressed_bytes": 237290,
+      "compressed_sha256": "9bf51eff09a835c96c12d6fbbb31369efd49059591ab95b63b5f43199dc958e0",
+      "vertex_count": 78252,
+      "bbox_min": [
+        -0.9890720248222351,
+        0.02500000037252903,
+        -1.0556350946426392
+      ],
+      "bbox_max": [
+        1.0781999826431274,
+        2.588749885559082,
+        1.0556350946426392
+      ],
+      "ref_count": 1
+    },
+    "2f47debc328c606c953b7b9a2564130d9b2baa7007f45571b3a69b13c74d33f6": {
+      "blob_file": "2f47debc328c606c953b7b9a2564130d9b2baa7007f45571b3a69b13c74d33f6.bin.zlib",
+      "raw_bytes": 6760512,
+      "compressed_bytes": 431082,
+      "compressed_sha256": "a058b286effd26db89906505345f36186e6038440b38c933baacc1e566b721b0",
+      "vertex_count": 140844,
+      "bbox_min": [
+        -0.6165509223937988,
+        0.017500001937150955,
+        -1.75
+      ],
+      "bbox_max": [
+        0.6165509223937988,
+        1.959999918937683,
+        1.5941600799560547
+      ],
+      "ref_count": 1
+    },
+    "3474be4c7e7b5358aac16edc72f86d428f6b7053c44ef96a59c6ebfabf9b3524": {
+      "blob_file": "3474be4c7e7b5358aac16edc72f86d428f6b7053c44ef96a59c6ebfabf9b3524.bin.zlib",
+      "raw_bytes": 2710656,
+      "compressed_bytes": 187255,
+      "compressed_sha256": "6b52ab9192ebc57bbf73c93019b61817d855c123d1be3e3a650f17a5db876622",
+      "vertex_count": 56472,
+      "bbox_min": [
+        -1.9007500410079956,
+        0.0,
+        -1.8172500133514404
+      ],
+      "bbox_max": [
+        1.9007500410079956,
+        2.4195401668548584,
+        1.8172500133514404
+      ],
+      "ref_count": 1
+    },
+    "3a63a0c9dc98f5e3c121ac9fef2d4f9a481043f75c6c9933d9e0327375e04a34": {
+      "blob_file": "3a63a0c9dc98f5e3c121ac9fef2d4f9a481043f75c6c9933d9e0327375e04a34.bin.zlib",
+      "raw_bytes": 9525888,
+      "compressed_bytes": 589633,
+      "compressed_sha256": "1e2d861b588b45110d08e1fa6439296b70b90efac690239e86245c8a7a336ffd",
+      "vertex_count": 198456,
+      "bbox_min": [
+        -1.410359263420105,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.410359263420105,
+        2.3510000705718994,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "3a8f5d4887559aabc7931b6256f9fcfc382b869cb059f30b79b9c4762baf6094": {
+      "blob_file": "3a8f5d4887559aabc7931b6256f9fcfc382b869cb059f30b79b9c4762baf6094.bin.zlib",
+      "raw_bytes": 2060928,
+      "compressed_bytes": 125645,
+      "compressed_sha256": "5e40e2f05f12731cdea5075615a6d7406c8f93fa379c2ee2f1cfeec2d6d4704d",
+      "vertex_count": 42936,
+      "bbox_min": [
+        -1.410359263420105,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.410359263420105,
+        2.3510000705718994,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "3ac5752ded15075de114b073b3d5a6decc034e2847a713a0471227d34a011460": {
+      "blob_file": "3ac5752ded15075de114b073b3d5a6decc034e2847a713a0471227d34a011460.bin.zlib",
+      "raw_bytes": 5704128,
+      "compressed_bytes": 372564,
+      "compressed_sha256": "cd6e503e12b916d50bba33964d20542f7998d138a94cbe180423d6d19a251862",
+      "vertex_count": 118836,
+      "bbox_min": [
+        -0.49601125717163086,
+        0.04249999672174454,
+        -0.49601125717163086
+      ],
+      "bbox_max": [
+        0.6100000143051147,
+        3.189000129699707,
+        0.49601125717163086
+      ],
+      "ref_count": 1
+    },
+    "3b4631f82739e557782c2da3c8602f165c7a9054a0a49de26f9d2c825fef9659": {
+      "blob_file": "3b4631f82739e557782c2da3c8602f165c7a9054a0a49de26f9d2c825fef9659.bin.zlib",
+      "raw_bytes": 2802816,
+      "compressed_bytes": 192382,
+      "compressed_sha256": "19bb11988afacb383a0bde8ae9b11a65f93458d202eb5939d8c79f60e1d5ffae",
+      "vertex_count": 58392,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.7095398902893066,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "3e38d7608f3cede472a4d9795475ce5e7d66d1f1d629e9c86e5e6b017625cd05": {
+      "blob_file": "3e38d7608f3cede472a4d9795475ce5e7d66d1f1d629e9c86e5e6b017625cd05.bin.zlib",
+      "raw_bytes": 245952,
+      "compressed_bytes": 12093,
+      "compressed_sha256": "3034b52834f86c0bfa6344d819603a35bd5656ee30e64a6b7aa30aefafd1cc8c",
+      "vertex_count": 5124,
+      "bbox_min": [
+        -0.18000000715255737,
+        -0.020000003278255463,
+        -0.10000000149011612
+      ],
+      "bbox_max": [
+        0.23999999463558197,
+        0.23000000417232513,
+        0.10000000149011612
+      ],
+      "ref_count": 1
+    },
+    "401e18230eae7a4afb818175fd0725a13117ce461419a55db3bac4a003436d41": {
+      "blob_file": "401e18230eae7a4afb818175fd0725a13117ce461419a55db3bac4a003436d41.bin.zlib",
+      "raw_bytes": 9430272,
+      "compressed_bytes": 606372,
+      "compressed_sha256": "6062faf521e0bb5f0175e0029271c1829f47e3c328bc83fca8df58f737df9b9e",
+      "vertex_count": 196464,
+      "bbox_min": [
+        -0.9800000190734863,
+        0.0,
+        -0.6348344683647156
+      ],
+      "bbox_max": [
+        0.7799999713897705,
+        3.0160000324249268,
+        0.6348344683647156
+      ],
+      "ref_count": 2
+    },
+    "47ed29edebfdf036d0fc9fff155aa03148980e75c442142c0bf99c8787191deb": {
+      "blob_file": "47ed29edebfdf036d0fc9fff155aa03148980e75c442142c0bf99c8787191deb.bin.zlib",
+      "raw_bytes": 9430272,
+      "compressed_bytes": 606863,
+      "compressed_sha256": "ba31fb56fb61214ae9d276ae26cf6a5b36140610b49dd7e20a760a5212565830",
+      "vertex_count": 196464,
+      "bbox_min": [
+        -0.9800000190734863,
+        0.0,
+        -0.5395717024803162
+      ],
+      "bbox_max": [
+        0.7799999713897705,
+        3.0160000324249268,
+        0.5395717024803162
+      ],
+      "ref_count": 1
+    },
+    "48837d0ba2bd69caa1122ef7d5aa216f74fbccd5c916541a718a0fd61aa93475": {
+      "blob_file": "48837d0ba2bd69caa1122ef7d5aa216f74fbccd5c916541a718a0fd61aa93475.bin.zlib",
+      "raw_bytes": 19097280,
+      "compressed_bytes": 1232293,
+      "compressed_sha256": "4884693e76905dfaa36d9eb67a47b0621eac98ffcd47901d5da301f4a221bb05",
+      "vertex_count": 397860,
+      "bbox_min": [
+        -1.9007500410079956,
+        0.0,
+        -1.8172500133514404
+      ],
+      "bbox_max": [
+        1.9007500410079956,
+        1.9149999618530273,
+        1.8172500133514404
+      ],
+      "ref_count": 1
+    },
+    "488f9224c055b788726c2ee0728fdd4413985973b40759f31444f4fa571ba92f": {
+      "blob_file": "488f9224c055b788726c2ee0728fdd4413985973b40759f31444f4fa571ba92f.bin.zlib",
+      "raw_bytes": 705600,
+      "compressed_bytes": 51449,
+      "compressed_sha256": "100c589622f3ffb16987c765ff31790ea3814e7f689a7fd32c8d2aaa17a2a152",
+      "vertex_count": 14700,
+      "bbox_min": [
+        -1.3226697444915771,
+        0.0,
+        -0.6524999737739563
+      ],
+      "bbox_max": [
+        0.8999999761581421,
+        3.83992338180542,
+        0.550000011920929
+      ],
+      "ref_count": 1
+    },
+    "4991cf3a60a8ee7c8b10148bf7746cbc17e7b47b168901dd58b7472f0619ba97": {
+      "blob_file": "4991cf3a60a8ee7c8b10148bf7746cbc17e7b47b168901dd58b7472f0619ba97.bin.zlib",
+      "raw_bytes": 1433664,
+      "compressed_bytes": 88226,
+      "compressed_sha256": "fe131ca06b4d78b74d10e70eda6cb28a5a7dfc927cb14e45094f377d7dc2b2e7",
+      "vertex_count": 29868,
+      "bbox_min": [
+        -0.9890720248222351,
+        0.02500000037252903,
+        -1.0556350946426392
+      ],
+      "bbox_max": [
+        1.0781999826431274,
+        2.559000015258789,
+        1.0556350946426392
+      ],
+      "ref_count": 1
+    },
+    "4bdbb423e8ca868b68ac6f303b86820d1e80da202323f215c1acf5bd03c4e714": {
+      "blob_file": "4bdbb423e8ca868b68ac6f303b86820d1e80da202323f215c1acf5bd03c4e714.bin.zlib",
+      "raw_bytes": 270720,
+      "compressed_bytes": 15537,
+      "compressed_sha256": "2a401830e550a3a76abc857b7b579a54b55dd092cee8cde754921834189793e1",
+      "vertex_count": 5640,
+      "bbox_min": [
+        -0.23999999463558197,
+        0.0,
+        -0.23999999463558197
+      ],
+      "bbox_max": [
+        0.2524999976158142,
+        0.6399999856948853,
+        0.23999999463558197
+      ],
+      "ref_count": 1
+    },
+    "4e45029ccd9555df4b4df153b5155dd81a74766cb07b75068a72253365fd8f18": {
+      "blob_file": "4e45029ccd9555df4b4df153b5155dd81a74766cb07b75068a72253365fd8f18.bin.zlib",
+      "raw_bytes": 353664,
+      "compressed_bytes": 19490,
+      "compressed_sha256": "85185aa9166d638170c603300fec754b7199a701d4d770eb4586c1f746816470",
+      "vertex_count": 7368,
+      "bbox_min": [
+        -0.1899999976158142,
+        -0.9620000123977661,
+        -0.11999999731779099
+      ],
+      "bbox_max": [
+        0.24500000476837158,
+        0.13249999284744263,
+        0.11999999731779099
+      ],
+      "ref_count": 1
+    },
+    "50d1f5d618e8e63970db13a4855303bbcd3b39db9213f933c3649e444c0ec0aa": {
+      "blob_file": "50d1f5d618e8e63970db13a4855303bbcd3b39db9213f933c3649e444c0ec0aa.bin.zlib",
+      "raw_bytes": 19111104,
+      "compressed_bytes": 1232834,
+      "compressed_sha256": "698c32caffe45a8f4419f304c671a9539afa59b0dfe4accf4f5b0d41b008677f",
+      "vertex_count": 398148,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.4509999752044678,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "5131f066d7a6dd9ce885a4de2697ad817c81760082145adb7a24f0ffc3520470": {
+      "blob_file": "5131f066d7a6dd9ce885a4de2697ad817c81760082145adb7a24f0ffc3520470.bin.zlib",
+      "raw_bytes": 991296,
+      "compressed_bytes": 62726,
+      "compressed_sha256": "e4e411af4eca75391b12ca54f7a4cbe5c2d017656184e0640a3763aa9d4a3c3b",
+      "vertex_count": 20652,
+      "bbox_min": [
+        -0.5699999928474426,
+        0.02500000037252903,
+        -0.5699999928474426
+      ],
+      "bbox_max": [
+        0.5800000429153442,
+        2.4800000190734863,
+        0.8474999666213989
+      ],
+      "ref_count": 1
+    },
+    "5249e5bc8f9a5f79338761fae97d492de4971bce51f5b601600b0317272bb74e": {
+      "blob_file": "5249e5bc8f9a5f79338761fae97d492de4971bce51f5b601600b0317272bb74e.bin.zlib",
+      "raw_bytes": 111744,
+      "compressed_bytes": 6144,
+      "compressed_sha256": "da082f526418ceb344b52843db2f1d6023357c5767ee40288163800a4ef14287",
+      "vertex_count": 2328,
+      "bbox_min": [
+        -0.09000000357627869,
+        0.0,
+        -0.09000000357627869
+      ],
+      "bbox_max": [
+        0.09000000357627869,
+        0.12000000476837158,
+        0.09000000357627869
+      ],
+      "ref_count": 1
+    },
+    "534ad0f8f5cdfddb0be59ade5a051715745056988e72084818669787ba477148": {
+      "blob_file": "534ad0f8f5cdfddb0be59ade5a051715745056988e72084818669787ba477148.bin.zlib",
+      "raw_bytes": 10975104,
+      "compressed_bytes": 708827,
+      "compressed_sha256": "75e4c5b0eb30aa3a2d943773730ebf6bf9f7b0e439880c0fd538511dd57eb87b",
+      "vertex_count": 228648,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.4509999752044678,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459": {
+      "blob_file": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459.bin.zlib",
+      "raw_bytes": 5439744,
+      "compressed_bytes": 399634,
+      "compressed_sha256": "f2b5c3d535cbb6186bc1120df64199ae12e443ad1a967f7d12ef2fb8511486b6",
+      "vertex_count": 113328,
+      "bbox_min": [
+        -1.344757080078125,
+        0.0,
+        -0.6524999737739563
+      ],
+      "bbox_max": [
+        0.8999999761581421,
+        3.83992338180542,
+        0.550000011920929
+      ],
+      "ref_count": 1
+    },
+    "54fa54fdd2c8500e24f34465c19ab0556889c4ece14847358abecdfd53274d94": {
+      "blob_file": "54fa54fdd2c8500e24f34465c19ab0556889c4ece14847358abecdfd53274d94.bin.zlib",
+      "raw_bytes": 192384,
+      "compressed_bytes": 10263,
+      "compressed_sha256": "7f72d5ffd680bf474a2d391696b4cf589f2eaa8588f77b9325d00da361efc355",
+      "vertex_count": 4008,
+      "bbox_min": [
+        -0.09000000357627869,
+        0.0,
+        -0.09000000357627869
+      ],
+      "bbox_max": [
+        0.09000000357627869,
+        0.12000000476837158,
+        0.09000000357627869
+      ],
+      "ref_count": 1
+    },
+    "558a4913dfbbb33747269c3998984a93f9f6894362ef1ecd27387636bf447e8a": {
+      "blob_file": "558a4913dfbbb33747269c3998984a93f9f6894362ef1ecd27387636bf447e8a.bin.zlib",
+      "raw_bytes": 16375680,
+      "compressed_bytes": 1022760,
+      "compressed_sha256": "d1369bc2c6877c132ee957bf34aeee3cdc19ccf0210e0c641d6b9a573b2cdd5b",
+      "vertex_count": 341160,
+      "bbox_min": [
+        -1.410359263420105,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.410359263420105,
+        2.260999917984009,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "55fe25d8017b6a99ab82622512993695567e6e44114d90fab2727f8857fe671c": {
+      "blob_file": "55fe25d8017b6a99ab82622512993695567e6e44114d90fab2727f8857fe671c.bin.zlib",
+      "raw_bytes": 2640960,
+      "compressed_bytes": 182475,
+      "compressed_sha256": "232d3dd306cc9d09ead7f3b98f726192353f7128eeadd1ebb656695299ad75f4",
+      "vertex_count": 55020,
+      "bbox_min": [
+        -1.9007500410079956,
+        0.0,
+        -1.8172500133514404
+      ],
+      "bbox_max": [
+        1.9007500410079956,
+        1.9149999618530273,
+        1.8172500133514404
+      ],
+      "ref_count": 1
+    },
+    "56eb6ddcfb47c8f4bb2640ada66448fc14bb290f25b7d25d0cee0a7dcd7c2cd2": {
+      "blob_file": "56eb6ddcfb47c8f4bb2640ada66448fc14bb290f25b7d25d0cee0a7dcd7c2cd2.bin.zlib",
+      "raw_bytes": 297792,
+      "compressed_bytes": 17111,
+      "compressed_sha256": "83ee921cfdbc87dc3d572cb0a4c7ed7ccd66d60b9624399040fc65f22f80fc9c",
+      "vertex_count": 6204,
+      "bbox_min": [
+        -0.23999999463558197,
+        0.0,
+        -0.23999999463558197
+      ],
+      "bbox_max": [
+        0.2524999976158142,
+        0.6399999856948853,
+        0.23999999463558197
+      ],
+      "ref_count": 1
+    },
+    "57610caae850dda95ecd3ee050aff8756698f54e7ba9d05a407d2adbc3539125": {
+      "blob_file": "57610caae850dda95ecd3ee050aff8756698f54e7ba9d05a407d2adbc3539125.bin.zlib",
+      "raw_bytes": 1496448,
+      "compressed_bytes": 80766,
+      "compressed_sha256": "deefaee146a9432dcebfbad29247495daf6627de69929cc5bae5841000016c42",
+      "vertex_count": 31176,
+      "bbox_min": [
+        -5.400000095367432,
+        0.03999999910593033,
+        -3.950000047683716
+      ],
+      "bbox_max": [
+        5.400000095367432,
+        3.6500000953674316,
+        3.950000047683716
+      ],
+      "ref_count": 1
+    },
+    "579765200507f9cbbe6bb9fc773424d95cb936415f75600c912d221a5e1126ef": {
+      "blob_file": "579765200507f9cbbe6bb9fc773424d95cb936415f75600c912d221a5e1126ef.bin.zlib",
+      "raw_bytes": 353664,
+      "compressed_bytes": 18968,
+      "compressed_sha256": "3afb64a7ab411994c79f0bca0a18cb8ff030f2e29e351ce97dd935e344f4f23b",
+      "vertex_count": 7368,
+      "bbox_min": [
+        -0.09000000357627869,
+        0.0,
+        -0.09000000357627869
+      ],
+      "bbox_max": [
+        0.09000000357627869,
+        0.12000000476837158,
+        0.09000000357627869
+      ],
+      "ref_count": 1
+    },
+    "5977d854856630d84f1c4259a293f5aae83941d0e025f0705a53a7a93c662b0f": {
+      "blob_file": "5977d854856630d84f1c4259a293f5aae83941d0e025f0705a53a7a93c662b0f.bin.zlib",
+      "raw_bytes": 18062784,
+      "compressed_bytes": 1155548,
+      "compressed_sha256": "6c02d7430b53c5b7dd6a8404d1f29026323c40187084f2555db910949102ef38",
+      "vertex_count": 376308,
+      "bbox_min": [
+        -1.2663592100143433,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.2663592100143433,
+        2.2305397987365723,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "5e4cbb3baaad8762cb977d771900d1c4dfa00ead30b1db953b84468f057b2124": {
+      "blob_file": "5e4cbb3baaad8762cb977d771900d1c4dfa00ead30b1db953b84468f057b2124.bin.zlib",
+      "raw_bytes": 2486592,
+      "compressed_bytes": 165064,
+      "compressed_sha256": "b395c9ba9275331185f81cfb3b4ce23e53ff11c17ef54f3aaeacb9fdcb707402",
+      "vertex_count": 51804,
+      "bbox_min": [
+        -1.2663592100143433,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.2663592100143433,
+        2.260999917984009,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "63eaaf0687d231b5d8cc05a2b60df027f9ae32de48b89e8cdd9c0ecb3a40a9bc": {
+      "blob_file": "63eaaf0687d231b5d8cc05a2b60df027f9ae32de48b89e8cdd9c0ecb3a40a9bc.bin.zlib",
+      "raw_bytes": 4318848,
+      "compressed_bytes": 270168,
+      "compressed_sha256": "d03ce8c2ece6f7e35f0214bddc1468a21f5b633838ef9c6bba6b36f4e4d25523",
+      "vertex_count": 89976,
+      "bbox_min": [
+        -0.9800000190734863,
+        0.0,
+        -0.5395717024803162
+      ],
+      "bbox_max": [
+        0.7799999713897705,
+        3.0160000324249268,
+        0.5395717024803162
+      ],
+      "ref_count": 1
+    },
+    "67b3f23fc86b9c40e45207c4b76b10e89e8dae6b3d767ea308b4eb2e4008cc31": {
+      "blob_file": "67b3f23fc86b9c40e45207c4b76b10e89e8dae6b3d767ea308b4eb2e4008cc31.bin.zlib",
+      "raw_bytes": 908352,
+      "compressed_bytes": 53587,
+      "compressed_sha256": "5f64d4a75f235871a09167acf6481c24ab46292c523628124b3817d563529efd",
+      "vertex_count": 18924,
+      "bbox_min": [
+        -0.6165509223937988,
+        0.017500001937150955,
+        -1.75
+      ],
+      "bbox_max": [
+        0.6165509223937988,
+        1.959999918937683,
+        1.5941600799560547
+      ],
+      "ref_count": 1
+    },
+    "6933ce580883e6b4379bd5eaffa3e7885b47370199f9e180c2215ca51346fd29": {
+      "blob_file": "6933ce580883e6b4379bd5eaffa3e7885b47370199f9e180c2215ca51346fd29.bin.zlib",
+      "raw_bytes": 2545344,
+      "compressed_bytes": 161616,
+      "compressed_sha256": "5d6c1386f970542e2b65bdc86e14b654039792a8e14b24f8668ab6e73f99f244",
+      "vertex_count": 53028,
+      "bbox_min": [
+        -0.4288361072540283,
+        0.04249999672174454,
+        -0.4288361072540283
+      ],
+      "bbox_max": [
+        0.6100000143051147,
+        3.189000129699707,
+        0.4288361072540283
+      ],
+      "ref_count": 1
+    },
+    "6d46fae1aa43def326c68e74813b870685ac131e03bacf76677c7c402d1b55af": {
+      "blob_file": "6d46fae1aa43def326c68e74813b870685ac131e03bacf76677c7c402d1b55af.bin.zlib",
+      "raw_bytes": 19111104,
+      "compressed_bytes": 1232803,
+      "compressed_sha256": "43518a7af9c53ba835918f2c71d128141d100b36466e75851f64a69fefa585b9",
+      "vertex_count": 398148,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.6110000610351562,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "73a5dd27c483706dad6dd2ba3a42d472d52b1e4ae2c1753c4388cd99dda3ef34": {
+      "blob_file": "73a5dd27c483706dad6dd2ba3a42d472d52b1e4ae2c1753c4388cd99dda3ef34.bin.zlib",
+      "raw_bytes": 11035584,
+      "compressed_bytes": 713888,
+      "compressed_sha256": "d37ef280500c34cd43eacd23bcb4c8b4fecfc0253b0a6c6bb13a0bc77b5692ff",
+      "vertex_count": 229908,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.4195401668548584,
+        1.0172500610351562
+      ],
+      "ref_count": 2
+    },
+    "78daa991b695858990b6530a395c9026c7b69b4735e9b721c68ad3a114a598d3": {
+      "blob_file": "78daa991b695858990b6530a395c9026c7b69b4735e9b721c68ad3a114a598d3.bin.zlib",
+      "raw_bytes": 2790720,
+      "compressed_bytes": 192018,
+      "compressed_sha256": "273feb65f57cd4a6c6c0a0e1caf6b0911cd7ef551f9b48c365701222a5b6241f",
+      "vertex_count": 58140,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.6110000610351562,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "7b2429901df012842f2cc418766cbf61f4d62616b1158b2b493c14c6619209bb": {
+      "blob_file": "7b2429901df012842f2cc418766cbf61f4d62616b1158b2b493c14c6619209bb.bin.zlib",
+      "raw_bytes": 258624,
+      "compressed_bytes": 16975,
+      "compressed_sha256": "2a23da8e055ec635b9faebec8e1a4e6e9314583875915a7c001b62d782de50cc",
+      "vertex_count": 5388,
+      "bbox_min": [
+        -0.5699999928474426,
+        0.02500000037252903,
+        -0.5699999928474426
+      ],
+      "bbox_max": [
+        0.5800000429153442,
+        2.4800000190734863,
+        0.8474999666213989
+      ],
+      "ref_count": 1
+    },
+    "7ba134055afe6fde3096d05f860e9fabf4c6daa4dc4965a2f4168ca1c0ed77c8": {
+      "blob_file": "7ba134055afe6fde3096d05f860e9fabf4c6daa4dc4965a2f4168ca1c0ed77c8.bin.zlib",
+      "raw_bytes": 10305216,
+      "compressed_bytes": 655078,
+      "compressed_sha256": "a753eddeafde241085f93b3d6164b9f6162676856c841ff0692bb2fa2810fc54",
+      "vertex_count": 214692,
+      "bbox_min": [
+        -1.2663592100143433,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.2663592100143433,
+        2.2305397987365723,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "7ca6109bc253653f95cf2983a3b32a7732a27fa91940d9f0c5ab53e86e5576d0": {
+      "blob_file": "7ca6109bc253653f95cf2983a3b32a7732a27fa91940d9f0c5ab53e86e5576d0.bin.zlib",
+      "raw_bytes": 16131456,
+      "compressed_bytes": 993982,
+      "compressed_sha256": "93c02339c70db50ae23804b22c59ba1919f59de989ee24cadb2d3ba8b6748541",
+      "vertex_count": 336072,
+      "bbox_min": [
+        -1.410359263420105,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.410359263420105,
+        2.3510000705718994,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "7eb9309de0e312af4362f9f16017f20be6842d9dbdba8b1494f31eaf1df5eb50": {
+      "blob_file": "7eb9309de0e312af4362f9f16017f20be6842d9dbdba8b1494f31eaf1df5eb50.bin.zlib",
+      "raw_bytes": 1500480,
+      "compressed_bytes": 91634,
+      "compressed_sha256": "10e1a532e7ddebc1b908ca90f5ff5b108c77f4f80e09b5ad2b7d4a47424e41d8",
+      "vertex_count": 31260,
+      "bbox_min": [
+        -0.9800000190734863,
+        0.0,
+        -0.6340345144271851
+      ],
+      "bbox_max": [
+        0.7799999713897705,
+        3.0160000324249268,
+        0.6340345144271851
+      ],
+      "ref_count": 2
+    },
+    "7fba5cfc157bbd212b0b253a8b0157427e5f0e4edceb6915e9cdc16cc6a0fe3f": {
+      "blob_file": "7fba5cfc157bbd212b0b253a8b0157427e5f0e4edceb6915e9cdc16cc6a0fe3f.bin.zlib",
+      "raw_bytes": 11210112,
+      "compressed_bytes": 723090,
+      "compressed_sha256": "b77dc8c1dc1b02ca7d84b3d9d1d5451df4760541f758ad9f446c13f711f59437",
+      "vertex_count": 233544,
+      "bbox_min": [
+        -1.9007500410079956,
+        0.0,
+        -1.8172500133514404
+      ],
+      "bbox_max": [
+        1.9007500410079956,
+        1.9149999618530273,
+        1.8172500133514404
+      ],
+      "ref_count": 1
+    },
+    "827d606c170da14394027414d4e888b2643ef4850948f4b447c08ad3bfeac8d2": {
+      "blob_file": "827d606c170da14394027414d4e888b2643ef4850948f4b447c08ad3bfeac8d2.bin.zlib",
+      "raw_bytes": 2716992,
+      "compressed_bytes": 186204,
+      "compressed_sha256": "f0b78dd50b36827ca5bbca5aa365a9174974fad15df2a1a8f8a53eb22faef922",
+      "vertex_count": 56604,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.4509999752044678,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "82c28db4d7f92665bd322afe181304598d4d80844f2bdf575cc04ca71f88ebfb": {
+      "blob_file": "82c28db4d7f92665bd322afe181304598d4d80844f2bdf575cc04ca71f88ebfb.bin.zlib",
+      "raw_bytes": 989568,
+      "compressed_bytes": 55642,
+      "compressed_sha256": "8ab6e411888dd6e6df80496e272e46e8c4df2e8adcaefe1c494c9d2428742537",
+      "vertex_count": 20616,
+      "bbox_min": [
+        -0.23999999463558197,
+        0.0,
+        -0.23999999463558197
+      ],
+      "bbox_max": [
+        0.2524999976158142,
+        0.6399999856948853,
+        0.23999999463558197
+      ],
+      "ref_count": 1
+    },
+    "869912fae57067b4523589e32e1a99bb4176036ea5e9f3395d53cbea874cf846": {
+      "blob_file": "869912fae57067b4523589e32e1a99bb4176036ea5e9f3395d53cbea874cf846.bin.zlib",
+      "raw_bytes": 2665728,
+      "compressed_bytes": 164996,
+      "compressed_sha256": "723bc19f81da1bd8ced09514bd54dd14be02ebf92e30bfc1dc7fb5d4478df289",
+      "vertex_count": 55536,
+      "bbox_min": [
+        -0.9800000190734863,
+        0.0,
+        -0.35999998450279236
+      ],
+      "bbox_max": [
+        0.7799999713897705,
+        3.370500087738037,
+        0.35999998450279236
+      ],
+      "ref_count": 2
+    },
+    "8c715935f06e2b583c5493ce4730a85d871ddeae1e147d28aa9e022d24daad1d": {
+      "blob_file": "8c715935f06e2b583c5493ce4730a85d871ddeae1e147d28aa9e022d24daad1d.bin.zlib",
+      "raw_bytes": 7623936,
+      "compressed_bytes": 442470,
+      "compressed_sha256": "ed360f874434a9e8f77d2b932729c867e25ac5d8cead80a70a9785a84fbf2592",
+      "vertex_count": 158832,
+      "bbox_min": [
+        -5.400000095367432,
+        0.03999999910593033,
+        -3.950000047683716
+      ],
+      "bbox_max": [
+        5.400000095367432,
+        3.6500000953674316,
+        3.950000047683716
+      ],
+      "ref_count": 1
+    },
+    "8ee180f2581b643ae85dd657875b6c07e8f73c659dc605caa31d5f96d91d4ec9": {
+      "blob_file": "8ee180f2581b643ae85dd657875b6c07e8f73c659dc605caa31d5f96d91d4ec9.bin.zlib",
+      "raw_bytes": 16504704,
+      "compressed_bytes": 1026047,
+      "compressed_sha256": "71e973a215d1b376d1b18c8fe49af2422c8b5630f167656315d8a5219b42af7a",
+      "vertex_count": 343848,
+      "bbox_min": [
+        -1.410359263420105,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.410359263420105,
+        2.3510000705718994,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "8fbc8b67a5976f2f2888c088cf3086ee75eed7493582f712e00e0c3f2b624734": {
+      "blob_file": "8fbc8b67a5976f2f2888c088cf3086ee75eed7493582f712e00e0c3f2b624734.bin.zlib",
+      "raw_bytes": 2749248,
+      "compressed_bytes": 189143,
+      "compressed_sha256": "acc1f55e981cb0491acc41dbc44efb1b29e6ef13c2bb5f7b47bc92dd4f016102",
+      "vertex_count": 57276,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.740000009536743,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "92f8dddcf181ec409358fc3e537f2d09cc2bcaaaeffe65a2647a3ba6650fc964": {
+      "blob_file": "92f8dddcf181ec409358fc3e537f2d09cc2bcaaaeffe65a2647a3ba6650fc964.bin.zlib",
+      "raw_bytes": 17850240,
+      "compressed_bytes": 1144429,
+      "compressed_sha256": "90dfc640fd7175cd979e9d78317d6a3b7538f56d4f1c7aca2407fddeac909068",
+      "vertex_count": 371880,
+      "bbox_min": [
+        -1.2663592100143433,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.2663592100143433,
+        2.260999917984009,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "939505fd455d7c1a5d1284f4ee1e27b1005b5b108121ce9a32784ab26f51b18e": {
+      "blob_file": "939505fd455d7c1a5d1284f4ee1e27b1005b5b108121ce9a32784ab26f51b18e.bin.zlib",
+      "raw_bytes": 1528704,
+      "compressed_bytes": 83091,
+      "compressed_sha256": "40a435bd40b27ba80e7259d4d48712ff595678d717e10f3e918700910ea5dd69",
+      "vertex_count": 31848,
+      "bbox_min": [
+        -5.400000095367432,
+        0.03999999910593033,
+        -3.950000047683716
+      ],
+      "bbox_max": [
+        5.400000095367432,
+        3.6500000953674316,
+        3.950000047683716
+      ],
+      "ref_count": 1
+    },
+    "965c03f2286145067a101c8f98b7940f3e763b40bb88cd87a992c15076f38c2d": {
+      "blob_file": "965c03f2286145067a101c8f98b7940f3e763b40bb88cd87a992c15076f38c2d.bin.zlib",
+      "raw_bytes": 5704128,
+      "compressed_bytes": 372852,
+      "compressed_sha256": "10026bdc59a8db7875925d4ed23a580068b6507fffba2f0ae7f2f1ba8f31e836",
+      "vertex_count": 118836,
+      "bbox_min": [
+        -0.4288361072540283,
+        0.04249999672174454,
+        -0.4288361072540283
+      ],
+      "bbox_max": [
+        0.6100000143051147,
+        3.189000129699707,
+        0.4288361072540283
+      ],
+      "ref_count": 1
+    },
+    "98f07ef07614498282d4e8cfbf30e03948f3a1ffbbb8e6e1584215846a4edcd0": {
+      "blob_file": "98f07ef07614498282d4e8cfbf30e03948f3a1ffbbb8e6e1584215846a4edcd0.bin.zlib",
+      "raw_bytes": 19452672,
+      "compressed_bytes": 1256232,
+      "compressed_sha256": "494b5798baff9475c5a15b1bb0242c4f401efd9891f46fa873a14817cb3f404c",
+      "vertex_count": 405264,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.869539976119995,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "9a8041cb097123bb24e5209987094a9348ac5853478f075e87162443fbe51e31": {
+      "blob_file": "9a8041cb097123bb24e5209987094a9348ac5853478f075e87162443fbe51e31.bin.zlib",
+      "raw_bytes": 19240128,
+      "compressed_bytes": 1244902,
+      "compressed_sha256": "58b6d44605cafdf4f63ac1e497acf55ca67c0dfca067a823aeff0bfa4b194590",
+      "vertex_count": 400836,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.740000009536743,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "9bd6ed6ff619a8a73ed1ca873dd9ba3ed6d2372297725dcf09957bacec876e68": {
+      "blob_file": "9bd6ed6ff619a8a73ed1ca873dd9ba3ed6d2372297725dcf09957bacec876e68.bin.zlib",
+      "raw_bytes": 3405312,
+      "compressed_bytes": 195748,
+      "compressed_sha256": "dfd921d3b59ff4113e80f845b56764945b7334e0ee3fd8977a9cdff88c3296a9",
+      "vertex_count": 70944,
+      "bbox_min": [
+        -5.400000095367432,
+        0.03999999910593033,
+        -3.950000047683716
+      ],
+      "bbox_max": [
+        5.400000095367432,
+        3.450000047683716,
+        3.950000047683716
+      ],
+      "ref_count": 1
+    },
+    "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92": {
+      "blob_file": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92.bin.zlib",
+      "raw_bytes": 180288,
+      "compressed_bytes": 11498,
+      "compressed_sha256": "049973000ed7638a6d2d9c3711cbf8f9dadbe4c4d41374f81ecfe2985d8ff907",
+      "vertex_count": 3756,
+      "bbox_min": [
+        -0.29449671506881714,
+        0.04249999672174454,
+        -0.3399999737739563
+      ],
+      "bbox_max": [
+        0.6100000143051147,
+        3.189000129699707,
+        0.24300000071525574
+      ],
+      "ref_count": 1
+    },
+    "9fa49d0911ea181a14ad37aee56836f855637fee2ecf16df508d32955799658a": {
+      "blob_file": "9fa49d0911ea181a14ad37aee56836f855637fee2ecf16df508d32955799658a.bin.zlib",
+      "raw_bytes": 19240128,
+      "compressed_bytes": 1244874,
+      "compressed_sha256": "b3a8f86788c29e92c22e09ad576de0be5b3811cba98019e62eac76eb5a5cbca8",
+      "vertex_count": 400836,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.9000000953674316,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "a166dbccbcc25fc0b851209df5382e7bac402d22d09982fd1286e737806e9718": {
+      "blob_file": "a166dbccbcc25fc0b851209df5382e7bac402d22d09982fd1286e737806e9718.bin.zlib",
+      "raw_bytes": 445248,
+      "compressed_bytes": 26411,
+      "compressed_sha256": "d7ec818d9aaf89b8f6339d6a84d6d3a8f30460caf57bc4b25ff065482b0d68dd",
+      "vertex_count": 9276,
+      "bbox_min": [
+        -0.9800000190734863,
+        0.0,
+        -0.35999998450279236
+      ],
+      "bbox_max": [
+        0.7799999713897705,
+        3.370500087738037,
+        0.35999998450279236
+      ],
+      "ref_count": 2
+    },
+    "a37cb9e8e0629d7579ca2d7ae02d29105d44940f999e6fcff3f4e72cf4df30ad": {
+      "blob_file": "a37cb9e8e0629d7579ca2d7ae02d29105d44940f999e6fcff3f4e72cf4df30ad.bin.zlib",
+      "raw_bytes": 2150208,
+      "compressed_bytes": 135493,
+      "compressed_sha256": "b1853d59e30db6d17fa830a5f5eb7ccc0d55be7431959c1a040f956cbbbc3b60",
+      "vertex_count": 44796,
+      "bbox_min": [
+        -1.410359263420105,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.410359263420105,
+        2.3510000705718994,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "a37cd608d259c9162f51fb4913176581eb42b2d183a252dfb1676bb74eb7f0f3": {
+      "blob_file": "a37cd608d259c9162f51fb4913176581eb42b2d183a252dfb1676bb74eb7f0f3.bin.zlib",
+      "raw_bytes": 510336,
+      "compressed_bytes": 28584,
+      "compressed_sha256": "e930c32f630e43f64375c9c8e3ff035a9df31d8eeb99f39f70136471621c59b8",
+      "vertex_count": 10632,
+      "bbox_min": [
+        -0.23999999463558197,
+        0.0,
+        -0.23999999463558197
+      ],
+      "bbox_max": [
+        0.2524999976158142,
+        0.6399999856948853,
+        0.23999999463558197
+      ],
+      "ref_count": 1
+    },
+    "a902a08f626691bd1132da3ac0e6192764dbeb0ed8ee8fab4e71e0d164a34d00": {
+      "blob_file": "a902a08f626691bd1132da3ac0e6192764dbeb0ed8ee8fab4e71e0d164a34d00.bin.zlib",
+      "raw_bytes": 2485440,
+      "compressed_bytes": 167842,
+      "compressed_sha256": "2fb32438974d81072f27128e45529a47fac192adfe6feb294f211fa68da36c2c",
+      "vertex_count": 51780,
+      "bbox_min": [
+        -1.3900001049041748,
+        0.014351153746247292,
+        -0.8188247084617615
+      ],
+      "bbox_max": [
+        0.9800000190734863,
+        1.6067500114440918,
+        0.8188247084617615
+      ],
+      "ref_count": 1
+    },
+    "a9fef207000c43db73ef8434cb9ff982b8ac492ff03bf093cef4bd1601c12819": {
+      "blob_file": "a9fef207000c43db73ef8434cb9ff982b8ac492ff03bf093cef4bd1601c12819.bin.zlib",
+      "raw_bytes": 19231488,
+      "compressed_bytes": 1242954,
+      "compressed_sha256": "382b67bef1cf8f0b9e767873325df336f01c6c6768eb60ddf117f55eab8cbc3e",
+      "vertex_count": 400656,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.4195401668548584,
+        1.0172500610351562
+      ],
+      "ref_count": 2
+    },
+    "ae70b8b553a0b654ac44c1fab8385b8ca0d0b67e33373ee50b79f294c1b42a30": {
+      "blob_file": "ae70b8b553a0b654ac44c1fab8385b8ca0d0b67e33373ee50b79f294c1b42a30.bin.zlib",
+      "raw_bytes": 476352,
+      "compressed_bytes": 24885,
+      "compressed_sha256": "8c2ea1441b442a472fcb391ba62985a3fa34a1d6ed956d0dbb23d92894d53fb6",
+      "vertex_count": 9924,
+      "bbox_min": [
+        -0.18000000715255737,
+        -0.020000003278255463,
+        -0.10000000149011612
+      ],
+      "bbox_max": [
+        0.23999999463558197,
+        0.23000000417232513,
+        0.10000000149011612
+      ],
+      "ref_count": 1
+    },
+    "b0183059a003b0ad8662d4a1797d9feaaa5ba39117cc6202b0d3d562da400a24": {
+      "blob_file": "b0183059a003b0ad8662d4a1797d9feaaa5ba39117cc6202b0d3d562da400a24.bin.zlib",
+      "raw_bytes": 1063296,
+      "compressed_bytes": 69995,
+      "compressed_sha256": "854b19c54cb8f03557b81755e01ba0027b1ea9397d183359873642f2b2e71f2b",
+      "vertex_count": 22152,
+      "bbox_min": [
+        -0.5489999651908875,
+        0.0020000003278255463,
+        -0.4399999976158142
+      ],
+      "bbox_max": [
+        0.4399999976158142,
+        3.7799999713897705,
+        0.4399999976158142
+      ],
+      "ref_count": 1
+    },
+    "b993aa8e28f9151a5d230cfa84e428295f4acf3da18c35b67dd9bc6c732651ef": {
+      "blob_file": "b993aa8e28f9151a5d230cfa84e428295f4acf3da18c35b67dd9bc6c732651ef.bin.zlib",
+      "raw_bytes": 598464,
+      "compressed_bytes": 40563,
+      "compressed_sha256": "6b8319f879453bcaab03a85d9c6dce4985b57be8194fa5d1f47d4f5eb0558ec2",
+      "vertex_count": 12468,
+      "bbox_min": [
+        -1.3900001049041748,
+        0.014351153746247292,
+        -0.8188247084617615
+      ],
+      "bbox_max": [
+        0.9800000190734863,
+        1.5749999284744263,
+        0.8188247084617615
+      ],
+      "ref_count": 1
+    },
+    "bac53a10db24a296f2fbb9185e41303b3aa9cebe86d1c3c9ed39fe66298d2fd6": {
+      "blob_file": "bac53a10db24a296f2fbb9185e41303b3aa9cebe86d1c3c9ed39fe66298d2fd6.bin.zlib",
+      "raw_bytes": 843840,
+      "compressed_bytes": 51994,
+      "compressed_sha256": "2c22f97b6cc1a4db2a2ad950dc5812feebcf070a4b666a11f038d7941f9986ba",
+      "vertex_count": 17580,
+      "bbox_min": [
+        -0.49601125717163086,
+        0.04249999672174454,
+        -0.49601125717163086
+      ],
+      "bbox_max": [
+        0.6100000143051147,
+        3.189000129699707,
+        0.49601125717163086
+      ],
+      "ref_count": 1
+    },
+    "bb7834f5aa219e48e5b9ec344ed38768f214a74f26f32603748d3e9cd1bc3c2d": {
+      "blob_file": "bb7834f5aa219e48e5b9ec344ed38768f214a74f26f32603748d3e9cd1bc3c2d.bin.zlib",
+      "raw_bytes": 10961856,
+      "compressed_bytes": 709950,
+      "compressed_sha256": "0e79ef46d2cd5f6292db02685ea352f14b2b24d6f57f5ff15807a1266a135d06",
+      "vertex_count": 228372,
+      "bbox_min": [
+        -1.9007500410079956,
+        0.0,
+        -1.8172500133514404
+      ],
+      "bbox_max": [
+        1.9007500410079956,
+        2.4195401668548584,
+        1.8172500133514404
+      ],
+      "ref_count": 1
+    },
+    "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2": {
+      "blob_file": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2.bin.zlib",
+      "raw_bytes": 1354176,
+      "compressed_bytes": 87409,
+      "compressed_sha256": "28c65d6bb9cc69697cfdb2aa1e09d42c86f21cc2466052827a6c5da811b6d4bc",
+      "vertex_count": 28212,
+      "bbox_min": [
+        -0.29449671506881714,
+        0.04249999672174454,
+        -0.3399999737739563
+      ],
+      "bbox_max": [
+        0.6100000143051147,
+        3.189000129699707,
+        0.24300000071525574
+      ],
+      "ref_count": 1
+    },
+    "c20fe338c8265ccbd722ed8ccc353b9e341eb2d5b301356a31d57be4f5e8a714": {
+      "blob_file": "c20fe338c8265ccbd722ed8ccc353b9e341eb2d5b301356a31d57be4f5e8a714.bin.zlib",
+      "raw_bytes": 2540160,
+      "compressed_bytes": 168287,
+      "compressed_sha256": "19d357481aebe63f81b55027be5944cbe2d9b989e303c618b3e33c48eb1c95b8",
+      "vertex_count": 52920,
+      "bbox_min": [
+        -1.2663592100143433,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.2663592100143433,
+        2.2305397987365723,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "c50d3a2bd236feff27abec11826b66c6854bc63918c1cd0b1909bd9b5a701d80": {
+      "blob_file": "c50d3a2bd236feff27abec11826b66c6854bc63918c1cd0b1909bd9b5a701d80.bin.zlib",
+      "raw_bytes": 1910016,
+      "compressed_bytes": 130308,
+      "compressed_sha256": "e53ac1299d63706fb6110b14a6ca2c9bc605858842dab4456f96e53d2091db94",
+      "vertex_count": 39792,
+      "bbox_min": [
+        -0.5489999651908875,
+        0.0020000003278255463,
+        -0.4399999976158142
+      ],
+      "bbox_max": [
+        0.4399999976158142,
+        3.7799999713897705,
+        0.4399999976158142
+      ],
+      "ref_count": 1
+    },
+    "c85fab6f8d7f3df7d995b2c1e80c2f86c259ba5cac26a4546d26546b73f7bec6": {
+      "blob_file": "c85fab6f8d7f3df7d995b2c1e80c2f86c259ba5cac26a4546d26546b73f7bec6.bin.zlib",
+      "raw_bytes": 2518848,
+      "compressed_bytes": 166172,
+      "compressed_sha256": "f1b1dd1cb8990ba0dac518452bc8b11b63589789910fad0e09ece193d6f1cbd0",
+      "vertex_count": 52476,
+      "bbox_min": [
+        -1.2663592100143433,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.2663592100143433,
+        2.3510000705718994,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "c979d160c6e7a0b52f04b9fb6b847f37a2ac5a35265a81195f944d5e02578748": {
+      "blob_file": "c979d160c6e7a0b52f04b9fb6b847f37a2ac5a35265a81195f944d5e02578748.bin.zlib",
+      "raw_bytes": 548928,
+      "compressed_bytes": 30775,
+      "compressed_sha256": "d6350f0dae6e51577cb546540e6dda6eef94f8f30265b06d62e5abee644a741f",
+      "vertex_count": 11436,
+      "bbox_min": [
+        -0.23999999463558197,
+        0.0,
+        -0.23999999463558197
+      ],
+      "bbox_max": [
+        0.2524999976158142,
+        0.6399999856948853,
+        0.23999999463558197
+      ],
+      "ref_count": 1
+    },
+    "cacfa02238aec4242714564e804c5a2329188da4cc087d89d033238b9545a81f": {
+      "blob_file": "cacfa02238aec4242714564e804c5a2329188da4cc087d89d033238b9545a81f.bin.zlib",
+      "raw_bytes": 10975104,
+      "compressed_bytes": 708801,
+      "compressed_sha256": "ab46c18d134d53a023f387e14bd8bcbe4dfd7e4c66158b7c5ba28bce39b58df8",
+      "vertex_count": 228648,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.6110000610351562,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "d2c680c925f9b431235fae32f531b8d862a12d80b881d856badadd4a8ef77dbc": {
+      "blob_file": "d2c680c925f9b431235fae32f531b8d862a12d80b881d856badadd4a8ef77dbc.bin.zlib",
+      "raw_bytes": 3511296,
+      "compressed_bytes": 197394,
+      "compressed_sha256": "a50b2e028e5386d51e2365c0a0b0dcc549e82c8daee61870861171fa456fd74d",
+      "vertex_count": 73152,
+      "bbox_min": [
+        -5.400000095367432,
+        0.03999999910593033,
+        -3.950000047683716
+      ],
+      "bbox_max": [
+        5.400000095367432,
+        3.6500000953674316,
+        3.950000047683716
+      ],
+      "ref_count": 1
+    },
+    "d4506d2312056b4d122ac0e8a7ea93eb9201b4033ccb7e8d5453c4a59fadbe0a": {
+      "blob_file": "d4506d2312056b4d122ac0e8a7ea93eb9201b4033ccb7e8d5453c4a59fadbe0a.bin.zlib",
+      "raw_bytes": 10198656,
+      "compressed_bytes": 649521,
+      "compressed_sha256": "50fad06eb224cd358470e34fdca70938c4bdd9ab59b3de6f7538d1b491744cec",
+      "vertex_count": 212472,
+      "bbox_min": [
+        -1.2663592100143433,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.2663592100143433,
+        2.260999917984009,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "d603ee892782e7196cbed3ced74ba48ed7d89c82d84d96d6b25ec7658c650094": {
+      "blob_file": "d603ee892782e7196cbed3ced74ba48ed7d89c82d84d96d6b25ec7658c650094.bin.zlib",
+      "raw_bytes": 2747520,
+      "compressed_bytes": 188919,
+      "compressed_sha256": "e10924582071e99660e04a6f70808813cae0b031ecb11d300abf23ca6e027219",
+      "vertex_count": 57240,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.4195401668548584,
+        1.0172500610351562
+      ],
+      "ref_count": 2
+    },
+    "d634516e1d0cfaf77e383ee1f872f8f706439a88b76e50abe99a787f7c8359b4": {
+      "blob_file": "d634516e1d0cfaf77e383ee1f872f8f706439a88b76e50abe99a787f7c8359b4.bin.zlib",
+      "raw_bytes": 192384,
+      "compressed_bytes": 10499,
+      "compressed_sha256": "9d4e85765096bbc88e4b61be29a52809980656ceb6cc3ef01a166a82e1cef8fc",
+      "vertex_count": 4008,
+      "bbox_min": [
+        -0.1899999976158142,
+        -0.9620000123977661,
+        -0.11999999731779099
+      ],
+      "bbox_max": [
+        0.24500000476837158,
+        0.13249999284744263,
+        0.11999999731779099
+      ],
+      "ref_count": 1
+    },
+    "d66a170b6cdf316ba5099f92aeaf77b054ba209b6113d9b69760171a9dc90461": {
+      "blob_file": "d66a170b6cdf316ba5099f92aeaf77b054ba209b6113d9b69760171a9dc90461.bin.zlib",
+      "raw_bytes": 19452672,
+      "compressed_bytes": 1256288,
+      "compressed_sha256": "6e11d7a2a2b578ef24bcb343103d21f0f3eab528c5d575e53dddfd8f1a0c3b20",
+      "vertex_count": 405264,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.7095398902893066,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "dd0ee9e609c23536c1e27845f72151b6ac4b557fb2d37ce936d9a7daa48f06b5": {
+      "blob_file": "dd0ee9e609c23536c1e27845f72151b6ac4b557fb2d37ce936d9a7daa48f06b5.bin.zlib",
+      "raw_bytes": 2759040,
+      "compressed_bytes": 189370,
+      "compressed_sha256": "bd5355f5203dbcea45beb5ba31e3e5c32f193e81e784ec8a6616d9f7fdc8babb",
+      "vertex_count": 57480,
+      "bbox_min": [
+        -1.343985915184021,
+        0.0,
+        -0.6524999737739563
+      ],
+      "bbox_max": [
+        0.8999999761581421,
+        3.83992338180542,
+        0.550000011920929
+      ],
+      "ref_count": 1
+    },
+    "df77744bc674e7b190a32ade69d7f5a02686d85de57f886f226979e09989218f": {
+      "blob_file": "df77744bc674e7b190a32ade69d7f5a02686d85de57f886f226979e09989218f.bin.zlib",
+      "raw_bytes": 2716992,
+      "compressed_bytes": 186189,
+      "compressed_sha256": "99652f49ada9f2c57848ed659dcd424891f0721e589a9dab6c8ed1ade1921bf0",
+      "vertex_count": 56604,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.6110000610351562,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "e0f4f60a7dfc8d10693766d52fc9b3c5829dc730c187f8eae8ae6211897508fe": {
+      "blob_file": "e0f4f60a7dfc8d10693766d52fc9b3c5829dc730c187f8eae8ae6211897508fe.bin.zlib",
+      "raw_bytes": 502848,
+      "compressed_bytes": 31728,
+      "compressed_sha256": "5d8848b3f3808dba51ed9ee7cad24a095b9d27bbde623731663f91cdf9cb6095",
+      "vertex_count": 10476,
+      "bbox_min": [
+        -0.5699999928474426,
+        0.02500000037252903,
+        -0.5699999928474426
+      ],
+      "bbox_max": [
+        0.5800000429153442,
+        2.4800000190734863,
+        0.8474999666213989
+      ],
+      "ref_count": 1
+    },
+    "e1bd851c0eb13ffbc9c1e1c8ab868ee2cbe4370452ce8f3c579e80e70a6153c5": {
+      "blob_file": "e1bd851c0eb13ffbc9c1e1c8ab868ee2cbe4370452ce8f3c579e80e70a6153c5.bin.zlib",
+      "raw_bytes": 111744,
+      "compressed_bytes": 6380,
+      "compressed_sha256": "fbf3f8cb2d8fc77b8ab851ef7a57bc0c5d4700d7bf6eb86dd169af10c6eb5b1b",
+      "vertex_count": 2328,
+      "bbox_min": [
+        -0.1899999976158142,
+        -0.9620000123977661,
+        -0.11999999731779099
+      ],
+      "bbox_max": [
+        0.24500000476837158,
+        0.13249999284744263,
+        0.11999999731779099
+      ],
+      "ref_count": 1
+    },
+    "e1f9cfdfef35f5af8afc8815a057156d2f261b6df0f95ae4998ebb566899bd67": {
+      "blob_file": "e1f9cfdfef35f5af8afc8815a057156d2f261b6df0f95ae4998ebb566899bd67.bin.zlib",
+      "raw_bytes": 702144,
+      "compressed_bytes": 44476,
+      "compressed_sha256": "6f67bfca3d0e08942de6b4870960bbf2a9ab33e607dd89700780fa6e3c4d2eef",
+      "vertex_count": 14628,
+      "bbox_min": [
+        -0.29449671506881714,
+        0.04249999672174454,
+        -0.3399999737739563
+      ],
+      "bbox_max": [
+        0.6100000143051147,
+        3.189000129699707,
+        0.24300000071525574
+      ],
+      "ref_count": 1
+    },
+    "e4cb8c17bf2d6760cb991e979a2c4e1c9daf582976f78c86bb86ae25b16f5009": {
+      "blob_file": "e4cb8c17bf2d6760cb991e979a2c4e1c9daf582976f78c86bb86ae25b16f5009.bin.zlib",
+      "raw_bytes": 9152640,
+      "compressed_bytes": 557206,
+      "compressed_sha256": "d0ae567883267eb151b298108af031865607a7107f1c104dee387aa4e53a9bf2",
+      "vertex_count": 190680,
+      "bbox_min": [
+        -1.410359263420105,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.410359263420105,
+        2.3510000705718994,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "e728b82593e750f307106e8171279e6dc1dab9831b0124001feea7fda02060af": {
+      "blob_file": "e728b82593e750f307106e8171279e6dc1dab9831b0124001feea7fda02060af.bin.zlib",
+      "raw_bytes": 1475712,
+      "compressed_bytes": 82074,
+      "compressed_sha256": "3e370216420ea8f58860e88a075a5bcdd5beb5848c96f8a9d6f23da2f1c2a63b",
+      "vertex_count": 30744,
+      "bbox_min": [
+        -5.400000095367432,
+        0.03999999910593033,
+        -3.950000047683716
+      ],
+      "bbox_max": [
+        5.400000095367432,
+        3.450000047683716,
+        3.950000047683716
+      ],
+      "ref_count": 1
+    },
+    "e990ed451c7e36921ad28e44bd578e36b99b13651a7cf35354608bde17229fe2": {
+      "blob_file": "e990ed451c7e36921ad28e44bd578e36b99b13651a7cf35354608bde17229fe2.bin.zlib",
+      "raw_bytes": 7494912,
+      "compressed_bytes": 437118,
+      "compressed_sha256": "9d6ef3e3f0e3f701b328443ea6e14e084cb964255d8ec1c212e64904dff96661",
+      "vertex_count": 156144,
+      "bbox_min": [
+        -5.400000095367432,
+        0.03999999910593033,
+        -3.950000047683716
+      ],
+      "bbox_max": [
+        5.400000095367432,
+        3.6500000953674316,
+        3.950000047683716
+      ],
+      "ref_count": 1
+    },
+    "e9c702b351532651064111c3a4258d5a2f2d8e899370ca7c255e732959ac9e42": {
+      "blob_file": "e9c702b351532651064111c3a4258d5a2f2d8e899370ca7c255e732959ac9e42.bin.zlib",
+      "raw_bytes": 11039616,
+      "compressed_bytes": 714820,
+      "compressed_sha256": "44f05be74475f1c229bc7d0026a3348c61f96302d6cda159750cac34d9c7b3c5",
+      "vertex_count": 229992,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.740000009536743,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "eb49d0c22a2f357bd7bee1eb8ae7689ac85c6ba5afb37e0c26ce8e4d6b802629": {
+      "blob_file": "eb49d0c22a2f357bd7bee1eb8ae7689ac85c6ba5afb37e0c26ce8e4d6b802629.bin.zlib",
+      "raw_bytes": 7411968,
+      "compressed_bytes": 439478,
+      "compressed_sha256": "32cbf892a522cf6239fda3abf405d56e2b42ef75822d6ad9504b93c152c56081",
+      "vertex_count": 154416,
+      "bbox_min": [
+        -5.400000095367432,
+        0.03999999910593033,
+        -3.950000047683716
+      ],
+      "bbox_max": [
+        5.400000095367432,
+        3.450000047683716,
+        3.950000047683716
+      ],
+      "ref_count": 1
+    },
+    "f001c603f12ffb9080a963265659860e3628cac9820c180e5544f3423df1841f": {
+      "blob_file": "f001c603f12ffb9080a963265659860e3628cac9820c180e5544f3423df1841f.bin.zlib",
+      "raw_bytes": 20069568,
+      "compressed_bytes": 1314112,
+      "compressed_sha256": "655df3b9a578da81be6208a9e0735a76a84e94d9bde949c5f768194a028842bc",
+      "vertex_count": 418116,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.6110000610351562,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "f0197858331bdcfb5edddd4fb06dd96db983aa9eb61a890de151d6dd437bd765": {
+      "blob_file": "f0197858331bdcfb5edddd4fb06dd96db983aa9eb61a890de151d6dd437bd765.bin.zlib",
+      "raw_bytes": 3446784,
+      "compressed_bytes": 193743,
+      "compressed_sha256": "2bab1dff16d2ea6a36e116f8ed131d01be5876a5a8c05153d8e80bd95de47aa9",
+      "vertex_count": 71808,
+      "bbox_min": [
+        -5.400000095367432,
+        0.03999999910593033,
+        -3.950000047683716
+      ],
+      "bbox_max": [
+        5.400000095367432,
+        3.6500000953674316,
+        3.950000047683716
+      ],
+      "ref_count": 1
+    },
+    "f54eacb1e946d4b25c0b20bea11591ce22da6e4c4bb31d49a30fa450ada0a9cf": {
+      "blob_file": "f54eacb1e946d4b25c0b20bea11591ce22da6e4c4bb31d49a30fa450ada0a9cf.bin.zlib",
+      "raw_bytes": 10263168,
+      "compressed_bytes": 651258,
+      "compressed_sha256": "cbc3afae38569cfd7a41ab1ee372be89ec805126a655d6824e6a160836caa93a",
+      "vertex_count": 213816,
+      "bbox_min": [
+        -1.2663592100143433,
+        0.0,
+        -0.9987807273864746
+      ],
+      "bbox_max": [
+        1.2663592100143433,
+        2.3510000705718994,
+        0.9987807273864746
+      ],
+      "ref_count": 1
+    },
+    "f68175d944be7783ffae13138cd15610898c8d961268a199b8c23e6fd003f788": {
+      "blob_file": "f68175d944be7783ffae13138cd15610898c8d961268a199b8c23e6fd003f788.bin.zlib",
+      "raw_bytes": 19084032,
+      "compressed_bytes": 1235019,
+      "compressed_sha256": "e06fa15481ef5478dd7af2d64c01ade2a55625787e75f040fd60462de8eec059",
+      "vertex_count": 397584,
+      "bbox_min": [
+        -1.9007500410079956,
+        0.0,
+        -1.8172500133514404
+      ],
+      "bbox_max": [
+        1.9007500410079956,
+        2.4195401668548584,
+        1.8172500133514404
+      ],
+      "ref_count": 1
+    },
+    "fa4edf6e971bdedb276df2aa132b00c900d237bd7e500c5f434c53568ecee144": {
+      "blob_file": "fa4edf6e971bdedb276df2aa132b00c900d237bd7e500c5f434c53568ecee144.bin.zlib",
+      "raw_bytes": 2802816,
+      "compressed_bytes": 192356,
+      "compressed_sha256": "aed3920675538c25f56037c40b8a3efc97c97c8edede9dc94917f8732eeb0612",
+      "vertex_count": 58392,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.869539976119995,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "fc6f892cfeb49ac45510945b6e7e60a4372d8ac67a141401e5e27ea320cad540": {
+      "blob_file": "fc6f892cfeb49ac45510945b6e7e60a4372d8ac67a141401e5e27ea320cad540.bin.zlib",
+      "raw_bytes": 8659008,
+      "compressed_bytes": 561638,
+      "compressed_sha256": "3e45e30d31c92ba7233c005d12175f3b386de4ca55c9e20fb9a1d88f69cbeed6",
+      "vertex_count": 180396,
+      "bbox_min": [
+        -0.9890720248222351,
+        0.02500000037252903,
+        -1.0556350946426392
+      ],
+      "bbox_max": [
+        1.0781999826431274,
+        2.588749885559082,
+        1.0556350946426392
+      ],
+      "ref_count": 1
+    },
+    "ff509bf1b6f82677c330f12f73b679464097f76b002dc33c0bf5a97025e41db6": {
+      "blob_file": "ff509bf1b6f82677c330f12f73b679464097f76b002dc33c0bf5a97025e41db6.bin.zlib",
+      "raw_bytes": 11146176,
+      "compressed_bytes": 720400,
+      "compressed_sha256": "ae2c0aa97a4645886920a2be283d3a9f6e446684ed5dadf61569ae15c4d4c03d",
+      "vertex_count": 232212,
+      "bbox_min": [
+        -1.2899999618530273,
+        0.0,
+        -1.0172500610351562
+      ],
+      "bbox_max": [
+        1.2899999618530273,
+        2.7095398902893066,
+        1.0172500610351562
+      ],
+      "ref_count": 1
+    },
+    "ffd39418520ad345980fc4b8f541661383732883e8395886ec0ef05f9fab006d": {
+      "blob_file": "ffd39418520ad345980fc4b8f541661383732883e8395886ec0ef05f9fab006d.bin.zlib",
+      "raw_bytes": 240192,
+      "compressed_bytes": 15218,
+      "compressed_sha256": "36cd5ad4597da3df8204eed29317e04a0e921a6bb6c5e45070df0e87fee8cc83",
+      "vertex_count": 5004,
+      "bbox_min": [
+        -0.5489999651908875,
+        0.0020000003278255463,
+        -0.4399999976158142
+      ],
+      "bbox_max": [
+        0.4399999976158142,
+        3.7799999713897705,
+        0.4399999976158142
+      ],
+      "ref_count": 1
+    }
+  },
+  "models": [
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "airburst_four_fixed_lamps_visual_freeze_v3_candidate",
+      "raw_dir_bytes": 9280618,
+      "compressed_metadata_bytes": 187618,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/bac53a10db24a296f2fbb9185e41303b3aa9cebe86d1c3c9ed39fe66298d2fd6.bin.zlib",
+          "raw_bytes": 843840,
+          "raw_sha256": "bac53a10db24a296f2fbb9185e41303b3aa9cebe86d1c3c9ed39fe66298d2fd6",
+          "compressed_bytes": 51994,
+          "vertex_count": 17580,
+          "bbox_min": [
+            -0.49601125717163086,
+            0.04249999672174454,
+            -0.49601125717163086
+          ],
+          "bbox_max": [
+            0.6100000143051147,
+            3.189000129699707,
+            0.49601125717163086
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/3ac5752ded15075de114b073b3d5a6decc034e2847a713a0471227d34a011460.bin.zlib",
+          "raw_bytes": 5704128,
+          "raw_sha256": "3ac5752ded15075de114b073b3d5a6decc034e2847a713a0471227d34a011460",
+          "compressed_bytes": 372564,
+          "vertex_count": 118836,
+          "bbox_min": [
+            -0.49601125717163086,
+            0.04249999672174454,
+            -0.49601125717163086
+          ],
+          "bbox_max": [
+            0.6100000143051147,
+            3.189000129699707,
+            0.49601125717163086
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/10a8e369250ff5b8c41c348bd0b3790c5e92caa114714c2c71dd41a58d8575f7.bin.zlib",
+          "raw_bytes": 2545344,
+          "raw_sha256": "10a8e369250ff5b8c41c348bd0b3790c5e92caa114714c2c71dd41a58d8575f7",
+          "compressed_bytes": 161505,
+          "vertex_count": 53028,
+          "bbox_min": [
+            -0.49601125717163086,
+            0.04249999672174454,
+            -0.49601125717163086
+          ],
+          "bbox_max": [
+            0.6100000143051147,
+            3.189000129699707,
+            0.49601125717163086
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "airburst_two_tank_four_fixed_lamps_v2_candidate",
+      "raw_dir_bytes": 9279298,
+      "compressed_metadata_bytes": 186298,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/079cd20d9b05371a9631f3265809d5a3f7f1d8ef52f1bae9e6dec2ccf89adfd8.bin.zlib",
+          "raw_bytes": 843840,
+          "raw_sha256": "079cd20d9b05371a9631f3265809d5a3f7f1d8ef52f1bae9e6dec2ccf89adfd8",
+          "compressed_bytes": 52058,
+          "vertex_count": 17580,
+          "bbox_min": [
+            -0.4288361072540283,
+            0.04249999672174454,
+            -0.4288361072540283
+          ],
+          "bbox_max": [
+            0.6100000143051147,
+            3.189000129699707,
+            0.4288361072540283
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/965c03f2286145067a101c8f98b7940f3e763b40bb88cd87a992c15076f38c2d.bin.zlib",
+          "raw_bytes": 5704128,
+          "raw_sha256": "965c03f2286145067a101c8f98b7940f3e763b40bb88cd87a992c15076f38c2d",
+          "compressed_bytes": 372852,
+          "vertex_count": 118836,
+          "bbox_min": [
+            -0.4288361072540283,
+            0.04249999672174454,
+            -0.4288361072540283
+          ],
+          "bbox_max": [
+            0.6100000143051147,
+            3.189000129699707,
+            0.4288361072540283
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/6933ce580883e6b4379bd5eaffa3e7885b47370199f9e180c2215ca51346fd29.bin.zlib",
+          "raw_bytes": 2545344,
+          "raw_sha256": "6933ce580883e6b4379bd5eaffa3e7885b47370199f9e180c2215ca51346fd29",
+          "compressed_bytes": 161616,
+          "vertex_count": 53028,
+          "bbox_min": [
+            -0.4288361072540283,
+            0.04249999672174454,
+            -0.4288361072540283
+          ],
+          "bbox_max": [
+            0.6100000143051147,
+            3.189000129699707,
+            0.4288361072540283
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "airburst_two_tank_no_pump_candidate",
+      "raw_dir_bytes": 2274453,
+      "compressed_metadata_bytes": 38157,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92.bin.zlib",
+          "raw_bytes": 180288,
+          "raw_sha256": "9c48ff8e13b06036c51ef85bbef8a62e2f3d1a5d3069278f9e7135b7b9417f92",
+          "compressed_bytes": 11498,
+          "vertex_count": 3756,
+          "bbox_min": [
+            -0.29449671506881714,
+            0.04249999672174454,
+            -0.3399999737739563
+          ],
+          "bbox_max": [
+            0.6100000143051147,
+            3.189000129699707,
+            0.24300000071525574
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2.bin.zlib",
+          "raw_bytes": 1354176,
+          "raw_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+          "compressed_bytes": 87409,
+          "vertex_count": 28212,
+          "bbox_min": [
+            -0.29449671506881714,
+            0.04249999672174454,
+            -0.3399999737739563
+          ],
+          "bbox_max": [
+            0.6100000143051147,
+            3.189000129699707,
+            0.24300000071525574
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/e1f9cfdfef35f5af8afc8815a057156d2f261b6df0f95ae4998ebb566899bd67.bin.zlib",
+          "raw_bytes": 702144,
+          "raw_sha256": "e1f9cfdfef35f5af8afc8815a057156d2f261b6df0f95ae4998ebb566899bd67",
+          "compressed_bytes": 44476,
+          "vertex_count": 14628,
+          "bbox_min": [
+            -0.29449671506881714,
+            0.04249999672174454,
+            -0.3399999737739563
+          ],
+          "bbox_max": [
+            0.6100000143051147,
+            3.189000129699707,
+            0.24300000071525574
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "approved2d_four_independent_lamps_candidate",
+      "raw_dir_bytes": 33370045,
+      "compressed_metadata_bytes": 422005,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/55fe25d8017b6a99ab82622512993695567e6e44114d90fab2727f8857fe671c.bin.zlib",
+          "raw_bytes": 2640960,
+          "raw_sha256": "55fe25d8017b6a99ab82622512993695567e6e44114d90fab2727f8857fe671c",
+          "compressed_bytes": 182475,
+          "vertex_count": 55020,
+          "bbox_min": [
+            -1.9007500410079956,
+            0.0,
+            -1.8172500133514404
+          ],
+          "bbox_max": [
+            1.9007500410079956,
+            1.9149999618530273,
+            1.8172500133514404
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/48837d0ba2bd69caa1122ef7d5aa216f74fbccd5c916541a718a0fd61aa93475.bin.zlib",
+          "raw_bytes": 19097280,
+          "raw_sha256": "48837d0ba2bd69caa1122ef7d5aa216f74fbccd5c916541a718a0fd61aa93475",
+          "compressed_bytes": 1232293,
+          "vertex_count": 397860,
+          "bbox_min": [
+            -1.9007500410079956,
+            0.0,
+            -1.8172500133514404
+          ],
+          "bbox_max": [
+            1.9007500410079956,
+            1.9149999618530273,
+            1.8172500133514404
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/7fba5cfc157bbd212b0b253a8b0157427e5f0e4edceb6915e9cdc16cc6a0fe3f.bin.zlib",
+          "raw_bytes": 11210112,
+          "raw_sha256": "7fba5cfc157bbd212b0b253a8b0157427e5f0e4edceb6915e9cdc16cc6a0fe3f",
+          "compressed_bytes": 723090,
+          "vertex_count": 233544,
+          "bbox_min": [
+            -1.9007500410079956,
+            0.0,
+            -1.8172500133514404
+          ],
+          "bbox_max": [
+            1.9007500410079956,
+            1.9149999618530273,
+            1.8172500133514404
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "approved2d_four_independent_lamps_compact_v2_candidate",
+      "raw_dir_bytes": 19436320,
+      "compressed_metadata_bytes": 191688,
+      "lods": {
+        "high": {
+          "bin_ref": "../../_blobs/0925de9914e7741c2946e7ff507a853cd7307c83bec94c8f98ea2ec393d24562.bin.zlib",
+          "raw_bytes": 19244736,
+          "raw_sha256": "0925de9914e7741c2946e7ff507a853cd7307c83bec94c8f98ea2ec393d24562",
+          "compressed_bytes": 1240181,
+          "vertex_count": 400932,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            1.9149999618530273,
+            1.0172500610351562
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "axial_deflector_vario_candidate",
+      "raw_dir_bytes": 4676457,
+      "compressed_metadata_bytes": 131553,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/a166dbccbcc25fc0b851209df5382e7bac402d22d09982fd1286e737806e9718.bin.zlib",
+          "raw_bytes": 445248,
+          "raw_sha256": "a166dbccbcc25fc0b851209df5382e7bac402d22d09982fd1286e737806e9718",
+          "compressed_bytes": 26411,
+          "vertex_count": 9276,
+          "bbox_min": [
+            -0.9800000190734863,
+            0.0,
+            -0.35999998450279236
+          ],
+          "bbox_max": [
+            0.7799999713897705,
+            3.370500087738037,
+            0.35999998450279236
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/869912fae57067b4523589e32e1a99bb4176036ea5e9f3395d53cbea874cf846.bin.zlib",
+          "raw_bytes": 2665728,
+          "raw_sha256": "869912fae57067b4523589e32e1a99bb4176036ea5e9f3395d53cbea874cf846",
+          "compressed_bytes": 164996,
+          "vertex_count": 55536,
+          "bbox_min": [
+            -0.9800000190734863,
+            0.0,
+            -0.35999998450279236
+          ],
+          "bbox_max": [
+            0.7799999713897705,
+            3.370500087738037,
+            0.35999998450279236
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924.bin.zlib",
+          "raw_bytes": 1434240,
+          "raw_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+          "compressed_bytes": 86343,
+          "vertex_count": 29880,
+          "bbox_min": [
+            -0.9800000190734863,
+            0.0,
+            -0.35999998450279236
+          ],
+          "bbox_max": [
+            0.7799999713897705,
+            3.370500087738037,
+            0.35999998450279236
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "axial_deflector_vario_compact_six_fixed_lamps_v2_candidate",
+      "raw_dir_bytes": 15578417,
+      "compressed_metadata_bytes": 329129,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0.bin.zlib",
+          "raw_bytes": 1500480,
+          "raw_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+          "compressed_bytes": 91599,
+          "vertex_count": 31260,
+          "bbox_min": [
+            -0.9800000190734863,
+            0.0,
+            -0.5387716889381409
+          ],
+          "bbox_max": [
+            0.7799999713897705,
+            3.0160000324249268,
+            0.5387716889381409
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/47ed29edebfdf036d0fc9fff155aa03148980e75c442142c0bf99c8787191deb.bin.zlib",
+          "raw_bytes": 9430272,
+          "raw_sha256": "47ed29edebfdf036d0fc9fff155aa03148980e75c442142c0bf99c8787191deb",
+          "compressed_bytes": 606863,
+          "vertex_count": 196464,
+          "bbox_min": [
+            -0.9800000190734863,
+            0.0,
+            -0.5395717024803162
+          ],
+          "bbox_max": [
+            0.7799999713897705,
+            3.0160000324249268,
+            0.5395717024803162
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/63eaaf0687d231b5d8cc05a2b60df027f9ae32de48b89e8cdd9c0ecb3a40a9bc.bin.zlib",
+          "raw_bytes": 4318848,
+          "raw_sha256": "63eaaf0687d231b5d8cc05a2b60df027f9ae32de48b89e8cdd9c0ecb3a40a9bc",
+          "compressed_bytes": 270168,
+          "vertex_count": 89976,
+          "bbox_min": [
+            -0.9800000190734863,
+            0.0,
+            -0.5395717024803162
+          ],
+          "bbox_max": [
+            0.7799999713897705,
+            3.0160000324249268,
+            0.5395717024803162
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "duckbill3d_waterfilm_long_neck_frozen_v2_candidate",
+      "raw_dir_bytes": 33462572,
+      "compressed_metadata_bytes": 433892,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/060fb174974a3e4f2d2f18b97531ebba00c4c91dd9f57406b44fc15833cd8b01.bin.zlib",
+          "raw_bytes": 2749248,
+          "raw_sha256": "060fb174974a3e4f2d2f18b97531ebba00c4c91dd9f57406b44fc15833cd8b01",
+          "compressed_bytes": 189127,
+          "vertex_count": 57276,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.9000000953674316,
+            1.0172500610351562
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/9fa49d0911ea181a14ad37aee56836f855637fee2ecf16df508d32955799658a.bin.zlib",
+          "raw_bytes": 19240128,
+          "raw_sha256": "9fa49d0911ea181a14ad37aee56836f855637fee2ecf16df508d32955799658a",
+          "compressed_bytes": 1244874,
+          "vertex_count": 400836,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.9000000953674316,
+            1.0172500610351562
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/200bd77e6121a045d8288e976bb4c119ec2e951449a3dc01f23a533aa2139b8b.bin.zlib",
+          "raw_bytes": 11039616,
+          "raw_sha256": "200bd77e6121a045d8288e976bb4c119ec2e951449a3dc01f23a533aa2139b8b",
+          "compressed_bytes": 714788,
+          "vertex_count": 229992,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.9000000953674316,
+            1.0172500610351562
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "duckbill3d_waterfilm_visual_freeze_v4_candidate",
+      "raw_dir_bytes": 33470648,
+      "compressed_metadata_bytes": 441968,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/8fbc8b67a5976f2f2888c088cf3086ee75eed7493582f712e00e0c3f2b624734.bin.zlib",
+          "raw_bytes": 2749248,
+          "raw_sha256": "8fbc8b67a5976f2f2888c088cf3086ee75eed7493582f712e00e0c3f2b624734",
+          "compressed_bytes": 189143,
+          "vertex_count": 57276,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.740000009536743,
+            1.0172500610351562
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/9a8041cb097123bb24e5209987094a9348ac5853478f075e87162443fbe51e31.bin.zlib",
+          "raw_bytes": 19240128,
+          "raw_sha256": "9a8041cb097123bb24e5209987094a9348ac5853478f075e87162443fbe51e31",
+          "compressed_bytes": 1244902,
+          "vertex_count": 400836,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.740000009536743,
+            1.0172500610351562
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/e9c702b351532651064111c3a4258d5a2f2d8e899370ca7c255e732959ac9e42.bin.zlib",
+          "raw_bytes": 11039616,
+          "raw_sha256": "e9c702b351532651064111c3a4258d5a2f2d8e899370ca7c255e732959ac9e42",
+          "compressed_bytes": 714820,
+          "vertex_count": 229992,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.740000009536743,
+            1.0172500610351562
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "fixed_hollowjet_three_disk_lamps_candidate",
+      "raw_dir_bytes": 10784249,
+      "compressed_metadata_bytes": 157937,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/67b3f23fc86b9c40e45207c4b76b10e89e8dae6b3d767ea308b4eb2e4008cc31.bin.zlib",
+          "raw_bytes": 908352,
+          "raw_sha256": "67b3f23fc86b9c40e45207c4b76b10e89e8dae6b3d767ea308b4eb2e4008cc31",
+          "compressed_bytes": 53587,
+          "vertex_count": 18924,
+          "bbox_min": [
+            -0.6165509223937988,
+            0.017500001937150955,
+            -1.75
+          ],
+          "bbox_max": [
+            0.6165509223937988,
+            1.959999918937683,
+            1.5941600799560547
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/2f47debc328c606c953b7b9a2564130d9b2baa7007f45571b3a69b13c74d33f6.bin.zlib",
+          "raw_bytes": 6760512,
+          "raw_sha256": "2f47debc328c606c953b7b9a2564130d9b2baa7007f45571b3a69b13c74d33f6",
+          "compressed_bytes": 431082,
+          "vertex_count": 140844,
+          "bbox_min": [
+            -0.6165509223937988,
+            0.017500001937150955,
+            -1.75
+          ],
+          "bbox_max": [
+            0.6165509223937988,
+            1.959999918937683,
+            1.5941600799560547
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/2d14b628110bf0bb59e74cae944b34bc43b05c97bc61b3809fe92c26885acc92.bin.zlib",
+          "raw_bytes": 2957760,
+          "raw_sha256": "2d14b628110bf0bb59e74cae944b34bc43b05c97bc61b3809fe92c26885acc92",
+          "compressed_bytes": 180210,
+          "vertex_count": 61620,
+          "bbox_min": [
+            -0.6165509223937988,
+            0.017500001937150955,
+            -1.75
+          ],
+          "bbox_max": [
+            0.6165509223937988,
+            1.959999918937683,
+            1.5941600799560547
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "numeric2d_long_neck_frozen_v2_candidate",
+      "raw_dir_bytes": 33229856,
+      "compressed_metadata_bytes": 426968,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/df77744bc674e7b190a32ade69d7f5a02686d85de57f886f226979e09989218f.bin.zlib",
+          "raw_bytes": 2716992,
+          "raw_sha256": "df77744bc674e7b190a32ade69d7f5a02686d85de57f886f226979e09989218f",
+          "compressed_bytes": 186189,
+          "vertex_count": 56604,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.6110000610351562,
+            1.0172500610351562
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/6d46fae1aa43def326c68e74813b870685ac131e03bacf76677c7c402d1b55af.bin.zlib",
+          "raw_bytes": 19111104,
+          "raw_sha256": "6d46fae1aa43def326c68e74813b870685ac131e03bacf76677c7c402d1b55af",
+          "compressed_bytes": 1232803,
+          "vertex_count": 398148,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.6110000610351562,
+            1.0172500610351562
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/cacfa02238aec4242714564e804c5a2329188da4cc087d89d033238b9545a81f.bin.zlib",
+          "raw_bytes": 10975104,
+          "raw_sha256": "cacfa02238aec4242714564e804c5a2329188da4cc087d89d033238b9545a81f",
+          "compressed_bytes": 708801,
+          "vertex_count": 228648,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.6110000610351562,
+            1.0172500610351562
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "numeric2d_offset_s_neck_v3_candidate",
+      "raw_dir_bytes": 34726467,
+      "compressed_metadata_bytes": 633339,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/78daa991b695858990b6530a395c9026c7b69b4735e9b721c68ad3a114a598d3.bin.zlib",
+          "raw_bytes": 2790720,
+          "raw_sha256": "78daa991b695858990b6530a395c9026c7b69b4735e9b721c68ad3a114a598d3",
+          "compressed_bytes": 192018,
+          "vertex_count": 58140,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.6110000610351562,
+            1.0172500610351562
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/f001c603f12ffb9080a963265659860e3628cac9820c180e5544f3423df1841f.bin.zlib",
+          "raw_bytes": 20069568,
+          "raw_sha256": "f001c603f12ffb9080a963265659860e3628cac9820c180e5544f3423df1841f",
+          "compressed_bytes": 1314112,
+          "vertex_count": 418116,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.6110000610351562,
+            1.0172500610351562
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/1dd2f7d0be529ac6b78bbd3fa39679d72dedb921126cdc1bb58047a5368dcc54.bin.zlib",
+          "raw_bytes": 11233152,
+          "raw_sha256": "1dd2f7d0be529ac6b78bbd3fa39679d72dedb921126cdc1bb58047a5368dcc54",
+          "compressed_bytes": 730407,
+          "vertex_count": 234024,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.6110000610351562,
+            1.0172500610351562
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "numeric2d_visual_freeze_v4_candidate",
+      "raw_dir_bytes": 33232653,
+      "compressed_metadata_bytes": 429765,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/827d606c170da14394027414d4e888b2643ef4850948f4b447c08ad3bfeac8d2.bin.zlib",
+          "raw_bytes": 2716992,
+          "raw_sha256": "827d606c170da14394027414d4e888b2643ef4850948f4b447c08ad3bfeac8d2",
+          "compressed_bytes": 186204,
+          "vertex_count": 56604,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.4509999752044678,
+            1.0172500610351562
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/50d1f5d618e8e63970db13a4855303bbcd3b39db9213f933c3649e444c0ec0aa.bin.zlib",
+          "raw_bytes": 19111104,
+          "raw_sha256": "50d1f5d618e8e63970db13a4855303bbcd3b39db9213f933c3649e444c0ec0aa",
+          "compressed_bytes": 1232834,
+          "vertex_count": 398148,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.4509999752044678,
+            1.0172500610351562
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/534ad0f8f5cdfddb0be59ade5a051715745056988e72084818669787ba477148.bin.zlib",
+          "raw_bytes": 10975104,
+          "raw_sha256": "534ad0f8f5cdfddb0be59ade5a051715745056988e72084818669787ba477148",
+          "compressed_bytes": 708827,
+          "vertex_count": 228648,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.4509999752044678,
+            1.0172500610351562
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "phoenix3d_multibore_compact_v2_retained_candidate",
+      "raw_dir_bytes": 33471798,
+      "compressed_metadata_bytes": 457518,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/d603ee892782e7196cbed3ced74ba48ed7d89c82d84d96d6b25ec7658c650094.bin.zlib",
+          "raw_bytes": 2747520,
+          "raw_sha256": "d603ee892782e7196cbed3ced74ba48ed7d89c82d84d96d6b25ec7658c650094",
+          "compressed_bytes": 188919,
+          "vertex_count": 57240,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.4195401668548584,
+            1.0172500610351562
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/a9fef207000c43db73ef8434cb9ff982b8ac492ff03bf093cef4bd1601c12819.bin.zlib",
+          "raw_bytes": 19231488,
+          "raw_sha256": "a9fef207000c43db73ef8434cb9ff982b8ac492ff03bf093cef4bd1601c12819",
+          "compressed_bytes": 1242954,
+          "vertex_count": 400656,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.4195401668548584,
+            1.0172500610351562
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/73a5dd27c483706dad6dd2ba3a42d472d52b1e4ae2c1753c4388cd99dda3ef34.bin.zlib",
+          "raw_bytes": 11035584,
+          "raw_sha256": "73a5dd27c483706dad6dd2ba3a42d472d52b1e4ae2c1753c4388cd99dda3ef34",
+          "compressed_bytes": 713888,
+          "vertex_count": 229908,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.4195401668548584,
+            1.0172500610351562
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "phoenix3d_multibore_long_neck_frozen_v2_candidate",
+      "raw_dir_bytes": 33865750,
+      "compressed_metadata_bytes": 464398,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/fa4edf6e971bdedb276df2aa132b00c900d237bd7e500c5f434c53568ecee144.bin.zlib",
+          "raw_bytes": 2802816,
+          "raw_sha256": "fa4edf6e971bdedb276df2aa132b00c900d237bd7e500c5f434c53568ecee144",
+          "compressed_bytes": 192356,
+          "vertex_count": 58392,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.869539976119995,
+            1.0172500610351562
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/98f07ef07614498282d4e8cfbf30e03948f3a1ffbbb8e6e1584215846a4edcd0.bin.zlib",
+          "raw_bytes": 19452672,
+          "raw_sha256": "98f07ef07614498282d4e8cfbf30e03948f3a1ffbbb8e6e1584215846a4edcd0",
+          "compressed_bytes": 1256232,
+          "vertex_count": 405264,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.869539976119995,
+            1.0172500610351562
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/2840b9bd716008a96362990a380e39faea2bda51ab846ae11c497fe35129956e.bin.zlib",
+          "raw_bytes": 11146176,
+          "raw_sha256": "2840b9bd716008a96362990a380e39faea2bda51ab846ae11c497fe35129956e",
+          "compressed_bytes": 720360,
+          "vertex_count": 232212,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.869539976119995,
+            1.0172500610351562
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "phoenix3d_multibore_visual_freeze_v4_candidate",
+      "raw_dir_bytes": 33876053,
+      "compressed_metadata_bytes": 474701,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/3b4631f82739e557782c2da3c8602f165c7a9054a0a49de26f9d2c825fef9659.bin.zlib",
+          "raw_bytes": 2802816,
+          "raw_sha256": "3b4631f82739e557782c2da3c8602f165c7a9054a0a49de26f9d2c825fef9659",
+          "compressed_bytes": 192382,
+          "vertex_count": 58392,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.7095398902893066,
+            1.0172500610351562
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/d66a170b6cdf316ba5099f92aeaf77b054ba209b6113d9b69760171a9dc90461.bin.zlib",
+          "raw_bytes": 19452672,
+          "raw_sha256": "d66a170b6cdf316ba5099f92aeaf77b054ba209b6113d9b69760171a9dc90461",
+          "compressed_bytes": 1256288,
+          "vertex_count": 405264,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.7095398902893066,
+            1.0172500610351562
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/ff509bf1b6f82677c330f12f73b679464097f76b002dc33c0bf5a97025e41db6.bin.zlib",
+          "raw_bytes": 11146176,
+          "raw_sha256": "ff509bf1b6f82677c330f12f73b679464097f76b002dc33c0bf5a97025e41db6",
+          "compressed_bytes": 720400,
+          "vertex_count": 232212,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.7095398902893066,
+            1.0172500610351562
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "user_fan3d_approved2d_four_lamp_candidate",
+      "raw_dir_bytes": 33208744,
+      "compressed_metadata_bytes": 452512,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/3474be4c7e7b5358aac16edc72f86d428f6b7053c44ef96a59c6ebfabf9b3524.bin.zlib",
+          "raw_bytes": 2710656,
+          "raw_sha256": "3474be4c7e7b5358aac16edc72f86d428f6b7053c44ef96a59c6ebfabf9b3524",
+          "compressed_bytes": 187255,
+          "vertex_count": 56472,
+          "bbox_min": [
+            -1.9007500410079956,
+            0.0,
+            -1.8172500133514404
+          ],
+          "bbox_max": [
+            1.9007500410079956,
+            2.4195401668548584,
+            1.8172500133514404
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/f68175d944be7783ffae13138cd15610898c8d961268a199b8c23e6fd003f788.bin.zlib",
+          "raw_bytes": 19084032,
+          "raw_sha256": "f68175d944be7783ffae13138cd15610898c8d961268a199b8c23e6fd003f788",
+          "compressed_bytes": 1235019,
+          "vertex_count": 397584,
+          "bbox_min": [
+            -1.9007500410079956,
+            0.0,
+            -1.8172500133514404
+          ],
+          "bbox_max": [
+            1.9007500410079956,
+            2.4195401668548584,
+            1.8172500133514404
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/bb7834f5aa219e48e5b9ec344ed38768f214a74f26f32603748d3e9cd1bc3c2d.bin.zlib",
+          "raw_bytes": 10961856,
+          "raw_sha256": "bb7834f5aa219e48e5b9ec344ed38768f214a74f26f32603748d3e9cd1bc3c2d",
+          "compressed_bytes": 709950,
+          "vertex_count": 228372,
+          "bbox_min": [
+            -1.9007500410079956,
+            0.0,
+            -1.8172500133514404
+          ],
+          "bbox_max": [
+            1.9007500410079956,
+            2.4195401668548584,
+            1.8172500133514404
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "user_fan3d_approved2d_four_lamp_compact_v2_candidate",
+      "raw_dir_bytes": 33471339,
+      "compressed_metadata_bytes": 457059,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/d603ee892782e7196cbed3ced74ba48ed7d89c82d84d96d6b25ec7658c650094.bin.zlib",
+          "raw_bytes": 2747520,
+          "raw_sha256": "d603ee892782e7196cbed3ced74ba48ed7d89c82d84d96d6b25ec7658c650094",
+          "compressed_bytes": 188919,
+          "vertex_count": 57240,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.4195401668548584,
+            1.0172500610351562
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/a9fef207000c43db73ef8434cb9ff982b8ac492ff03bf093cef4bd1601c12819.bin.zlib",
+          "raw_bytes": 19231488,
+          "raw_sha256": "a9fef207000c43db73ef8434cb9ff982b8ac492ff03bf093cef4bd1601c12819",
+          "compressed_bytes": 1242954,
+          "vertex_count": 400656,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.4195401668548584,
+            1.0172500610351562
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/73a5dd27c483706dad6dd2ba3a42d472d52b1e4ae2c1753c4388cd99dda3ef34.bin.zlib",
+          "raw_bytes": 11035584,
+          "raw_sha256": "73a5dd27c483706dad6dd2ba3a42d472d52b1e4ae2c1753c4388cd99dda3ef34",
+          "compressed_bytes": 713888,
+          "vertex_count": 229908,
+          "bbox_min": [
+            -1.2899999618530273,
+            0.0,
+            -1.0172500610351562
+          ],
+          "bbox_max": [
+            1.2899999618530273,
+            2.4195401668548584,
+            1.0172500610351562
+          ]
+        }
+      }
+    },
+    {
+      "group": "integrated_devices_candidate",
+      "model_id": "vario_six_fixed_lamps_visual_freeze_v3_candidate",
+      "raw_dir_bytes": 15596904,
+      "compressed_metadata_bytes": 347616,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/7eb9309de0e312af4362f9f16017f20be6842d9dbdba8b1494f31eaf1df5eb50.bin.zlib",
+          "raw_bytes": 1500480,
+          "raw_sha256": "7eb9309de0e312af4362f9f16017f20be6842d9dbdba8b1494f31eaf1df5eb50",
+          "compressed_bytes": 91634,
+          "vertex_count": 31260,
+          "bbox_min": [
+            -0.9800000190734863,
+            0.0,
+            -0.6340345144271851
+          ],
+          "bbox_max": [
+            0.7799999713897705,
+            3.0160000324249268,
+            0.6340345144271851
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/401e18230eae7a4afb818175fd0725a13117ce461419a55db3bac4a003436d41.bin.zlib",
+          "raw_bytes": 9430272,
+          "raw_sha256": "401e18230eae7a4afb818175fd0725a13117ce461419a55db3bac4a003436d41",
+          "compressed_bytes": 606372,
+          "vertex_count": 196464,
+          "bbox_min": [
+            -0.9800000190734863,
+            0.0,
+            -0.6348344683647156
+          ],
+          "bbox_max": [
+            0.7799999713897705,
+            3.0160000324249268,
+            0.6348344683647156
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/143f624eebd395839413597870858415eeb7920c2e058f7dfea6a9ce93c226cd.bin.zlib",
+          "raw_bytes": 4318848,
+          "raw_sha256": "143f624eebd395839413597870858415eeb7920c2e058f7dfea6a9ce93c226cd",
+          "compressed_bytes": 270156,
+          "vertex_count": 89976,
+          "bbox_min": [
+            -0.9800000190734863,
+            0.0,
+            -0.6348344683647156
+          ],
+          "bbox_max": [
+            0.7799999713897705,
+            3.0160000324249268,
+            0.6348344683647156
+          ]
+        }
+      }
+    },
+    {
+      "group": "whole-rig-models",
+      "model_id": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate",
+      "raw_dir_bytes": 31354590,
+      "compressed_metadata_bytes": 819411,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/5e4cbb3baaad8762cb977d771900d1c4dfa00ead30b1db953b84468f057b2124.bin.zlib",
+          "raw_bytes": 2486592,
+          "raw_sha256": "5e4cbb3baaad8762cb977d771900d1c4dfa00ead30b1db953b84468f057b2124",
+          "compressed_bytes": 165064,
+          "vertex_count": 51804,
+          "bbox_min": [
+            -1.2663592100143433,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.2663592100143433,
+            2.260999917984009,
+            0.9987807273864746
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/92f8dddcf181ec409358fc3e537f2d09cc2bcaaaeffe65a2647a3ba6650fc964.bin.zlib",
+          "raw_bytes": 17850240,
+          "raw_sha256": "92f8dddcf181ec409358fc3e537f2d09cc2bcaaaeffe65a2647a3ba6650fc964",
+          "compressed_bytes": 1144429,
+          "vertex_count": 371880,
+          "bbox_min": [
+            -1.2663592100143433,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.2663592100143433,
+            2.260999917984009,
+            0.9987807273864746
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/d4506d2312056b4d122ac0e8a7ea93eb9201b4033ccb7e8d5453c4a59fadbe0a.bin.zlib",
+          "raw_bytes": 10198656,
+          "raw_sha256": "d4506d2312056b4d122ac0e8a7ea93eb9201b4033ccb7e8d5453c4a59fadbe0a",
+          "compressed_bytes": 649521,
+          "vertex_count": 212472,
+          "bbox_min": [
+            -1.2663592100143433,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.2663592100143433,
+            2.260999917984009,
+            0.9987807273864746
+          ]
+        }
+      }
+    },
+    {
+      "group": "whole-rig-models",
+      "model_id": "duckbill3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate",
+      "raw_dir_bytes": 28641776,
+      "compressed_metadata_bytes": 668094,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/1313b971aa98a5d3ddc49ddd578cbd367b4e14d170e7cdcf76ae13b59d13f84c.bin.zlib",
+          "raw_bytes": 2117952,
+          "raw_sha256": "1313b971aa98a5d3ddc49ddd578cbd367b4e14d170e7cdcf76ae13b59d13f84c",
+          "compressed_bytes": 134430,
+          "vertex_count": 44124,
+          "bbox_min": [
+            -1.410359263420105,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.410359263420105,
+            2.260999917984009,
+            0.9987807273864746
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/558a4913dfbbb33747269c3998984a93f9f6894362ef1ecd27387636bf447e8a.bin.zlib",
+          "raw_bytes": 16375680,
+          "raw_sha256": "558a4913dfbbb33747269c3998984a93f9f6894362ef1ecd27387636bf447e8a",
+          "compressed_bytes": 1022760,
+          "vertex_count": 341160,
+          "bbox_min": [
+            -1.410359263420105,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.410359263420105,
+            2.260999917984009,
+            0.9987807273864746
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/2b3a61a98adec7d1d0ca0fad87e4f4411918dbf397f034da7126189623599445.bin.zlib",
+          "raw_bytes": 9461376,
+          "raw_sha256": "2b3a61a98adec7d1d0ca0fad87e4f4411918dbf397f034da7126189623599445",
+          "compressed_bytes": 587858,
+          "vertex_count": 197112,
+          "bbox_min": [
+            -1.410359263420105,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.410359263420105,
+            2.260999917984009,
+            0.9987807273864746
+          ]
+        }
+      }
+    },
+    {
+      "group": "whole-rig-models",
+      "model_id": "duckbill3d_source_range_authored_supports_v1_candidate",
+      "raw_dir_bytes": 12585641,
+      "compressed_metadata_bytes": 286013,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/e728b82593e750f307106e8171279e6dc1dab9831b0124001feea7fda02060af.bin.zlib",
+          "raw_bytes": 1475712,
+          "raw_sha256": "e728b82593e750f307106e8171279e6dc1dab9831b0124001feea7fda02060af",
+          "compressed_bytes": 82074,
+          "vertex_count": 30744,
+          "bbox_min": [
+            -5.400000095367432,
+            0.03999999910593033,
+            -3.950000047683716
+          ],
+          "bbox_max": [
+            5.400000095367432,
+            3.450000047683716,
+            3.950000047683716
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/eb49d0c22a2f357bd7bee1eb8ae7689ac85c6ba5afb37e0c26ce8e4d6b802629.bin.zlib",
+          "raw_bytes": 7411968,
+          "raw_sha256": "eb49d0c22a2f357bd7bee1eb8ae7689ac85c6ba5afb37e0c26ce8e4d6b802629",
+          "compressed_bytes": 439478,
+          "vertex_count": 154416,
+          "bbox_min": [
+            -5.400000095367432,
+            0.03999999910593033,
+            -3.950000047683716
+          ],
+          "bbox_max": [
+            5.400000095367432,
+            3.450000047683716,
+            3.950000047683716
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/9bd6ed6ff619a8a73ed1ca873dd9ba3ed6d2372297725dcf09957bacec876e68.bin.zlib",
+          "raw_bytes": 3405312,
+          "raw_sha256": "9bd6ed6ff619a8a73ed1ca873dd9ba3ed6d2372297725dcf09957bacec876e68",
+          "compressed_bytes": 195748,
+          "vertex_count": 70944,
+          "bbox_min": [
+            -5.400000095367432,
+            0.03999999910593033,
+            -3.950000047683716
+          ],
+          "bbox_max": [
+            5.400000095367432,
+            3.450000047683716,
+            3.950000047683716
+          ]
+        }
+      }
+    },
+    {
+      "group": "whole-rig-models",
+      "model_id": "duckbill_single_axis_source_range_authored_supports_v1_candidate",
+      "raw_dir_bytes": 12731541,
+      "compressed_metadata_bytes": 286713,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/57610caae850dda95ecd3ee050aff8756698f54e7ba9d05a407d2adbc3539125.bin.zlib",
+          "raw_bytes": 1496448,
+          "raw_sha256": "57610caae850dda95ecd3ee050aff8756698f54e7ba9d05a407d2adbc3539125",
+          "compressed_bytes": 80766,
+          "vertex_count": 31176,
+          "bbox_min": [
+            -5.400000095367432,
+            0.03999999910593033,
+            -3.950000047683716
+          ],
+          "bbox_max": [
+            5.400000095367432,
+            3.6500000953674316,
+            3.950000047683716
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/e990ed451c7e36921ad28e44bd578e36b99b13651a7cf35354608bde17229fe2.bin.zlib",
+          "raw_bytes": 7494912,
+          "raw_sha256": "e990ed451c7e36921ad28e44bd578e36b99b13651a7cf35354608bde17229fe2",
+          "compressed_bytes": 437118,
+          "vertex_count": 156144,
+          "bbox_min": [
+            -5.400000095367432,
+            0.03999999910593033,
+            -3.950000047683716
+          ],
+          "bbox_max": [
+            5.400000095367432,
+            3.6500000953674316,
+            3.950000047683716
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/f0197858331bdcfb5edddd4fb06dd96db983aa9eb61a890de151d6dd437bd765.bin.zlib",
+          "raw_bytes": 3446784,
+          "raw_sha256": "f0197858331bdcfb5edddd4fb06dd96db983aa9eb61a890de151d6dd437bd765",
+          "compressed_bytes": 193743,
+          "vertex_count": 71808,
+          "bbox_min": [
+            -5.400000095367432,
+            0.03999999910593033,
+            -3.950000047683716
+          ],
+          "bbox_max": [
+            5.400000095367432,
+            3.6500000953674316,
+            3.950000047683716
+          ]
+        }
+      }
+    },
+    {
+      "group": "whole-rig-models",
+      "model_id": "numeric2d_short_neck_upright_lamps_inward003_v9b_game_palette_candidate",
+      "raw_dir_bytes": 31573146,
+      "compressed_metadata_bytes": 812175,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/c85fab6f8d7f3df7d995b2c1e80c2f86c259ba5cac26a4546d26546b73f7bec6.bin.zlib",
+          "raw_bytes": 2518848,
+          "raw_sha256": "c85fab6f8d7f3df7d995b2c1e80c2f86c259ba5cac26a4546d26546b73f7bec6",
+          "compressed_bytes": 166172,
+          "vertex_count": 52476,
+          "bbox_min": [
+            -1.2663592100143433,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.2663592100143433,
+            2.3510000705718994,
+            0.9987807273864746
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/08f04b3b6b898d8b3fdfe158bc2d3230d972d8427955229281c6511f3fa45089.bin.zlib",
+          "raw_bytes": 17979264,
+          "raw_sha256": "08f04b3b6b898d8b3fdfe158bc2d3230d972d8427955229281c6511f3fa45089",
+          "compressed_bytes": 1147829,
+          "vertex_count": 374568,
+          "bbox_min": [
+            -1.2663592100143433,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.2663592100143433,
+            2.3510000705718994,
+            0.9987807273864746
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/f54eacb1e946d4b25c0b20bea11591ce22da6e4c4bb31d49a30fa450ada0a9cf.bin.zlib",
+          "raw_bytes": 10263168,
+          "raw_sha256": "f54eacb1e946d4b25c0b20bea11591ce22da6e4c4bb31d49a30fa450ada0a9cf",
+          "compressed_bytes": 651258,
+          "vertex_count": 213816,
+          "bbox_min": [
+            -1.2663592100143433,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.2663592100143433,
+            2.3510000705718994,
+            0.9987807273864746
+          ]
+        }
+      }
+    },
+    {
+      "group": "whole-rig-models",
+      "model_id": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate",
+      "raw_dir_bytes": 28861218,
+      "compressed_metadata_bytes": 661900,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/a37cb9e8e0629d7579ca2d7ae02d29105d44940f999e6fcff3f4e72cf4df30ad.bin.zlib",
+          "raw_bytes": 2150208,
+          "raw_sha256": "a37cb9e8e0629d7579ca2d7ae02d29105d44940f999e6fcff3f4e72cf4df30ad",
+          "compressed_bytes": 135493,
+          "vertex_count": 44796,
+          "bbox_min": [
+            -1.410359263420105,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.410359263420105,
+            2.3510000705718994,
+            0.9987807273864746
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/8ee180f2581b643ae85dd657875b6c07e8f73c659dc605caa31d5f96d91d4ec9.bin.zlib",
+          "raw_bytes": 16504704,
+          "raw_sha256": "8ee180f2581b643ae85dd657875b6c07e8f73c659dc605caa31d5f96d91d4ec9",
+          "compressed_bytes": 1026047,
+          "vertex_count": 343848,
+          "bbox_min": [
+            -1.410359263420105,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.410359263420105,
+            2.3510000705718994,
+            0.9987807273864746
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/3a63a0c9dc98f5e3c121ac9fef2d4f9a481043f75c6c9933d9e0327375e04a34.bin.zlib",
+          "raw_bytes": 9525888,
+          "raw_sha256": "3a63a0c9dc98f5e3c121ac9fef2d4f9a481043f75c6c9933d9e0327375e04a34",
+          "compressed_bytes": 589633,
+          "vertex_count": 198456,
+          "bbox_min": [
+            -1.410359263420105,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.410359263420105,
+            2.3510000705718994,
+            0.9987807273864746
+          ]
+        }
+      }
+    },
+    {
+      "group": "whole-rig-models",
+      "model_id": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate",
+      "raw_dir_bytes": 28019272,
+      "compressed_metadata_bytes": 655901,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/3a8f5d4887559aabc7931b6256f9fcfc382b869cb059f30b79b9c4762baf6094.bin.zlib",
+          "raw_bytes": 2060928,
+          "raw_sha256": "3a8f5d4887559aabc7931b6256f9fcfc382b869cb059f30b79b9c4762baf6094",
+          "compressed_bytes": 125645,
+          "vertex_count": 42936,
+          "bbox_min": [
+            -1.410359263420105,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.410359263420105,
+            2.3510000705718994,
+            0.9987807273864746
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/7ca6109bc253653f95cf2983a3b32a7732a27fa91940d9f0c5ab53e86e5576d0.bin.zlib",
+          "raw_bytes": 16131456,
+          "raw_sha256": "7ca6109bc253653f95cf2983a3b32a7732a27fa91940d9f0c5ab53e86e5576d0",
+          "compressed_bytes": 993982,
+          "vertex_count": 336072,
+          "bbox_min": [
+            -1.410359263420105,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.410359263420105,
+            2.3510000705718994,
+            0.9987807273864746
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/e4cb8c17bf2d6760cb991e979a2c4e1c9daf582976f78c86bb86ae25b16f5009.bin.zlib",
+          "raw_bytes": 9152640,
+          "raw_sha256": "e4cb8c17bf2d6760cb991e979a2c4e1c9daf582976f78c86bb86ae25b16f5009",
+          "compressed_bytes": 557206,
+          "vertex_count": 190680,
+          "bbox_min": [
+            -1.410359263420105,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.410359263420105,
+            2.3510000705718994,
+            0.9987807273864746
+          ]
+        }
+      }
+    },
+    {
+      "group": "whole-rig-models",
+      "model_id": "numeric2d_source_range_authored_supports_v1_candidate",
+      "raw_dir_bytes": 12958251,
+      "compressed_metadata_bytes": 287583,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/939505fd455d7c1a5d1284f4ee1e27b1005b5b108121ce9a32784ab26f51b18e.bin.zlib",
+          "raw_bytes": 1528704,
+          "raw_sha256": "939505fd455d7c1a5d1284f4ee1e27b1005b5b108121ce9a32784ab26f51b18e",
+          "compressed_bytes": 83091,
+          "vertex_count": 31848,
+          "bbox_min": [
+            -5.400000095367432,
+            0.03999999910593033,
+            -3.950000047683716
+          ],
+          "bbox_max": [
+            5.400000095367432,
+            3.6500000953674316,
+            3.950000047683716
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/8c715935f06e2b583c5493ce4730a85d871ddeae1e147d28aa9e022d24daad1d.bin.zlib",
+          "raw_bytes": 7623936,
+          "raw_sha256": "8c715935f06e2b583c5493ce4730a85d871ddeae1e147d28aa9e022d24daad1d",
+          "compressed_bytes": 442470,
+          "vertex_count": 158832,
+          "bbox_min": [
+            -5.400000095367432,
+            0.03999999910593033,
+            -3.950000047683716
+          ],
+          "bbox_max": [
+            5.400000095367432,
+            3.6500000953674316,
+            3.950000047683716
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/d2c680c925f9b431235fae32f531b8d862a12d80b881d856badadd4a8ef77dbc.bin.zlib",
+          "raw_bytes": 3511296,
+          "raw_sha256": "d2c680c925f9b431235fae32f531b8d862a12d80b881d856badadd4a8ef77dbc",
+          "compressed_bytes": 197394,
+          "vertex_count": 73152,
+          "bbox_min": [
+            -5.400000095367432,
+            0.03999999910593033,
+            -3.950000047683716
+          ],
+          "bbox_max": [
+            5.400000095367432,
+            3.6500000953674316,
+            3.950000047683716
+          ]
+        }
+      }
+    },
+    {
+      "group": "whole-rig-models",
+      "model_id": "phoenix3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate",
+      "raw_dir_bytes": 31779751,
+      "compressed_metadata_bytes": 871900,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/c20fe338c8265ccbd722ed8ccc353b9e341eb2d5b301356a31d57be4f5e8a714.bin.zlib",
+          "raw_bytes": 2540160,
+          "raw_sha256": "c20fe338c8265ccbd722ed8ccc353b9e341eb2d5b301356a31d57be4f5e8a714",
+          "compressed_bytes": 168287,
+          "vertex_count": 52920,
+          "bbox_min": [
+            -1.2663592100143433,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.2663592100143433,
+            2.2305397987365723,
+            0.9987807273864746
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/5977d854856630d84f1c4259a293f5aae83941d0e025f0705a53a7a93c662b0f.bin.zlib",
+          "raw_bytes": 18062784,
+          "raw_sha256": "5977d854856630d84f1c4259a293f5aae83941d0e025f0705a53a7a93c662b0f",
+          "compressed_bytes": 1155548,
+          "vertex_count": 376308,
+          "bbox_min": [
+            -1.2663592100143433,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.2663592100143433,
+            2.2305397987365723,
+            0.9987807273864746
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/7ba134055afe6fde3096d05f860e9fabf4c6daa4dc4965a2f4168ca1c0ed77c8.bin.zlib",
+          "raw_bytes": 10305216,
+          "raw_sha256": "7ba134055afe6fde3096d05f860e9fabf4c6daa4dc4965a2f4168ca1c0ed77c8",
+          "compressed_bytes": 655078,
+          "vertex_count": 214692,
+          "bbox_min": [
+            -1.2663592100143433,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.2663592100143433,
+            2.2305397987365723,
+            0.9987807273864746
+          ]
+        }
+      }
+    },
+    {
+      "group": "whole-rig-models",
+      "model_id": "phoenix3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate",
+      "raw_dir_bytes": 29063647,
+      "compressed_metadata_bytes": 715739,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/164a2fe595e9f2a46d11c4ba152a8968dfb9fa778df894e53c8fcb436a785757.bin.zlib",
+          "raw_bytes": 2171520,
+          "raw_sha256": "164a2fe595e9f2a46d11c4ba152a8968dfb9fa778df894e53c8fcb436a785757",
+          "compressed_bytes": 137654,
+          "vertex_count": 45240,
+          "bbox_min": [
+            -1.410359263420105,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.410359263420105,
+            2.2305397987365723,
+            0.9987807273864746
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/0fb1f19691577ed7e243a3ace71ddb0c938420d627215a82a9a06a34afe42626.bin.zlib",
+          "raw_bytes": 16588224,
+          "raw_sha256": "0fb1f19691577ed7e243a3ace71ddb0c938420d627215a82a9a06a34afe42626",
+          "compressed_bytes": 1033871,
+          "vertex_count": 345588,
+          "bbox_min": [
+            -1.410359263420105,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.410359263420105,
+            2.2305397987365723,
+            0.9987807273864746
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/07be52a0aa393c9e5c35668e48d8b02b79818b5e6ef9b213f262876617595563.bin.zlib",
+          "raw_bytes": 9567936,
+          "raw_sha256": "07be52a0aa393c9e5c35668e48d8b02b79818b5e6ef9b213f262876617595563",
+          "compressed_bytes": 593465,
+          "vertex_count": 199332,
+          "bbox_min": [
+            -1.410359263420105,
+            0.0,
+            -0.9987807273864746
+          ],
+          "bbox_max": [
+            1.410359263420105,
+            2.2305397987365723,
+            0.9987807273864746
+          ]
+        }
+      }
+    },
+    {
+      "group": "whole-rig-models",
+      "model_id": "phoenix3d_source_range_authored_supports_v1_candidate",
+      "raw_dir_bytes": 12984794,
+      "compressed_metadata_bytes": 311822,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/24ef42f4eab9c751f0b6c7a28974d36de422ea9b4d99bc13c4c55782b2e38708.bin.zlib",
+          "raw_bytes": 1529280,
+          "raw_sha256": "24ef42f4eab9c751f0b6c7a28974d36de422ea9b4d99bc13c4c55782b2e38708",
+          "compressed_bytes": 85315,
+          "vertex_count": 31860,
+          "bbox_min": [
+            -5.400000095367432,
+            0.03999999910593033,
+            -3.950000047683716
+          ],
+          "bbox_max": [
+            5.400000095367432,
+            3.450000047683716,
+            3.950000047683716
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/0e18533c321ea9722ad5e51e8c7df367508a6da0dc3e98e163458d765fc1450e.bin.zlib",
+          "raw_bytes": 7624512,
+          "raw_sha256": "0e18533c321ea9722ad5e51e8c7df367508a6da0dc3e98e163458d765fc1450e",
+          "compressed_bytes": 450674,
+          "vertex_count": 158844,
+          "bbox_min": [
+            -5.400000095367432,
+            0.03999999910593033,
+            -3.950000047683716
+          ],
+          "bbox_max": [
+            5.400000095367432,
+            3.450000047683716,
+            3.950000047683716
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/0914f18e4d82993ae18aabc0cec9cd11c38ae3ee802fe5af9769658a896f2012.bin.zlib",
+          "raw_bytes": 3511872,
+          "raw_sha256": "0914f18e4d82993ae18aabc0cec9cd11c38ae3ee802fe5af9769658a896f2012",
+          "compressed_bytes": 201189,
+          "vertex_count": 73164,
+          "bbox_min": [
+            -5.400000095367432,
+            0.03999999910593033,
+            -3.950000047683716
+          ],
+          "bbox_max": [
+            5.400000095367432,
+            3.450000047683716,
+            3.950000047683716
+          ]
+        }
+      }
+    },
+    {
+      "group": "whole-rig-models",
+      "model_id": "reversible_vario_seven_fixed_source_lamps_authored_v1_candidate",
+      "raw_dir_bytes": 14223034,
+      "compressed_metadata_bytes": 363549,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/4991cf3a60a8ee7c8b10148bf7746cbc17e7b47b168901dd58b7472f0619ba97.bin.zlib",
+          "raw_bytes": 1433664,
+          "raw_sha256": "4991cf3a60a8ee7c8b10148bf7746cbc17e7b47b168901dd58b7472f0619ba97",
+          "compressed_bytes": 88226,
+          "vertex_count": 29868,
+          "bbox_min": [
+            -0.9890720248222351,
+            0.02500000037252903,
+            -1.0556350946426392
+          ],
+          "bbox_max": [
+            1.0781999826431274,
+            2.559000015258789,
+            1.0556350946426392
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/fc6f892cfeb49ac45510945b6e7e60a4372d8ac67a141401e5e27ea320cad540.bin.zlib",
+          "raw_bytes": 8659008,
+          "raw_sha256": "fc6f892cfeb49ac45510945b6e7e60a4372d8ac67a141401e5e27ea320cad540",
+          "compressed_bytes": 561638,
+          "vertex_count": 180396,
+          "bbox_min": [
+            -0.9890720248222351,
+            0.02500000037252903,
+            -1.0556350946426392
+          ],
+          "bbox_max": [
+            1.0781999826431274,
+            2.588749885559082,
+            1.0556350946426392
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/2d180e91fcd07c0f1370a121c7fc27a53ceb743f3af8f22402e610578b57d86a.bin.zlib",
+          "raw_bytes": 3756096,
+          "raw_sha256": "2d180e91fcd07c0f1370a121c7fc27a53ceb743f3af8f22402e610578b57d86a",
+          "compressed_bytes": 237290,
+          "vertex_count": 78252,
+          "bbox_min": [
+            -0.9890720248222351,
+            0.02500000037252903,
+            -1.0556350946426392
+          ],
+          "bbox_max": [
+            1.0781999826431274,
+            2.588749885559082,
+            1.0556350946426392
+          ]
+        }
+      }
+    },
+    {
+      "group": "whole-rig-models",
+      "model_id": "vario_six_fixed_lamps_visual_freeze_v3_candidate",
+      "raw_dir_bytes": 15610654,
+      "compressed_metadata_bytes": 361366,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/7eb9309de0e312af4362f9f16017f20be6842d9dbdba8b1494f31eaf1df5eb50.bin.zlib",
+          "raw_bytes": 1500480,
+          "raw_sha256": "7eb9309de0e312af4362f9f16017f20be6842d9dbdba8b1494f31eaf1df5eb50",
+          "compressed_bytes": 91634,
+          "vertex_count": 31260,
+          "bbox_min": [
+            -0.9800000190734863,
+            0.0,
+            -0.6340345144271851
+          ],
+          "bbox_max": [
+            0.7799999713897705,
+            3.0160000324249268,
+            0.6340345144271851
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/401e18230eae7a4afb818175fd0725a13117ce461419a55db3bac4a003436d41.bin.zlib",
+          "raw_bytes": 9430272,
+          "raw_sha256": "401e18230eae7a4afb818175fd0725a13117ce461419a55db3bac4a003436d41",
+          "compressed_bytes": 606372,
+          "vertex_count": 196464,
+          "bbox_min": [
+            -0.9800000190734863,
+            0.0,
+            -0.6348344683647156
+          ],
+          "bbox_max": [
+            0.7799999713897705,
+            3.0160000324249268,
+            0.6348344683647156
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/143f624eebd395839413597870858415eeb7920c2e058f7dfea6a9ce93c226cd.bin.zlib",
+          "raw_bytes": 4318848,
+          "raw_sha256": "143f624eebd395839413597870858415eeb7920c2e058f7dfea6a9ce93c226cd",
+          "compressed_bytes": 270156,
+          "vertex_count": 89976,
+          "bbox_min": [
+            -0.9800000190734863,
+            0.0,
+            -0.6348344683647156
+          ],
+          "bbox_max": [
+            0.7799999713897705,
+            3.0160000324249268,
+            0.6348344683647156
+          ]
+        }
+      }
+    },
+    {
+      "group": "authored_devices",
+      "model_id": "authored_dual_axis_jet_v1",
+      "raw_dir_bytes": 1789706,
+      "compressed_metadata_bytes": 18818,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/4bdbb423e8ca868b68ac6f303b86820d1e80da202323f215c1acf5bd03c4e714.bin.zlib",
+          "raw_bytes": 270720,
+          "raw_sha256": "4bdbb423e8ca868b68ac6f303b86820d1e80da202323f215c1acf5bd03c4e714",
+          "compressed_bytes": 15537,
+          "vertex_count": 5640,
+          "bbox_min": [
+            -0.23999999463558197,
+            0.0,
+            -0.23999999463558197
+          ],
+          "bbox_max": [
+            0.2524999976158142,
+            0.6399999856948853,
+            0.23999999463558197
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/82c28db4d7f92665bd322afe181304598d4d80844f2bdf575cc04ca71f88ebfb.bin.zlib",
+          "raw_bytes": 989568,
+          "raw_sha256": "82c28db4d7f92665bd322afe181304598d4d80844f2bdf575cc04ca71f88ebfb",
+          "compressed_bytes": 55642,
+          "vertex_count": 20616,
+          "bbox_min": [
+            -0.23999999463558197,
+            0.0,
+            -0.23999999463558197
+          ],
+          "bbox_max": [
+            0.2524999976158142,
+            0.6399999856948853,
+            0.23999999463558197
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/a37cd608d259c9162f51fb4913176581eb42b2d183a252dfb1676bb74eb7f0f3.bin.zlib",
+          "raw_bytes": 510336,
+          "raw_sha256": "a37cd608d259c9162f51fb4913176581eb42b2d183a252dfb1676bb74eb7f0f3",
+          "compressed_bytes": 28584,
+          "vertex_count": 10632,
+          "bbox_min": [
+            -0.23999999463558197,
+            0.0,
+            -0.23999999463558197
+          ],
+          "bbox_max": [
+            0.2524999976158142,
+            0.6399999856948853,
+            0.23999999463558197
+          ]
+        }
+      }
+    },
+    {
+      "group": "authored_devices",
+      "model_id": "authored_pump_body_v1",
+      "raw_dir_bytes": 863494,
+      "compressed_metadata_bytes": 10462,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/0666a375aae5b92c08e5d0182a5bfe6a1a1ac31877213ee8c948086a45756c94.bin.zlib",
+          "raw_bytes": 130752,
+          "raw_sha256": "0666a375aae5b92c08e5d0182a5bfe6a1a1ac31877213ee8c948086a45756c94",
+          "compressed_bytes": 6722,
+          "vertex_count": 2724,
+          "bbox_min": [
+            -0.18000000715255737,
+            -0.020000003278255463,
+            -0.10000000149011612
+          ],
+          "bbox_max": [
+            0.23999999463558197,
+            0.23000000417232513,
+            0.10000000149011612
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/ae70b8b553a0b654ac44c1fab8385b8ca0d0b67e33373ee50b79f294c1b42a30.bin.zlib",
+          "raw_bytes": 476352,
+          "raw_sha256": "ae70b8b553a0b654ac44c1fab8385b8ca0d0b67e33373ee50b79f294c1b42a30",
+          "compressed_bytes": 24885,
+          "vertex_count": 9924,
+          "bbox_min": [
+            -0.18000000715255737,
+            -0.020000003278255463,
+            -0.10000000149011612
+          ],
+          "bbox_max": [
+            0.23999999463558197,
+            0.23000000417232513,
+            0.10000000149011612
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/3e38d7608f3cede472a4d9795475ce5e7d66d1f1d629e9c86e5e6b017625cd05.bin.zlib",
+          "raw_bytes": 245952,
+          "raw_sha256": "3e38d7608f3cede472a4d9795475ce5e7d66d1f1d629e9c86e5e6b017625cd05",
+          "compressed_bytes": 12093,
+          "vertex_count": 5124,
+          "bbox_min": [
+            -0.18000000715255737,
+            -0.020000003278255463,
+            -0.10000000149011612
+          ],
+          "bbox_max": [
+            0.23999999463558197,
+            0.23000000417232513,
+            0.10000000149011612
+          ]
+        }
+      }
+    },
+    {
+      "group": "authored_devices",
+      "model_id": "authored_rgbw_lamp_v1",
+      "raw_dir_bytes": 667019,
+      "compressed_metadata_bytes": 9296,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/5249e5bc8f9a5f79338761fae97d492de4971bce51f5b601600b0317272bb74e.bin.zlib",
+          "raw_bytes": 111744,
+          "raw_sha256": "5249e5bc8f9a5f79338761fae97d492de4971bce51f5b601600b0317272bb74e",
+          "compressed_bytes": 6144,
+          "vertex_count": 2328,
+          "bbox_min": [
+            -0.09000000357627869,
+            0.0,
+            -0.09000000357627869
+          ],
+          "bbox_max": [
+            0.09000000357627869,
+            0.12000000476837158,
+            0.09000000357627869
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/579765200507f9cbbe6bb9fc773424d95cb936415f75600c912d221a5e1126ef.bin.zlib",
+          "raw_bytes": 353664,
+          "raw_sha256": "579765200507f9cbbe6bb9fc773424d95cb936415f75600c912d221a5e1126ef",
+          "compressed_bytes": 18968,
+          "vertex_count": 7368,
+          "bbox_min": [
+            -0.09000000357627869,
+            0.0,
+            -0.09000000357627869
+          ],
+          "bbox_max": [
+            0.09000000357627869,
+            0.12000000476837158,
+            0.09000000357627869
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/54fa54fdd2c8500e24f34465c19ab0556889c4ece14847358abecdfd53274d94.bin.zlib",
+          "raw_bytes": 192384,
+          "raw_sha256": "54fa54fdd2c8500e24f34465c19ab0556889c4ece14847358abecdfd53274d94",
+          "compressed_bytes": 10263,
+          "vertex_count": 4008,
+          "bbox_min": [
+            -0.09000000357627869,
+            0.0,
+            -0.09000000357627869
+          ],
+          "bbox_max": [
+            0.09000000357627869,
+            0.12000000476837158,
+            0.09000000357627869
+          ]
+        }
+      }
+    },
+    {
+      "group": "authored_devices",
+      "model_id": "authored_three_axis_jet_v1",
+      "raw_dir_bytes": 1918578,
+      "compressed_metadata_bytes": 20346,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/56eb6ddcfb47c8f4bb2640ada66448fc14bb290f25b7d25d0cee0a7dcd7c2cd2.bin.zlib",
+          "raw_bytes": 297792,
+          "raw_sha256": "56eb6ddcfb47c8f4bb2640ada66448fc14bb290f25b7d25d0cee0a7dcd7c2cd2",
+          "compressed_bytes": 17111,
+          "vertex_count": 6204,
+          "bbox_min": [
+            -0.23999999463558197,
+            0.0,
+            -0.23999999463558197
+          ],
+          "bbox_max": [
+            0.2524999976158142,
+            0.6399999856948853,
+            0.23999999463558197
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/04df53b6124d3896d77bda5f94d52bd0ef245ad43ad04433ff1c349f9832fd9c.bin.zlib",
+          "raw_bytes": 1051200,
+          "raw_sha256": "04df53b6124d3896d77bda5f94d52bd0ef245ad43ad04433ff1c349f9832fd9c",
+          "compressed_bytes": 59085,
+          "vertex_count": 21900,
+          "bbox_min": [
+            -0.23999999463558197,
+            0.0,
+            -0.23999999463558197
+          ],
+          "bbox_max": [
+            0.2524999976158142,
+            0.6399999856948853,
+            0.23999999463558197
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/c979d160c6e7a0b52f04b9fb6b847f37a2ac5a35265a81195f944d5e02578748.bin.zlib",
+          "raw_bytes": 548928,
+          "raw_sha256": "c979d160c6e7a0b52f04b9fb6b847f37a2ac5a35265a81195f944d5e02578748",
+          "compressed_bytes": 30775,
+          "vertex_count": 11436,
+          "bbox_min": [
+            -0.23999999463558197,
+            0.0,
+            -0.23999999463558197
+          ],
+          "bbox_max": [
+            0.2524999976158142,
+            0.6399999856948853,
+            0.23999999463558197
+          ]
+        }
+      }
+    },
+    {
+      "group": "authored_devices",
+      "model_id": "authored_winch_tube_v1",
+      "raw_dir_bytes": 667711,
+      "compressed_metadata_bytes": 9988,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/e1bd851c0eb13ffbc9c1e1c8ab868ee2cbe4370452ce8f3c579e80e70a6153c5.bin.zlib",
+          "raw_bytes": 111744,
+          "raw_sha256": "e1bd851c0eb13ffbc9c1e1c8ab868ee2cbe4370452ce8f3c579e80e70a6153c5",
+          "compressed_bytes": 6380,
+          "vertex_count": 2328,
+          "bbox_min": [
+            -0.1899999976158142,
+            -0.9620000123977661,
+            -0.11999999731779099
+          ],
+          "bbox_max": [
+            0.24500000476837158,
+            0.13249999284744263,
+            0.11999999731779099
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/4e45029ccd9555df4b4df153b5155dd81a74766cb07b75068a72253365fd8f18.bin.zlib",
+          "raw_bytes": 353664,
+          "raw_sha256": "4e45029ccd9555df4b4df153b5155dd81a74766cb07b75068a72253365fd8f18",
+          "compressed_bytes": 19490,
+          "vertex_count": 7368,
+          "bbox_min": [
+            -0.1899999976158142,
+            -0.9620000123977661,
+            -0.11999999731779099
+          ],
+          "bbox_max": [
+            0.24500000476837158,
+            0.13249999284744263,
+            0.11999999731779099
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/d634516e1d0cfaf77e383ee1f872f8f706439a88b76e50abe99a787f7c8359b4.bin.zlib",
+          "raw_bytes": 192384,
+          "raw_sha256": "d634516e1d0cfaf77e383ee1f872f8f706439a88b76e50abe99a787f7c8359b4",
+          "compressed_bytes": 10499,
+          "vertex_count": 4008,
+          "bbox_min": [
+            -0.1899999976158142,
+            -0.9620000123977661,
+            -0.11999999731779099
+          ],
+          "bbox_max": [
+            0.24500000476837158,
+            0.13249999284744263,
+            0.11999999731779099
+          ]
+        }
+      }
+    },
+    {
+      "group": "patent_devices",
+      "model_id": "cn204220380u_fig1_fig2_fan",
+      "raw_dir_bytes": 9026264,
+      "compressed_metadata_bytes": 122192,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/488f9224c055b788726c2ee0728fdd4413985973b40759f31444f4fa571ba92f.bin.zlib",
+          "raw_bytes": 705600,
+          "raw_sha256": "488f9224c055b788726c2ee0728fdd4413985973b40759f31444f4fa571ba92f",
+          "compressed_bytes": 51449,
+          "vertex_count": 14700,
+          "bbox_min": [
+            -1.3226697444915771,
+            0.0,
+            -0.6524999737739563
+          ],
+          "bbox_max": [
+            0.8999999761581421,
+            3.83992338180542,
+            0.550000011920929
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459.bin.zlib",
+          "raw_bytes": 5439744,
+          "raw_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+          "compressed_bytes": 399634,
+          "vertex_count": 113328,
+          "bbox_min": [
+            -1.344757080078125,
+            0.0,
+            -0.6524999737739563
+          ],
+          "bbox_max": [
+            0.8999999761581421,
+            3.83992338180542,
+            0.550000011920929
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/dd0ee9e609c23536c1e27845f72151b6ac4b557fb2d37ce936d9a7daa48f06b5.bin.zlib",
+          "raw_bytes": 2759040,
+          "raw_sha256": "dd0ee9e609c23536c1e27845f72151b6ac4b557fb2d37ce936d9a7daa48f06b5",
+          "compressed_bytes": 189370,
+          "vertex_count": 57480,
+          "bbox_min": [
+            -1.343985915184021,
+            0.0,
+            -0.6524999737739563
+          ],
+          "bbox_max": [
+            0.8999999761581421,
+            3.83992338180542,
+            0.550000011920929
+          ]
+        }
+      }
+    },
+    {
+      "group": "patent_devices",
+      "model_id": "cn214717848u_axial_deflector_vario",
+      "raw_dir_bytes": 4608030,
+      "compressed_metadata_bytes": 63126,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/a166dbccbcc25fc0b851209df5382e7bac402d22d09982fd1286e737806e9718.bin.zlib",
+          "raw_bytes": 445248,
+          "raw_sha256": "a166dbccbcc25fc0b851209df5382e7bac402d22d09982fd1286e737806e9718",
+          "compressed_bytes": 26411,
+          "vertex_count": 9276,
+          "bbox_min": [
+            -0.9800000190734863,
+            0.0,
+            -0.35999998450279236
+          ],
+          "bbox_max": [
+            0.7799999713897705,
+            3.370500087738037,
+            0.35999998450279236
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/869912fae57067b4523589e32e1a99bb4176036ea5e9f3395d53cbea874cf846.bin.zlib",
+          "raw_bytes": 2665728,
+          "raw_sha256": "869912fae57067b4523589e32e1a99bb4176036ea5e9f3395d53cbea874cf846",
+          "compressed_bytes": 164996,
+          "vertex_count": 55536,
+          "bbox_min": [
+            -0.9800000190734863,
+            0.0,
+            -0.35999998450279236
+          ],
+          "bbox_max": [
+            0.7799999713897705,
+            3.370500087738037,
+            0.35999998450279236
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924.bin.zlib",
+          "raw_bytes": 1434240,
+          "raw_sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+          "compressed_bytes": 86343,
+          "vertex_count": 29880,
+          "bbox_min": [
+            -0.9800000190734863,
+            0.0,
+            -0.35999998450279236
+          ],
+          "bbox_max": [
+            0.7799999713897705,
+            3.370500087738037,
+            0.35999998450279236
+          ]
+        }
+      }
+    },
+    {
+      "group": "patent_devices",
+      "model_id": "us4852801a_fig12_multipore_airburst",
+      "raw_dir_bytes": 4573379,
+      "compressed_metadata_bytes": 89531,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/b993aa8e28f9151a5d230cfa84e428295f4acf3da18c35b67dd9bc6c732651ef.bin.zlib",
+          "raw_bytes": 598464,
+          "raw_sha256": "b993aa8e28f9151a5d230cfa84e428295f4acf3da18c35b67dd9bc6c732651ef",
+          "compressed_bytes": 40563,
+          "vertex_count": 12468,
+          "bbox_min": [
+            -1.3900001049041748,
+            0.014351153746247292,
+            -0.8188247084617615
+          ],
+          "bbox_max": [
+            0.9800000190734863,
+            1.5749999284744263,
+            0.8188247084617615
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/a902a08f626691bd1132da3ac0e6192764dbeb0ed8ee8fab4e71e0d164a34d00.bin.zlib",
+          "raw_bytes": 2485440,
+          "raw_sha256": "a902a08f626691bd1132da3ac0e6192764dbeb0ed8ee8fab4e71e0d164a34d00",
+          "compressed_bytes": 167842,
+          "vertex_count": 51780,
+          "bbox_min": [
+            -1.3900001049041748,
+            0.014351153746247292,
+            -0.8188247084617615
+          ],
+          "bbox_max": [
+            0.9800000190734863,
+            1.6067500114440918,
+            0.8188247084617615
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/0e34cf58970306457e850203c2f0967fb82a55d61a9b782b42428902c8356949.bin.zlib",
+          "raw_bytes": 1400256,
+          "raw_sha256": "0e34cf58970306457e850203c2f0967fb82a55d61a9b782b42428902c8356949",
+          "compressed_bytes": 92674,
+          "vertex_count": 29172,
+          "bbox_min": [
+            -1.3900001049041748,
+            0.014351153746247292,
+            -0.8188247084617615
+          ],
+          "bbox_max": [
+            0.9800000190734863,
+            1.6067500114440918,
+            0.8188247084617615
+          ]
+        }
+      }
+    },
+    {
+      "group": "patent_devices",
+      "model_id": "us4852801a_fig6_single_airburst",
+      "raw_dir_bytes": 3266999,
+      "compressed_metadata_bytes": 53807,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/ffd39418520ad345980fc4b8f541661383732883e8395886ec0ef05f9fab006d.bin.zlib",
+          "raw_bytes": 240192,
+          "raw_sha256": "ffd39418520ad345980fc4b8f541661383732883e8395886ec0ef05f9fab006d",
+          "compressed_bytes": 15218,
+          "vertex_count": 5004,
+          "bbox_min": [
+            -0.5489999651908875,
+            0.0020000003278255463,
+            -0.4399999976158142
+          ],
+          "bbox_max": [
+            0.4399999976158142,
+            3.7799999713897705,
+            0.4399999976158142
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/c50d3a2bd236feff27abec11826b66c6854bc63918c1cd0b1909bd9b5a701d80.bin.zlib",
+          "raw_bytes": 1910016,
+          "raw_sha256": "c50d3a2bd236feff27abec11826b66c6854bc63918c1cd0b1909bd9b5a701d80",
+          "compressed_bytes": 130308,
+          "vertex_count": 39792,
+          "bbox_min": [
+            -0.5489999651908875,
+            0.0020000003278255463,
+            -0.4399999976158142
+          ],
+          "bbox_max": [
+            0.4399999976158142,
+            3.7799999713897705,
+            0.4399999976158142
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/b0183059a003b0ad8662d4a1797d9feaaa5ba39117cc6202b0d3d562da400a24.bin.zlib",
+          "raw_bytes": 1063296,
+          "raw_sha256": "b0183059a003b0ad8662d4a1797d9feaaa5ba39117cc6202b0d3d562da400a24",
+          "compressed_bytes": 69995,
+          "vertex_count": 22152,
+          "bbox_min": [
+            -0.5489999651908875,
+            0.0020000003278255463,
+            -0.4399999976158142
+          ],
+          "bbox_max": [
+            0.4399999976158142,
+            3.7799999713897705,
+            0.4399999976158142
+          ]
+        }
+      }
+    },
+    {
+      "group": "patent_devices",
+      "model_id": "us6250570b1_dual_supply_swirl_vario",
+      "raw_dir_bytes": 1790859,
+      "compressed_metadata_bytes": 38403,
+      "lods": {
+        "far": {
+          "bin_ref": "../../_blobs/7b2429901df012842f2cc418766cbf61f4d62616b1158b2b493c14c6619209bb.bin.zlib",
+          "raw_bytes": 258624,
+          "raw_sha256": "7b2429901df012842f2cc418766cbf61f4d62616b1158b2b493c14c6619209bb",
+          "compressed_bytes": 16975,
+          "vertex_count": 5388,
+          "bbox_min": [
+            -0.5699999928474426,
+            0.02500000037252903,
+            -0.5699999928474426
+          ],
+          "bbox_max": [
+            0.5800000429153442,
+            2.4800000190734863,
+            0.8474999666213989
+          ]
+        },
+        "high": {
+          "bin_ref": "../../_blobs/5131f066d7a6dd9ce885a4de2697ad817c81760082145adb7a24f0ffc3520470.bin.zlib",
+          "raw_bytes": 991296,
+          "raw_sha256": "5131f066d7a6dd9ce885a4de2697ad817c81760082145adb7a24f0ffc3520470",
+          "compressed_bytes": 62726,
+          "vertex_count": 20652,
+          "bbox_min": [
+            -0.5699999928474426,
+            0.02500000037252903,
+            -0.5699999928474426
+          ],
+          "bbox_max": [
+            0.5800000429153442,
+            2.4800000190734863,
+            0.8474999666213989
+          ]
+        },
+        "medium": {
+          "bin_ref": "../../_blobs/e0f4f60a7dfc8d10693766d52fc9b3c5829dc730c187f8eae8ae6211897508fe.bin.zlib",
+          "raw_bytes": 502848,
+          "raw_sha256": "e0f4f60a7dfc8d10693766d52fc9b3c5829dc730c187f8eae8ae6211897508fe",
+          "compressed_bytes": 31728,
+          "vertex_count": 10476,
+          "bbox_min": [
+            -0.5699999928474426,
+            0.02500000037252903,
+            -0.5699999928474426
+          ],
+          "bbox_max": [
+            0.5800000429153442,
+            2.4800000190734863,
+            0.8474999666213989
+          ]
+        }
+      }
+    }
+  ]
+}

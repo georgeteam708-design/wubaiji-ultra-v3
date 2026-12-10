@@ -1,0 +1,604 @@
+{
+  "schema": "patent-device-mesh/v1",
+  "model_id": "cn204220380u_fig1_fig2_fan",
+  "classification": "patent_reference_reconstruction",
+  "calibration_status": "not_manufacturer_measured",
+  "coordinate_system": "right-handed +Y up; normalized editable reference units",
+  "mesh_format": {
+    "stride_bytes": 48,
+    "float32_fields": [
+      "position3",
+      "normal3",
+      "sRGB3",
+      "metallic",
+      "roughness",
+      "legacy_group_zero"
+    ],
+    "byte_order": "little"
+  },
+  "bind_convention": "All vertices authored in common neutral bind space. delta_world=parent_delta*T(pivot_bind)*R(axis_bind,q)*T(-pivot_bind); translations similarly in named local axis. Node IDs come from part ranges, not legacy_group.",
+  "lods": {
+    "high": {
+      "file": "high.bin",
+      "sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "vertices": 113328,
+      "triangles": 37776,
+      "bytes": 5439744,
+      "bounds": {
+        "min": [
+          -1.344757080078125,
+          0.0,
+          -0.6524999737739563
+        ],
+        "max": [
+          0.8999999761581421,
+          3.83992338180542,
+          0.550000011920929
+        ]
+      },
+      "tessellation": {
+        "radial": 32,
+        "bevel": 3,
+        "tube": 12,
+        "curve": 48,
+        "fasteners": true
+      },
+      "parts_file": "high.parts.json"
+    },
+    "medium": {
+      "file": "medium.bin",
+      "sha256": "dd0ee9e609c23536c1e27845f72151b6ac4b557fb2d37ce936d9a7daa48f06b5",
+      "vertices": 57480,
+      "triangles": 19160,
+      "bytes": 2759040,
+      "bounds": {
+        "min": [
+          -1.343985915184021,
+          0.0,
+          -0.6524999737739563
+        ],
+        "max": [
+          0.8999999761581421,
+          3.83992338180542,
+          0.550000011920929
+        ]
+      },
+      "tessellation": {
+        "radial": 16,
+        "bevel": 2,
+        "tube": 8,
+        "curve": 24,
+        "fasteners": true
+      },
+      "parts_file": "medium.parts.json"
+    },
+    "far": {
+      "file": "far.bin",
+      "sha256": "488f9224c055b788726c2ee0728fdd4413985973b40759f31444f4fa571ba92f",
+      "vertices": 14700,
+      "triangles": 4900,
+      "bytes": 705600,
+      "bounds": {
+        "min": [
+          -1.3226697444915771,
+          0.0,
+          -0.6524999737739563
+        ],
+        "max": [
+          0.8999999761581421,
+          3.83992338180542,
+          0.550000011920929
+        ]
+      },
+      "tessellation": {
+        "radial": 8,
+        "bevel": 1,
+        "tube": 6,
+        "curve": 12,
+        "fasteners": false
+      },
+      "parts_file": "far.parts.json"
+    }
+  },
+  "nodes": [
+    {
+      "node_id": 0,
+      "name": "fixed_base",
+      "parent_id": null,
+      "kind": "fixed"
+    },
+    {
+      "node_id": 1,
+      "name": "vertical_inlet_aim",
+      "parent_id": 0,
+      "kind": "revolute",
+      "axis_bind": [
+        0,
+        1,
+        0
+      ],
+      "pivot_bind": [
+        0,
+        0.42,
+        0
+      ],
+      "control_semantic": "aim_1_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null,
+        "status": "mechanical stops visible; numeric limits absent from patent"
+      }
+    },
+    {
+      "node_id": 2,
+      "name": "rotating_elbow_aim",
+      "parent_id": 1,
+      "kind": "revolute",
+      "axis_bind": [
+        1,
+        0,
+        0
+      ],
+      "pivot_bind": [
+        -0.55,
+        2.12,
+        0
+      ],
+      "control_semantic": "aim_2_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null
+      }
+    },
+    {
+      "node_id": 3,
+      "name": "terminal_nozzle_roll",
+      "parent_id": 2,
+      "kind": "revolute",
+      "axis_bind": [
+        0,
+        1,
+        0
+      ],
+      "pivot_bind": [
+        0,
+        2.64,
+        0
+      ],
+      "control_semantic": "nozzle_roll_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null
+      }
+    },
+    {
+      "node_id": 4,
+      "name": "spring_and_attached_cable",
+      "parent_id": 0,
+      "kind": "endpoint_twist_reference",
+      "fixed_endpoint_node": 0,
+      "moving_endpoint_node": 1,
+      "axis_bind": [
+        0,
+        1,
+        0
+      ],
+      "pivot_bind": [
+        0,
+        0,
+        0
+      ],
+      "weight_bind_y": [
+        0.48,
+        1.4
+      ],
+      "equation": "w=clamp((bind_y-y0)/(y1-y0),0,1); p=Ry(aim1*w)*p; normal=Ry(aim1*w)*normal",
+      "status": "authored endpoint-preserving visual twist, NOT measured spring elasticity or stress solver"
+    },
+    {
+      "node_id": 5,
+      "name": "inter_motor_flex_cable",
+      "parent_id": 1,
+      "kind": "endpoint_blend_reference",
+      "fixed_endpoint_node": 1,
+      "moving_endpoint_node": 2,
+      "status": "authored neutral cable path. Requires endpoint-preserving nonrigid deformer; hold neutral or reject unsupported articulation, not rigid rotation.",
+      "deformation_parameters": "not calibrated; neutral mesh only until explicit per-vertex endpoint weights are supplied"
+    }
+  ],
+  "parameters": {
+    "pipe_radius": {
+      "value": 0.135,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "pipe_bore_radius": {
+      "value": 0.1,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "base_width": {
+      "value": 1.8,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "base_depth": {
+      "value": 1.1,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "main_pipe_bottom": {
+      "value": 0.36,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "main_pipe_top": {
+      "value": 1.52,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "u_bend_radius": {
+      "value": 0.3,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "u_center_x": {
+      "value": -0.91,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "u_center_y": {
+      "value": 1.82,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "swing_axis_x": {
+      "value": -0.55,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "swing_axis_y": {
+      "value": 2.12,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "roll_axis_y": {
+      "value": 2.64,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "fan_bottom_y": {
+      "value": 3.02,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "fan_arc_center_y": {
+      "value": 2.89,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "fan_arc_radius": {
+      "value": 0.85,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "fan_half_angle_deg": {
+      "value": 26,
+      "unit": "degrees",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "fan_wall_half_depth": {
+      "value": 0.06,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "fan_wall_thickness": {
+      "value": 0.014,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "outlet_count": {
+      "value": 6,
+      "unit": "count",
+      "provenance": "editable display interpretation of Fig1/2; text only specifies multiple holes, not a production count",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "outlet_outer_radius": {
+      "value": 0.037,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "outlet_bore_radius": {
+      "value": 0.025,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "outlet_length": {
+      "value": 0.1,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "spring_radius": {
+      "value": 0.23,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "spring_wire_radius": {
+      "value": 0.016,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "spring_turns": {
+      "value": 3.0,
+      "unit": "count",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "spring_bottom_y": {
+      "value": 0.48,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "spring_top_y": {
+      "value": 1.4,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    }
+  },
+  "source_refs": [
+    {
+      "url": "https://patents.google.com/patent/CN204220380U/zh",
+      "figures": [
+        "Fig1",
+        "Fig2"
+      ],
+      "claims": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "parts": "1-17",
+      "actual_figure_viewed": true
+    }
+  ],
+  "outlets": [
+    {
+      "outlet_id": "fan_hole_1",
+      "node_id": 3,
+      "position_bind": [
+        -0.3494099781919059,
+        3.773409682502933,
+        0.0
+      ],
+      "direction_bind": [
+        -0.36779997704411144,
+        0.9299049289504552,
+        0.0
+      ],
+      "bore_radius_reference": 0.025,
+      "source": "Fig1/2 arc distributed multiple holes; exact count/diameters not specified"
+    },
+    {
+      "outlet_id": "fan_hole_2",
+      "node_id": 3,
+      "position_bind": [
+        -0.21286331902105798,
+        3.815845131442262,
+        0.0
+      ],
+      "direction_bind": [
+        -0.2240666516011137,
+        0.974573822570802,
+        0.0
+      ],
+      "bore_radius_reference": 0.025,
+      "source": "Fig1/2 arc distributed multiple holes; exact count/diameters not specified"
+    },
+    {
+      "outlet_id": "fan_hole_3",
+      "node_id": 3,
+      "position_bind": [
+        -0.07149433099449586,
+        3.837305948801996,
+        0.0
+      ],
+      "direction_bind": [
+        -0.07525719052052195,
+        0.9971641566336797,
+        0.0
+      ],
+      "bore_radius_reference": 0.025,
+      "source": "Fig1/2 arc distributed multiple holes; exact count/diameters not specified"
+    },
+    {
+      "outlet_id": "fan_hole_4",
+      "node_id": 3,
+      "position_bind": [
+        0.0714943309944959,
+        3.837305948801996,
+        0.0
+      ],
+      "direction_bind": [
+        0.075257190520522,
+        0.9971641566336797,
+        0.0
+      ],
+      "bore_radius_reference": 0.025,
+      "source": "Fig1/2 arc distributed multiple holes; exact count/diameters not specified"
+    },
+    {
+      "outlet_id": "fan_hole_5",
+      "node_id": 3,
+      "position_bind": [
+        0.21286331902105804,
+        3.815845131442262,
+        0.0
+      ],
+      "direction_bind": [
+        0.22406665160111372,
+        0.974573822570802,
+        0.0
+      ],
+      "bore_radius_reference": 0.025,
+      "source": "Fig1/2 arc distributed multiple holes; exact count/diameters not specified"
+    },
+    {
+      "outlet_id": "fan_hole_6",
+      "node_id": 3,
+      "position_bind": [
+        0.3494099781919059,
+        3.773409682502933,
+        0.0
+      ],
+      "direction_bind": [
+        0.36779997704411144,
+        0.9299049289504552,
+        0.0
+      ],
+      "bore_radius_reference": 0.025,
+      "source": "Fig1/2 arc distributed multiple holes; exact count/diameters not specified"
+    }
+  ],
+  "notes": [
+    "Reconstruction of the distinct CN pipe-chain embodiment; not the approved movie gimbal plus a swapped head.",
+    "All normalized dimensions/proportions and visual materials are editable authored reference values, not measured manufacturer dimensions.",
+    "Visible bore, fixed/rotating pipe chain, three drives, clamping rings, spring cable and mechanical stop blocks retained.",
+    "Limits remain unknown; no unlimited 360-degree rotation or host DMX mapping is claimed.",
+    "No light rig is inferred or added.",
+    "No patent page/image is packaged with the authored meshes."
+  ],
+  "materials": {
+    "status": "editorial rendering values, not source material measurements",
+    "table": {
+      "steel": [
+        "#AEB4B2",
+        0.72,
+        0.34
+      ],
+      "edge": [
+        "#D1D4CF",
+        0.8,
+        0.25
+      ],
+      "case": [
+        "#737C7B",
+        0.66,
+        0.34
+      ],
+      "dark": [
+        "#343D40",
+        0.6,
+        0.38
+      ],
+      "black": [
+        "#171E22",
+        0.12,
+        0.58
+      ],
+      "bore": [
+        "#070B0D",
+        0.02,
+        0.63
+      ],
+      "seal": [
+        "#222B2B",
+        0.02,
+        0.72
+      ],
+      "wire": [
+        "#87928F",
+        0.8,
+        0.27
+      ],
+      "glass": [
+        "#B6D6DD",
+        0.02,
+        0.14
+      ]
+    }
+  },
+  "source_figures_redistributed": false,
+  "generator_sha256": "fe302f4af1414bfbb9be7d0b3ee3592ac9b6865270d35ab9460c0aa977ff0ed8",
+  "reviewed_primitive_source_sha256": "5269d728e50e5abf29077345451aba479cf8b7c12453dec84fb7d09760590cde"
+}

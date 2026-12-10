@@ -1,0 +1,448 @@
+{
+  "format": "engine3d-integrated-rig-admission-1",
+  "source_model_id": "vario_six_fixed_lamps_visual_freeze_v3_candidate",
+  "author_reference_acknowledged": true,
+  "optical_parts_by_lod": {
+    "high": [
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      }
+    ],
+    "medium": [
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      }
+    ],
+    "far": [
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_1.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_1"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_2.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_2"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_3.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_3"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_4.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_4"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_5.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_5"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens.2",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens.3",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens.4",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens.5",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      },
+      {
+        "part_id": "fixed_waterfilm_lamp_6.cell_lens.6",
+        "lamp_id": "fixed_waterfilm_lamp_6"
+      }
+    ]
+  },
+  "source_geometry_model_sha256": "a7c36a6fc1d274331c2aa2d5cc8a5809c3b38ec8d976e36a66fb1af08741353b",
+  "driver_policy": "source-shape-to-authored-cap-displacement-1",
+  "note": "Original shape/Zoom drives explicit uncalibrated cap displacement endpoints via original slider-crank inverse; not a manufacturer joint/flow calibration."
+}

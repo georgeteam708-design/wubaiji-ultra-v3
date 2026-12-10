@@ -1,0 +1,518 @@
+{
+  "format": "engine3d-integrated-rig-admission-1",
+  "source_model_id": "reversible_vario_seven_fixed_source_lamps_authored_v1_candidate",
+  "author_reference_acknowledged": true,
+  "optical_parts_by_lod": {
+    "high": [
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_7"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_7"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_7"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_7"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_7"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_7"
+      }
+    ],
+    "medium": [
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_7"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_7"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_7"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_7"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_7"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_7"
+      }
+    ],
+    "far": [
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_1.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_1"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_2.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_2"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_3.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_3"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_4.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_4"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_5.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_5"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_6.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_6"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens",
+        "lamp_id": "independent_source_lamp_7"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens.2",
+        "lamp_id": "independent_source_lamp_7"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens.3",
+        "lamp_id": "independent_source_lamp_7"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens.4",
+        "lamp_id": "independent_source_lamp_7"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens.5",
+        "lamp_id": "independent_source_lamp_7"
+      },
+      {
+        "part_id": "independent_source_lamp_7.lamp_1.cell_lens.6",
+        "lamp_id": "independent_source_lamp_7"
+      }
+    ]
+  },
+  "requires_original_logical_package_mapping": "one reversible_vario plus seven independently retained luminaires"
+}

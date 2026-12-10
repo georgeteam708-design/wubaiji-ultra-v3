@@ -1,0 +1,293 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wubaiji"
+version = "3.0.0"
+description = "Wubaiji ULTRA — Commercial-grade DMX, Fountain & Stage Show Control Suite"
+requires-python = ">=3.13"
+license = { text = "MIT" }
+authors = [
+    { name = "Wubaiji Team" },
+]
+keywords = ["dmx", "art-net", "sacn", "fountain", "stage", "show-control", "dx12", "pyside6"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Graphics",
+]
+
+# Strictly LGPL / MIT / BSD / Apache-2.0 / ISC runtime dependencies.
+# ZERO PyQt6, ZERO PyQt6-WebEngine, ZERO numba/llvmlite, ZERO librosa, ZERO pandas, ZERO pygame.
+dependencies = [
+    "PySide6>=6.8",
+    "PySide6-QtAds>=4.3; sys_platform == 'win32'",
+    "wgpu>=0.20; sys_platform == 'win32'",
+    "numpy>=2.2",
+    "scipy>=1.15",
+    "msgspec>=0.19",
+    "orjson>=3.10",
+    "zstandard>=0.23",
+    "psygnal>=0.12",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.7",
+    "platformdirs>=4.3",
+    "pluggy>=1.5,<2",
+    "httpx>=0.28",
+    "openai>=1.60",
+    "mcp>=1.3",
+    "uvicorn>=0.34",
+    "av>=14.0",
+    "soundfile>=0.13",
+    "soxr>=0.5",
+    "pygdtf>=1.4",
+    "jsonschema>=4.23",
+    "OpenTimelineIO>=0.17; sys_platform == 'win32'",
+    "loguru>=0.7.3",
+    "sentry-sdk>=2.20",
+    "opentelemetry-sdk>=1.30",
+    "ifaddr>=0.2",
+    "diskcache>=5.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-qt>=4.4",
+    "hypothesis>=6.125",
+    "ruff>=0.11",
+    "pyright>=1.1.396",
+    "mypy>=1.15",
+    "import-linter>=2.3",
+    "deptry>=0.23",
+    "maturin>=1.8,<2.0",
+    "cyclonedx-bom>=5.1",
+]
+packaging = [
+    "pyinstaller>=6.12",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wubaiji"]
+
+[tool.uv]
+environments = ["sys_platform == 'win32' and platform_machine == 'AMD64' and platform_python_implementation == 'CPython'"]
+
+# ── Ruff: Lint & Format ──────────────────────────────────────────────────────
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+src = ["src", "tests"]
+extend-exclude = ["native/**/third_party", "crates/target", "build", "dist"]
+
+[tool.ruff.lint]
+select = [
+    "E",     # pycodestyle errors
+    "W",     # pycodestyle warnings
+    "F",     # Pyflakes
+    "I",     # isort
+    "N",     # pep8-naming
+    "UP",    # pyupgrade
+    "B",     # flake8-bugbear
+    "SIM",   # flake8-simplify
+    "C4",    # flake8-comprehensions
+    "C90",   # mccabe cyclomatic complexity
+    "RUF",   # Ruff-specific rules
+    "T20",   # flake8-print
+    "RET",   # flake8-return
+    "PIE",   # flake8-pie
+    "BLE",   # flake8-blind-except
+    "S110",  # flake8-bandit: try-except-pass
+    "S112",  # flake8-bandit: try-except-continue
+    "PT",    # flake8-pytest-style
+    "PLE",   # pylint errors
+    "PLW",   # pylint warnings
+]
+# Only ignore Chinese punctuation/character false positives (RUF001/002/003).
+# Zero other blanket ignores; bare except (E722) and silent except-pass (S110) stay enforced.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 20
+
+[tool.ruff.lint.isort]
+known-first-party = ["wubaiji", "_wubaiji_core"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
+
+# ── Pyright ──────────────────────────────────────────────────────────────────
+[tool.pyright]
+pythonVersion = "3.13"
+pythonPlatform = "Windows"
+venvPath = "."
+venv = ".venv"
+include = ["src/wubaiji", "tests"]
+extraPaths = ["src"]
+typeCheckingMode = "standard"
+strict = [
+    "src/wubaiji/domain",
+    "src/wubaiji/ports",
+    "src/wubaiji/application",
+]
+reportMissingTypeStubs = "none"
+
+# ── Mypy ─────────────────────────────────────────────────────────────────────
+[tool.mypy]
+python_version = "3.13"
+mypy_path = ["src"]
+packages = ["wubaiji"]
+warn_return_any = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_no_return = true
+warn_unreachable = true
+ignore_missing_imports = true
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = [
+    "wubaiji.domain",
+    "wubaiji.domain.*",
+    "wubaiji.ports",
+    "wubaiji.ports.*",
+    "wubaiji.application",
+    "wubaiji.application.*",
+]
+strict = true
+ignore_missing_imports = false
+
+# ── Import Linter (5-layer Clean Architecture DAG) ───────────────────────────
+[tool.importlinter]
+root_packages = [
+    "wubaiji",
+    "wubaiji.ui.panels.ai",
+    "wubaiji.ui.panels.audio",
+    "wubaiji.ui.panels.clip_studio",
+    "wubaiji.ui.panels.dispatch",
+    "wubaiji.ui.panels.effects",
+    "wubaiji.ui.panels.joystick",
+    "wubaiji.ui.panels.linker",
+    "wubaiji.ui.panels.matrix",
+    "wubaiji.ui.panels.minimal",
+    "wubaiji.ui.panels.modifier",
+    "wubaiji.ui.panels.network",
+    "wubaiji.ui.panels.patch",
+    "wubaiji.ui.panels.programme",
+    "wubaiji.ui.panels.programmer",
+    "wubaiji.ui.panels.route",
+    "wubaiji.ui.panels.scene3d",
+    "wubaiji.ui.panels.spatial",
+    "wubaiji.ui.panels.timeline",
+    "wubaiji.ui.panels.topview",
+    "wubaiji.ui.panels.tutorial",
+]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Strict 5-layer clean architecture DAG"
+type = "layers"
+layers = [
+    "wubaiji.ui",
+    "wubaiji.plugins | wubaiji.infrastructure",
+    "wubaiji.application",
+    "wubaiji.ports",
+    "wubaiji.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Non-UI layers must never import Qt or wubaiji.ui"
+type = "forbidden"
+source_modules = [
+    "wubaiji.domain",
+    "wubaiji.ports",
+    "wubaiji.application",
+    "wubaiji.infrastructure",
+    "wubaiji.plugins",
+]
+forbidden_modules = [
+    "PySide6",
+    "PyQt6",
+    "PyQt6Ads",
+    "PySide6QtAds",
+    "superqt",
+    "wubaiji.ui",
+]
+
+[[tool.importlinter.contracts]]
+name = "UI panels must remain independent (shared code lives in ui/widgets or ui/theme)"
+type = "independence"
+modules = [
+    "wubaiji.ui.panels.ai",
+    "wubaiji.ui.panels.audio",
+    "wubaiji.ui.panels.clip_studio",
+    "wubaiji.ui.panels.dispatch",
+    "wubaiji.ui.panels.effects",
+    "wubaiji.ui.panels.joystick",
+    "wubaiji.ui.panels.linker",
+    "wubaiji.ui.panels.matrix",
+    "wubaiji.ui.panels.minimal",
+    "wubaiji.ui.panels.modifier",
+    "wubaiji.ui.panels.network",
+    "wubaiji.ui.panels.patch",
+    "wubaiji.ui.panels.programme",
+    "wubaiji.ui.panels.programmer",
+    "wubaiji.ui.panels.route",
+    "wubaiji.ui.panels.scene3d",
+    "wubaiji.ui.panels.spatial",
+    "wubaiji.ui.panels.timeline",
+    "wubaiji.ui.panels.topview",
+    "wubaiji.ui.panels.tutorial",
+]
+unmatched_ignore_imports_alerting = "none"
+ignore_imports = [
+    "wubaiji.ui.panels.joystick -> wubaiji.ui.panels.programmer.**",
+    "wubaiji.ui.panels.joystick.** -> wubaiji.ui.panels.programmer.**",
+    "wubaiji.ui.panels.minimal -> wubaiji.ui.panels.timeline.**",
+    "wubaiji.ui.panels.minimal.** -> wubaiji.ui.panels.timeline.**",
+    "wubaiji.ui.panels.minimal -> wubaiji.ui.panels.programmer.**",
+    "wubaiji.ui.panels.minimal.** -> wubaiji.ui.panels.programmer.**",
+    "wubaiji.ui.panels.minimal -> wubaiji.ui.panels.dispatch.**",
+    "wubaiji.ui.panels.minimal.** -> wubaiji.ui.panels.dispatch.**",
+]
+
+# ── Deptry ───────────────────────────────────────────────────────────────────
+[tool.deptry]
+exclude = ["venv", ".venv", "tests", "crates", "native", "tools"]
+optional_dependencies_dev_groups = ["dev", "packaging"]
+known_first_party = ["wubaiji", "_wubaiji_core"]
+
+[tool.deptry.package_module_name_map]
+PySide6 = ["PySide6", "shiboken6"]
+PySide6-QtAds = ["PySide6QtAds"]
+pydantic-settings = ["pydantic_settings"]
+sentry-sdk = ["sentry_sdk"]
+opentelemetry-sdk = ["opentelemetry"]
+OpenTimelineIO = ["opentimelineio"]
+
+# ── Pytest ───────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--tb=short",
+]
+markers = [
+    "unit: fast pure unit tests (no Qt, no network, no hardware)",
+    "contract: cross-layer port/FFI/wire contract tests",
+    "gui: Qt widget/window tests (opt-in gui fixture)",
+    "e2e: end-to-end application workflow tests",
+    "perf: performance benchmark and regression gates",
+]

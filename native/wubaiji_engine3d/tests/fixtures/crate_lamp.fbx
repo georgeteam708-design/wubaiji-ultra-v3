@@ -1,0 +1,59 @@
+; FBX 7.3.0 project file
+; R4i self-made test asset (CC0, generated): one cube, one material, one point light
+FBXHeaderExtension:  {
+	FBXHeaderVersion: 1003
+	FBXVersion: 7300
+}
+GlobalSettings:  {
+	Version: 1000
+	Properties70:  {
+		P: "UpAxis", "int", "Integer", "",1
+		P: "UnitScaleFactor", "double", "Number", "",1
+	}
+}
+Objects:  {
+	Geometry: 1001, "Geometry::Crate", "Mesh" {
+		Vertices: *24 {
+			a: -50,-50,-50,50,-50,-50,50,50,-50,-50,50,-50,-50,-50,50,50,-50,50,50,50,50,-50,50,50
+		}
+		PolygonVertexIndex: *24 {
+			a: 0,3,2,-2,4,5,6,-8,0,1,5,-5,3,7,6,-3,0,4,7,-4,1,2,6,-6
+		}
+		GeometryVersion: 124
+	}
+	Model: 2001, "Model::Crate", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,50,0
+		}
+	}
+	Material: 3001, "Material::CrateMat", "" {
+		Version: 102
+		ShadingModel: "phong"
+		Properties70:  {
+			P: "DiffuseColor", "Color", "", "A",0.8,0.45,0.2
+			P: "Shininess", "double", "Number", "",20
+		}
+	}
+	NodeAttribute: 4001, "NodeAttribute::Lamp", "Light" {
+		Properties70:  {
+			P: "LightType", "enum", "", "",0
+			P: "Color", "Color", "", "A",1,0.8,0.5
+			P: "Intensity", "Number", "", "A",100
+		}
+		TypeFlags: "Light"
+	}
+	Model: 5001, "Model::Lamp", "Light" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,200,0
+		}
+	}
+}
+Connections:  {
+	C: "OO",2001,0
+	C: "OO",1001,2001
+	C: "OO",3001,2001
+	C: "OO",5001,0
+	C: "OO",4001,5001
+}

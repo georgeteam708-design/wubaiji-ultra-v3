@@ -1,0 +1,400 @@
+{
+  "schema": "patent-device-mesh/v1",
+  "model_id": "cn214717848u_axial_deflector_vario",
+  "classification": "patent_reference_reconstruction",
+  "calibration_status": "not_manufacturer_measured",
+  "coordinate_system": "right-handed +Y up; normalized editable reference units",
+  "mesh_format": {
+    "stride_bytes": 48,
+    "float32_fields": [
+      "position3",
+      "normal3",
+      "sRGB3",
+      "metallic",
+      "roughness",
+      "legacy_group_zero"
+    ],
+    "byte_order": "little"
+  },
+  "bind_convention": "All vertices authored in common neutral bind space. delta_world=parent_delta*T(pivot_bind)*R(axis_bind,q)*T(-pivot_bind); translations similarly in named local axis. Node IDs come from part ranges, not legacy_group.",
+  "lods": {
+    "high": {
+      "file": "high.bin",
+      "sha256": "869912fae57067b4523589e32e1a99bb4176036ea5e9f3395d53cbea874cf846",
+      "vertices": 55536,
+      "triangles": 18512,
+      "bytes": 2665728,
+      "bounds": {
+        "min": [
+          -0.9800000190734863,
+          0.0,
+          -0.35999998450279236
+        ],
+        "max": [
+          0.7799999713897705,
+          3.370500087738037,
+          0.35999998450279236
+        ]
+      },
+      "tessellation": {
+        "radial": 32,
+        "bevel": 3,
+        "tube": 12,
+        "curve": 48,
+        "fasteners": true
+      },
+      "parts_file": "high.parts.json"
+    },
+    "medium": {
+      "file": "medium.bin",
+      "sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+      "vertices": 29880,
+      "triangles": 9960,
+      "bytes": 1434240,
+      "bounds": {
+        "min": [
+          -0.9800000190734863,
+          0.0,
+          -0.35999998450279236
+        ],
+        "max": [
+          0.7799999713897705,
+          3.370500087738037,
+          0.35999998450279236
+        ]
+      },
+      "tessellation": {
+        "radial": 16,
+        "bevel": 2,
+        "tube": 8,
+        "curve": 24,
+        "fasteners": true
+      },
+      "parts_file": "medium.parts.json"
+    },
+    "far": {
+      "file": "far.bin",
+      "sha256": "a166dbccbcc25fc0b851209df5382e7bac402d22d09982fd1286e737806e9718",
+      "vertices": 9276,
+      "triangles": 3092,
+      "bytes": 445248,
+      "bounds": {
+        "min": [
+          -0.9800000190734863,
+          0.0,
+          -0.35999998450279236
+        ],
+        "max": [
+          0.7799999713897705,
+          3.370500087738037,
+          0.35999998450279236
+        ]
+      },
+      "tessellation": {
+        "radial": 8,
+        "bevel": 1,
+        "tube": 6,
+        "curve": 12,
+        "fasteners": false
+      },
+      "parts_file": "far.parts.json"
+    }
+  },
+  "nodes": [
+    {
+      "node_id": 0,
+      "name": "fixed_body_motor_and_housing",
+      "parent_id": null,
+      "kind": "fixed"
+    },
+    {
+      "node_id": 1,
+      "name": "shaft_and_deflector",
+      "parent_id": 0,
+      "kind": "slider_crank_slider",
+      "axis_bind": [
+        0,
+        1,
+        0
+      ],
+      "pivot_bind": [
+        0,
+        1.23,
+        0
+      ],
+      "control_semantic": "crank_angle_rad",
+      "closure": {
+        "radius": 0.18,
+        "rod_length": 0.65,
+        "center_y": 0.4,
+        "neutral_angle_rad": 0.0,
+        "neutral_slider_y": 1.23
+      },
+      "equation": "slider_y=cy+r*cos(theta)+sqrt(L*L-r*r*sin(theta)^2); delta_y=slider_y-neutral_slider_y",
+      "status": "mechanism type sourced; dimensions and zero angle authored, NOT measured stroke calibration"
+    },
+    {
+      "node_id": 2,
+      "name": "drive_crank",
+      "parent_id": 0,
+      "kind": "revolute",
+      "axis_bind": [
+        1,
+        0,
+        0
+      ],
+      "pivot_bind": [
+        0,
+        0.4,
+        0
+      ],
+      "control_semantic": "crank_angle_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null
+      }
+    },
+    {
+      "node_id": 3,
+      "name": "connecting_rod",
+      "parent_id": 0,
+      "kind": "slider_crank_rod",
+      "axis_bind": [
+        1,
+        0,
+        0
+      ],
+      "pivot_bind": [
+        0,
+        0.5800000000000001,
+        0
+      ],
+      "control_semantic": "crank_angle_rad",
+      "equation": "A=(0,cy+r*cos(theta),r*sin(theta)); B=(0,slider_y,0); rigid delta maps neutral A/B to A/B; length remains L",
+      "closure": {
+        "radius": 0.18,
+        "rod_length": 0.65,
+        "center_y": 0.4,
+        "neutral_angle_rad": 0.0
+      }
+    }
+  ],
+  "parameters": {
+    "body_radius": {
+      "value": 0.235,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "nozzle_inner_radius": {
+      "value": 0.165,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "nozzle_top_inner_radius": {
+      "value": 0.22,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "nozzle_top_y": {
+      "value": 2.94,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "deflector_bottom_radius": {
+      "value": 0.075,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "deflector_top_radius": {
+      "value": 0.205,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "deflector_height": {
+      "value": 0.075,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "crank_radius": {
+      "value": 0.18,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "rod_length": {
+      "value": 0.65,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "crank_center_y": {
+      "value": 0.4,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "neutral_crank_angle_rad": {
+      "value": 0.0,
+      "unit": "radians",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "slider_neutral_y": {
+      "value": 1.23,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "deflector_neutral_top_y": {
+      "value": 3.3,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "shaft_radius": {
+      "value": 0.034,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "stroke_reference": {
+      "value": 0.36,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    }
+  },
+  "source_refs": [
+    {
+      "url": "https://patents.google.com/patent/CN214717848U/zh",
+      "figures": [
+        "Fig1",
+        "Fig2",
+        "Fig3",
+        "Fig4",
+        "Fig5",
+        "Fig6"
+      ],
+      "parts": "11-16,20,21,30,31,311,312,40,50",
+      "actual_figure_viewed": true
+    }
+  ],
+  "outlets": [
+    {
+      "outlet_id": "annular_nozzle_exit",
+      "node_id": 0,
+      "position_bind": [
+        0,
+        2.94,
+        0
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.22,
+      "pattern_control": "axial deflector displacement, not nozzle rotation"
+    }
+  ],
+  "notes": [
+    "New authored normalized patent-reference reconstruction, not manufacturer CAD, measured dimensions, or construction/pressure-vessel design.",
+    "Mechanical dimensions, tessellation and material display values are editable assumptions; source part topology is separately cited.",
+    "No patent page or illustration is packaged in product resources.",
+    "No private project layout, IDs, license fields, authoring values or control-channel mapping is embedded.",
+    "Axial deflector embodiment: the wide top of the frustum is farther from the base; fixed nozzle does not rotate.",
+    "Complete crank/connecting-rod/slider geometry retained within opaque housing. Specialized closure must be implemented or held neutral; rigid revolute substitution is forbidden.",
+    "No mechanical stroke, motor calibration, DMX map or complete shutoff is inferred.",
+    "Four guide webs follow viewed Fig4; all dimensions and display fasteners remain authored, not production measurements."
+  ],
+  "materials": {
+    "status": "editorial rendering values, not source material measurements",
+    "table": {
+      "steel": [
+        "#AEB4B2",
+        0.72,
+        0.34
+      ],
+      "edge": [
+        "#D1D4CF",
+        0.8,
+        0.25
+      ],
+      "case": [
+        "#737C7B",
+        0.66,
+        0.34
+      ],
+      "dark": [
+        "#343D40",
+        0.6,
+        0.38
+      ],
+      "black": [
+        "#171E22",
+        0.12,
+        0.58
+      ],
+      "bore": [
+        "#070B0D",
+        0.02,
+        0.63
+      ],
+      "seal": [
+        "#222B2B",
+        0.02,
+        0.72
+      ],
+      "wire": [
+        "#87928F",
+        0.8,
+        0.27
+      ],
+      "glass": [
+        "#B6D6DD",
+        0.02,
+        0.14
+      ]
+    }
+  },
+  "source_figures_redistributed": false,
+  "generator_sha256": "fe302f4af1414bfbb9be7d0b3ee3592ac9b6865270d35ab9460c0aa977ff0ed8",
+  "reviewed_primitive_source_sha256": "5269d728e50e5abf29077345451aba479cf8b7c12453dec84fb7d09760590cde"
+}

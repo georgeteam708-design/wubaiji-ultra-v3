@@ -1,0 +1,256 @@
+--- a/ImGuizmo.cpp
++++ b/ImGuizmo_qascade.cpp
+@@ -30,6 +30,8 @@
+ #include "imgui.h"
+ #include "imgui_internal.h"
+ #include "ImGuizmo.h"
++#include <cmath>
++#include <new>
+ 
+ #if defined(_MSC_VER) || defined(__MINGW32__)
+ #include <malloc.h>
+@@ -721,6 +723,17 @@
+       bool mReversed; // reversed projection matrix
+       bool mIsViewManipulatorHovered;
+ 
++      bool mViewCubeDragging = false;
++      bool mViewCubeClicking = false;
++      bool mViewCubeManual = false;
++      bool mViewCubePassive = false;
++      ImU32 mViewCubeNegativeColors[3]{};
++      vec_t mViewCubeInterpolationUp{};
++      vec_t mViewCubeInterpolationDir{};
++      int mViewCubeInterpolationFrames = 0;
++      int mViewCubeHoveredPanel = -1;
++      int mViewCubeReleasedPanel = -1;
++
+       // translation
+       vec_t mTranslationPlan;
+       vec_t mTranslationPlanOrigin;
+@@ -791,7 +804,62 @@
+       }
+    };
+ 
+-   static Context gContext;
++   // Qascade: isolate the current gizmo context independently of Dear ImGui.
++   static thread_local Context* gContextPointer = nullptr;
++   Context* CreatePrivateContext()
++   {
++      // Match the original static Context zero initialization before construction.
++      void* storage = ::operator new(sizeof(Context));
++      memset(storage, 0, sizeof(Context));
++      return new(storage) Context();
++   }
++   void DestroyPrivateContext(Context* context)
++   {
++      if (!context) return;
++      if (gContextPointer == context) gContextPointer = nullptr;
++      context->~Context();
++      ::operator delete(context);
++   }
++   Context* SetPrivateContext(Context* context)
++   {
++      Context* previous = gContextPointer;
++      gContextPointer = context;
++      return previous;
++   }
++   void CancelPrivateGesture()
++   {
++      Context& context = *gContextPointer;
++      context.mbUsing = false;
++      context.mbUsingBounds = false;
++      context.mbOverGizmoHotspot = false;
++      context.mCurrentOperation = MT_NONE;
++      context.mEditingID = static_cast<ImGuiID>(-1);
++   }
++#define gContext (*gContextPointer)
++
++   void CancelPrivateViewCube()
++   {
++      gContext.mViewCubeDragging = false;
++      gContext.mViewCubeClicking = false;
++      gContext.mViewCubeInterpolationFrames = 0;
++      gContext.mViewCubeHoveredPanel = -1;
++      gContext.mViewCubeReleasedPanel = -1;
++      gContext.mIsViewManipulatorHovered = false;
++      gContext.mbUsingViewManipulate = false;
++   }
++   void SetPrivateViewCubeMode(bool passive, const ImU32* negativeColors)
++   {
++      gContext.mViewCubeManual = true;
++      gContext.mViewCubePassive = passive;
++      for (int axis = 0; axis < 3; ++axis) gContext.mViewCubeNegativeColors[axis] = negativeColors[axis];
++      if (passive) CancelPrivateViewCube();
++   }
++   int TakePrivateViewCubePanel()
++   {
++      const int panel = gContext.mViewCubeReleasedPanel;
++      gContext.mViewCubeReleasedPanel = -1;
++      return panel;
++   }
+ 
+    static const vec_t directionUnary[3] = { makeVect(1.f, 0.f, 0.f), makeVect(0.f, 1.f, 0.f), makeVect(0.f, 0.f, 1.f) };
+    static const char* translationInfoMask[] = { "X : %5.3f", "Y : %5.3f", "Z : %5.3f",
+@@ -975,7 +1043,7 @@
+       gContext.mWidth = width;
+       gContext.mHeight = height;
+       gContext.mXMax = gContext.mX + gContext.mWidth;
+-      gContext.mYMax = gContext.mY + gContext.mXMax;
++      gContext.mYMax = gContext.mY + gContext.mHeight;
+       gContext.mDisplayRatio = width / height;
+    }
+ 
+@@ -2695,6 +2763,7 @@
+       camSpacePosition.TransformPoint(makeVect(0.f, 0.f, 0.f), gContext.mMVP);
+       if (!gContext.mIsOrthographic && camSpacePosition.z < 0.001f && !gContext.mbUsing)
+       {
++         gContext.mDrawList->PopClipRect();
+          return false;
+       }
+ 
+@@ -2727,6 +2796,47 @@
+ 
+       gContext.mDrawList->PopClipRect ();
+       return manipulated;
++   }
++
++   // Qascade: present the upstream single-axis geometry without updating pointer state.
++   bool DrawPrivateAxis(const float* view, const float* projection, const float* model,
++                        int axis, bool selected)
++   {
++      matrix_t drawMatrix = *(const matrix_t*)model;
++      ComputeContext(view, projection, drawMatrix.m16, WORLD);
++      vec_t cameraSpace;
++      cameraSpace.TransformPoint(makeVect(0.f, 0.f, 0.f), gContext.mMVP);
++      vec_t dirAxis, dirPlaneX, dirPlaneY;
++      bool showAxis, showPlane;
++      ComputeTripodAxisAndVisibility(axis, dirAxis, dirPlaneX, dirPlaneY, showAxis, showPlane);
++      if (cameraSpace.z < 0.001f || !showAxis || !std::isfinite(gContext.mScreenFactor)) return false;
++      gContext.mDrawList->PushClipRect(ImVec2(gContext.mX, gContext.mY),
++                                     ImVec2(gContext.mXMax, gContext.mYMax), false);
++      DrawTranslationGizmo(static_cast<OPERATION>(TRANSLATE_X << axis), selected ? MT_MOVE_X + axis : MT_NONE);
++      gContext.mDrawList->PopClipRect();
++      return true;
++   }
++
++   // Qascade: draw only the camera-facing, hittable part of the upstream world axis.
++   bool DrawPrivateRotation(const float* view, const float* projection, const float* model,
++                           int axis, bool selected)
++   {
++      matrix_t drawMatrix = *(const matrix_t*)model;
++      ComputeContext(view, projection, drawMatrix.m16, WORLD);
++      vec_t cameraSpace;
++      cameraSpace.TransformPoint(makeVect(0.f, 0.f, 0.f), gContext.mMVP);
++      if (cameraSpace.z < 0.001f || !std::isfinite(gContext.mScreenFactor)) return false;
++
++      const auto previousMask = gContext.mAxisMask;
++      SetAxisMask(axis == 0, axis == 1, axis == 2);
++      gContext.mDrawList->PushClipRect(ImVec2(gContext.mX, gContext.mY),
++                                     ImVec2(gContext.mXMax, gContext.mYMax), false);
++      // This makes DrawRotationGizmo choose a half arc. The mask hides the screen-axis circle.
++      DrawRotationGizmo(static_cast<OPERATION>((ROTATE_X << axis) | ROTATE_SCREEN),
++                        selected ? MT_ROTATE_X + axis : MT_NONE);
++      gContext.mDrawList->PopClipRect();
++      gContext.mAxisMask = previousMask;
++      return true;
+    }
+ 
+    void SetGizmoSizeClipSpace(float value)
+@@ -3131,16 +3241,24 @@
+    {
+       // Scale is always local or matrix will be skewed when applying world scale or oriented matrix
+       ComputeContext(view, projection, matrix, (operation & SCALE) ? LOCAL : mode);
++      if (gContext.mViewCubeManual && gContext.mViewCubePassive)
++      {
++         ImDrawList* original = gContext.mDrawList;
++         gContext.mDrawList = ImGui::GetForegroundDrawList();
++         ViewManipulate(view, length, position, size, backgroundColor);
++         gContext.mDrawList = original;
++         return;
++      }
+       ViewManipulate(view, length, position, size, backgroundColor);
+    }
+ 
+    void ViewManipulate(float* view, float length, ImVec2 position, ImVec2 size, ImU32 backgroundColor)
+    {
+-      static bool isDraging = false;
+-      static bool isClicking = false;
+-      static vec_t interpolationUp;
+-      static vec_t interpolationDir;
+-      static int interpolationFrames = 0;
++      bool& isDraging = gContext.mViewCubeDragging;
++      bool& isClicking = gContext.mViewCubeClicking;
++      vec_t& interpolationUp = gContext.mViewCubeInterpolationUp;
++      vec_t& interpolationDir = gContext.mViewCubeInterpolationDir;
++      int& interpolationFrames = gContext.mViewCubeInterpolationFrames;
+       const vec_t referenceUp = makeVect(0.f, 1.f, 0.f);
+ 
+       matrix_t svgView, svgProjection;
+@@ -3185,7 +3303,7 @@
+ 
+       // tag faces
+       bool boxes[27]{};
+-      static int overBox = -1;
++      int& overBox = gContext.mViewCubeHoveredPanel;
+       for (int iPass = 0; iPass < 2; iPass++)
+       {
+          for (int iFace = 0; iFace < 6; iFace++)
+@@ -3245,13 +3363,19 @@
+                bool insidePanel = localx > panelCorners[0].x && localx < panelCorners[1].x && localy > panelCorners[0].y && localy < panelCorners[1].y;
+                int boxCoordInt = int(boxCoord.x * 9.f + boxCoord.y * 3.f + boxCoord.z);
+                IM_ASSERT(boxCoordInt < 27);
+-               boxes[boxCoordInt] |= insidePanel && (!isDraging) && gContext.mbMouseOver;
++               boxes[boxCoordInt] |= insidePanel && (!isDraging) && gContext.mbMouseOver &&
++                                     !gContext.mViewCubePassive;
+ 
+                // draw face with lighter color
+                if (iPass)
+                {
+                   ImU32 directionColor = GetColorU32(DIRECTION_X + normalIndex);
+-                  gContext.mDrawList->AddConvexPolyFilled(faceCoordsScreen, 4, (directionColor | IM_COL32(0x80, 0x80, 0x80, 0x80)) | (gContext.mIsViewManipulatorHovered ? IM_COL32(0x08, 0x08, 0x08, 0) : 0));
++                  if (!gContext.mViewCubeManual)
++                     directionColor = (directionColor | IM_COL32(0x80, 0x80, 0x80, 0x80)) |
++                                      (gContext.mIsViewManipulatorHovered ? IM_COL32(0x08, 0x08, 0x08, 0) : 0);
++                  else if (invert < 0.f)
++                     directionColor = gContext.mViewCubeNegativeColors[normalIndex];
++                  gContext.mDrawList->AddConvexPolyFilled(faceCoordsScreen, 4, directionColor);
+                   if (boxes[boxCoordInt])
+                   {
+                      ImU32 selectionColor = GetColorU32(SELECTION);
+@@ -3267,7 +3391,7 @@
+             }
+          }
+       }
+-      if (interpolationFrames)
++      if (interpolationFrames && !gContext.mViewCubeManual)
+       {
+          interpolationFrames--;
+          vec_t newDir = viewInverse.v.dir * handednessSign;
+@@ -3281,7 +3405,8 @@
+          vec_t newEye = camTarget + newDir * length;
+          LookAt(&newEye.x, &camTarget.x, &newUp.x, view, rightHanded);
+       }
+-      gContext.mIsViewManipulatorHovered = gContext.mbMouseOver && ImRect(position, position + size).Contains(io.MousePos);
++      gContext.mIsViewManipulatorHovered = !gContext.mViewCubePassive && gContext.mbMouseOver &&
++                                             ImRect(position, position + size).Contains(io.MousePos);
+ 
+       if (io.MouseDown[0] && (fabsf(io.MouseDelta[0]) || fabsf(io.MouseDelta[1])) && isClicking)
+       {
+@@ -3318,7 +3443,16 @@
+             {
+                interpolationUp = referenceUp;
+             }
+-            interpolationFrames = 40;
++            if (gContext.mViewCubeManual)
++            {
++               gContext.mViewCubeReleasedPanel = overBox;
++               const vec_t newEye = camTarget + interpolationDir * handednessSign * length;
++               LookAt(&newEye.x, &camTarget.x, &interpolationUp.x, view, rightHanded);
++            }
++            else
++            {
++               interpolationFrames = 40;
++            }
+ 
+          }
+          isClicking = false;

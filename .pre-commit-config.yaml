@@ -1,0 +1,103 @@
+# Windows-compatible commercial pre-commit configuration
+# Install: uv run pre-commit install
+# Run all: uv run pre-commit run --all-files
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: detect-private-key
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+        exclude: \.(ps1|bat|cmd)$
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.0
+    hooks:
+      - id: ruff
+        args: ["--fix", "--exit-non-zero-on-fix"]
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: forbid-debug
+        name: Forbid debug leftovers
+        entry: '(breakpoint\(\)|import pdb|pdb\.set_trace|console\.log)'
+        language: pygrep
+        types: [python]
+
+      - id: forbid-placeholders
+        name: Forbid AI placeholder comments
+        entry: '(unchanged|remains the same|rest of the|previous code here|code omitted|\.\.\. unchanged)'
+        language: pygrep
+        types: [text]
+        exclude: ^(\.git/|\.venv/|crates/target/|uv\.lock$)
+
+      - id: forbid-bare-except
+        name: Forbid bare except clauses
+        entry: 'except\s*:'
+        language: pygrep
+        types: [python]
+
+      - id: forbid-inline-qss
+        name: Forbid inline .setStyleSheet() outside ui/theme/
+        entry: '\.setStyleSheet\('
+        language: pygrep
+        types: [python]
+        files: ^src/wubaiji/
+        exclude: ^src/wubaiji/ui/theme/
+
+      - id: forbid-dark-canvas-hex
+        name: Forbid dark canvas hex literals outside ui/theme/tokens.py
+        entry: '(?i)#(0F1420|101522|14171C|141824|151820|151922|16181D|161920|161922|181818|181A1F|181A20|181B21|1E222B|212733|22262E|222834|232833|24272E|242A35|252A36|252B37|252C3A|2F3440|2F3645)\b'
+        language: pygrep
+        types: [python]
+        files: ^src/wubaiji/ui/
+        exclude: ^src/wubaiji/ui/theme/tokens\.py$
+
+      - id: import-linter
+        name: Enforce 5-layer Clean Architecture & panel isolation DAG
+        entry: lint-imports
+        language: system
+        pass_filenames: false
+        types: [python]
+        files: ^src/wubaiji/
+
+      - id: deptry
+        name: Enforce runtime dependency hygiene (deptry src)
+        entry: deptry src
+        language: system
+        pass_filenames: false
+        types: [python]
+        files: ^(src/wubaiji/|pyproject\.toml$)
+
+      - id: pyright
+        name: Enforce static type safety (pyright)
+        entry: pyright
+        language: system
+        pass_filenames: false
+        types: [python]
+        files: ^(src/wubaiji/|tests/)
+
+      - id: commercial-governance-gates
+        name: Enforce commercial SSOT, QSS role, clone, LOC, C901 & light icon gates
+        entry: python -m tools.quality.check_commercial_gates --static --fast --no-scorecard
+        language: system
+        pass_filenames: false
+        files: ^(src/wubaiji/|resources/icons/|packaging/wubaiji_ultra\.spec$)
+
+      - id: check-commit-msg
+        name: Enforce Conventional Commits 1.0.0
+        entry: python tools/quality/check_commit_msg.py
+        language: system
+        stages: [commit-msg]
+        always_run: true

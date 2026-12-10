@@ -1,0 +1,641 @@
+{
+  "file": "high.bin",
+  "sha256": "c50d3a2bd236feff27abec11826b66c6854bc63918c1cd0b1909bd9b5a701d80",
+  "vertices": 39792,
+  "triangles": 13264,
+  "bytes": 1910016,
+  "part_ranges": [
+    {
+      "part_id": "P24.storage_cylinder",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "24 Fig6",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 0,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P28.reducing_nozzle",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "28 Fig6",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 768,
+      "vertex_count": 2304
+    },
+    {
+      "part_id": "P28.nozzle_joint",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "Fig6 welded/bolted flange",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3072,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P28.flange_bolts.washer",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3840,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P28.flange_bolts.head",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4608,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P28.flange_bolts.socket",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4752,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P28.flange_bolts.washer.2",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4896,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P28.flange_bolts.head.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5664,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P28.flange_bolts.socket.2",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5808,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P28.flange_bolts.washer.3",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5952,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P28.flange_bolts.head.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6720,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P28.flange_bolts.socket.3",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6864,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P28.flange_bolts.washer.4",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7008,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P28.flange_bolts.head.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7776,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P28.flange_bolts.socket.4",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7920,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P28.flange_bolts.washer.5",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8064,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P28.flange_bolts.head.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8832,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P28.flange_bolts.socket.5",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8976,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P28.flange_bolts.washer.6",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9120,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P28.flange_bolts.head.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9888,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P28.flange_bolts.socket.6",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10032,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P28.flange_bolts.washer.7",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10176,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P28.flange_bolts.head.7",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10944,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P28.flange_bolts.socket.7",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 11088,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P28.flange_bolts.washer.8",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 11232,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P28.flange_bolts.head.8",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 12000,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P28.flange_bolts.socket.8",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "Fig6 flange fasteners",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 12144,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P26.bottom_flange",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "26 Fig7/8",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 12288,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P26.flange_bolts.washer",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 13056,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P26.flange_bolts.head",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 13824,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P26.flange_bolts.socket",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 13968,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P26.flange_bolts.washer.2",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 14112,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P26.flange_bolts.head.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 14880,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P26.flange_bolts.socket.2",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 15024,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P26.flange_bolts.washer.3",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 15168,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P26.flange_bolts.head.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 15936,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P26.flange_bolts.socket.3",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 16080,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P26.flange_bolts.washer.4",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 16224,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P26.flange_bolts.head.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 16992,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P26.flange_bolts.socket.4",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 17136,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P26.flange_bolts.washer.5",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 17280,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P26.flange_bolts.head.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 18048,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P26.flange_bolts.socket.5",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 18192,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P26.flange_bolts.washer.6",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 18336,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P26.flange_bolts.head.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 19104,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P26.flange_bolts.socket.6",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 19248,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P26.flange_bolts.washer.7",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 19392,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P26.flange_bolts.head.7",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 20160,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P26.flange_bolts.socket.7",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 20304,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P26.flange_bolts.washer.8",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 20448,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P26.flange_bolts.head.8",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 21216,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P26.flange_bolts.socket.8",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "26 Fig8 eight bolts",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 21360,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P44.mount_plate",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "44 Fig6-8; normalized round footprint interpretation",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 21504,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P22.splayed_leg",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "22 Fig6 support legs",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 22272,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P22.foot",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "22 editorial foot detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 23040,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "P22.splayed_leg.2",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "22 Fig6 support legs",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 24804,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P22.foot.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "22 editorial foot detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 25572,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "P22.splayed_leg.3",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "22 Fig6 support legs",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 27336,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P22.foot.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "22 editorial foot detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 28104,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "P22.splayed_leg.4",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "22 Fig6 support legs",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 29868,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P22.foot.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "22 editorial foot detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 30636,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "P32.air_entry",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "32 Fig7",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 32400,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P34.air_elbow",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "34 Fig7",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 33168,
+      "vertex_count": 792
+    },
+    {
+      "part_id": "P34.air_downpipe",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "34 Fig6/7",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 33960,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P46.refill_flapper",
+      "node_id": 1,
+      "material": "case",
+      "source_component_ref": "46 Fig7/8 closed bind pose",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 34728,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P48.hinge_pin",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "48",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 35496,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P48.hinge_bracket",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "48 bracket display interpretation",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 36264,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "P48.hinge_bracket.2",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "48 bracket display interpretation",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 38028,
+      "vertex_count": 1764
+    }
+  ],
+  "bounds": {
+    "min": [
+      -0.5489999651908875,
+      0.0020000003278255463,
+      -0.4399999976158142
+    ],
+    "max": [
+      0.4399999976158142,
+      3.7799999713897705,
+      0.4399999976158142
+    ]
+  },
+  "tessellation": {
+    "radial": 32,
+    "bevel": 3,
+    "tube": 12,
+    "curve": 48,
+    "fasteners": true
+  },
+  "bin_ref": "../../_blobs/c50d3a2bd236feff27abec11826b66c6854bc63918c1cd0b1909bd9b5a701d80.bin.zlib"
+}

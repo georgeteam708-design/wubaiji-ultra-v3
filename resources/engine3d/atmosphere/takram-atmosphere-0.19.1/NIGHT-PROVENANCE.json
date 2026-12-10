@@ -1,0 +1,73 @@
+{
+  "id": "P199-NIGHT-R1",
+  "upstream": "https://github.com/takram-design-engineering/three-geospatial",
+  "primarySourceCommit": "2edc360",
+  "installedVersions": {
+    "@takram/three-atmosphere": "0.19.1",
+    "@takram/three-geospatial": "0.9.1",
+    "postprocessing": "6.39.5",
+    "esbuild": "0.25.12"
+  },
+  "sourceFiles": [
+    {
+      "path": "D:\\ULTRA_M0_M6_20261030\\evidence\\R4f\\scene-quality-Q20\\bundle\\node_modules\\@takram\\three-atmosphere\\src\\StarsGeometry.ts",
+      "bytes": 810,
+      "sha256": "60747398549e3a6d3ff3789163502b219472fa2e69a5e0305112fe9987ba09eb"
+    },
+    {
+      "path": "D:\\ULTRA_M0_M6_20261030\\evidence\\R4f\\scene-quality-Q20\\bundle\\node_modules\\@takram\\three-atmosphere\\src\\StarsMaterial.ts",
+      "bytes": 4072,
+      "sha256": "1d1df0413ffd5c75503743f58a1400b1a871b8c64d4cb28ff9fb128dc1a3ce5c"
+    },
+    {
+      "path": "D:\\ULTRA_M0_M6_20261030\\evidence\\R4f\\scene-quality-Q20\\bundle\\node_modules\\@takram\\three-atmosphere\\src\\AtmosphereMaterialBase.ts",
+      "bytes": 9075,
+      "sha256": "afadaaea4d13933e602151247b03c534137ea1b6d440a07f8f16f261fa7b9966"
+    },
+    {
+      "path": "D:\\ULTRA_M0_M6_20261030\\evidence\\R4f\\scene-quality-Q20\\bundle\\node_modules\\@takram\\three-atmosphere\\src\\shaders\\stars.vert",
+      "bytes": 1492,
+      "sha256": "4f2c5bec57e0a6c6672b28145ded8450be632a15feac244ec154e9a91a475ff4"
+    },
+    {
+      "path": "D:\\ULTRA_M0_M6_20261030\\evidence\\R4f\\scene-quality-Q20\\bundle\\node_modules\\@takram\\three-atmosphere\\src\\shaders\\stars.frag",
+      "bytes": 1440,
+      "sha256": "92d40c3e032cca05a4440eafb25cf8473b54cbba77ebfbd14cb2a38707999aff"
+    },
+    {
+      "path": "D:\\ULTRA_M0_M6_20261030\\evidence\\R4f\\scene-quality-Q20\\bundle\\node_modules\\@takram\\three-atmosphere\\src\\shaders\\bruneton\\runtime.glsl",
+      "bytes": 21469,
+      "sha256": "31eca3400c9d06be0d4f9f5c7cfa4e1f2d63296f28114e9f5957920ce652769f"
+    }
+  ],
+  "originalBundleSHA256": "17b349e94042e86017c8220d1bc5547111e66241f33e1bdd33dff27271db93db",
+  "bundle": {
+    "path": "D:\\ULTRA_M0_M6_20261030\\patches\\R4f\\p199-night-candidate-r1\\sky-atmosphere.js",
+    "bytes": 182700,
+    "sha256": "243613383f7cbb9fd87a605fbd9ef3d21c331c6f30fd97322e846e2a1440d7ce"
+  },
+  "catalog": {
+    "path": "D:\\ULTRA_M0_M6_20261030\\patches\\R4f\\p199-night-candidate-r1\\stars.bin",
+    "bytes": 90960,
+    "sha256": "2fa0fd8318c85e9b0c8e318d84278d00e0610784e57a20e06b5715763bf4d5d6"
+  },
+  "catalogAttribution": "Unaltered @takram/three-atmosphere@0.19.1 assets/stars.bin; J2000 Yale Bright Star Catalog v5, original magnitude/color decoder.",
+  "license": {
+    "url": "https://raw.githubusercontent.com/takram-design-engineering/three-geospatial/2edc360/LICENSE",
+    "file": "Takram-MIT-LICENSE.txt",
+    "sha256": "00846a358b3d0c38070523fc09e8bb2996d4515ca83b4cc18612e8a362398ffb",
+    "scope": "MIT notice accompanies upstream code/catalog; original Bruneton BSD and existing third-party notices retained."
+  },
+  "build": {
+    "entry": "export {SkyMaterial,AtmosphereParameters,StarsGeometry,StarsMaterial} from '@takram/three-atmosphere';\n",
+    "recipe": "// Same Q20 esbuild recipe/installed packages; only two public exports are added.\nimport {createRequire} from 'node:module';\nimport fs from 'node:fs';\nimport path from 'node:path';\nimport {fileURLToPath} from 'node:url';\nconst stage=path.dirname(fileURLToPath(import.meta.url));\nconst installed='D:/ULTRA_M0_M6_20261030/evidence/R4f/scene-quality-Q20/bundle';\nconst require=createRequire(path.join(installed,'package.json'));\nconst {build}=require('esbuild');\nawait build({entryPoints:[path.join(stage,'entry.js')],bundle:true,format:'esm',platform:'browser',\n treeShaking:true,minifySyntax:true,legalComments:'inline',metafile:true,\n nodePaths:[path.join(installed,'node_modules')],outfile:path.join(stage,'sky-atmosphere.js'),\n plugins:[{name:'one-host-three',setup(b){b.onResolve({filter:/^three$/},()=>({path:'three',external:true}));}}]})\n .then(result=>fs.writeFileSync(path.join(stage,'bundle-meta.json'),JSON.stringify(result.metafile,null,2)+'\\n'));\n",
+    "entrySHA256": "ff8f7c0e056d34f2f33531d91a7fdc359963bb33f3955240531fb5c8b81db764",
+    "recipeSHA256": "d85547748921d27a792d7b1ca77392eac5522cb867c973ed17d390b28b1d89cd",
+    "changed": "Only append the two public star exports to original Q20 entry; same installed esbuild recipe, external host three. No npm install or SDK upgrade."
+  },
+  "adaptation": "night_celestial.js exact two fragment anchors: keep original ground/transmittance path; output only catalog radiance attenuated by same CloudsEffect atmosphereOverlay.map alpha. Add RGB into existing output, preserve alpha/depth, one original exposure owner.",
+  "ownership": "One shared StarsGeometry owned by requestCommercialSky lease; main/cube each own material/Points, borrow geometry/LUT/cloud map. No new FBO/timer/light/capture.",
+  "noEvidenceRuntimeDependency": true,
+  "aurora": "NOT_IMPLEMENTED",
+  "actualVisualGPUPerformance": "OPEN"
+}

@@ -1,0 +1,23 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{py,pyi,rs,c,cc,cpp,cxx,h,hh,hpp,hlsl,hlsli,wgsl,fbs}]
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml,json,toml,md,qss}]
+indent_style = space
+indent_size = 2
+
+[*.{ps1,bat,cmd}]
+end_of_line = crlf
+indent_style = space
+indent_size = 4
+
+[Makefile]
+indent_style = tab

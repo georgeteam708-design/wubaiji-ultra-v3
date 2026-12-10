@@ -1,0 +1,22 @@
+[package]
+name = "wubaiji_dx12_ffi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+description = "Safe Rust dynamic-loading FFI wrapper over native/include/wubaiji_abi.h (ABI v3) for the Wubaiji ULTRA DX12 3D engine."
+
+[lib]
+name = "wubaiji_dx12_ffi"
+path = "src/lib.rs"
+
+[dependencies]
+libloading = "0.8"
+thiserror = "2"
+
+[lints.rust]
+unsafe_code = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

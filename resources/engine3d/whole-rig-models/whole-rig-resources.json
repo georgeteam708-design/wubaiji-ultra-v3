@@ -1,0 +1,630 @@
+{
+  "format": "engine3d-whole-rig-resources-1",
+  "private_local_only": true,
+  "records": [
+    {
+      "asset_id": "duckbill3d_source_range_authored_supports_v1_candidate",
+      "files": {
+        "model": {
+          "path": "duckbill3d_source_range_authored_supports_v1_candidate/model.json",
+          "bytes": 54403,
+          "sha256": "8b7a5f8bd4b40abac9dc812b183ed746cfc12d4bb1f0ab9e824480d97c971cd1"
+        },
+        "policy": {
+          "path": "duckbill3d_source_range_authored_supports_v1_candidate/admission_policy.json",
+          "bytes": 13535,
+          "sha256": "fd9424cb7a2e4914ca5224d9d19b59e50ae5e36f8bc84a79c935e7f074d70299"
+        },
+        "high.parts": {
+          "path": "duckbill3d_source_range_authored_supports_v1_candidate/high.parts.json",
+          "bytes": 91815,
+          "sha256": "871c02dfe6e7a0508db9f05643fce7bcbb568865c78ab515c8eb62759ef059e9"
+        },
+        "high.mesh": {
+          "path": "duckbill3d_source_range_authored_supports_v1_candidate/high.bin",
+          "bytes": 7411968,
+          "sha256": "eb49d0c22a2f357bd7bee1eb8ae7689ac85c6ba5afb37e0c26ce8e4d6b802629"
+        },
+        "medium.parts": {
+          "path": "duckbill3d_source_range_authored_supports_v1_candidate/medium.parts.json",
+          "bytes": 79317,
+          "sha256": "c7d14b08b0c98f44ee09a28cd4075086ac94f45ed1e97f69c23522cc0f56a83d"
+        },
+        "medium.mesh": {
+          "path": "duckbill3d_source_range_authored_supports_v1_candidate/medium.bin",
+          "bytes": 3405312,
+          "sha256": "9bd6ed6ff619a8a73ed1ca873dd9ba3ed6d2372297725dcf09957bacec876e68"
+        },
+        "far.parts": {
+          "path": "duckbill3d_source_range_authored_supports_v1_candidate/far.parts.json",
+          "bytes": 53579,
+          "sha256": "eedb7cfe508aa72473788f6439b22a9a769ed7273ff91fa7e0d0d96d5c324efd"
+        },
+        "far.mesh": {
+          "path": "duckbill3d_source_range_authored_supports_v1_candidate/far.bin",
+          "bytes": 1475712,
+          "sha256": "e728b82593e750f307106e8171279e6dc1dab9831b0124001feea7fda02060af"
+        }
+      },
+      "author_reference": true,
+      "manufacturer_calibrated": false,
+      "geometry_clearance_qualified": false
+    },
+    {
+      "asset_id": "duckbill_single_axis_source_range_authored_supports_v1_candidate",
+      "files": {
+        "model": {
+          "path": "duckbill_single_axis_source_range_authored_supports_v1_candidate/model.json",
+          "bytes": 53577,
+          "sha256": "55035c7ed542652760b91082d0226e0ef0ffaefb6d0bc22a2f8adcdc7c4ba940"
+        },
+        "policy": {
+          "path": "duckbill_single_axis_source_range_authored_supports_v1_candidate/admission_policy.json",
+          "bytes": 13545,
+          "sha256": "6eb75d0fc3d3580e88874bc12225b386559589eaf60b153b3299d5d9a7abfd77"
+        },
+        "high.parts": {
+          "path": "duckbill_single_axis_source_range_authored_supports_v1_candidate/high.parts.json",
+          "bytes": 92337,
+          "sha256": "32c3da39a19f9b92d7193b6ddf81d3c03be971e6a5160532aaf197ce81de7110"
+        },
+        "high.mesh": {
+          "path": "duckbill_single_axis_source_range_authored_supports_v1_candidate/high.bin",
+          "bytes": 7494912,
+          "sha256": "e990ed451c7e36921ad28e44bd578e36b99b13651a7cf35354608bde17229fe2"
+        },
+        "medium.parts": {
+          "path": "duckbill_single_axis_source_range_authored_supports_v1_candidate/medium.parts.json",
+          "bytes": 79837,
+          "sha256": "7cce526d36d7cf17b438fe69ba0792a0833228c8d56cbb1b8b2f82a9fcd25d32"
+        },
+        "medium.mesh": {
+          "path": "duckbill_single_axis_source_range_authored_supports_v1_candidate/medium.bin",
+          "bytes": 3446784,
+          "sha256": "f0197858331bdcfb5edddd4fb06dd96db983aa9eb61a890de151d6dd437bd765"
+        },
+        "far.parts": {
+          "path": "duckbill_single_axis_source_range_authored_supports_v1_candidate/far.parts.json",
+          "bytes": 54101,
+          "sha256": "0b499747f7e4f6bce770a6473c5d314053682d021c29a4e54709afece42863e3"
+        },
+        "far.mesh": {
+          "path": "duckbill_single_axis_source_range_authored_supports_v1_candidate/far.bin",
+          "bytes": 1496448,
+          "sha256": "57610caae850dda95ecd3ee050aff8756698f54e7ba9d05a407d2adbc3539125"
+        }
+      },
+      "author_reference": true,
+      "manufacturer_calibrated": false,
+      "geometry_clearance_qualified": false
+    },
+    {
+      "asset_id": "numeric2d_source_range_authored_supports_v1_candidate",
+      "files": {
+        "model": {
+          "path": "numeric2d_source_range_authored_supports_v1_candidate/model.json",
+          "bytes": 53563,
+          "sha256": "3d195664a575d38fb18537aadb4b223ed1eece01480fc9f587bf21e2f3602a80"
+        },
+        "policy": {
+          "path": "numeric2d_source_range_authored_supports_v1_candidate/admission_policy.json",
+          "bytes": 13534,
+          "sha256": "33089e8231eb8630d2885445b2bf15d4a846301a1a3d2929341aa9237f5a907f"
+        },
+        "high.parts": {
+          "path": "numeric2d_source_range_authored_supports_v1_candidate/high.parts.json",
+          "bytes": 92652,
+          "sha256": "b1e37bcf2133676cd9d997acbff3d3dcebce54c92c5549d58e35524cbe6ff89f"
+        },
+        "high.mesh": {
+          "path": "numeric2d_source_range_authored_supports_v1_candidate/high.bin",
+          "bytes": 7623936,
+          "sha256": "8c715935f06e2b583c5493ce4730a85d871ddeae1e147d28aa9e022d24daad1d"
+        },
+        "medium.parts": {
+          "path": "numeric2d_source_range_authored_supports_v1_candidate/medium.parts.json",
+          "bytes": 80150,
+          "sha256": "b45e4da4ee2eb2a863d93b9f1cef5945f31043a06dcee187b0d0c63c34e028de"
+        },
+        "medium.mesh": {
+          "path": "numeric2d_source_range_authored_supports_v1_candidate/medium.bin",
+          "bytes": 3511296,
+          "sha256": "d2c680c925f9b431235fae32f531b8d862a12d80b881d856badadd4a8ef77dbc"
+        },
+        "far.parts": {
+          "path": "numeric2d_source_range_authored_supports_v1_candidate/far.parts.json",
+          "bytes": 54416,
+          "sha256": "c785fb1de35fb428acb6248268e1569adcbc9a0fe9c64454b48b7b5fac684f1f"
+        },
+        "far.mesh": {
+          "path": "numeric2d_source_range_authored_supports_v1_candidate/far.bin",
+          "bytes": 1528704,
+          "sha256": "939505fd455d7c1a5d1284f4ee1e27b1005b5b108121ce9a32784ab26f51b18e"
+        }
+      },
+      "author_reference": true,
+      "manufacturer_calibrated": false,
+      "geometry_clearance_qualified": false
+    },
+    {
+      "asset_id": "phoenix3d_source_range_authored_supports_v1_candidate",
+      "files": {
+        "model": {
+          "path": "phoenix3d_source_range_authored_supports_v1_candidate/model.json",
+          "bytes": 58113,
+          "sha256": "4bdec8a8dd35337e98fd0f47acd9f6b6f51707411e231dbf3dfb0c6fa39b40f4"
+        },
+        "policy": {
+          "path": "phoenix3d_source_range_authored_supports_v1_candidate/admission_policy.json",
+          "bytes": 13534,
+          "sha256": "2e596a2dea0f7939b1eb7e58558916aa0406a825ec94001ae2eb0241abbf0a49"
+        },
+        "high.parts": {
+          "path": "phoenix3d_source_range_authored_supports_v1_candidate/high.parts.json",
+          "bytes": 99419,
+          "sha256": "65a7ba55a641dad4f004fbcd2e567de9b56e1227a2a65e752e2c431bead33e6a"
+        },
+        "high.mesh": {
+          "path": "phoenix3d_source_range_authored_supports_v1_candidate/high.bin",
+          "bytes": 7624512,
+          "sha256": "0e18533c321ea9722ad5e51e8c7df367508a6da0dc3e98e163458d765fc1450e"
+        },
+        "medium.parts": {
+          "path": "phoenix3d_source_range_authored_supports_v1_candidate/medium.parts.json",
+          "bytes": 86899,
+          "sha256": "88f5d27494d143db9076d4feed86af6d35b93f9a435bdacf2153500a91e4742f"
+        },
+        "medium.mesh": {
+          "path": "phoenix3d_source_range_authored_supports_v1_candidate/medium.bin",
+          "bytes": 3511872,
+          "sha256": "0914f18e4d82993ae18aabc0cec9cd11c38ae3ee802fe5af9769658a896f2012"
+        },
+        "far.parts": {
+          "path": "phoenix3d_source_range_authored_supports_v1_candidate/far.parts.json",
+          "bytes": 61165,
+          "sha256": "021423f68192b90dab9a02aa9d7454ddadd0d59e5fe6a701bbf4916301eaeb25"
+        },
+        "far.mesh": {
+          "path": "phoenix3d_source_range_authored_supports_v1_candidate/far.bin",
+          "bytes": 1529280,
+          "sha256": "24ef42f4eab9c751f0b6c7a28974d36de422ea9b4d99bc13c4c55782b2e38708"
+        }
+      },
+      "author_reference": true,
+      "manufacturer_calibrated": false,
+      "geometry_clearance_qualified": false
+    },
+    {
+      "asset_id": "reversible_vario_seven_fixed_source_lamps_authored_v1_candidate",
+      "files": {
+        "model": {
+          "path": "reversible_vario_seven_fixed_source_lamps_authored_v1_candidate/model.json",
+          "bytes": 11062,
+          "sha256": "bb1ec0b21c7f9cd978e2eca60871ae064b964fa97cd3d9b9c145a6661081ec2b"
+        },
+        "policy": {
+          "path": "reversible_vario_seven_fixed_source_lamps_authored_v1_candidate/admission_policy.json",
+          "bytes": 17372,
+          "sha256": "cfd2746703a8548bffcb52146f87ddbb9cef8651597567ac353b385865b56cb5"
+        },
+        "high.parts": {
+          "path": "reversible_vario_seven_fixed_source_lamps_authored_v1_candidate/high.parts.json",
+          "bytes": 145409,
+          "sha256": "3959df654f7c46e576ad0db94ba67e1c08bd61d4f112ab8b649e2182bf84a206"
+        },
+        "high.mesh": {
+          "path": "reversible_vario_seven_fixed_source_lamps_authored_v1_candidate/high.bin",
+          "bytes": 8659008,
+          "sha256": "fc6f892cfeb49ac45510945b6e7e60a4372d8ac67a141401e5e27ea320cad540"
+        },
+        "medium.parts": {
+          "path": "reversible_vario_seven_fixed_source_lamps_authored_v1_candidate/medium.parts.json",
+          "bytes": 122976,
+          "sha256": "6b4f792028f0793f602e47e4aa39017494cd2d658cfabc6a4472ca4683c35b6d"
+        },
+        "medium.mesh": {
+          "path": "reversible_vario_seven_fixed_source_lamps_authored_v1_candidate/medium.bin",
+          "bytes": 3756096,
+          "sha256": "2d180e91fcd07c0f1370a121c7fc27a53ceb743f3af8f22402e610578b57d86a"
+        },
+        "far.parts": {
+          "path": "reversible_vario_seven_fixed_source_lamps_authored_v1_candidate/far.parts.json",
+          "bytes": 76774,
+          "sha256": "c44c4c1dd9197411c829292b9989efe9aafa18ecaa97bbacab575da2a7591320"
+        },
+        "far.mesh": {
+          "path": "reversible_vario_seven_fixed_source_lamps_authored_v1_candidate/far.bin",
+          "bytes": 1433664,
+          "sha256": "4991cf3a60a8ee7c8b10148bf7746cbc17e7b47b168901dd58b7472f0619ba97"
+        }
+      },
+      "author_reference": true,
+      "manufacturer_calibrated": false,
+      "geometry_clearance_qualified": false
+    },
+    {
+      "asset_id": "vario_six_fixed_lamps_visual_freeze_v3_candidate",
+      "files": {
+        "model": {
+          "path": "vario_six_fixed_lamps_visual_freeze_v3_candidate/model.json",
+          "bytes": 28428,
+          "sha256": "a7c36a6fc1d274331c2aa2d5cc8a5809c3b38ec8d976e36a66fb1af08741353b"
+        },
+        "policy": {
+          "path": "vario_six_fixed_lamps_visual_freeze_v3_candidate/admission_policy.json",
+          "bytes": 13750,
+          "sha256": "de5e2b0419c57615451e2d67306fcdbf59213ab655a74349daadff0bd10bb9d5"
+        },
+        "high.parts": {
+          "path": "vario_six_fixed_lamps_visual_freeze_v3_candidate/high.parts.json",
+          "bytes": 131550,
+          "sha256": "63ccfefeac319b42bc68a67f589db066c713537b2b800ba1444af7914a266931"
+        },
+        "high.mesh": {
+          "path": "vario_six_fixed_lamps_visual_freeze_v3_candidate/high.bin",
+          "bytes": 9430272,
+          "sha256": "401e18230eae7a4afb818175fd0725a13117ce461419a55db3bac4a003436d41"
+        },
+        "medium.parts": {
+          "path": "vario_six_fixed_lamps_visual_freeze_v3_candidate/medium.parts.json",
+          "bytes": 118741,
+          "sha256": "58f5b3f343ce64791f144b3ab81aa9b5758cc66cb9007c210b58a239a286f420"
+        },
+        "medium.mesh": {
+          "path": "vario_six_fixed_lamps_visual_freeze_v3_candidate/medium.bin",
+          "bytes": 4318848,
+          "sha256": "143f624eebd395839413597870858415eeb7920c2e058f7dfea6a9ce93c226cd"
+        },
+        "far.parts": {
+          "path": "vario_six_fixed_lamps_visual_freeze_v3_candidate/far.parts.json",
+          "bytes": 68585,
+          "sha256": "e3e0817eac36ed8b8f64cd0dd89fec6978ac1c5578b9adfbfad7e084e9bf1b83"
+        },
+        "far.mesh": {
+          "path": "vario_six_fixed_lamps_visual_freeze_v3_candidate/far.bin",
+          "bytes": 1500480,
+          "sha256": "7eb9309de0e312af4362f9f16017f20be6842d9dbdba8b1494f31eaf1df5eb50"
+        }
+      },
+      "author_reference": true,
+      "manufacturer_calibrated": false,
+      "geometry_clearance_qualified": false
+    },
+    {
+      "asset_id": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate",
+      "files": {
+        "model": {
+          "path": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/model.json",
+          "bytes": 24814,
+          "sha256": "6f84057d600a46579ceadc2794e451070e935e92832ff62f5c910e19bfbb0125"
+        },
+        "policy": {
+          "path": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/admission_policy.json",
+          "bytes": 17746,
+          "sha256": "1d89857bb4e9fa8d1e583218d8375dc7ec27857f56ebba04c457b789b4d597f4"
+        },
+        "high.parts": {
+          "path": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/high.parts.json",
+          "bytes": 320824,
+          "sha256": "01312b21de167f34226563d2f7175f1a614dcee4556f32990f50b122628ee479"
+        },
+        "high.mesh": {
+          "path": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/high.bin",
+          "bytes": 17850240,
+          "sha256": "92f8dddcf181ec409358fc3e537f2d09cc2bcaaaeffe65a2647a3ba6650fc964"
+        },
+        "medium.parts": {
+          "path": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/medium.parts.json",
+          "bytes": 256907,
+          "sha256": "6635405f8eb6beece45ec592ccd49692fb3246596b7502c41f5146e10f0e7aac"
+        },
+        "medium.mesh": {
+          "path": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/medium.bin",
+          "bytes": 10198656,
+          "sha256": "d4506d2312056b4d122ac0e8a7ea93eb9201b4033ccb7e8d5453c4a59fadbe0a"
+        },
+        "far.parts": {
+          "path": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/far.parts.json",
+          "bytes": 198811,
+          "sha256": "858536121e4ef496c96d41c57eeb18e493680e6402b234b60dd5cd0d5aa07d94"
+        },
+        "far.mesh": {
+          "path": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/far.bin",
+          "bytes": 2486592,
+          "sha256": "5e4cbb3baaad8762cb977d771900d1c4dfa00ead30b1db953b84468f057b2124"
+        }
+      },
+      "author_reference": true,
+      "manufacturer_calibrated": false,
+      "geometry_clearance_qualified": false
+    },
+    {
+      "asset_id": "numeric2d_short_neck_upright_lamps_inward003_v9b_game_palette_candidate",
+      "files": {
+        "model": {
+          "path": "numeric2d_short_neck_upright_lamps_inward003_v9b_game_palette_candidate/model.json",
+          "bytes": 23562,
+          "sha256": "2d77157d55b1e76da53dcd125ded01f87991183dde9c1414a9f58a2864084ed1"
+        },
+        "policy": {
+          "path": "numeric2d_short_neck_upright_lamps_inward003_v9b_game_palette_candidate/admission_policy.json",
+          "bytes": 17722,
+          "sha256": "901a4661fa740ffa671923042b00e9013691e5b4bc4573bf9cb433ede0963d06"
+        },
+        "high.parts": {
+          "path": "numeric2d_short_neck_upright_lamps_inward003_v9b_game_palette_candidate/high.parts.json",
+          "bytes": 318837,
+          "sha256": "1dbe0efd09bb6260fa0b51af64f39e3e931254b3198a7b79c00fdc14ff6f7d55"
+        },
+        "high.mesh": {
+          "path": "numeric2d_short_neck_upright_lamps_inward003_v9b_game_palette_candidate/high.bin",
+          "bytes": 17979264,
+          "sha256": "08f04b3b6b898d8b3fdfe158bc2d3230d972d8427955229281c6511f3fa45089"
+        },
+        "medium.parts": {
+          "path": "numeric2d_short_neck_upright_lamps_inward003_v9b_game_palette_candidate/medium.parts.json",
+          "bytes": 254912,
+          "sha256": "eeb6710d4c2470b4dee3607df7667825d1f189886d7a50e5bc9afc4a026ce5d5"
+        },
+        "medium.mesh": {
+          "path": "numeric2d_short_neck_upright_lamps_inward003_v9b_game_palette_candidate/medium.bin",
+          "bytes": 10263168,
+          "sha256": "f54eacb1e946d4b25c0b20bea11591ce22da6e4c4bb31d49a30fa450ada0a9cf"
+        },
+        "far.parts": {
+          "path": "numeric2d_short_neck_upright_lamps_inward003_v9b_game_palette_candidate/far.parts.json",
+          "bytes": 196833,
+          "sha256": "2128faf3aaf00a8dd7a446f54f10fe37513ce567cd5d0b7f1b869f0ffd5aca68"
+        },
+        "far.mesh": {
+          "path": "numeric2d_short_neck_upright_lamps_inward003_v9b_game_palette_candidate/far.bin",
+          "bytes": 2518848,
+          "sha256": "c85fab6f8d7f3df7d995b2c1e80c2f86c259ba5cac26a4546d26546b73f7bec6"
+        }
+      },
+      "author_reference": true,
+      "manufacturer_calibrated": false,
+      "geometry_clearance_qualified": false
+    },
+    {
+      "asset_id": "phoenix3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate",
+      "files": {
+        "model": {
+          "path": "phoenix3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/model.json",
+          "bytes": 26810,
+          "sha256": "63b979399cac2aea7aab3cd9bb8e064bb6a76f9450be4125a2ff624ac18011c8"
+        },
+        "policy": {
+          "path": "phoenix3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/admission_policy.json",
+          "bytes": 17738,
+          "sha256": "5b3e5ae6fb8b2909ec33db4dab2d958fb133990d47cbac4045a764aafc1ac2c9"
+        },
+        "high.parts": {
+          "path": "phoenix3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/high.parts.json",
+          "bytes": 337681,
+          "sha256": "fcedfaa4aa3fbfcc14e19ec6d6a0adc0eb3af3604fda875465cda965ac4e63b5"
+        },
+        "high.mesh": {
+          "path": "phoenix3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/high.bin",
+          "bytes": 18062784,
+          "sha256": "5977d854856630d84f1c4259a293f5aae83941d0e025f0705a53a7a93c662b0f"
+        },
+        "medium.parts": {
+          "path": "phoenix3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/medium.parts.json",
+          "bytes": 273776,
+          "sha256": "1bfdbdb44179a9a08393d620054ceeb6c94157168253cd876d8fd03aa3c709af"
+        },
+        "medium.mesh": {
+          "path": "phoenix3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/medium.bin",
+          "bytes": 10305216,
+          "sha256": "7ba134055afe6fde3096d05f860e9fabf4c6daa4dc4965a2f4168ca1c0ed77c8"
+        },
+        "far.parts": {
+          "path": "phoenix3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/far.parts.json",
+          "bytes": 215586,
+          "sha256": "da42003c00baafa2e87e898d7a6cc467593598d00d405150759f87a4840e6890"
+        },
+        "far.mesh": {
+          "path": "phoenix3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/far.bin",
+          "bytes": 2540160,
+          "sha256": "c20fe338c8265ccbd722ed8ccc353b9e341eb2d5b301356a31d57be4f5e8a714"
+        }
+      },
+      "author_reference": true,
+      "manufacturer_calibrated": false,
+      "geometry_clearance_qualified": false
+    },
+    {
+      "asset_id": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate",
+      "files": {
+        "model": {
+          "path": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate/model.json",
+          "bytes": 25300,
+          "sha256": "96ca30fbc3787a2a1b4c733651bc32eccfca731c0883bad7083551352d2812a6"
+        },
+        "policy": {
+          "path": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate/admission_policy.json",
+          "bytes": 11483,
+          "sha256": "0153b3ce16502d83bdd961cb9483c14ae22d3fcf14572e4b7f2064f7c6287a4f"
+        },
+        "high.parts": {
+          "path": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate/high.parts.json",
+          "bytes": 271529,
+          "sha256": "90a65c47d94381ac47da4b0916140e07ecc4337c9937a7e7e2448bc6b7267e78"
+        },
+        "high.mesh": {
+          "path": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate/high.bin",
+          "bytes": 16504704,
+          "sha256": "8ee180f2581b643ae85dd657875b6c07e8f73c659dc605caa31d5f96d91d4ec9"
+        },
+        "medium.parts": {
+          "path": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate/medium.parts.json",
+          "bytes": 212940,
+          "sha256": "e04ec7d60b9bfbef5f5e351f4a03a904df1de753854914b3848f4f2dec6bac98"
+        },
+        "medium.mesh": {
+          "path": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate/medium.bin",
+          "bytes": 9525888,
+          "sha256": "3a63a0c9dc98f5e3c121ac9fef2d4f9a481043f75c6c9933d9e0327375e04a34"
+        },
+        "far.parts": {
+          "path": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate/far.parts.json",
+          "bytes": 159166,
+          "sha256": "9c1a8f29bf9240822983c3d8339ac503d5b2388e7dcbe76e2a5d89e42e4602d0"
+        },
+        "far.mesh": {
+          "path": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate/far.bin",
+          "bytes": 2150208,
+          "sha256": "a37cb9e8e0629d7579ca2d7ae02d29105d44940f999e6fcff3f4e72cf4df30ad"
+        }
+      },
+      "author_reference": true,
+      "manufacturer_calibrated": false,
+      "geometry_clearance_qualified": true
+    },
+    {
+      "asset_id": "phoenix3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate",
+      "files": {
+        "model": {
+          "path": "phoenix3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate/model.json",
+          "bytes": 28677,
+          "sha256": "23674220f1365861a35371e4a4e20c7d66edfb75c43ee9f4c0eee0b1b206d2d0"
+        },
+        "policy": {
+          "path": "phoenix3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate/admission_policy.json",
+          "bytes": 11499,
+          "sha256": "f8ff81b04d3586733d1cffce99231d14e5618e2dfd187313807171513958f3d8"
+        },
+        "high.parts": {
+          "path": "phoenix3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate/high.parts.json",
+          "bytes": 288938,
+          "sha256": "a76cb1f920122e8ffd43910b0c2d9107611ab056c4c4b1a93a9d027390a31011"
+        },
+        "high.mesh": {
+          "path": "phoenix3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate/high.bin",
+          "bytes": 16588224,
+          "sha256": "0fb1f19691577ed7e243a3ace71ddb0c938420d627215a82a9a06a34afe42626"
+        },
+        "medium.parts": {
+          "path": "phoenix3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate/medium.parts.json",
+          "bytes": 230369,
+          "sha256": "4c6012d5ac0bf916e1144c0b88f387c143815de39806d0a3e9e85322979ea649"
+        },
+        "medium.mesh": {
+          "path": "phoenix3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate/medium.bin",
+          "bytes": 9567936,
+          "sha256": "07be52a0aa393c9e5c35668e48d8b02b79818b5e6ef9b213f262876617595563"
+        },
+        "far.parts": {
+          "path": "phoenix3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate/far.parts.json",
+          "bytes": 176484,
+          "sha256": "4a041c251fb369e5255d448fc998ffe1048219a2572b0efdc01456857fbb0eb1"
+        },
+        "far.mesh": {
+          "path": "phoenix3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate/far.bin",
+          "bytes": 2171520,
+          "sha256": "164a2fe595e9f2a46d11c4ba152a8968dfb9fa778df894e53c8fcb436a785757"
+        }
+      },
+      "author_reference": true,
+      "manufacturer_calibrated": false,
+      "geometry_clearance_qualified": true
+    },
+    {
+      "asset_id": "duckbill3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate",
+      "files": {
+        "model": {
+          "path": "duckbill3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate/model.json",
+          "bytes": 26608,
+          "sha256": "74872636683d8df229ff4e2bcbbde1a256ede1b54df7e1bae655de61fbb1475e"
+        },
+        "policy": {
+          "path": "duckbill3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate/admission_policy.json",
+          "bytes": 11507,
+          "sha256": "6b49751b12ab2183cb16beeaac8419a9a803144658c67e6a1be98a824d6e7d96"
+        },
+        "high.parts": {
+          "path": "duckbill3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate/high.parts.json",
+          "bytes": 273202,
+          "sha256": "8cdcd97be4e1a127728f89e39e2c80f55c1fcdb5a9c7b11123b747731eb33a81"
+        },
+        "high.mesh": {
+          "path": "duckbill3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate/high.bin",
+          "bytes": 16375680,
+          "sha256": "558a4913dfbbb33747269c3998984a93f9f6894362ef1ecd27387636bf447e8a"
+        },
+        "medium.parts": {
+          "path": "duckbill3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate/medium.parts.json",
+          "bytes": 214621,
+          "sha256": "d161fc3eb1539d786910fc2112eee186599d6b5e90be146e2094aed08a5555a3"
+        },
+        "medium.mesh": {
+          "path": "duckbill3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate/medium.bin",
+          "bytes": 9461376,
+          "sha256": "2b3a61a98adec7d1d0ca0fad87e4f4411918dbf397f034da7126189623599445"
+        },
+        "far.parts": {
+          "path": "duckbill3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate/far.parts.json",
+          "bytes": 160830,
+          "sha256": "74725056a195c1b72171f595bb6f4290a96e7a8917d06895b9ad78588cc100f9"
+        },
+        "far.mesh": {
+          "path": "duckbill3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate/far.bin",
+          "bytes": 2117952,
+          "sha256": "1313b971aa98a5d3ddc49ddd578cbd367b4e14d170e7cdcf76ae13b59d13f84c"
+        }
+      },
+      "author_reference": true,
+      "manufacturer_calibrated": false,
+      "geometry_clearance_qualified": true
+    },
+    {
+      "asset_id": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate",
+      "files": {
+        "model": {
+          "path": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate/model.json",
+          "bytes": 26086,
+          "sha256": "92ef98d7dfcb67c740a7040faed99318a893bc599c6911f5a947c22622a18aad"
+        },
+        "policy": {
+          "path": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate/admission_policy.json",
+          "bytes": 11090,
+          "sha256": "437d23bae5b9dd4d28ea8580f09cb815183956a0e569098f66e8f46c4595b5de"
+        },
+        "high.parts": {
+          "path": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate/high.parts.json",
+          "bytes": 269337,
+          "sha256": "5b79f7d01cda6f98a5edf1861039fe015d41a52c290285043391bcc79843229a"
+        },
+        "high.mesh": {
+          "path": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate/high.bin",
+          "bytes": 16131456,
+          "sha256": "7ca6109bc253653f95cf2983a3b32a7732a27fa91940d9f0c5ab53e86e5576d0"
+        },
+        "medium.parts": {
+          "path": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate/medium.parts.json",
+          "bytes": 210748,
+          "sha256": "7fd0b6a5eadc3706ac706bae4e982dcb90063ee2c8ee52c894af31b6d05b898b"
+        },
+        "medium.mesh": {
+          "path": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate/medium.bin",
+          "bytes": 9152640,
+          "sha256": "e4cb8c17bf2d6760cb991e979a2c4e1c9daf582976f78c86bb86ae25b16f5009"
+        },
+        "far.parts": {
+          "path": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate/far.parts.json",
+          "bytes": 156987,
+          "sha256": "d1d9a431b2853ce47f9e5320abebc8b229717837678084577d90b0dfc2e4c17e"
+        },
+        "far.mesh": {
+          "path": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate/far.bin",
+          "bytes": 2060928,
+          "sha256": "3a8f5d4887559aabc7931b6256f9fcfc382b869cb059f30b79b9c4762baf6094"
+        }
+      },
+      "author_reference": true,
+      "manufacturer_calibrated": false,
+      "geometry_clearance_qualified": true
+    }
+  ]
+}

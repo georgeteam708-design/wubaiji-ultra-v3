@@ -1,0 +1,25 @@
+[package]
+name = "wubaiji_core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+name = "_wubaiji_core"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+extension-module = ["pyo3/extension-module"]
+
+[dependencies]
+pyo3 = "0.29"
+wubaiji_dmx = { version = "0.1.0", path = "../wubaiji_dmx" }
+wubaiji_dx12_ffi = { version = "0.1.0", path = "../wubaiji_dx12_ffi" }
+wubaiji_expr = { version = "0.1.0", path = "../wubaiji_expr" }
+wubaiji_io = { version = "0.1.0", path = "../wubaiji_io" }
+wubaiji_timeline = { version = "0.1.0", path = "../wubaiji_timeline" }
+
+[lints]
+workspace = true

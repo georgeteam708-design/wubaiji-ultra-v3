@@ -1,0 +1,508 @@
+{
+  "file": "far.bin",
+  "sha256": "b993aa8e28f9151a5d230cfa84e428295f4acf3da18c35b67dd9bc6c732651ef",
+  "vertices": 12468,
+  "triangles": 4156,
+  "bytes": 598464,
+  "part_ranges": [
+    {
+      "part_id": "P70.chamber_wall",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "70 Fig12",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 0,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P70.top_retainer",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "70/76 rim",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 192,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P74.bottom_retainer",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "74 rim",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 384,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell1",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 576,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 792,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1044,
+      "vertex_count": 234
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1278,
+      "vertex_count": 234
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1512,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1764,
+      "vertex_count": 234
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell7",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1998,
+      "vertex_count": 234
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell8",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2232,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell9",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2484,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell10",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2736,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell11",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2988,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell12",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3204,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell13",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3456,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell14",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3708,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell15",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3960,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell16",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4212,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell17",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4464,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell18",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4680,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell19",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4932,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell20",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5184,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell21",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5400,
+      "vertex_count": 270
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell22",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5670,
+      "vertex_count": 270
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell23",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5940,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell24",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6192,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell25",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6444,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell26",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6696,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell27",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6948,
+      "vertex_count": 270
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell28",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7218,
+      "vertex_count": 270
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell29",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7488,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell30",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7704,
+      "vertex_count": 270
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell31",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7974,
+      "vertex_count": 270
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell32",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8244,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell33",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8496,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell34",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8748,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell35",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9000,
+      "vertex_count": 252
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell36",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9252,
+      "vertex_count": 270
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell37",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9522,
+      "vertex_count": 270
+    },
+    {
+      "part_id": "P74.transparent_bottom",
+      "node_id": 0,
+      "material": "glass",
+      "source_component_ref": "74 explicitly transparent Fig12",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "optical_role": "transparent bottom plate; actual transmission requires material-aware renderer; opaque fallback labelled",
+      "first_vertex": 9792,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P72.horizontal_supply",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "72 Fig12 water-containing supply",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9984,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P72.supply_elbow",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "72",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10176,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "P72.supply_storage_leg",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "72 retained reservoir volume; total length unknown",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10356,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P72.supply_union",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "72 coupling display interpretation",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10548,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P80.upper_support_ring",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "80 Fig10/12",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10740,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P80.splayed_support",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "80 three-leg normalized interpretation",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10932,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P80.splayed_support.2",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "80 three-leg normalized interpretation",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 11124,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P80.splayed_support.3",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "80 three-leg normalized interpretation",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 11316,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P84.lamp_support",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "84 support Fig12",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 11508,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P84.lamp_bowl",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "84 Fig12 lamp below bottom",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 11832,
+      "vertex_count": 336
+    },
+    {
+      "part_id": "P84.lamp_lens",
+      "node_id": 0,
+      "material": "glass",
+      "source_component_ref": "84 lens visualization",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "optical_role": "lamp lens; emission is separate lighting semantic, not baked lit mesh",
+      "first_vertex": 12168,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P84.lamp_cable",
+      "node_id": 0,
+      "material": "black",
+      "source_component_ref": "Fig12 cable depiction",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 12360,
+      "vertex_count": 108
+    }
+  ],
+  "bounds": {
+    "min": [
+      -1.3900001049041748,
+      0.014351153746247292,
+      -0.8188247084617615
+    ],
+    "max": [
+      0.9800000190734863,
+      1.5749999284744263,
+      0.8188247084617615
+    ]
+  },
+  "tessellation": {
+    "radial": 8,
+    "bevel": 1,
+    "tube": 6,
+    "curve": 12,
+    "fasteners": false
+  },
+  "bin_ref": "../../_blobs/b993aa8e28f9151a5d230cfa84e428295f4acf3da18c35b67dd9bc6c732651ef.bin.zlib"
+}

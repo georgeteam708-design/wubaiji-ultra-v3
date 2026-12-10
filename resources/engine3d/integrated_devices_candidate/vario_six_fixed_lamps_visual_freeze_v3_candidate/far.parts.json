@@ -1,0 +1,1973 @@
+{
+  "file": "far.bin",
+  "sha256": "7eb9309de0e312af4362f9f16017f20be6842d9dbdba8b1494f31eaf1df5eb50",
+  "vertices": 31260,
+  "triangles": 10420,
+  "bytes": 1500480,
+  "bounds": {
+    "min": [
+      -0.9800000190734863,
+      0.0,
+      -0.6340345144271851
+    ],
+    "max": [
+      0.7799999713897705,
+      3.0160000324249268,
+      0.6340345144271851
+    ]
+  },
+  "part_ranges": [
+    {
+      "part_id": "P20.base_plate.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20 Fig1",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 0,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 0,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P20.left_case_wall.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 324,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 324,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P20.right_case_wall.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 648,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 648,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P20.back_case_wall.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 972,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 972,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P20.front_cover.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20 opaque assembled enclosure",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 1296,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 1296,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P20.top_plate.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "20",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 1620,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 1620,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P40.motor_upper.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "40 Fig1",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 1944,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 1944,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P40.motor_mount.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "40",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 2268,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 2268,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P40.motor_lower.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "40 Fig1",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 2592,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 2592,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P40.motor_lower_end.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "40",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 2784,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 2784,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P40.motor_drive_shaft.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "40 to311",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 2976,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 2976,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P50.sensor.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "50",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 3168,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 3168,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P50.sensor_cable.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "50",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 3360,
+      "source_vertex_count": 72,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 3360,
+      "vertex_count": 72
+    },
+    {
+      "part_id": "P40.power_cable.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "40 Fig1 power lead",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 3432,
+      "source_vertex_count": 108,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 3432,
+      "vertex_count": 108
+    },
+    {
+      "part_id": "P122.fixed_junction.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "122",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 3540,
+      "source_vertex_count": 288,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 3540,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "P1221.side_water_inlet.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "1221 Fig1",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 3828,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 3828,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P16.seal_flange.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "16",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 4020,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 4020,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P121.nozzle_body.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "121/1211/1212/1213",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 4212,
+      "source_vertex_count": 288,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 4212,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "P151.guide_outer.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "151",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 4500,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 4500,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P152.first_bushing.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "152",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 4692,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 4692,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P151.guide_spoke.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "151 Fig4 four axial-depth radial guide webs",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 4884,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 4884,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P151.guide_spoke.2.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "151 Fig4 four axial-depth radial guide webs",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 5208,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 5208,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P151.guide_spoke.3.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "151 Fig4 four axial-depth radial guide webs",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 5532,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 5532,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P151.guide_spoke.4.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "151 Fig4 four axial-depth radial guide webs",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 5856,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 5856,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P153.retaining_ring.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "153",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 6180,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 6180,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P153.retaining_ring.2.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "153",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 6372,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 6372,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P211.second_guide.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "211",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 6564,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 6564,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P212.second_bushing.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "212",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 6756,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 6756,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P213.retaining_ring.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "213",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 6948,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 6948,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P311.crank_hub.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "311",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 7140,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 7140,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P311.crank_arm.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "311",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 7332,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 7332,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P311.crank_pin.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "311",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 7656,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 7656,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P312.connecting_rod.source1",
+      "node_id": 3,
+      "material": "preserved_source",
+      "source_component_ref": "312",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 7848,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 7848,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P312.slider_pin.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "312 upper pin",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 8040,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 8040,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P13.clevis.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "13 to312",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 8232,
+      "source_vertex_count": 324,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 8232,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "near_rim.transmission_shaft",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "T_VARIO_SECTION",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 8556,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 8556,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "near_rim.deflector_frustum",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "T_VARIO_SECTION",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 8748,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 8748,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "near_rim.lock_nut",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "T_VARIO_SECTION",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 8940,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 8940,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "near_rim.shaft_tip",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "T_VARIO_SECTION",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "integrated_devices_candidate/axial_deflector_vario_compact_six_fixed_lamps_v2_candidate/far.bin",
+      "source_first_vertex": 9084,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "0d05353423f4731988ce871a27a6ebe97e2c8d4d17f88b7155bc7440bd8d8ec0",
+      "first_vertex": 9084,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamps.shared_nozzle_collar",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 9276,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamps.collar_upper_lip",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 9468,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.radial_mount_arm",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 9660,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.short_mount_post",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 9852,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.mounting_seat",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 10044,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 10236,
+      "vertex_count": 336
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 10572,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 10764,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 10956,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 11148,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 11340,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 11532,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 11724,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 11916,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 12108,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 12300,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 12492,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 12684,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 12876,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_1.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 13068,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.radial_mount_arm",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 13260,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.short_mount_post",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 13452,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.mounting_seat",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 13644,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 13836,
+      "vertex_count": 336
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 14172,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 14364,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 14556,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 14748,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 14940,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 15132,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 15324,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 15516,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 15708,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 15900,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 16092,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 16284,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 16476,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_2.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 16668,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.radial_mount_arm",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 16860,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.short_mount_post",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 17052,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.mounting_seat",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 17244,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 17436,
+      "vertex_count": 336
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 17772,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 17964,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 18156,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 18348,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 18540,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 18732,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 18924,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 19116,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 19308,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 19500,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 19692,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 19884,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 20076,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_3.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 20268,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.radial_mount_arm",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 20460,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.short_mount_post",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 20652,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.mounting_seat",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 20844,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 21036,
+      "vertex_count": 336
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 21372,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 21564,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 21756,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 21948,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 22140,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 22332,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 22524,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 22716,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 22908,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 23100,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 23292,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 23484,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 23676,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_4.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 23868,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.radial_mount_arm",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 24060,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.short_mount_post",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 24252,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.mounting_seat",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 24444,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 24636,
+      "vertex_count": 336
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 24972,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 25164,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 25356,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 25548,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 25740,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 25932,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 26124,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 26316,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 26508,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 26700,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 26892,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 27084,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 27276,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_5.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 27468,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.radial_mount_arm",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 27660,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.short_mount_post",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 27852,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.mounting_seat",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 28044,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 28236,
+      "vertex_count": 336
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 28572,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 28764,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 28956,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 29148,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 29340,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 29532,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 29724,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 29916,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 30108,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 30300,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 30492,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 30684,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 30876,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_waterfilm_lamp_6.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_VISUAL_FREEZE_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_VISUAL_FREEZE_20261027"
+      ],
+      "first_vertex": 31068,
+      "vertex_count": 192
+    }
+  ],
+  "tessellation": {
+    "radial": 8,
+    "bevel": 1,
+    "tube": 6,
+    "curve": 12,
+    "fasteners": false
+  },
+  "bin_ref": "../../_blobs/7eb9309de0e312af4362f9f16017f20be6842d9dbdba8b1494f31eaf1df5eb50.bin.zlib"
+}

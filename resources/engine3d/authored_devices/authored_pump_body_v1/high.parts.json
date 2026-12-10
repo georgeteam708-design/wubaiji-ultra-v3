@@ -1,0 +1,98 @@
+{
+  "file": "high.bin",
+  "sha256": "ae70b8b553a0b654ac44c1fab8385b8ca0d0b67e33373ee50b79f294c1b42a30",
+  "vertices": 9924,
+  "triangles": 3308,
+  "bytes": 476352,
+  "part_ranges": [
+    {
+      "part_id": "pump.motor",
+      "node_id": 0,
+      "material": "body",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 0,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "pump.impeller",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 960,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "pump.inlet",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 1920,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "pump.outlet",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 2880,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "pump.foot",
+      "node_id": 0,
+      "material": "body",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 3840,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "pump.cooling_fin0",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 4164,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "pump.cooling_fin1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 5124,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "pump.cooling_fin2",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 6084,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "pump.cooling_fin3",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 7044,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "pump.cooling_fin4",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 8004,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "pump.cooling_fin5",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 8964,
+      "vertex_count": 960
+    }
+  ],
+  "bin_ref": "../../_blobs/ae70b8b553a0b654ac44c1fab8385b8ca0d0b67e33373ee50b79f294c1b42a30.bin.zlib"
+}

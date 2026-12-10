@@ -1,0 +1,541 @@
+{
+  "format": "engine3d-integrated-reference-displays-1",
+  "private_local_only": true,
+  "records": [
+    {
+      "policy_id": "airburst_6ch_common_rgbw_reference_display_v1",
+      "physical_family": "airburst",
+      "source_signature": "36b636cd5e1d84546abedecbdd215be4eee51a6dfa874815dca928a3c5303d80",
+      "joint_basis": [],
+      "model_id": "airburst_four_fixed_lamps_visual_freeze_v3_candidate",
+      "lod": "high",
+      "reference_policy": {
+        "format": "engine3d-integrated-reference-policy-1",
+        "pose_kind": "static_airburst",
+        "model_id": "airburst_four_fixed_lamps_visual_freeze_v3_candidate",
+        "source_signature": "36b636cd5e1d84546abedecbdd215be4eee51a6dfa874815dca928a3c5303d80",
+        "scale_policy": "authored_reference_scale1",
+        "display_scale": 1.0,
+        "installation_anchor_bind": [
+          0,
+          0.04249999672174454,
+          0
+        ],
+        "lamp_group_count": 1,
+        "lamp_group_mapping": [
+          {
+            "lamp_id": "air_fixed_lamp_1",
+            "group_index": 0,
+            "optical_part_ids": [
+              "air_fixed_lamp_1.cell_lens",
+              "air_fixed_lamp_1.cell_core",
+              "air_fixed_lamp_1.cell_lens.2",
+              "air_fixed_lamp_1.cell_core.2",
+              "air_fixed_lamp_1.cell_lens.3",
+              "air_fixed_lamp_1.cell_core.3",
+              "air_fixed_lamp_1.cell_lens.4",
+              "air_fixed_lamp_1.cell_core.4",
+              "air_fixed_lamp_1.cell_lens.5",
+              "air_fixed_lamp_1.cell_core.5",
+              "air_fixed_lamp_1.cell_lens.6",
+              "air_fixed_lamp_1.cell_core.6"
+            ]
+          },
+          {
+            "lamp_id": "air_fixed_lamp_2",
+            "group_index": 0,
+            "optical_part_ids": [
+              "air_fixed_lamp_2.cell_lens",
+              "air_fixed_lamp_2.cell_core",
+              "air_fixed_lamp_2.cell_lens.2",
+              "air_fixed_lamp_2.cell_core.2",
+              "air_fixed_lamp_2.cell_lens.3",
+              "air_fixed_lamp_2.cell_core.3",
+              "air_fixed_lamp_2.cell_lens.4",
+              "air_fixed_lamp_2.cell_core.4",
+              "air_fixed_lamp_2.cell_lens.5",
+              "air_fixed_lamp_2.cell_core.5",
+              "air_fixed_lamp_2.cell_lens.6",
+              "air_fixed_lamp_2.cell_core.6"
+            ]
+          },
+          {
+            "lamp_id": "air_fixed_lamp_3",
+            "group_index": 0,
+            "optical_part_ids": [
+              "air_fixed_lamp_3.cell_lens",
+              "air_fixed_lamp_3.cell_core",
+              "air_fixed_lamp_3.cell_lens.2",
+              "air_fixed_lamp_3.cell_core.2",
+              "air_fixed_lamp_3.cell_lens.3",
+              "air_fixed_lamp_3.cell_core.3",
+              "air_fixed_lamp_3.cell_lens.4",
+              "air_fixed_lamp_3.cell_core.4",
+              "air_fixed_lamp_3.cell_lens.5",
+              "air_fixed_lamp_3.cell_core.5",
+              "air_fixed_lamp_3.cell_lens.6",
+              "air_fixed_lamp_3.cell_core.6"
+            ]
+          },
+          {
+            "lamp_id": "air_fixed_lamp_4",
+            "group_index": 0,
+            "optical_part_ids": [
+              "air_fixed_lamp_4.cell_lens",
+              "air_fixed_lamp_4.cell_core",
+              "air_fixed_lamp_4.cell_lens.2",
+              "air_fixed_lamp_4.cell_core.2",
+              "air_fixed_lamp_4.cell_lens.3",
+              "air_fixed_lamp_4.cell_core.3",
+              "air_fixed_lamp_4.cell_lens.4",
+              "air_fixed_lamp_4.cell_core.4",
+              "air_fixed_lamp_4.cell_lens.5",
+              "air_fixed_lamp_4.cell_core.5",
+              "air_fixed_lamp_4.cell_lens.6",
+              "air_fixed_lamp_4.cell_core.6"
+            ]
+          }
+        ],
+        "host_pinned_hashes": {
+          "model_sha256": "8f47863d35f867516003605bec477b9d0c0ad08a527cc11e5945337f0e7f23bd",
+          "mesh_sha256": "3ac5752ded15075de114b073b3d5a6decc034e2847a713a0471227d34a011460",
+          "parts_sha256": "27d173150a43cce33286e67df09493d41450c98e42128b81605256758173a51f"
+        }
+      },
+      "provenance": "Explicit private author-display binding approved2026-10-27: one unchanged6-channel fixture, one RGBW group displayed commonly on four physical heads. No manufacturer dimensions, wiring, photometry or pressure-model claim.",
+      "manufacturer_calibrated": false,
+      "geometry_ready": false,
+      "pressure_semantics_upgraded": false,
+      "visual_freeze_handoff_sha256": "062e684b4e3dab195d9586170d9df265d56719420fff2098a4044e86487a931e"
+    },
+    {
+      "policy_id": "airburst_exact_823e9b497937_groups1_author_v1",
+      "physical_family": "airburst",
+      "source_signature": "823e9b49793774f0cfb8e396229e769187ef5b41a184b07b05fa6c7737dcb8e8",
+      "joint_basis": [],
+      "model_id": "airburst_four_fixed_lamps_visual_freeze_v3_candidate",
+      "lod": "high",
+      "reference_policy": {
+        "format": "engine3d-integrated-reference-policy-1",
+        "pose_kind": "static_airburst",
+        "model_id": "airburst_four_fixed_lamps_visual_freeze_v3_candidate",
+        "source_signature": "823e9b49793774f0cfb8e396229e769187ef5b41a184b07b05fa6c7737dcb8e8",
+        "scale_policy": "authored_reference_scale1",
+        "display_scale": 1.0,
+        "installation_anchor_bind": [
+          0,
+          0.04249999672174454,
+          0
+        ],
+        "lamp_group_count": 1,
+        "lamp_group_mapping": [
+          {
+            "lamp_id": "air_fixed_lamp_1",
+            "group_index": 0,
+            "optical_part_ids": [
+              "air_fixed_lamp_1.cell_lens",
+              "air_fixed_lamp_1.cell_core",
+              "air_fixed_lamp_1.cell_lens.2",
+              "air_fixed_lamp_1.cell_core.2",
+              "air_fixed_lamp_1.cell_lens.3",
+              "air_fixed_lamp_1.cell_core.3",
+              "air_fixed_lamp_1.cell_lens.4",
+              "air_fixed_lamp_1.cell_core.4",
+              "air_fixed_lamp_1.cell_lens.5",
+              "air_fixed_lamp_1.cell_core.5",
+              "air_fixed_lamp_1.cell_lens.6",
+              "air_fixed_lamp_1.cell_core.6"
+            ]
+          },
+          {
+            "lamp_id": "air_fixed_lamp_2",
+            "group_index": 0,
+            "optical_part_ids": [
+              "air_fixed_lamp_2.cell_lens",
+              "air_fixed_lamp_2.cell_core",
+              "air_fixed_lamp_2.cell_lens.2",
+              "air_fixed_lamp_2.cell_core.2",
+              "air_fixed_lamp_2.cell_lens.3",
+              "air_fixed_lamp_2.cell_core.3",
+              "air_fixed_lamp_2.cell_lens.4",
+              "air_fixed_lamp_2.cell_core.4",
+              "air_fixed_lamp_2.cell_lens.5",
+              "air_fixed_lamp_2.cell_core.5",
+              "air_fixed_lamp_2.cell_lens.6",
+              "air_fixed_lamp_2.cell_core.6"
+            ]
+          },
+          {
+            "lamp_id": "air_fixed_lamp_3",
+            "group_index": 0,
+            "optical_part_ids": [
+              "air_fixed_lamp_3.cell_lens",
+              "air_fixed_lamp_3.cell_core",
+              "air_fixed_lamp_3.cell_lens.2",
+              "air_fixed_lamp_3.cell_core.2",
+              "air_fixed_lamp_3.cell_lens.3",
+              "air_fixed_lamp_3.cell_core.3",
+              "air_fixed_lamp_3.cell_lens.4",
+              "air_fixed_lamp_3.cell_core.4",
+              "air_fixed_lamp_3.cell_lens.5",
+              "air_fixed_lamp_3.cell_core.5",
+              "air_fixed_lamp_3.cell_lens.6",
+              "air_fixed_lamp_3.cell_core.6"
+            ]
+          },
+          {
+            "lamp_id": "air_fixed_lamp_4",
+            "group_index": 0,
+            "optical_part_ids": [
+              "air_fixed_lamp_4.cell_lens",
+              "air_fixed_lamp_4.cell_core",
+              "air_fixed_lamp_4.cell_lens.2",
+              "air_fixed_lamp_4.cell_core.2",
+              "air_fixed_lamp_4.cell_lens.3",
+              "air_fixed_lamp_4.cell_core.3",
+              "air_fixed_lamp_4.cell_lens.4",
+              "air_fixed_lamp_4.cell_core.4",
+              "air_fixed_lamp_4.cell_lens.5",
+              "air_fixed_lamp_4.cell_core.5",
+              "air_fixed_lamp_4.cell_lens.6",
+              "air_fixed_lamp_4.cell_core.6"
+            ]
+          }
+        ],
+        "host_pinned_hashes": {
+          "model_sha256": "8f47863d35f867516003605bec477b9d0c0ad08a527cc11e5945337f0e7f23bd",
+          "mesh_sha256": "3ac5752ded15075de114b073b3d5a6decc034e2847a713a0471227d34a011460",
+          "parts_sha256": "27d173150a43cce33286e67df09493d41450c98e42128b81605256758173a51f"
+        }
+      },
+      "provenance": "Explicit AUTHORED reference source policy; unchanged original body/mesh/parts/anchor. Physical heads in frozen declared order receive original decoded group0 commonly or groups0..3 independently; no manufacturer dimensions/wiring/photometry/pressure/calibration claim, no source profile changes.",
+      "manufacturer_calibrated": false,
+      "geometry_ready": false,
+      "pressure_semantics_upgraded": false,
+      "visual_freeze_handoff_sha256": "062e684b4e3dab195d9586170d9df265d56719420fff2098a4044e86487a931e",
+      "source_profile_sha256": "6cd576b6ac72dba9781e6f2875c108eacb83790bb1be7bd161164cef4ec9e106"
+    },
+    {
+      "policy_id": "airburst_exact_ddb2615b9a10_groups1_author_v1",
+      "physical_family": "airburst",
+      "source_signature": "ddb2615b9a10048b76b051e5c5e8b46720ea18e6f3ab94e8ce89d41fb904627e",
+      "joint_basis": [],
+      "model_id": "airburst_four_fixed_lamps_visual_freeze_v3_candidate",
+      "lod": "high",
+      "reference_policy": {
+        "format": "engine3d-integrated-reference-policy-1",
+        "pose_kind": "static_airburst",
+        "model_id": "airburst_four_fixed_lamps_visual_freeze_v3_candidate",
+        "source_signature": "ddb2615b9a10048b76b051e5c5e8b46720ea18e6f3ab94e8ce89d41fb904627e",
+        "scale_policy": "authored_reference_scale1",
+        "display_scale": 1.0,
+        "installation_anchor_bind": [
+          0,
+          0.04249999672174454,
+          0
+        ],
+        "lamp_group_count": 1,
+        "lamp_group_mapping": [
+          {
+            "lamp_id": "air_fixed_lamp_1",
+            "group_index": 0,
+            "optical_part_ids": [
+              "air_fixed_lamp_1.cell_lens",
+              "air_fixed_lamp_1.cell_core",
+              "air_fixed_lamp_1.cell_lens.2",
+              "air_fixed_lamp_1.cell_core.2",
+              "air_fixed_lamp_1.cell_lens.3",
+              "air_fixed_lamp_1.cell_core.3",
+              "air_fixed_lamp_1.cell_lens.4",
+              "air_fixed_lamp_1.cell_core.4",
+              "air_fixed_lamp_1.cell_lens.5",
+              "air_fixed_lamp_1.cell_core.5",
+              "air_fixed_lamp_1.cell_lens.6",
+              "air_fixed_lamp_1.cell_core.6"
+            ]
+          },
+          {
+            "lamp_id": "air_fixed_lamp_2",
+            "group_index": 0,
+            "optical_part_ids": [
+              "air_fixed_lamp_2.cell_lens",
+              "air_fixed_lamp_2.cell_core",
+              "air_fixed_lamp_2.cell_lens.2",
+              "air_fixed_lamp_2.cell_core.2",
+              "air_fixed_lamp_2.cell_lens.3",
+              "air_fixed_lamp_2.cell_core.3",
+              "air_fixed_lamp_2.cell_lens.4",
+              "air_fixed_lamp_2.cell_core.4",
+              "air_fixed_lamp_2.cell_lens.5",
+              "air_fixed_lamp_2.cell_core.5",
+              "air_fixed_lamp_2.cell_lens.6",
+              "air_fixed_lamp_2.cell_core.6"
+            ]
+          },
+          {
+            "lamp_id": "air_fixed_lamp_3",
+            "group_index": 0,
+            "optical_part_ids": [
+              "air_fixed_lamp_3.cell_lens",
+              "air_fixed_lamp_3.cell_core",
+              "air_fixed_lamp_3.cell_lens.2",
+              "air_fixed_lamp_3.cell_core.2",
+              "air_fixed_lamp_3.cell_lens.3",
+              "air_fixed_lamp_3.cell_core.3",
+              "air_fixed_lamp_3.cell_lens.4",
+              "air_fixed_lamp_3.cell_core.4",
+              "air_fixed_lamp_3.cell_lens.5",
+              "air_fixed_lamp_3.cell_core.5",
+              "air_fixed_lamp_3.cell_lens.6",
+              "air_fixed_lamp_3.cell_core.6"
+            ]
+          },
+          {
+            "lamp_id": "air_fixed_lamp_4",
+            "group_index": 0,
+            "optical_part_ids": [
+              "air_fixed_lamp_4.cell_lens",
+              "air_fixed_lamp_4.cell_core",
+              "air_fixed_lamp_4.cell_lens.2",
+              "air_fixed_lamp_4.cell_core.2",
+              "air_fixed_lamp_4.cell_lens.3",
+              "air_fixed_lamp_4.cell_core.3",
+              "air_fixed_lamp_4.cell_lens.4",
+              "air_fixed_lamp_4.cell_core.4",
+              "air_fixed_lamp_4.cell_lens.5",
+              "air_fixed_lamp_4.cell_core.5",
+              "air_fixed_lamp_4.cell_lens.6",
+              "air_fixed_lamp_4.cell_core.6"
+            ]
+          }
+        ],
+        "host_pinned_hashes": {
+          "model_sha256": "8f47863d35f867516003605bec477b9d0c0ad08a527cc11e5945337f0e7f23bd",
+          "mesh_sha256": "3ac5752ded15075de114b073b3d5a6decc034e2847a713a0471227d34a011460",
+          "parts_sha256": "27d173150a43cce33286e67df09493d41450c98e42128b81605256758173a51f"
+        }
+      },
+      "provenance": "Explicit AUTHORED reference source policy; unchanged original body/mesh/parts/anchor. Physical heads in frozen declared order receive original decoded group0 commonly or groups0..3 independently; no manufacturer dimensions/wiring/photometry/pressure/calibration claim, no source profile changes.",
+      "manufacturer_calibrated": false,
+      "geometry_ready": false,
+      "pressure_semantics_upgraded": false,
+      "visual_freeze_handoff_sha256": "062e684b4e3dab195d9586170d9df265d56719420fff2098a4044e86487a931e",
+      "source_profile_sha256": "d6d17cafccb14e478107df213bab4dec2c727e3444531f7ac06a823c943993dc"
+    },
+    {
+      "policy_id": "airburst_exact_b80572bbefd3_groups4_author_v1",
+      "physical_family": "airburst",
+      "source_signature": "b80572bbefd3d83156afaf2fc7e1beed662c50f74d0b7ab290b4b044e4e8d979",
+      "joint_basis": [],
+      "model_id": "airburst_four_fixed_lamps_visual_freeze_v3_candidate",
+      "lod": "high",
+      "reference_policy": {
+        "format": "engine3d-integrated-reference-policy-1",
+        "pose_kind": "static_airburst",
+        "model_id": "airburst_four_fixed_lamps_visual_freeze_v3_candidate",
+        "source_signature": "b80572bbefd3d83156afaf2fc7e1beed662c50f74d0b7ab290b4b044e4e8d979",
+        "scale_policy": "authored_reference_scale1",
+        "display_scale": 1.0,
+        "installation_anchor_bind": [
+          0,
+          0.04249999672174454,
+          0
+        ],
+        "lamp_group_count": 4,
+        "lamp_group_mapping": [
+          {
+            "lamp_id": "air_fixed_lamp_1",
+            "group_index": 0,
+            "optical_part_ids": [
+              "air_fixed_lamp_1.cell_lens",
+              "air_fixed_lamp_1.cell_core",
+              "air_fixed_lamp_1.cell_lens.2",
+              "air_fixed_lamp_1.cell_core.2",
+              "air_fixed_lamp_1.cell_lens.3",
+              "air_fixed_lamp_1.cell_core.3",
+              "air_fixed_lamp_1.cell_lens.4",
+              "air_fixed_lamp_1.cell_core.4",
+              "air_fixed_lamp_1.cell_lens.5",
+              "air_fixed_lamp_1.cell_core.5",
+              "air_fixed_lamp_1.cell_lens.6",
+              "air_fixed_lamp_1.cell_core.6"
+            ]
+          },
+          {
+            "lamp_id": "air_fixed_lamp_2",
+            "group_index": 1,
+            "optical_part_ids": [
+              "air_fixed_lamp_2.cell_lens",
+              "air_fixed_lamp_2.cell_core",
+              "air_fixed_lamp_2.cell_lens.2",
+              "air_fixed_lamp_2.cell_core.2",
+              "air_fixed_lamp_2.cell_lens.3",
+              "air_fixed_lamp_2.cell_core.3",
+              "air_fixed_lamp_2.cell_lens.4",
+              "air_fixed_lamp_2.cell_core.4",
+              "air_fixed_lamp_2.cell_lens.5",
+              "air_fixed_lamp_2.cell_core.5",
+              "air_fixed_lamp_2.cell_lens.6",
+              "air_fixed_lamp_2.cell_core.6"
+            ]
+          },
+          {
+            "lamp_id": "air_fixed_lamp_3",
+            "group_index": 2,
+            "optical_part_ids": [
+              "air_fixed_lamp_3.cell_lens",
+              "air_fixed_lamp_3.cell_core",
+              "air_fixed_lamp_3.cell_lens.2",
+              "air_fixed_lamp_3.cell_core.2",
+              "air_fixed_lamp_3.cell_lens.3",
+              "air_fixed_lamp_3.cell_core.3",
+              "air_fixed_lamp_3.cell_lens.4",
+              "air_fixed_lamp_3.cell_core.4",
+              "air_fixed_lamp_3.cell_lens.5",
+              "air_fixed_lamp_3.cell_core.5",
+              "air_fixed_lamp_3.cell_lens.6",
+              "air_fixed_lamp_3.cell_core.6"
+            ]
+          },
+          {
+            "lamp_id": "air_fixed_lamp_4",
+            "group_index": 3,
+            "optical_part_ids": [
+              "air_fixed_lamp_4.cell_lens",
+              "air_fixed_lamp_4.cell_core",
+              "air_fixed_lamp_4.cell_lens.2",
+              "air_fixed_lamp_4.cell_core.2",
+              "air_fixed_lamp_4.cell_lens.3",
+              "air_fixed_lamp_4.cell_core.3",
+              "air_fixed_lamp_4.cell_lens.4",
+              "air_fixed_lamp_4.cell_core.4",
+              "air_fixed_lamp_4.cell_lens.5",
+              "air_fixed_lamp_4.cell_core.5",
+              "air_fixed_lamp_4.cell_lens.6",
+              "air_fixed_lamp_4.cell_core.6"
+            ]
+          }
+        ],
+        "host_pinned_hashes": {
+          "model_sha256": "8f47863d35f867516003605bec477b9d0c0ad08a527cc11e5945337f0e7f23bd",
+          "mesh_sha256": "3ac5752ded15075de114b073b3d5a6decc034e2847a713a0471227d34a011460",
+          "parts_sha256": "27d173150a43cce33286e67df09493d41450c98e42128b81605256758173a51f"
+        }
+      },
+      "provenance": "Explicit AUTHORED reference source policy; unchanged original body/mesh/parts/anchor. Physical heads in frozen declared order receive original decoded group0 commonly or groups0..3 independently; no manufacturer dimensions/wiring/photometry/pressure/calibration claim, no source profile changes.",
+      "manufacturer_calibrated": false,
+      "geometry_ready": false,
+      "pressure_semantics_upgraded": false,
+      "visual_freeze_handoff_sha256": "062e684b4e3dab195d9586170d9df265d56719420fff2098a4044e86487a931e",
+      "source_profile_sha256": "0e12dd10c469ce7e0401e08c96c55395151229354e2d9132abcd190e0df9acd8"
+    },
+    {
+      "policy_id": "airburst_exact_1c7483e195d9_groups4_author_v1",
+      "physical_family": "airburst",
+      "source_signature": "1c7483e195d9652b9eb7061a2aa1f0aa6ed3d4b3bb56fc41457407b1cc4713ce",
+      "joint_basis": [],
+      "model_id": "airburst_four_fixed_lamps_visual_freeze_v3_candidate",
+      "lod": "high",
+      "reference_policy": {
+        "format": "engine3d-integrated-reference-policy-1",
+        "pose_kind": "static_airburst",
+        "model_id": "airburst_four_fixed_lamps_visual_freeze_v3_candidate",
+        "source_signature": "1c7483e195d9652b9eb7061a2aa1f0aa6ed3d4b3bb56fc41457407b1cc4713ce",
+        "scale_policy": "authored_reference_scale1",
+        "display_scale": 1.0,
+        "installation_anchor_bind": [
+          0,
+          0.04249999672174454,
+          0
+        ],
+        "lamp_group_count": 4,
+        "lamp_group_mapping": [
+          {
+            "lamp_id": "air_fixed_lamp_1",
+            "group_index": 0,
+            "optical_part_ids": [
+              "air_fixed_lamp_1.cell_lens",
+              "air_fixed_lamp_1.cell_core",
+              "air_fixed_lamp_1.cell_lens.2",
+              "air_fixed_lamp_1.cell_core.2",
+              "air_fixed_lamp_1.cell_lens.3",
+              "air_fixed_lamp_1.cell_core.3",
+              "air_fixed_lamp_1.cell_lens.4",
+              "air_fixed_lamp_1.cell_core.4",
+              "air_fixed_lamp_1.cell_lens.5",
+              "air_fixed_lamp_1.cell_core.5",
+              "air_fixed_lamp_1.cell_lens.6",
+              "air_fixed_lamp_1.cell_core.6"
+            ]
+          },
+          {
+            "lamp_id": "air_fixed_lamp_2",
+            "group_index": 1,
+            "optical_part_ids": [
+              "air_fixed_lamp_2.cell_lens",
+              "air_fixed_lamp_2.cell_core",
+              "air_fixed_lamp_2.cell_lens.2",
+              "air_fixed_lamp_2.cell_core.2",
+              "air_fixed_lamp_2.cell_lens.3",
+              "air_fixed_lamp_2.cell_core.3",
+              "air_fixed_lamp_2.cell_lens.4",
+              "air_fixed_lamp_2.cell_core.4",
+              "air_fixed_lamp_2.cell_lens.5",
+              "air_fixed_lamp_2.cell_core.5",
+              "air_fixed_lamp_2.cell_lens.6",
+              "air_fixed_lamp_2.cell_core.6"
+            ]
+          },
+          {
+            "lamp_id": "air_fixed_lamp_3",
+            "group_index": 2,
+            "optical_part_ids": [
+              "air_fixed_lamp_3.cell_lens",
+              "air_fixed_lamp_3.cell_core",
+              "air_fixed_lamp_3.cell_lens.2",
+              "air_fixed_lamp_3.cell_core.2",
+              "air_fixed_lamp_3.cell_lens.3",
+              "air_fixed_lamp_3.cell_core.3",
+              "air_fixed_lamp_3.cell_lens.4",
+              "air_fixed_lamp_3.cell_core.4",
+              "air_fixed_lamp_3.cell_lens.5",
+              "air_fixed_lamp_3.cell_core.5",
+              "air_fixed_lamp_3.cell_lens.6",
+              "air_fixed_lamp_3.cell_core.6"
+            ]
+          },
+          {
+            "lamp_id": "air_fixed_lamp_4",
+            "group_index": 3,
+            "optical_part_ids": [
+              "air_fixed_lamp_4.cell_lens",
+              "air_fixed_lamp_4.cell_core",
+              "air_fixed_lamp_4.cell_lens.2",
+              "air_fixed_lamp_4.cell_core.2",
+              "air_fixed_lamp_4.cell_lens.3",
+              "air_fixed_lamp_4.cell_core.3",
+              "air_fixed_lamp_4.cell_lens.4",
+              "air_fixed_lamp_4.cell_core.4",
+              "air_fixed_lamp_4.cell_lens.5",
+              "air_fixed_lamp_4.cell_core.5",
+              "air_fixed_lamp_4.cell_lens.6",
+              "air_fixed_lamp_4.cell_core.6"
+            ]
+          }
+        ],
+        "host_pinned_hashes": {
+          "model_sha256": "8f47863d35f867516003605bec477b9d0c0ad08a527cc11e5945337f0e7f23bd",
+          "mesh_sha256": "3ac5752ded15075de114b073b3d5a6decc034e2847a713a0471227d34a011460",
+          "parts_sha256": "27d173150a43cce33286e67df09493d41450c98e42128b81605256758173a51f"
+        }
+      },
+      "provenance": "Explicit AUTHORED reference source policy; unchanged original body/mesh/parts/anchor. Physical heads in frozen declared order receive original decoded group0 commonly or groups0..3 independently; no manufacturer dimensions/wiring/photometry/pressure/calibration claim, no source profile changes.",
+      "manufacturer_calibrated": false,
+      "geometry_ready": false,
+      "pressure_semantics_upgraded": false,
+      "visual_freeze_handoff_sha256": "062e684b4e3dab195d9586170d9df265d56719420fff2098a4044e86487a931e",
+      "source_profile_sha256": "04516f541710ba33841e03b29d24c05152465b41d51904503a7dba156cfb18c1"
+    }
+  ],
+  "authored_source_policy_catalogue_sha256": "ee940c81b7f13655cc1c0fa6b476083a030c08f3587ee1b3bdb88bd0f6c451ee"
+}

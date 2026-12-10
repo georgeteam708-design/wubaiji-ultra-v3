@@ -1,0 +1,165 @@
+name: Windows CI Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  conventional-commits:
+    name: Conventional Commits 1.0.0
+    if: github.event_name == 'pull_request'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Validate PR title
+        shell: pwsh
+        run: python tools/quality/check_commit_msg.py --message "${{ github.event.pull_request.title }}"
+      - name: Validate PR commit messages
+        shell: pwsh
+        run: python tools/quality/check_commit_msg.py --rev-range "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+
+  rust-gates:
+    name: Rust (fmt / clippy / test / cargo-deny)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: crates
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Clippy (-D warnings)
+        run: cargo clippy --all-targets --all-features -- -D warnings
+      - name: Cargo test
+        run: cargo test --all-targets
+      - name: License & advisory gate (cargo-deny)
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          arguments: --manifest-path crates/Cargo.toml check
+
+  cpp-dx12-gates:
+    name: C++20 DX12 Engine (CMake / Ninja / CTest)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Configure native/wubaiji_engine3d
+        run: |
+          if (Test-Path "native/wubaiji_engine3d/CMakeLists.txt") {
+            cmake --preset windows-x64-relwithdebinfo
+          } else {
+            Write-Output "native/wubaiji_engine3d/CMakeLists.txt not present yet; skipping."
+          }
+        shell: pwsh
+      - name: Build native/wubaiji_engine3d
+        run: |
+          if (Test-Path "build/wubaiji_engine3d/windows-x64-relwithdebinfo/build.ninja") {
+            cmake --build --preset windows-x64-relwithdebinfo --parallel
+          }
+        shell: pwsh
+      - name: Run CTest
+        run: |
+          if (Test-Path "build/wubaiji_engine3d/windows-x64-relwithdebinfo/CTestTestfile.cmake") {
+            ctest --preset windows-x64-relwithdebinfo --output-on-failure
+          }
+        shell: pwsh
+
+  python-gates:
+    name: Python 3.13 (ruff / pyright / mypy / import-linter / deptry / governance / pytest)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.13"
+      - name: Sync virtual environment
+        run: uv sync --frozen --all-extras
+      - name: Build Rust PyO3 extension into .venv
+        run: uv run maturin develop --uv --manifest-path crates/wubaiji_core/Cargo.toml --release
+      - name: Verify _wubaiji_core import
+        run: uv run python -c "import _wubaiji_core; print(_wubaiji_core.core_version())"
+      - name: Ruff lint (incl. C90 McCabe <= 20) & format check
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+        shell: pwsh
+      - name: Pyright strict core check
+        run: uv run pyright
+      - name: Mypy strict core check
+        run: uv run mypy --strict src/wubaiji/domain src/wubaiji/ports src/wubaiji/application
+      - name: Import-linter 5-layer DAG & panel isolation check
+        run: uv run lint-imports
+      - name: Deptry dependency hygiene check
+        run: uv run deptry src
+      - name: Commercial static governance gate CLI
+        run: uv run python -m tools.quality.check_commercial_gates --static
+      - name: Pytest unit, contract & static governance suites
+        run: |
+          uv run pytest -m "unit or contract"
+          uv run pytest tests/e2e/test_static_commercial_audit.py tests/e2e/test_commercial_governance_gates.py -m "e2e and not gui"
+        shell: pwsh
+      - name: Upload static governance scorecard artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: commercial-governance-scorecard-static
+          path: reports/commercial_governance_scorecard.json
+          if-no-files-found: ignore
+
+  windows-gui-visual-gates:
+    name: Windows Visible-Window Visual & Layout Parity Gates
+    needs: [python-gates]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.13"
+      - name: Sync virtual environment
+        run: uv sync --frozen --all-extras
+      - name: Build Rust PyO3 extension into .venv
+        run: uv run maturin develop --uv --manifest-path crates/wubaiji_core/Cargo.toml --release
+      - name: Runtime diagnostics doctor
+        run: uv run python -m tools.debug.diag_doctor
+      - name: Run Windows visible-window GUI visual governance gates
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = "windows"
+          $env:WUBAIJI_NO_SPLASH = "1"
+          uv run pytest tests/e2e/test_windows_visible_gui.py tests/e2e/test_commercial_governance_gates.py -m gui -v
+      - name: Upload GUI visual scorecard & captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: commercial-governance-visual-evidence
+          path: |
+            reports/commercial_governance_scorecard.json
+            reports/screenshots/layout_*.png
+          if-no-files-found: ignore

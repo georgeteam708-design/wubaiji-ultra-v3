@@ -1,0 +1,718 @@
+{
+  "format": "engine3d-integrated-rig-admission-1",
+  "source_model_id": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate",
+  "author_reference_acknowledged": true,
+  "note": "Loader capability only; Main placement still requires explicit operator acknowledgement. No manufacturer calibration or full-travel clearance.",
+  "optical_parts_by_lod": {
+    "high": [
+      {
+        "part_id": "lamp_1.cell_lens",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.2",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.3",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.4",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.5",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.6",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_2.cell_lens",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.2",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.3",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.4",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.5",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.6",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_3.cell_lens",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.2",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.3",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.4",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.5",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.6",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_4.cell_lens",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.2",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.3",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.4",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.5",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.6",
+        "lamp_id": "lamp_4"
+      }
+    ],
+    "medium": [
+      {
+        "part_id": "lamp_1.cell_lens",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.2",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.3",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.4",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.5",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.6",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_2.cell_lens",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.2",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.3",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.4",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.5",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.6",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_3.cell_lens",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.2",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.3",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.4",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.5",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.6",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_4.cell_lens",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.2",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.3",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.4",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.5",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.6",
+        "lamp_id": "lamp_4"
+      }
+    ],
+    "far": [
+      {
+        "part_id": "lamp_1.cell_lens",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.2",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.3",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.4",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.5",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_1.cell_lens.6",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "lamp_2.cell_lens",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.2",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.3",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.4",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.5",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_2.cell_lens.6",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "lamp_3.cell_lens",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.2",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.3",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.4",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.5",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_3.cell_lens.6",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "lamp_4.cell_lens",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.2",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.3",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.4",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.5",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "lamp_4.cell_lens.6",
+        "lamp_id": "lamp_4"
+      }
+    ]
+  },
+  "linkage_resource": "integrated_devices_candidate/compact_four_lamp_inward003_v9_reference.json",
+  "lamp_linkage": {
+    "schema": "engine3d.lamp-linkage/1",
+    "id": "compact_four_lamp_inward003_v9_reference",
+    "evidence_class": "user_requested_reference",
+    "length_unit": "authored_model_unit",
+    "provenance": "Same tested inward.03 linkage; v9 exact cosmetic simplification only; critical rods and upright supports retained. Authored visual model, not manufacturing certification.",
+    "limit_provenance": "Source-authored +/-0.24 rad XY inspection bounds only, not hardware full travel; v8 requires fresh collisions.",
+    "source_references": [
+      "https://patents.google.com/patent/US6131819A/en (Fig8-10: two rigid + two linked lamps; NOT proof of this four-linked topology)",
+      "https://modernrobotics.northwestern.edu/nu-gm-book-resource/kinematics-of-closed-chains/ (loop closure and singularity principles; no dimensions copied)"
+    ],
+    "driver": {
+      "pivot": [
+        0,
+        1.1,
+        0
+      ],
+      "outer_axis": [
+        1,
+        0,
+        0
+      ],
+      "inner_axis": [
+        0,
+        0,
+        1
+      ],
+      "minimum_rad": [
+        -0.24,
+        -0.24
+      ],
+      "maximum_rad": [
+        0.24,
+        0.24
+      ]
+    },
+    "lamps": [
+      {
+        "id": "lamp_1",
+        "provenance": "Exploratory user-requested v8 inward radial move the recorded radial delta in authored units; unchanged lever offsets, axes and driver anchors; no hardware qualification.",
+        "topology": "sequential_yoke_two_rods",
+        "pivot": [
+          0.936359268788263,
+          0.9,
+          0.7315306787408306
+        ],
+        "outer_axis": [
+          1,
+          0,
+          0
+        ],
+        "inner_axis": [
+          0,
+          0,
+          1
+        ],
+        "outer_pin_zero": [
+          0.936359268788263,
+          0.5800000000000001,
+          0.8115306787408305
+        ],
+        "inner_pin_zero": [
+          1.0163592687882632,
+          0.6000000000000001,
+          0.47153067874083054
+        ],
+        "outer_drive_zero": [
+          0.5,
+          0.78,
+          0.08
+        ],
+        "inner_drive_zero": [
+          0.08,
+          0.8,
+          -0.26
+        ],
+        "rod_lengths": [
+          0.8749551676494333,
+          1.2049505442899768
+        ],
+        "minimum_rad": [
+          -0.85,
+          -0.85
+        ],
+        "maximum_rad": [
+          0.85,
+          0.85
+        ],
+        "assembly_branches": [
+          -1,
+          1
+        ],
+        "lens_center_zero": [
+          0.936359268788263,
+          1.15,
+          0.7315306787408306
+        ],
+        "lens_axis_zero": [
+          0,
+          1,
+          0
+        ],
+        "housing_radius": 0.165,
+        "housing_depth": 0.21,
+        "rod_radius": 0.015,
+        "frame_radius": 0.028
+      },
+      {
+        "id": "lamp_2",
+        "provenance": "Exploratory user-requested v8 inward radial move the recorded radial delta in authored units; unchanged lever offsets, axes and driver anchors; no hardware qualification.",
+        "topology": "sequential_yoke_two_rods",
+        "pivot": [
+          -0.936359268788263,
+          0.9,
+          0.7315306787408306
+        ],
+        "outer_axis": [
+          1,
+          0,
+          0
+        ],
+        "inner_axis": [
+          0,
+          0,
+          1
+        ],
+        "outer_pin_zero": [
+          -0.936359268788263,
+          0.5800000000000001,
+          0.8115306787408305
+        ],
+        "inner_pin_zero": [
+          -1.0163592687882632,
+          0.6000000000000001,
+          0.47153067874083054
+        ],
+        "outer_drive_zero": [
+          -0.5,
+          0.78,
+          0.08
+        ],
+        "inner_drive_zero": [
+          -0.08,
+          0.8,
+          -0.26
+        ],
+        "rod_lengths": [
+          0.8749551676494333,
+          1.2049505442899768
+        ],
+        "minimum_rad": [
+          -0.85,
+          -0.85
+        ],
+        "maximum_rad": [
+          0.85,
+          0.85
+        ],
+        "assembly_branches": [
+          -1,
+          -1
+        ],
+        "lens_center_zero": [
+          -0.936359268788263,
+          1.15,
+          0.7315306787408306
+        ],
+        "lens_axis_zero": [
+          0,
+          1,
+          0
+        ],
+        "housing_radius": 0.165,
+        "housing_depth": 0.21,
+        "rod_radius": 0.015,
+        "frame_radius": 0.028
+      },
+      {
+        "id": "lamp_3",
+        "provenance": "Exploratory user-requested v8 inward radial move the recorded radial delta in authored units; unchanged lever offsets, axes and driver anchors; no hardware qualification.",
+        "topology": "sequential_yoke_two_rods",
+        "pivot": [
+          -0.936359268788263,
+          0.9,
+          -0.7315306787408306
+        ],
+        "outer_axis": [
+          1,
+          0,
+          0
+        ],
+        "inner_axis": [
+          0,
+          0,
+          1
+        ],
+        "outer_pin_zero": [
+          -0.936359268788263,
+          0.5800000000000001,
+          -0.8115306787408305
+        ],
+        "inner_pin_zero": [
+          -1.0163592687882632,
+          0.6000000000000001,
+          -0.47153067874083054
+        ],
+        "outer_drive_zero": [
+          -0.5,
+          0.78,
+          -0.08
+        ],
+        "inner_drive_zero": [
+          -0.08,
+          0.8,
+          0.26
+        ],
+        "rod_lengths": [
+          0.8749551676494333,
+          1.2049505442899768
+        ],
+        "minimum_rad": [
+          -0.85,
+          -0.85
+        ],
+        "maximum_rad": [
+          0.85,
+          0.85
+        ],
+        "assembly_branches": [
+          1,
+          -1
+        ],
+        "lens_center_zero": [
+          -0.936359268788263,
+          1.15,
+          -0.7315306787408306
+        ],
+        "lens_axis_zero": [
+          0,
+          1,
+          0
+        ],
+        "housing_radius": 0.165,
+        "housing_depth": 0.21,
+        "rod_radius": 0.015,
+        "frame_radius": 0.028
+      },
+      {
+        "id": "lamp_4",
+        "provenance": "Exploratory user-requested v8 inward radial move the recorded radial delta in authored units; unchanged lever offsets, axes and driver anchors; no hardware qualification.",
+        "topology": "sequential_yoke_two_rods",
+        "pivot": [
+          0.936359268788263,
+          0.9,
+          -0.7315306787408306
+        ],
+        "outer_axis": [
+          1,
+          0,
+          0
+        ],
+        "inner_axis": [
+          0,
+          0,
+          1
+        ],
+        "outer_pin_zero": [
+          0.936359268788263,
+          0.5800000000000001,
+          -0.8115306787408305
+        ],
+        "inner_pin_zero": [
+          1.0163592687882632,
+          0.6000000000000001,
+          -0.47153067874083054
+        ],
+        "outer_drive_zero": [
+          0.5,
+          0.78,
+          -0.08
+        ],
+        "inner_drive_zero": [
+          0.08,
+          0.8,
+          0.26
+        ],
+        "rod_lengths": [
+          0.8749551676494333,
+          1.2049505442899768
+        ],
+        "minimum_rad": [
+          -0.85,
+          -0.85
+        ],
+        "maximum_rad": [
+          0.85,
+          0.85
+        ],
+        "assembly_branches": [
+          1,
+          1
+        ],
+        "lens_center_zero": [
+          0.936359268788263,
+          1.15,
+          -0.7315306787408306
+        ],
+        "lens_axis_zero": [
+          0,
+          1,
+          0
+        ],
+        "housing_radius": 0.165,
+        "housing_depth": 0.21,
+        "rod_radius": 0.015,
+        "frame_radius": 0.028
+      }
+    ]
+  },
+  "maximum_solver_step_rad": 0.5,
+  "lamp_nodes": [
+    {
+      "lamp_id": "lamp_1",
+      "source_node_ids": [
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "lamp_id": "lamp_2",
+      "source_node_ids": [
+        14,
+        15,
+        16,
+        17
+      ]
+    },
+    {
+      "lamp_id": "lamp_3",
+      "source_node_ids": [
+        18,
+        19,
+        20,
+        21
+      ]
+    },
+    {
+      "lamp_id": "lamp_4",
+      "source_node_ids": [
+        22,
+        23,
+        24,
+        25
+      ]
+    }
+  ],
+  "source_hose": {
+    "node_id": 3,
+    "fixed_node_id": 0,
+    "moving_node_id": 2,
+    "moving_endpoint_bind": [
+      0,
+      0.66,
+      0
+    ],
+    "weight_z_begin": -0.45,
+    "weight_z_end": -0.015,
+    "minimum_relative_jacobian": 0.05,
+    "provenance": "Original approved_nozzle_pass.cpp group3 displacement formula; positive-Jacobian gate, not a physical strain calibration",
+    "contract": "approved-nozzle-group3-v1"
+  },
+  "host_pinned_files": [
+    {
+      "path": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/model.json",
+      "bytes": 24814,
+      "sha256": "6f84057d600a46579ceadc2794e451070e935e92832ff62f5c910e19bfbb0125"
+    },
+    {
+      "path": "compact_four_lamp_inward003_v9_reference.json",
+      "bytes": 6903,
+      "sha256": "35c1f1d52a83af5857ec98aa6d42ab115044dad6950b6b95fbc62bce67ac6a5d"
+    },
+    {
+      "path": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/high.parts.json",
+      "bytes": 320824,
+      "sha256": "01312b21de167f34226563d2f7175f1a614dcee4556f32990f50b122628ee479"
+    },
+    {
+      "path": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/high.bin",
+      "bytes": 17850240,
+      "sha256": "92f8dddcf181ec409358fc3e537f2d09cc2bcaaaeffe65a2647a3ba6650fc964"
+    },
+    {
+      "path": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/medium.parts.json",
+      "bytes": 256907,
+      "sha256": "6635405f8eb6beece45ec592ccd49692fb3246596b7502c41f5146e10f0e7aac"
+    },
+    {
+      "path": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/medium.bin",
+      "bytes": 10198656,
+      "sha256": "d4506d2312056b4d122ac0e8a7ea93eb9201b4033ccb7e8d5453c4a59fadbe0a"
+    },
+    {
+      "path": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/far.parts.json",
+      "bytes": 198811,
+      "sha256": "858536121e4ef496c96d41c57eeb18e493680e6402b234b60dd5cd0d5aa07d94"
+    },
+    {
+      "path": "duckbill3d_direct_mount_upright_lamps_inward003_v9b_game_palette_candidate/far.bin",
+      "bytes": 2486592,
+      "sha256": "5e4cbb3baaad8762cb977d771900d1c4dfa00ead30b1db953b84468f057b2124"
+    }
+  ]
+}

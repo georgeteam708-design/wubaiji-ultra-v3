@@ -1,0 +1,483 @@
+{
+  "format": "engine3d-whole-rig-defaults-1",
+  "version": 1,
+  "kind": "AUTHORED_REFERENCE",
+  "manufacturer_calibrated": false,
+  "source_catalogue_sha256": "ee940c81b7f13655cc1c0fa6b476083a030c08f3587ee1b3bdb88bd0f6c451ee",
+  "rules": [
+    {
+      "source_signature": "5897afef3012e04cbd69bdd9322e99432fcf6b3f545ca002ded2a2f868934b1b",
+      "physical_family": "two_axis_jet",
+      "joint_basis": [
+        {
+          "semantic": "motor_x",
+          "unit": "deg",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "range": [
+            -70,
+            70
+          ]
+        },
+        {
+          "semantic": "motor_y",
+          "unit": "deg",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "range": [
+            -70,
+            70
+          ]
+        }
+      ],
+      "asset_id": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate",
+      "author_reference_acknowledged": true,
+      "authored_display_scale": 1,
+      "joints": [
+        {
+          "rig_semantic": "motor_x_rad",
+          "source_semantic": "motor_x",
+          "sign": 1
+        },
+        {
+          "rig_semantic": "motor_y_rad",
+          "source_semantic": "motor_y",
+          "sign": 1
+        }
+      ],
+      "lamp_group_indices": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_profile_sha256": "10e3bef2fd730c73a253211650a72a7e0a11d18fcd79ca3f0861b69ce5efc3fb"
+    },
+    {
+      "source_signature": "6031b6c4a703107caf895871bbd70db0ee4af3e671122bbbaede7eef2f5a8695",
+      "physical_family": "two_axis_jet",
+      "joint_basis": [
+        {
+          "semantic": "motor_x",
+          "unit": "deg",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "range": [
+            -70,
+            70
+          ]
+        },
+        {
+          "semantic": "motor_y",
+          "unit": "deg",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "range": [
+            -70,
+            70
+          ]
+        }
+      ],
+      "asset_id": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate",
+      "author_reference_acknowledged": true,
+      "authored_display_scale": 1,
+      "joints": [
+        {
+          "rig_semantic": "motor_x_rad",
+          "source_semantic": "motor_x",
+          "sign": 1
+        },
+        {
+          "rig_semantic": "motor_y_rad",
+          "source_semantic": "motor_y",
+          "sign": 1
+        }
+      ],
+      "lamp_group_indices": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_profile_sha256": "52d90a29e0797074eb46c6e53cded8f5b18f0a9510fc83af2103f5a23e82af0b"
+    },
+    {
+      "source_signature": "67b615eef9ccd797d6b0564fb9ad68cb8675aa51bce939a1b05ef5c51cd7ed13",
+      "physical_family": "two_axis_jet",
+      "joint_basis": [
+        {
+          "semantic": "motor_x",
+          "unit": "deg",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "range": [
+            -70.0,
+            70.0
+          ]
+        },
+        {
+          "semantic": "motor_y",
+          "unit": "deg",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "range": [
+            -70.0,
+            70.0
+          ]
+        }
+      ],
+      "asset_id": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate",
+      "author_reference_acknowledged": true,
+      "authored_display_scale": 1,
+      "joints": [
+        {
+          "rig_semantic": "motor_x_rad",
+          "source_semantic": "motor_x",
+          "sign": 1
+        },
+        {
+          "rig_semantic": "motor_y_rad",
+          "source_semantic": "motor_y",
+          "sign": 1
+        }
+      ],
+      "lamp_group_indices": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_profile_sha256": "179a7eacdfa0636e14c0433bb413dd16d6c2ef491116ff7de8d59fdcfabe148e"
+    },
+    {
+      "source_signature": "2f0467680817b2a86f7d2ca4de44ba1223bd82421b4cf28665635e00359ff7bb",
+      "physical_family": "two_axis_jet",
+      "joint_basis": [
+        {
+          "semantic": "motor_x",
+          "unit": "deg",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "range": [
+            -70.0,
+            70.0
+          ]
+        },
+        {
+          "semantic": "motor_y",
+          "unit": "deg",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "range": [
+            -70.0,
+            70.0
+          ]
+        }
+      ],
+      "asset_id": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate",
+      "author_reference_acknowledged": true,
+      "authored_display_scale": 1,
+      "joints": [
+        {
+          "rig_semantic": "motor_x_rad",
+          "source_semantic": "motor_x",
+          "sign": 1
+        },
+        {
+          "rig_semantic": "motor_y_rad",
+          "source_semantic": "motor_y",
+          "sign": 1
+        }
+      ],
+      "lamp_group_indices": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_profile_sha256": "34535a33f8e863faf1bc8b0a33d5c4bd4a313c36de748eb6bc47d228a5841ed1"
+    },
+    {
+      "source_signature": "24748ba23e7b3066c6b78a6f051a185e14ccd21d1e39084a8004bdacbc84f1a7",
+      "physical_family": "two_axis_jet",
+      "joint_basis": [
+        {
+          "semantic": "motor_x",
+          "unit": "deg",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "range": [
+            -70,
+            70
+          ]
+        },
+        {
+          "semantic": "motor_y",
+          "unit": "deg",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "range": [
+            -70,
+            70
+          ]
+        }
+      ],
+      "asset_id": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate",
+      "author_reference_acknowledged": true,
+      "authored_display_scale": 1,
+      "joints": [
+        {
+          "rig_semantic": "motor_x_rad",
+          "source_semantic": "motor_x",
+          "sign": 1
+        },
+        {
+          "rig_semantic": "motor_y_rad",
+          "source_semantic": "motor_y",
+          "sign": 1
+        }
+      ],
+      "lamp_group_indices": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_profile_sha256": "71e88d4819f209b1017f007bef3c7388693a947650deee0d4b15fda020ae0046"
+    },
+    {
+      "source_signature": "6810fcba992ad381f8c710d3b106ce73cd86232d770c2e089e79fba2e13e9f09",
+      "physical_family": "two_axis_jet",
+      "joint_basis": [
+        {
+          "semantic": "motor_x",
+          "unit": "deg",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "range": [
+            -70,
+            70
+          ]
+        },
+        {
+          "semantic": "motor_y",
+          "unit": "deg",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "range": [
+            -70,
+            70
+          ]
+        }
+      ],
+      "asset_id": "numeric2d_short_neck_upright_lamps_v9c_fullrange_follow_candidate",
+      "author_reference_acknowledged": true,
+      "authored_display_scale": 1,
+      "joints": [
+        {
+          "rig_semantic": "motor_x_rad",
+          "source_semantic": "motor_x",
+          "sign": 1
+        },
+        {
+          "rig_semantic": "motor_y_rad",
+          "source_semantic": "motor_y",
+          "sign": 1
+        }
+      ],
+      "lamp_group_indices": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_profile_sha256": "a94b7fdbf4a1c8d6a17cc5b8766ae11692d7bf8ae7d60397303a5ac500b4d68d"
+    },
+    {
+      "source_signature": "1445a816e0be59f319339b1ccdc70375061cec613e715b698ad21ec6451e9b54",
+      "physical_family": "axial_vario",
+      "joint_basis": [],
+      "asset_id": "vario_six_fixed_lamps_visual_freeze_v3_candidate",
+      "author_reference_acknowledged": true,
+      "authored_display_scale": 1,
+      "joints": [],
+      "lamp_group_indices": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "axial_shape_policy": "source-shape-to-authored-cap-displacement-1",
+      "source_profile_sha256": "5926505540caaeea9dc69d0b98044e49d7ac03513f3815448a681930f6311f65"
+    },
+    {
+      "source_signature": "22fb6d078c5eb87d0044eea4a144bfd5ee9ecc296ae69412ee102dbf3f86ef90",
+      "physical_family": "axial_vario",
+      "joint_basis": [],
+      "asset_id": "vario_six_fixed_lamps_visual_freeze_v3_candidate",
+      "author_reference_acknowledged": true,
+      "authored_display_scale": 1,
+      "joints": [],
+      "lamp_group_indices": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "axial_shape_policy": "source-shape-to-authored-cap-displacement-1",
+      "source_profile_sha256": "1beba0fb30c54ca93c2022ae1cd890fa7da600eb0e357a852a7a689259c0d6ee"
+    },
+    {
+      "source_signature": "f4b5e08f7b415e88e41db4feb20885242a06adb317e8598ddcf50ddeca367c69",
+      "physical_family": "fan_jet",
+      "joint_basis": [
+        {
+          "semantic": "motor_x",
+          "unit": "deg",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "range": [
+            -70.0,
+            70.0
+          ]
+        },
+        {
+          "semantic": "motor_y",
+          "unit": "deg",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "range": [
+            -70.0,
+            70.0
+          ]
+        },
+        {
+          "semantic": "motor_z",
+          "unit": "deg",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "range": [
+            -270.0,
+            270.0
+          ]
+        }
+      ],
+      "asset_id": "duckbill3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate",
+      "author_reference_acknowledged": true,
+      "authored_display_scale": 1,
+      "joints": [
+        {
+          "rig_semantic": "motor_x_rad",
+          "source_semantic": "motor_x",
+          "sign": 1
+        },
+        {
+          "rig_semantic": "motor_y_rad",
+          "source_semantic": "motor_y",
+          "sign": 1
+        },
+        {
+          "rig_semantic": "device_z_rad",
+          "source_semantic": "motor_z",
+          "sign": 1
+        }
+      ],
+      "lamp_group_indices": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_profile_sha256": "db7b3dc9703e93253ade9f453459df8ff9187ca47f7df3cc33aa9b7fa11bfb98",
+      "author_basis_policy_id": "f4b5-original-two-axis-local-z-v1"
+    }
+  ],
+  "policy_note": "Exact original source signature/family/full ordered degree basis, same fixture ID and raw angles. Fan family uses the explicit multi-hole phoenix reference; duckbill three-axis is not inferred from the shared DMX signature. All reference sizes/materials/supports remain authored and uncalibrated; runtime fullrange/GL/clearance gates remain open. Exact f4b5 missing-field default explicitly persists authored basis selection v1; legacy45 profile rows and old whole/default receipts remain authoritative.",
+  "pending_families": {
+    "axial_vario": "Explicit original shape-to-authored cap displacement candidate, exact unchanged fixed6lamp source geometry; root actual/native/Main/clearance pending; no manufacturer calibration.",
+    "airburst": "Actual common-group source policy aliases and independent-four-group topology need admission; no existing36-signature silent reuse",
+    "luminaire": "Original independent fixture identity/physical mesh source required",
+    "lift_luminaire": "Translation rig/whole tube source required",
+    "mist": "Full authored source/body pending",
+    "pump": "Standalone pump mesh pending",
+    "mdd_three_axis": "Original yaw-before-XY rig topology pending",
+    "fan_jet": "Only exact f4b5 via explicit authored basis marker X/Z/localY is supported; all other signatures and original fullrange/clearance remain pending.",
+    "water_film": "Original three-control duck cannot silently become a single-control device"
+  },
+  "source_scope": "handoff-original-v9b-bytes-1",
+  "original_geometry_preserved": true,
+  "fullrange_status": "V9C_FOLLOW_FULL_SOURCE_RANGE_DEFAULT",
+  "blocked_original_topologies": [
+    {
+      "source_signature": "e138a57ae30cba3bc0a0b8e7a0efce12dbfd178b0299608c5f732ae4f7ff2169",
+      "physical_family": "water_film",
+      "reason": "original-v9b-source-axis-order-or-independent-control-topology-P0"
+    },
+    {
+      "source_signature": "2cd1efb924f2b43eb22b02f69232d1f497376484e8fd9a7d948d6e8b4c1e7d00",
+      "physical_family": "fan_jet",
+      "reason": "original-v9b-source-axis-order-or-independent-control-topology-P0"
+    },
+    {
+      "source_signature": "a808d84619ccf7a821f67ab79e64b35a372dbc646e550067e5f995bf9ebeab4c",
+      "physical_family": "fan_jet",
+      "reason": "original-v9b-source-axis-order-or-independent-control-topology-P0"
+    },
+    {
+      "source_signature": "9f462660c6a78ea737495882c784c1235374aec9f4243393638213deb2a1bc7f",
+      "physical_family": "fan_jet",
+      "reason": "original-v9b-source-axis-order-or-independent-control-topology-P0"
+    }
+  ],
+  "migration_behavior": "missing-fields-only; existing explicit whole_rigs/default receipt remains authoritative",
+  "authored_basis_policy_version": 1
+}

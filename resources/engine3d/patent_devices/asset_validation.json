@@ -1,0 +1,252 @@
+{
+  "scope": "authored patent-reference asset validation, NOT manufacturer correctness/calibration or integrated host performance",
+  "models": {
+    "cn204220380u_fig1_fig2_fan": {
+      "nodes": 6,
+      "lods": {
+        "high": {
+          "triangles": 37776,
+          "vertices": 113328,
+          "unique_vertices_exact_48_byte": 30054,
+          "gpu_indexed_bytes": 1895904,
+          "part_ranges": 161,
+          "sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+          "normal_max_error": 1.1920928955078125e-07,
+          "range_coverage": "exhaustive, contiguous, nonoverlapping",
+          "finite": true,
+          "group_zero": true,
+          "no_zero_area_triangles": true,
+          "winding_agrees_normals": true
+        },
+        "medium": {
+          "triangles": 19160,
+          "vertices": 57480,
+          "unique_vertices_exact_48_byte": 16510,
+          "gpu_indexed_bytes": 1022400,
+          "part_ranges": 161,
+          "sha256": "dd0ee9e609c23536c1e27845f72151b6ac4b557fb2d37ce936d9a7daa48f06b5",
+          "normal_max_error": 1.1920928955078125e-07,
+          "range_coverage": "exhaustive, contiguous, nonoverlapping",
+          "finite": true,
+          "group_zero": true,
+          "no_zero_area_triangles": true,
+          "winding_agrees_normals": true
+        },
+        "far": {
+          "triangles": 4900,
+          "vertices": 14700,
+          "unique_vertices_exact_48_byte": 3802,
+          "gpu_indexed_bytes": 241296,
+          "part_ranges": 62,
+          "sha256": "488f9224c055b788726c2ee0728fdd4413985973b40759f31444f4fa571ba92f",
+          "normal_max_error": 1.1920928955078125e-07,
+          "range_coverage": "exhaustive, contiguous, nonoverlapping",
+          "finite": true,
+          "group_zero": true,
+          "no_zero_area_triangles": true,
+          "winding_agrees_normals": true
+        }
+      },
+      "unsupported_specialized_deformers": [
+        "endpoint_twist_reference",
+        "endpoint_blend_reference"
+      ]
+    },
+    "cn214717848u_axial_deflector_vario": {
+      "nodes": 4,
+      "lods": {
+        "high": {
+          "triangles": 18512,
+          "vertices": 55536,
+          "unique_vertices_exact_48_byte": 14900,
+          "gpu_indexed_bytes": 937344,
+          "part_ranges": 75,
+          "sha256": "869912fae57067b4523589e32e1a99bb4176036ea5e9f3395d53cbea874cf846",
+          "normal_max_error": 1.1920928955078125e-07,
+          "range_coverage": "exhaustive, contiguous, nonoverlapping",
+          "finite": true,
+          "group_zero": true,
+          "no_zero_area_triangles": true,
+          "winding_agrees_normals": true
+        },
+        "medium": {
+          "triangles": 9960,
+          "vertices": 29880,
+          "unique_vertices_exact_48_byte": 8376,
+          "gpu_indexed_bytes": 521568,
+          "part_ranges": 75,
+          "sha256": "2afbcb25f594a23180eeba7817f6dded37ca329a5e538e24f2e9525532f4c924",
+          "normal_max_error": 1.1920928955078125e-07,
+          "range_coverage": "exhaustive, contiguous, nonoverlapping",
+          "finite": true,
+          "group_zero": true,
+          "no_zero_area_triangles": true,
+          "winding_agrees_normals": true
+        },
+        "far": {
+          "triangles": 3092,
+          "vertices": 9276,
+          "unique_vertices_exact_48_byte": 2558,
+          "gpu_indexed_bytes": 159888,
+          "part_ranges": 39,
+          "sha256": "a166dbccbcc25fc0b851209df5382e7bac402d22d09982fd1286e737806e9718",
+          "normal_max_error": 1.1920928955078125e-07,
+          "range_coverage": "exhaustive, contiguous, nonoverlapping",
+          "finite": true,
+          "group_zero": true,
+          "no_zero_area_triangles": true,
+          "winding_agrees_normals": true
+        }
+      },
+      "unsupported_specialized_deformers": [
+        "slider_crank_slider",
+        "slider_crank_rod"
+      ]
+    },
+    "us4852801a_fig12_multipore_airburst": {
+      "nodes": 1,
+      "lods": {
+        "high": {
+          "triangles": 17260,
+          "vertices": 51780,
+          "unique_vertices_exact_48_byte": 19774,
+          "gpu_indexed_bytes": 1156272,
+          "part_ranges": 89,
+          "sha256": "a902a08f626691bd1132da3ac0e6192764dbeb0ed8ee8fab4e71e0d164a34d00",
+          "normal_max_error": 1.1920928955078125e-07,
+          "range_coverage": "exhaustive, contiguous, nonoverlapping",
+          "finite": true,
+          "group_zero": true,
+          "no_zero_area_triangles": true,
+          "winding_agrees_normals": true
+        },
+        "medium": {
+          "triangles": 9724,
+          "vertices": 29172,
+          "unique_vertices_exact_48_byte": 11296,
+          "gpu_indexed_bytes": 658896,
+          "part_ranges": 89,
+          "sha256": "0e34cf58970306457e850203c2f0967fb82a55d61a9b782b42428902c8356949",
+          "normal_max_error": 1.1920928955078125e-07,
+          "range_coverage": "exhaustive, contiguous, nonoverlapping",
+          "finite": true,
+          "group_zero": true,
+          "no_zero_area_triangles": true,
+          "winding_agrees_normals": true
+        },
+        "far": {
+          "triangles": 4156,
+          "vertices": 12468,
+          "unique_vertices_exact_48_byte": 4988,
+          "gpu_indexed_bytes": 289296,
+          "part_ranges": 53,
+          "sha256": "b993aa8e28f9151a5d230cfa84e428295f4acf3da18c35b67dd9bc6c732651ef",
+          "normal_max_error": 1.1920928955078125e-07,
+          "range_coverage": "exhaustive, contiguous, nonoverlapping",
+          "finite": true,
+          "group_zero": true,
+          "no_zero_area_triangles": true,
+          "winding_agrees_normals": true
+        }
+      },
+      "unsupported_specialized_deformers": []
+    },
+    "us4852801a_fig6_single_airburst": {
+      "nodes": 2,
+      "lods": {
+        "high": {
+          "triangles": 13264,
+          "vertices": 39792,
+          "unique_vertices_exact_48_byte": 11906,
+          "gpu_indexed_bytes": 730656,
+          "part_ranges": 68,
+          "sha256": "c50d3a2bd236feff27abec11826b66c6854bc63918c1cd0b1909bd9b5a701d80",
+          "normal_max_error": 1.1920928955078125e-07,
+          "range_coverage": "exhaustive, contiguous, nonoverlapping",
+          "finite": true,
+          "group_zero": true,
+          "no_zero_area_triangles": true,
+          "winding_agrees_normals": true
+        },
+        "medium": {
+          "triangles": 7384,
+          "vertices": 22152,
+          "unique_vertices_exact_48_byte": 6978,
+          "gpu_indexed_bytes": 423552,
+          "part_ranges": 68,
+          "sha256": "b0183059a003b0ad8662d4a1797d9feaaa5ba39117cc6202b0d3d562da400a24",
+          "normal_max_error": 1.1920928955078125e-07,
+          "range_coverage": "exhaustive, contiguous, nonoverlapping",
+          "finite": true,
+          "group_zero": true,
+          "no_zero_area_triangles": true,
+          "winding_agrees_normals": true
+        },
+        "far": {
+          "triangles": 1668,
+          "vertices": 5004,
+          "unique_vertices_exact_48_byte": 1438,
+          "gpu_indexed_bytes": 89040,
+          "part_ranges": 20,
+          "sha256": "ffd39418520ad345980fc4b8f541661383732883e8395886ec0ef05f9fab006d",
+          "normal_max_error": 1.1920928955078125e-07,
+          "range_coverage": "exhaustive, contiguous, nonoverlapping",
+          "finite": true,
+          "group_zero": true,
+          "no_zero_area_triangles": true,
+          "winding_agrees_normals": true
+        }
+      },
+      "unsupported_specialized_deformers": []
+    },
+    "us6250570b1_dual_supply_swirl_vario": {
+      "nodes": 1,
+      "lods": {
+        "high": {
+          "triangles": 6884,
+          "vertices": 20652,
+          "unique_vertices_exact_48_byte": 7820,
+          "gpu_indexed_bytes": 457968,
+          "part_ranges": 32,
+          "sha256": "5131f066d7a6dd9ce885a4de2697ad817c81760082145adb7a24f0ffc3520470",
+          "normal_max_error": 1.1920928955078125e-07,
+          "range_coverage": "exhaustive, contiguous, nonoverlapping",
+          "finite": true,
+          "group_zero": true,
+          "no_zero_area_triangles": true,
+          "winding_agrees_normals": true
+        },
+        "medium": {
+          "triangles": 3492,
+          "vertices": 10476,
+          "unique_vertices_exact_48_byte": 4060,
+          "gpu_indexed_bytes": 236784,
+          "part_ranges": 32,
+          "sha256": "e0f4f60a7dfc8d10693766d52fc9b3c5829dc730c187f8eae8ae6211897508fe",
+          "normal_max_error": 5.960464477539063e-08,
+          "range_coverage": "exhaustive, contiguous, nonoverlapping",
+          "finite": true,
+          "group_zero": true,
+          "no_zero_area_triangles": true,
+          "winding_agrees_normals": true
+        },
+        "far": {
+          "triangles": 1796,
+          "vertices": 5388,
+          "unique_vertices_exact_48_byte": 2188,
+          "gpu_indexed_bytes": 126576,
+          "part_ranges": 32,
+          "sha256": "7b2429901df012842f2cc418766cbf61f4d62616b1158b2b493c14c6619209bb",
+          "normal_max_error": 5.960464477539063e-08,
+          "range_coverage": "exhaustive, contiguous, nonoverlapping",
+          "finite": true,
+          "group_zero": true,
+          "no_zero_area_triangles": true,
+          "winding_agrees_normals": true
+        }
+      },
+      "unsupported_specialized_deformers": []
+    }
+  },
+  "result": "PASS"
+}

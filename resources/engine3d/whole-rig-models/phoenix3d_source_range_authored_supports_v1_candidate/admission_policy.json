@@ -1,0 +1,567 @@
+{
+  "format": "engine3d-integrated-rig-admission-1",
+  "source_model_id": "phoenix3d_source_range_authored_supports_v1_candidate",
+  "author_reference_acknowledged": true,
+  "optical_parts_by_lod": {
+    "high": [
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens.2",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens.3",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens.4",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens.5",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens.6",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens.2",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens.3",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens.4",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens.5",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens.6",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens.2",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens.3",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens.4",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens.5",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens.6",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens.2",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens.3",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens.4",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens.5",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens.6",
+        "lamp_id": "lamp_4"
+      }
+    ],
+    "medium": [
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens.2",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens.3",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens.4",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens.5",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens.6",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens.2",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens.3",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens.4",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens.5",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens.6",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens.2",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens.3",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens.4",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens.5",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens.6",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens.2",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens.3",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens.4",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens.5",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens.6",
+        "lamp_id": "lamp_4"
+      }
+    ],
+    "far": [
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens.2",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens.3",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens.4",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens.5",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_1.cell_lens.6",
+        "lamp_id": "lamp_1"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens.2",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens.3",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens.4",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens.5",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_2.cell_lens.6",
+        "lamp_id": "lamp_2"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens.2",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens.3",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens.4",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens.5",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_3.cell_lens.6",
+        "lamp_id": "lamp_3"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens.2",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens.3",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens.4",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens.5",
+        "lamp_id": "lamp_4"
+      },
+      {
+        "part_id": "retained_lamp.lamp_4.cell_lens.6",
+        "lamp_id": "lamp_4"
+      }
+    ]
+  },
+  "note": "Explicit new authoring reference only. Main operator acknowledgement and full-range/GL acceptance are still required.",
+  "authored_supports": {
+    "format": "explicit-authored-variable-supports-1",
+    "not_manufacturer_mechanism": true,
+    "provenance": "New visible author-defined frame and variable-length supports; original v9 rigid-rod collision failure remains unchanged",
+    "frame_follow": [
+      {
+        "node_id": 10,
+        "driver_node_id": 1,
+        "target_pivot_bind": [
+          -3.5,
+          2.0,
+          -3.5
+        ],
+        "driver_pivot_bind": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      {
+        "node_id": 11,
+        "driver_node_id": 2,
+        "target_pivot_bind": [
+          -3.5,
+          2.0,
+          -3.5
+        ],
+        "driver_pivot_bind": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      {
+        "node_id": 14,
+        "driver_node_id": 1,
+        "target_pivot_bind": [
+          3.5,
+          2.0,
+          -3.5
+        ],
+        "driver_pivot_bind": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      {
+        "node_id": 15,
+        "driver_node_id": 2,
+        "target_pivot_bind": [
+          3.5,
+          2.0,
+          -3.5
+        ],
+        "driver_pivot_bind": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      {
+        "node_id": 18,
+        "driver_node_id": 1,
+        "target_pivot_bind": [
+          -3.5,
+          2.0,
+          3.5
+        ],
+        "driver_pivot_bind": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      {
+        "node_id": 19,
+        "driver_node_id": 2,
+        "target_pivot_bind": [
+          -3.5,
+          2.0,
+          3.5
+        ],
+        "driver_pivot_bind": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      {
+        "node_id": 22,
+        "driver_node_id": 1,
+        "target_pivot_bind": [
+          3.5,
+          2.0,
+          3.5
+        ],
+        "driver_pivot_bind": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      },
+      {
+        "node_id": 23,
+        "driver_node_id": 2,
+        "target_pivot_bind": [
+          3.5,
+          2.0,
+          3.5
+        ],
+        "driver_pivot_bind": [
+          0.0,
+          2.0,
+          0.0
+        ]
+      }
+    ],
+    "variable_links": [
+      {
+        "node_id": 12,
+        "endpoint_a_node_id": 0,
+        "endpoint_b_node_id": 10,
+        "endpoint_a_bind": [
+          -1.7,
+          2.0,
+          -3.5
+        ],
+        "endpoint_b_bind": [
+          -2.75,
+          2.0,
+          -3.5
+        ],
+        "minimum_length_ratio": 0.5,
+        "maximum_length_ratio": 3.0,
+        "minimum_relative_jacobian": 0.4
+      },
+      {
+        "node_id": 13,
+        "endpoint_a_node_id": 0,
+        "endpoint_b_node_id": 11,
+        "endpoint_a_bind": [
+          -5.3,
+          2.0,
+          -3.5
+        ],
+        "endpoint_b_bind": [
+          -4.25,
+          2.0,
+          -3.5
+        ],
+        "minimum_length_ratio": 0.5,
+        "maximum_length_ratio": 3.0,
+        "minimum_relative_jacobian": 0.4
+      },
+      {
+        "node_id": 16,
+        "endpoint_a_node_id": 0,
+        "endpoint_b_node_id": 14,
+        "endpoint_a_bind": [
+          5.3,
+          2.0,
+          -3.5
+        ],
+        "endpoint_b_bind": [
+          4.25,
+          2.0,
+          -3.5
+        ],
+        "minimum_length_ratio": 0.5,
+        "maximum_length_ratio": 3.0,
+        "minimum_relative_jacobian": 0.4
+      },
+      {
+        "node_id": 17,
+        "endpoint_a_node_id": 0,
+        "endpoint_b_node_id": 15,
+        "endpoint_a_bind": [
+          1.7,
+          2.0,
+          -3.5
+        ],
+        "endpoint_b_bind": [
+          2.75,
+          2.0,
+          -3.5
+        ],
+        "minimum_length_ratio": 0.5,
+        "maximum_length_ratio": 3.0,
+        "minimum_relative_jacobian": 0.4
+      },
+      {
+        "node_id": 20,
+        "endpoint_a_node_id": 0,
+        "endpoint_b_node_id": 18,
+        "endpoint_a_bind": [
+          -1.7,
+          2.0,
+          3.5
+        ],
+        "endpoint_b_bind": [
+          -2.75,
+          2.0,
+          3.5
+        ],
+        "minimum_length_ratio": 0.5,
+        "maximum_length_ratio": 3.0,
+        "minimum_relative_jacobian": 0.4
+      },
+      {
+        "node_id": 21,
+        "endpoint_a_node_id": 0,
+        "endpoint_b_node_id": 19,
+        "endpoint_a_bind": [
+          -5.3,
+          2.0,
+          3.5
+        ],
+        "endpoint_b_bind": [
+          -4.25,
+          2.0,
+          3.5
+        ],
+        "minimum_length_ratio": 0.5,
+        "maximum_length_ratio": 3.0,
+        "minimum_relative_jacobian": 0.4
+      },
+      {
+        "node_id": 24,
+        "endpoint_a_node_id": 0,
+        "endpoint_b_node_id": 22,
+        "endpoint_a_bind": [
+          5.3,
+          2.0,
+          3.5
+        ],
+        "endpoint_b_bind": [
+          4.25,
+          2.0,
+          3.5
+        ],
+        "minimum_length_ratio": 0.5,
+        "maximum_length_ratio": 3.0,
+        "minimum_relative_jacobian": 0.4
+      },
+      {
+        "node_id": 25,
+        "endpoint_a_node_id": 0,
+        "endpoint_b_node_id": 23,
+        "endpoint_a_bind": [
+          1.7,
+          2.0,
+          3.5
+        ],
+        "endpoint_b_bind": [
+          2.75,
+          2.0,
+          3.5
+        ],
+        "minimum_length_ratio": 0.5,
+        "maximum_length_ratio": 3.0,
+        "minimum_relative_jacobian": 0.4
+      }
+    ]
+  }
+}

@@ -1,0 +1,2249 @@
+{
+  "file": "high.bin",
+  "sha256": "965c03f2286145067a101c8f98b7940f3e763b40bb88cd87a992c15076f38c2d",
+  "vertices": 118836,
+  "triangles": 39612,
+  "bytes": 5704128,
+  "bounds": {
+    "min": [
+      -0.4288361072540283,
+      0.04249999672174454,
+      -0.4288361072540283
+    ],
+    "max": [
+      0.6100000143051147,
+      3.189000129699707,
+      0.4288361072540283
+    ]
+  },
+  "part_ranges": [
+    {
+      "part_id": "water_tank.visible_outer_shell.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 0,
+      "source_vertex_count": 2016,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 0,
+      "vertex_count": 2016
+    },
+    {
+      "part_id": "water_tank.visible_circumferential_seam.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 2016,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 2016,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "water_tank.outlet_lip.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 2784,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 2784,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_tank.visible_outer_shell.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 3552,
+      "source_vertex_count": 1152,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 3552,
+      "vertex_count": 1152
+    },
+    {
+      "part_id": "water_tank.visible_foot.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 4704,
+      "source_vertex_count": 1764,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 4704,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "water_tank.foot_detail.washer.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 6468,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 6468,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "water_tank.foot_detail.head.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 7236,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 7236,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "water_tank.foot_detail.socket.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 7380,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 7380,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "water_tank.visible_foot.2.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 7524,
+      "source_vertex_count": 1764,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 7524,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "water_tank.foot_detail.washer.2.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 9288,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 9288,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "water_tank.foot_detail.head.2.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 10056,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 10056,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "water_tank.foot_detail.socket.2.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 10200,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 10200,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "water_tank.visible_foot.3.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 10344,
+      "source_vertex_count": 1764,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 10344,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "water_tank.foot_detail.washer.3.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 12108,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 12108,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "water_tank.foot_detail.head.3.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 12876,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 12876,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "water_tank.foot_detail.socket.3.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 13020,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 13020,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_tank.visible_lower_support.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 13164,
+      "source_vertex_count": 1764,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 13164,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "visible_lower_connection.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "V_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 14928,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 14928,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "valve_open.external_body.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 15696,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 15696,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "valve_open.external_actuator.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 16464,
+      "source_vertex_count": 1764,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 16464,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "top_regulator.visible_mount.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 18228,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 18228,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.external_valve_body.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 18996,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 18996,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.external_adjustment_cap.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "U_AIR",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 19764,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 19764,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 20532,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 20532,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.2.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 21300,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 21300,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.3.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 22068,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 22068,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.4.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 22836,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 22836,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.5.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 23604,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 23604,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.6.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 24372,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 24372,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.7.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 25140,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 25140,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.8.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 25908,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 25908,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.9.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 26676,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 26676,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "top_regulator.cap_grip.10.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "V_AIR"
+      ],
+      "source_file": "integrated_devices_candidate/airburst_two_tank_no_pump_candidate/high.bin",
+      "source_first_vertex": 27444,
+      "source_vertex_count": 768,
+      "source_bytes_sha256": "bd7b44d66f6627e453a2a8fd5f35385a0b477b0089efb42dfb890513db0aade2",
+      "first_vertex": 27444,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "fixed_light_bracket.nonpenetrating_visual_collar",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 28212,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "fixed_light_bracket.short_shared_arm",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 28980,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "fixed_light_bracket.back_mount",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 29748,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 30516,
+      "vertex_count": 1344
+    },
+    {
+      "part_id": "air_fixed_lamp_1.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 31860,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 32628,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 33396,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 34164,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_core",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 34932,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 35700,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 36468,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_core.2",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 37236,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 38004,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 38772,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_core.3",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 39540,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 40308,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 41076,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_core.4",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 41844,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 42612,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 43380,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_core.5",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 44148,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 44916,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 45684,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.cell_core.6",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 46452,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.rim_fastener.washer",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 47220,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.rim_fastener.head",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 47988,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_1.rim_fastener.socket",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 48132,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_1.rim_fastener.washer.2",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 48276,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.rim_fastener.head.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 49044,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_1.rim_fastener.socket.2",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 49188,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_1.rim_fastener.washer.3",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 49332,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.rim_fastener.head.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 50100,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_1.rim_fastener.socket.3",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 50244,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_1.rim_fastener.washer.4",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 50388,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_1.rim_fastener.head.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 51156,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_1.rim_fastener.socket.4",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 51300,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "fixed_light_bracket.short_shared_arm.2",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 51444,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "fixed_light_bracket.back_mount.2",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 52212,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 52980,
+      "vertex_count": 1344
+    },
+    {
+      "part_id": "air_fixed_lamp_2.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 54324,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 55092,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 55860,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 56628,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_core",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 57396,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 58164,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 58932,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_core.2",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 59700,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 60468,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 61236,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_core.3",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 62004,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 62772,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 63540,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_core.4",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 64308,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 65076,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 65844,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_core.5",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 66612,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 67380,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 68148,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.cell_core.6",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 68916,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.rim_fastener.washer",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 69684,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.rim_fastener.head",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 70452,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_2.rim_fastener.socket",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 70596,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_2.rim_fastener.washer.2",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 70740,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.rim_fastener.head.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 71508,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_2.rim_fastener.socket.2",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 71652,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_2.rim_fastener.washer.3",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 71796,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.rim_fastener.head.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 72564,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_2.rim_fastener.socket.3",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 72708,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_2.rim_fastener.washer.4",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 72852,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_2.rim_fastener.head.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 73620,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_2.rim_fastener.socket.4",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 73764,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "fixed_light_bracket.short_shared_arm.3",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 73908,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "fixed_light_bracket.back_mount.3",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 74676,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 75444,
+      "vertex_count": 1344
+    },
+    {
+      "part_id": "air_fixed_lamp_3.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 76788,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 77556,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 78324,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 79092,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_core",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 79860,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 80628,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 81396,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_core.2",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 82164,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 82932,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 83700,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_core.3",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 84468,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 85236,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 86004,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_core.4",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 86772,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 87540,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 88308,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_core.5",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 89076,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 89844,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 90612,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.cell_core.6",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 91380,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.rim_fastener.washer",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 92148,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.rim_fastener.head",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 92916,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_3.rim_fastener.socket",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 93060,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_3.rim_fastener.washer.2",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 93204,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.rim_fastener.head.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 93972,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_3.rim_fastener.socket.2",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 94116,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_3.rim_fastener.washer.3",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 94260,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.rim_fastener.head.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 95028,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_3.rim_fastener.socket.3",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 95172,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_3.rim_fastener.washer.4",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 95316,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_3.rim_fastener.head.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 96084,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_3.rim_fastener.socket.4",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 96228,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "fixed_light_bracket.short_shared_arm.4",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 96372,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "fixed_light_bracket.back_mount.4",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 97140,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 97908,
+      "vertex_count": 1344
+    },
+    {
+      "part_id": "air_fixed_lamp_4.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 99252,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 100020,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 100788,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 101556,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_core",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 102324,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 103092,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 103860,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_core.2",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 104628,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 105396,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 106164,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_core.3",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 106932,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 107700,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 108468,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_core.4",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 109236,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 110004,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 110772,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_core.5",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 111540,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 112308,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_REFINEMENT_20261027"
+      ],
+      "first_vertex": 113076,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.cell_core.6",
+      "node_id": 0,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 113844,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.rim_fastener.washer",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 114612,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.rim_fastener.head",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 115380,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_4.rim_fastener.socket",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 115524,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_4.rim_fastener.washer.2",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 115668,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.rim_fastener.head.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 116436,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_4.rim_fastener.socket.2",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 116580,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_4.rim_fastener.washer.3",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 116724,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.rim_fastener.head.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 117492,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_4.rim_fastener.socket.3",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 117636,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_4.rim_fastener.washer.4",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 117780,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "air_fixed_lamp_4.rim_fastener.head.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 118548,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "air_fixed_lamp_4.rim_fastener.socket.4",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 118692,
+      "vertex_count": 144
+    }
+  ],
+  "tessellation": {
+    "radial": 32,
+    "bevel": 3,
+    "tube": 12,
+    "curve": 48,
+    "fasteners": true
+  },
+  "bin_ref": "../../_blobs/965c03f2286145067a101c8f98b7940f3e763b40bb88cd87a992c15076f38c2d.bin.zlib"
+}

@@ -1,0 +1,20 @@
+{
+  "upstream": "https://github.com/takram-design-engineering/three-geospatial",
+  "asset_ref": "45a1c6c1bb9fd38b3680fd120795ff4c32df68ff",
+  "source_blobs": {
+    "clouds.glsl": "e790863437b0a1200f746bf038c7e9407760d9b3",
+    "cloudShape.frag": "8a9e9e60fa8830fe73b6e974fd18115a6a9a4aea",
+    "cloudShapeDetail.frag": "f66e6db305116ab7dd7b154f3323a3d6fc8bd3f7"
+  },
+  "adoption": "Unaltered Red8 shape128^3/detail32^3 and local-weather RGBA texture; height/coverage/remap/media functions adapted to existing bounded WebGL volume, no second renderer. MIT Shota Matsuda; generator MIT Sebastien Hillaire notices retained in shader sources.",
+  "files": {
+    "clouds.glsl": "a10988f57950df44038acd8f1f9cca3ccdff00615c611d184d7ed211baada81b",
+    "cloudShape.frag": "b10c1073b681e6eea7ecc5f628a6e3e92603b6932a9fd5b1805a708b9837afd1",
+    "cloudShapeDetail.frag": "c452eaa4ef7b2158652668b5fb3c51b10869d27b846374448eb9d68587c26ba7",
+    "LICENSE.txt": "1a9c00435da97a791264668c42a6c81243d6fffa1cfc4645d178028a9725dced",
+    "local_weather.png": "b84daef855dc5eebcc9b174fe832ba75a98e44b846dde201bce354417cc08031",
+    "shape.bin": "ef65cf6156894720c00bf572c49e3e254f8899c4b5158246e5a35a1922e2519c",
+    "shape_detail.bin": "c09112199c6e0281b74ff5283c11c2943ae082650b9b67978cf5d59ed2956e4f",
+    "tileableNoise.glsl": "10146531b65ff0a1b48b51d8a7564485529a337cd03cd6d68f335632b1bfdd44"
+  }
+}

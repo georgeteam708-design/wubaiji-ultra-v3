@@ -1,0 +1,1478 @@
+{
+  "file": "medium.bin",
+  "sha256": "dd0ee9e609c23536c1e27845f72151b6ac4b557fb2d37ce936d9a7daa48f06b5",
+  "vertices": 57480,
+  "triangles": 19160,
+  "bytes": 2759040,
+  "part_ranges": [
+    {
+      "part_id": "base.mount_plate",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "Fig2 base",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 0,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P02.motor_body",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "2",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 900,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P02.gearbox",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "2",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1800,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P02.motor_endcap",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "2",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2700,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P02.drive_coupler",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "2",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3600,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "base.mount_bolt.washer",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "Fig2 mounting reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3984,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "base.mount_bolt.head",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "Fig2 mounting reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4368,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "base.mount_bolt.socket",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "Fig2 mounting reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4512,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "base.mount_bolt.washer.2",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "Fig2 mounting reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4656,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "base.mount_bolt.head.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "Fig2 mounting reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5040,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "base.mount_bolt.socket.2",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "Fig2 mounting reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5184,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "base.mount_bolt.washer.3",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "Fig2 mounting reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5328,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "base.mount_bolt.head.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "Fig2 mounting reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5712,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "base.mount_bolt.socket.3",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "Fig2 mounting reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5856,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "base.mount_bolt.washer.4",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "Fig2 mounting reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6000,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "base.mount_bolt.head.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "Fig2 mounting reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6384,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "base.mount_bolt.socket.4",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "Fig2 mounting reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6528,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P02.end_fastener.washer",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "2 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6672,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P02.end_fastener.head",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "2 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7056,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P02.end_fastener.socket",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "2 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7200,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P02.end_fastener.washer.2",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "2 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7344,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P02.end_fastener.head.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "2 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7728,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P02.end_fastener.socket.2",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "2 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7872,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P02.end_fastener.washer.3",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "2 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8016,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P02.end_fastener.head.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "2 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8400,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P02.end_fastener.socket.3",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "2 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8544,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P02.end_fastener.washer.4",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "2 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8688,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P02.end_fastener.head.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "2 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9072,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P02.end_fastener.socket.4",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "2 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9216,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P13.lower_seat",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "13",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9360,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P14.lower_clamp",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9744,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P14.clamp_bolt.washer",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10128,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P14.clamp_bolt.head",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10512,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P14.clamp_bolt.socket",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10656,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P14.clamp_bolt.washer.2",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10800,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P14.clamp_bolt.head.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 11184,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P14.clamp_bolt.socket.2",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 11328,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P14.clamp_bolt.washer.3",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 11472,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P14.clamp_bolt.head.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 11856,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P14.clamp_bolt.socket.3",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 12000,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P14.clamp_bolt.washer.4",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 12144,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P14.clamp_bolt.head.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 12528,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P14.clamp_bolt.socket.4",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 12672,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P14.clamp_bolt.washer.5",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 12816,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P14.clamp_bolt.head.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 13200,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P14.clamp_bolt.socket.5",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 13344,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P14.clamp_bolt.washer.6",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 13488,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P14.clamp_bolt.head.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 13872,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P14.clamp_bolt.socket.6",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 14016,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P14.clamp_bolt.washer.7",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 14160,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P14.clamp_bolt.head.7",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 14544,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P14.clamp_bolt.socket.7",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 14688,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P14.clamp_bolt.washer.8",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 14832,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P14.clamp_bolt.head.8",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 15216,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P14.clamp_bolt.socket.8",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "14",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 15360,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P01.vertical_inlet",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "1",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 15504,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P01.lower_rotary_seal",
+      "node_id": 1,
+      "material": "seal",
+      "source_component_ref": "1",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 15888,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P03.tee_cross",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "3",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 16272,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P03.capped_port",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "3 capped port",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 16656,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P03.cap_hex",
+      "node_id": 1,
+      "material": "case",
+      "source_component_ref": "3",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 17040,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P04.extension",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "4",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 17184,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P04.union",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "4",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 17568,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P04.union.2",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "4",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 17952,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P06.motor_support",
+      "node_id": 1,
+      "material": "case",
+      "source_component_ref": "6 support drawn in Fig1",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 18336,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P06.support_cross",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "Fig1 support",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 19236,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P05.side_u_pipe",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "5",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 20136,
+      "vertex_count": 1200
+    },
+    {
+      "part_id": "P05.upper_union",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "5/6",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 21336,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P06.rotary_drive_case",
+      "node_id": 1,
+      "material": "case",
+      "source_component_ref": "6",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 21720,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P06.drive_endplate",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "6",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 22620,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P06.motor_body",
+      "node_id": 1,
+      "material": "case",
+      "source_component_ref": "6 motor body visible in Fig2",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 23520,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P06.motor_rear_cap",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "6",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 24420,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P06.case_fastener.washer",
+      "node_id": 1,
+      "material": "dark",
+      "source_component_ref": "6 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 25320,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P06.case_fastener.head",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "6 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 25704,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P06.case_fastener.socket",
+      "node_id": 1,
+      "material": "bore",
+      "source_component_ref": "6 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 25848,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P06.case_fastener.washer.2",
+      "node_id": 1,
+      "material": "dark",
+      "source_component_ref": "6 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 25992,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P06.case_fastener.head.2",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "6 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 26376,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P06.case_fastener.socket.2",
+      "node_id": 1,
+      "material": "bore",
+      "source_component_ref": "6 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 26520,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P06.case_fastener.washer.3",
+      "node_id": 1,
+      "material": "dark",
+      "source_component_ref": "6 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 26664,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P06.case_fastener.head.3",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "6 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 27048,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P06.case_fastener.socket.3",
+      "node_id": 1,
+      "material": "bore",
+      "source_component_ref": "6 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 27192,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P06.case_fastener.washer.4",
+      "node_id": 1,
+      "material": "dark",
+      "source_component_ref": "6 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 27336,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P06.case_fastener.head.4",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "6 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 27720,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P06.case_fastener.socket.4",
+      "node_id": 1,
+      "material": "bore",
+      "source_component_ref": "6 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 27864,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P07.swing_bearing",
+      "node_id": 2,
+      "material": "edge",
+      "source_component_ref": "7",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 28008,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P07.rotating_elbow",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "7",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 28392,
+      "vertex_count": 672
+    },
+    {
+      "part_id": "P08.vertical_rotary_bearing",
+      "node_id": 2,
+      "material": "edge",
+      "source_component_ref": "8",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 29064,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P08.rotary_gear_case",
+      "node_id": 2,
+      "material": "case",
+      "source_component_ref": "8",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 29448,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P08.motor_body",
+      "node_id": 2,
+      "material": "case",
+      "source_component_ref": "8",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 30348,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P08.mount_flange",
+      "node_id": 2,
+      "material": "edge",
+      "source_component_ref": "8",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 31248,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P08.flange_fastener.washer",
+      "node_id": 2,
+      "material": "dark",
+      "source_component_ref": "8 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 32148,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P08.flange_fastener.head",
+      "node_id": 2,
+      "material": "edge",
+      "source_component_ref": "8 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 32532,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P08.flange_fastener.socket",
+      "node_id": 2,
+      "material": "bore",
+      "source_component_ref": "8 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 32676,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P08.flange_fastener.washer.2",
+      "node_id": 2,
+      "material": "dark",
+      "source_component_ref": "8 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 32820,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P08.flange_fastener.head.2",
+      "node_id": 2,
+      "material": "edge",
+      "source_component_ref": "8 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 33204,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P08.flange_fastener.socket.2",
+      "node_id": 2,
+      "material": "bore",
+      "source_component_ref": "8 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 33348,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P08.flange_fastener.washer.3",
+      "node_id": 2,
+      "material": "dark",
+      "source_component_ref": "8 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 33492,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P08.flange_fastener.head.3",
+      "node_id": 2,
+      "material": "edge",
+      "source_component_ref": "8 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 33876,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P08.flange_fastener.socket.3",
+      "node_id": 2,
+      "material": "bore",
+      "source_component_ref": "8 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 34020,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P08.flange_fastener.washer.4",
+      "node_id": 2,
+      "material": "dark",
+      "source_component_ref": "8 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 34164,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P08.flange_fastener.head.4",
+      "node_id": 2,
+      "material": "edge",
+      "source_component_ref": "8 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 34548,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P08.flange_fastener.socket.4",
+      "node_id": 2,
+      "material": "bore",
+      "source_component_ref": "8 editorial fastener detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 34692,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P09.terminal_pipe",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "9",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 34836,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P09.roll_seal",
+      "node_id": 3,
+      "material": "seal",
+      "source_component_ref": "9",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 35220,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P09.nozzle_union",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "9/10",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 35604,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P10.fan_outer_face",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "10",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 35988,
+      "vertex_count": 72
+    },
+    {
+      "part_id": "P10.fan_inner_face",
+      "node_id": 3,
+      "material": "dark",
+      "source_component_ref": "10 cavity",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 36060,
+      "vertex_count": 72
+    },
+    {
+      "part_id": "P10.fan_outer_face.2",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "10",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 36132,
+      "vertex_count": 72
+    },
+    {
+      "part_id": "P10.fan_inner_face.2",
+      "node_id": 3,
+      "material": "dark",
+      "source_component_ref": "10 cavity",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 36204,
+      "vertex_count": 72
+    },
+    {
+      "part_id": "P10.fan_side_wall",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "10",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 36276,
+      "vertex_count": 6
+    },
+    {
+      "part_id": "P10.fan_side_wall.2",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "10",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 36282,
+      "vertex_count": 6
+    },
+    {
+      "part_id": "P10.outlet_1",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 36288,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_1",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 36768,
+      "vertex_count": 96
+    },
+    {
+      "part_id": "P10.outlet_2",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 36864,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_2",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 37344,
+      "vertex_count": 96
+    },
+    {
+      "part_id": "P10.outlet_3",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 37440,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_3",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 37920,
+      "vertex_count": 96
+    },
+    {
+      "part_id": "P10.outlet_4",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 38016,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_4",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 38496,
+      "vertex_count": 96
+    },
+    {
+      "part_id": "P10.outlet_5",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 38592,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_5",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 39072,
+      "vertex_count": 96
+    },
+    {
+      "part_id": "P10.outlet_6",
+      "node_id": 3,
+      "material": "edge",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 39168,
+      "vertex_count": 480
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_6",
+      "node_id": 3,
+      "material": "steel",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 39648,
+      "vertex_count": 96
+    },
+    {
+      "part_id": "P12.support_spring",
+      "node_id": 4,
+      "material": "wire",
+      "source_component_ref": "12",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 39744,
+      "vertex_count": 3456
+    },
+    {
+      "part_id": "P11.attached_cable",
+      "node_id": 4,
+      "material": "black",
+      "source_component_ref": "11",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 43200,
+      "vertex_count": 3456
+    },
+    {
+      "part_id": "P11.lower_motor_lead",
+      "node_id": 0,
+      "material": "black",
+      "source_component_ref": "11 fixed lower lead to first motor; authored route",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 46656,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P11.lower_cable_gland",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "11 terminal display detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 46800,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P11.upper_motor_lead",
+      "node_id": 1,
+      "material": "black",
+      "source_component_ref": "11 upper lead to second motor; authored route",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 47184,
+      "vertex_count": 240
+    },
+    {
+      "part_id": "P11.upper_cable_gland",
+      "node_id": 1,
+      "material": "dark",
+      "source_component_ref": "11 terminal display detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 47424,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P11.third_motor_flex_lead",
+      "node_id": 5,
+      "material": "black",
+      "source_component_ref": "11 inter-motor cable; neutral route assumption",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 47808,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P11.third_motor_gland",
+      "node_id": 2,
+      "material": "dark",
+      "source_component_ref": "11 terminal to third motor",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 48000,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P11.cable_binding",
+      "node_id": 4,
+      "material": "black",
+      "source_component_ref": "11 fixed to steel wire12; authored tie appearance",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 48384,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P11.cable_binding.2",
+      "node_id": 4,
+      "material": "black",
+      "source_component_ref": "11 fixed to steel wire12; authored tie appearance",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 48768,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P11.cable_binding.3",
+      "node_id": 4,
+      "material": "black",
+      "source_component_ref": "11 fixed to steel wire12; authored tie appearance",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 49152,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P15.upper_seat",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 49536,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P15.upper_clamp",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "Fig2 upper clamp",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 49920,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P15.clamp_fastener.washer",
+      "node_id": 1,
+      "material": "dark",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 50304,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P15.clamp_fastener.head",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 50688,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P15.clamp_fastener.socket",
+      "node_id": 1,
+      "material": "bore",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 50832,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P15.clamp_fastener.washer.2",
+      "node_id": 1,
+      "material": "dark",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 50976,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P15.clamp_fastener.head.2",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 51360,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P15.clamp_fastener.socket.2",
+      "node_id": 1,
+      "material": "bore",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 51504,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P15.clamp_fastener.washer.3",
+      "node_id": 1,
+      "material": "dark",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 51648,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P15.clamp_fastener.head.3",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 52032,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P15.clamp_fastener.socket.3",
+      "node_id": 1,
+      "material": "bore",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 52176,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P15.clamp_fastener.washer.4",
+      "node_id": 1,
+      "material": "dark",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 52320,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P15.clamp_fastener.head.4",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 52704,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P15.clamp_fastener.socket.4",
+      "node_id": 1,
+      "material": "bore",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 52848,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P15.clamp_fastener.washer.5",
+      "node_id": 1,
+      "material": "dark",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 52992,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P15.clamp_fastener.head.5",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 53376,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P15.clamp_fastener.socket.5",
+      "node_id": 1,
+      "material": "bore",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 53520,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P15.clamp_fastener.washer.6",
+      "node_id": 1,
+      "material": "dark",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 53664,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P15.clamp_fastener.head.6",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 54048,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P15.clamp_fastener.socket.6",
+      "node_id": 1,
+      "material": "bore",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 54192,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P15.clamp_fastener.washer.7",
+      "node_id": 1,
+      "material": "dark",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 54336,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P15.clamp_fastener.head.7",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 54720,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P15.clamp_fastener.socket.7",
+      "node_id": 1,
+      "material": "bore",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 54864,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P15.clamp_fastener.washer.8",
+      "node_id": 1,
+      "material": "dark",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 55008,
+      "vertex_count": 384
+    },
+    {
+      "part_id": "P15.clamp_fastener.head.8",
+      "node_id": 1,
+      "material": "edge",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 55392,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P15.clamp_fastener.socket.8",
+      "node_id": 1,
+      "material": "bore",
+      "source_component_ref": "15",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 55536,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P16.moving_stop",
+      "node_id": 1,
+      "material": "case",
+      "source_component_ref": "16",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 55680,
+      "vertex_count": 900
+    },
+    {
+      "part_id": "P17.fixed_stop",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "17",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 56580,
+      "vertex_count": 900
+    }
+  ],
+  "bounds": {
+    "min": [
+      -1.343985915184021,
+      0.0,
+      -0.6524999737739563
+    ],
+    "max": [
+      0.8999999761581421,
+      3.83992338180542,
+      0.550000011920929
+    ]
+  },
+  "tessellation": {
+    "radial": 16,
+    "bevel": 2,
+    "tube": 8,
+    "curve": 24,
+    "fasteners": true
+  },
+  "bin_ref": "../../_blobs/dd0ee9e609c23536c1e27845f72151b6ac4b557fb2d37ce936d9a7daa48f06b5.bin.zlib"
+}

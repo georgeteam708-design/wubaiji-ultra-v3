@@ -1,0 +1,1004 @@
+{
+  "schema_version": "wubaiji.contract_depence/v1",
+  "source_file": "至冬7.0.depence",
+  "source_bytes": 282284587,
+  "is_encrypted_zipcrypto": false,
+  "parse_elapsed_sec": 6.414,
+  "fixture_row_count": 11382,
+  "fixture_type_count": 14,
+  "slot1_nonzero_channels": 57,
+  "universe_count": 73,
+  "universes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73
+  ],
+  "warning_count": 6,
+  "warnings_sample": [
+    "「全能卡一维（360°）」有功能通道自动命名为 function_N：function_1=TFeature_Unknow、function_2=TFeature_MotorSpeed、function_3=TFeature_Unknow",
+    "「Multi Directional Drive L 3D」有功能通道自动命名为 function_N：function_1=TFeature_MotorSpeed、function_2=TFeature_MotorStop、function_3=TFeature_MotorSpeed、function_4=TFeature_MotorStop、function_5=TFeature_MotorSpeed、function_6=TFeature_MotorStop",
+    "「水火交融1ch」有功能通道自动命名为 function_N：function_1=TFeature_Unknow",
+    "「Varionaut  400 DMX 02」有功能通道自动命名为 function_N：function_1=TFeature_PumpOff",
+    "「Nozzle Fan  - 7m」有功能通道自动命名为 function_N：function_1=TFeature_MotorEndlessRotateCW、function_2=TFeature_MotorSpeed、function_3=TFeature_MotorHome",
+    "选择组重名 7 组已按同名合并（同文件夹内成员去重）。"
+  ],
+  "extra_tuple_len": 6,
+  "patch_table_sha256": "18cb3bc10ce7f5f3a215b6d9097c59e897563ba3b90b2ba955ad90e318e9b5fe",
+  "first_10_patch_rows": [
+    [
+      1,
+      1,
+      5,
+      "全能卡一维（360°）",
+      13491.85,
+      98.48,
+      -19784.89
+    ],
+    [
+      1,
+      6,
+      1,
+      "单通道水泵",
+      13491.85,
+      -414.5,
+      -19784.89
+    ],
+    [
+      1,
+      7,
+      1,
+      "单通道水泵",
+      13582.06,
+      -414.5,
+      -19373.41
+    ],
+    [
+      1,
+      8,
+      1,
+      "单通道水泵",
+      13673.88,
+      -414.5,
+      -18962.29
+    ],
+    [
+      1,
+      9,
+      1,
+      "单通道水泵",
+      13769.17,
+      -414.5,
+      -18551.96
+    ],
+    [
+      1,
+      10,
+      1,
+      "单通道水泵",
+      13870.56,
+      -414.5,
+      -18143.1
+    ],
+    [
+      1,
+      11,
+      5,
+      "Winch LED + Tube",
+      28832.6,
+      3238.24,
+      53796.94
+    ],
+    [
+      1,
+      16,
+      5,
+      "Winch LED + Tube",
+      27694.67,
+      3238.49,
+      55482.04
+    ],
+    [
+      1,
+      21,
+      5,
+      "Winch LED + Tube",
+      28209.04,
+      3238.65,
+      54689.76
+    ],
+    [
+      1,
+      26,
+      1,
+      "单通道水泵",
+      13982.29,
+      -414.5,
+      -17736.95
+    ]
+  ],
+  "fixture_types": [
+    {
+      "type_name": "Air Nozzle 20 E vertical",
+      "channel_count": 1,
+      "motor_ranges": {},
+      "channels": [
+        {
+          "channel_type": "valve",
+          "source_name": "Valve",
+          "feature": "TFeature_ValveClose",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 1,
+          "is_fine": false,
+          "mode_count": 2
+        }
+      ]
+    },
+    {
+      "type_name": "Hollow Jet  valve -  24m",
+      "channel_count": 6,
+      "motor_ranges": {},
+      "channels": [
+        {
+          "channel_type": "R",
+          "source_name": "Red",
+          "feature": "TFeature_Red",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 1,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "G",
+          "source_name": "Green",
+          "feature": "TFeature_Green",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 2,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "B",
+          "source_name": "Blue",
+          "feature": "TFeature_Blue",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 3,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "pump",
+          "source_name": "Power",
+          "feature": "TFeature_PumpPower",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 4,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "valve",
+          "source_name": "Valve",
+          "feature": "TFeature_Unknow",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 5,
+          "is_fine": false,
+          "mode_count": 2
+        },
+        {
+          "channel_type": "dimmer",
+          "source_name": "Dimmer",
+          "feature": "TFeature_Dimmer",
+          "default_value": 0,
+          "is_virtual": true,
+          "slot1": 0,
+          "is_fine": false,
+          "mode_count": 0
+        }
+      ]
+    },
+    {
+      "type_name": "Multi Directional Drive L 3D",
+      "channel_count": 12,
+      "motor_ranges": {
+        "motor_x": [
+          -90.0,
+          90.0
+        ],
+        "function_1": [
+          -90.0,
+          90.0
+        ],
+        "motor_y": [
+          -90.0,
+          90.0
+        ],
+        "function_3": [
+          -90.0,
+          90.0
+        ],
+        "motor_z": [
+          -180.0,
+          180.0
+        ],
+        "function_5": [
+          -180.0,
+          180.0
+        ]
+      },
+      "channels": [
+        {
+          "channel_type": "motor_x",
+          "source_name": "Pan",
+          "feature": "TFeature_MotorPan",
+          "default_value": 128,
+          "is_virtual": false,
+          "slot1": 1,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "motor_x_fine",
+          "source_name": "Pan Fine",
+          "feature": "TFeature_MotorPan",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 2,
+          "is_fine": true,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "function_1",
+          "source_name": "Speed Pan",
+          "feature": "TFeature_MotorSpeed",
+          "default_value": 255,
+          "is_virtual": false,
+          "slot1": 3,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "function_2",
+          "source_name": "Control Pan",
+          "feature": "TFeature_MotorStop",
+          "default_value": 200,
+          "is_virtual": false,
+          "slot1": 4,
+          "is_fine": false,
+          "mode_count": 5
+        },
+        {
+          "channel_type": "motor_y",
+          "source_name": "Tilt",
+          "feature": "TFeature_MotorTilt",
+          "default_value": 128,
+          "is_virtual": false,
+          "slot1": 5,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "motor_y_fine",
+          "source_name": "Tilt Fine",
+          "feature": "TFeature_MotorTilt",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 6,
+          "is_fine": true,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "function_3",
+          "source_name": "Speed Tilt",
+          "feature": "TFeature_MotorSpeed",
+          "default_value": 255,
+          "is_virtual": false,
+          "slot1": 7,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "function_4",
+          "source_name": "Control Tilt",
+          "feature": "TFeature_MotorStop",
+          "default_value": 200,
+          "is_virtual": false,
+          "slot1": 8,
+          "is_fine": false,
+          "mode_count": 5
+        },
+        {
+          "channel_type": "motor_z",
+          "source_name": "Yaw",
+          "feature": "TFeature_MotorYaw",
+          "default_value": 128,
+          "is_virtual": false,
+          "slot1": 9,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "motor_z_fine",
+          "source_name": "Yaw Fine",
+          "feature": "TFeature_MotorYaw",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 10,
+          "is_fine": true,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "function_5",
+          "source_name": "Speed Yaw",
+          "feature": "TFeature_MotorSpeed",
+          "default_value": 255,
+          "is_virtual": false,
+          "slot1": 11,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "function_6",
+          "source_name": "Control Yaw",
+          "feature": "TFeature_MotorStop",
+          "default_value": 200,
+          "is_virtual": false,
+          "slot1": 12,
+          "is_fine": false,
+          "mode_count": 7
+        }
+      ]
+    },
+    {
+      "type_name": "Nozzle Fan  - 7m",
+      "channel_count": 11,
+      "motor_ranges": {
+        "motor_x": [
+          -70.0,
+          70.0
+        ],
+        "motor_y": [
+          -70.0,
+          70.0
+        ],
+        "motor_z": [
+          -270.0,
+          270.0
+        ]
+      },
+      "channels": [
+        {
+          "channel_type": "R",
+          "source_name": "Red",
+          "feature": "TFeature_Red",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 1,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "G",
+          "source_name": "Green",
+          "feature": "TFeature_Green",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 2,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "B",
+          "source_name": "Blue",
+          "feature": "TFeature_Blue",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 3,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "pump",
+          "source_name": "Power",
+          "feature": "TFeature_PumpPower",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 4,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "motor_x",
+          "source_name": "Pan",
+          "feature": "TFeature_MotorPan",
+          "default_value": 128,
+          "is_virtual": false,
+          "slot1": 5,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "motor_y",
+          "source_name": "Tilt",
+          "feature": "TFeature_MotorTilt",
+          "default_value": 128,
+          "is_virtual": false,
+          "slot1": 6,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "motor_z",
+          "source_name": "Rotation",
+          "feature": "TFeature_MotorYaw",
+          "default_value": 128,
+          "is_virtual": false,
+          "slot1": 7,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "function_1",
+          "source_name": "Turn",
+          "feature": "TFeature_MotorEndlessRotateCW",
+          "default_value": 128,
+          "is_virtual": false,
+          "slot1": 8,
+          "is_fine": false,
+          "mode_count": 3
+        },
+        {
+          "channel_type": "function_2",
+          "source_name": "Motor",
+          "feature": "TFeature_MotorSpeed",
+          "default_value": 255,
+          "is_virtual": false,
+          "slot1": 9,
+          "is_fine": false,
+          "mode_count": 2
+        },
+        {
+          "channel_type": "function_3",
+          "source_name": "Reset",
+          "feature": "TFeature_MotorHome",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 10,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "dimmer",
+          "source_name": "Dimmer",
+          "feature": "TFeature_Dimmer",
+          "default_value": 0,
+          "is_virtual": true,
+          "slot1": 0,
+          "is_fine": false,
+          "mode_count": 0
+        }
+      ]
+    },
+    {
+      "type_name": "Shooting Jet -  40m",
+      "channel_count": 5,
+      "motor_ranges": {},
+      "channels": [
+        {
+          "channel_type": "R",
+          "source_name": "Red",
+          "feature": "TFeature_Red",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 1,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "G",
+          "source_name": "Green",
+          "feature": "TFeature_Green",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 2,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "B",
+          "source_name": "Blue",
+          "feature": "TFeature_Blue",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 3,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "valve",
+          "source_name": "Valve",
+          "feature": "TFeature_ValveClose",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 4,
+          "is_fine": false,
+          "mode_count": 2
+        },
+        {
+          "channel_type": "dimmer",
+          "source_name": "Dimmer",
+          "feature": "TFeature_Dimmer",
+          "default_value": 0,
+          "is_virtual": true,
+          "slot1": 0,
+          "is_fine": false,
+          "mode_count": 0
+        }
+      ]
+    },
+    {
+      "type_name": "Varionaut  400 DMX 02",
+      "channel_count": 2,
+      "motor_ranges": {},
+      "channels": [
+        {
+          "channel_type": "function_1",
+          "source_name": "PumpOnOff",
+          "feature": "TFeature_PumpOff",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 1,
+          "is_fine": false,
+          "mode_count": 5
+        },
+        {
+          "channel_type": "pump",
+          "source_name": "Pump Speed",
+          "feature": "TFeature_PumpPower",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 2,
+          "is_fine": false,
+          "mode_count": 0
+        }
+      ]
+    },
+    {
+      "type_name": "Winch LED + Tube",
+      "channel_count": 6,
+      "motor_ranges": {},
+      "channels": [
+        {
+          "channel_type": "motor_z",
+          "source_name": "Height",
+          "feature": "TFeature_MoveMotor",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 1,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "motor_z_fine",
+          "source_name": "Height Fine",
+          "feature": "TFeature_MoveMotor",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 2,
+          "is_fine": true,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "R",
+          "source_name": "Red",
+          "feature": "TFeature_Red",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 3,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "G",
+          "source_name": "Green",
+          "feature": "TFeature_Green",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 4,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "B",
+          "source_name": "Blue",
+          "feature": "TFeature_Blue",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 5,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "dimmer",
+          "source_name": "Dimmer",
+          "feature": "TFeature_Dimmer",
+          "default_value": 0,
+          "is_virtual": true,
+          "slot1": 0,
+          "is_fine": false,
+          "mode_count": 0
+        }
+      ]
+    },
+    {
+      "type_name": "全能卡一维（360°）",
+      "channel_count": 5,
+      "motor_ranges": {
+        "motor_x": [
+          -180.0,
+          180.0
+        ],
+        "function_1": [
+          -90.0,
+          90.0
+        ],
+        "function_2": [
+          -90.0,
+          90.0
+        ]
+      },
+      "channels": [
+        {
+          "channel_type": "motor_x",
+          "source_name": "Yaw",
+          "feature": "TFeature_MotorYaw",
+          "default_value": 128,
+          "is_virtual": false,
+          "slot1": 1,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "motor_x_fine",
+          "source_name": "Yaw Fine",
+          "feature": "TFeature_MotorYaw",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 2,
+          "is_fine": true,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "function_1",
+          "source_name": "Pan摇摆中心",
+          "feature": "TFeature_Unknow",
+          "default_value": 128,
+          "is_virtual": false,
+          "slot1": 3,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "function_2",
+          "source_name": " Pan速度",
+          "feature": "TFeature_MotorSpeed",
+          "default_value": 80,
+          "is_virtual": false,
+          "slot1": 4,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "function_3",
+          "source_name": "Pan控制方式",
+          "feature": "TFeature_Unknow",
+          "default_value": 15,
+          "is_virtual": false,
+          "slot1": 5,
+          "is_fine": false,
+          "mode_count": 17
+        }
+      ]
+    },
+    {
+      "type_name": "单通道水泵",
+      "channel_count": 1,
+      "motor_ranges": {},
+      "channels": [
+        {
+          "channel_type": "pump",
+          "source_name": "水泵开/关",
+          "feature": "TFeature_PumpPower",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 1,
+          "is_fine": false,
+          "mode_count": 0
+        }
+      ]
+    },
+    {
+      "type_name": "水火交融1ch",
+      "channel_count": 1,
+      "motor_ranges": {},
+      "channels": [
+        {
+          "channel_type": "function_1",
+          "source_name": "点火",
+          "feature": "TFeature_Unknow",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 1,
+          "is_fine": false,
+          "mode_count": 3
+        }
+      ]
+    },
+    {
+      "type_name": "百变喷头",
+      "channel_count": 2,
+      "motor_ranges": {},
+      "channels": [
+        {
+          "channel_type": "motor_x",
+          "source_name": "正向变频控制",
+          "feature": "TFeature_MotorAngle",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 1,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "motor_x#2",
+          "source_name": "反向变频输出",
+          "feature": "TFeature_MotorAngle",
+          "default_value": 255,
+          "is_virtual": false,
+          "slot1": 2,
+          "is_fine": false,
+          "mode_count": 0
+        }
+      ]
+    },
+    {
+      "type_name": "超广角水下LED点光源RGBW-50",
+      "channel_count": 5,
+      "motor_ranges": {},
+      "channels": [
+        {
+          "channel_type": "R",
+          "source_name": "红",
+          "feature": "TFeature_Red",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 1,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "G",
+          "source_name": "绿",
+          "feature": "TFeature_Green",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 2,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "B",
+          "source_name": "蓝",
+          "feature": "TFeature_Blue",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 3,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "W",
+          "source_name": "白",
+          "feature": "TFeature_White",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 4,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "dimmer",
+          "source_name": "Dimmer",
+          "feature": "TFeature_Dimmer",
+          "default_value": 0,
+          "is_virtual": true,
+          "slot1": 0,
+          "is_fine": false,
+          "mode_count": 0
+        }
+      ]
+    },
+    {
+      "type_name": "超广角水下Led 底座RGBW",
+      "channel_count": 5,
+      "motor_ranges": {},
+      "channels": [
+        {
+          "channel_type": "R",
+          "source_name": "红",
+          "feature": "TFeature_Red",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 1,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "G",
+          "source_name": "绿",
+          "feature": "TFeature_Green",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 2,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "B",
+          "source_name": "蓝",
+          "feature": "TFeature_Blue",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 3,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "W",
+          "source_name": "白",
+          "feature": "TFeature_White",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 4,
+          "is_fine": false,
+          "mode_count": 0
+        },
+        {
+          "channel_type": "dimmer",
+          "source_name": "Dimmer",
+          "feature": "TFeature_Dimmer",
+          "default_value": 0,
+          "is_virtual": true,
+          "slot1": 0,
+          "is_fine": false,
+          "mode_count": 0
+        }
+      ]
+    },
+    {
+      "type_name": "雾森",
+      "channel_count": 1,
+      "motor_ranges": {},
+      "channels": [
+        {
+          "channel_type": "valve",
+          "source_name": "开\\关",
+          "feature": "TFeature_ValveClose",
+          "default_value": 0,
+          "is_virtual": false,
+          "slot1": 1,
+          "is_fine": false,
+          "mode_count": 2
+        }
+      ]
+    }
+  ],
+  "groups_summary": {
+    "xml_root_tag": "Syncronorm_ProjectFile",
+    "selection_group_count": 41,
+    "selection_folder_count": 14,
+    "selection_group_names_sample": [
+      "升降LED",
+      "120x 全能卡一维（360°）",
+      "120x 单通道水泵",
+      "72x 全能卡一维（360°）",
+      "72x 单通道水泵",
+      "73x 全能卡一维（360°）",
+      "73x 单通道水泵",
+      "210x Fixture Module",
+      "144x Fixture Module",
+      "144x Fixture Module",
+      "60x 百变喷头",
+      "60x 单通道水泵",
+      "90x 百变喷头",
+      "90x 单通道水泵",
+      "48x 百变喷头"
+    ],
+    "spline_count": 14,
+    "tree_scan_fields": {
+      "mode_els": 14,
+      "objs": 15757,
+      "motors": 2657,
+      "fixtures_all": 15757,
+      "patches": 1,
+      "groups": 55,
+      "objects": 118710,
+      "spline_objs": 14,
+      "patched": 11382
+    }
+  }
+}

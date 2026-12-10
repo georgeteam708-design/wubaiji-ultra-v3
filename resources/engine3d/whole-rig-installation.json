@@ -1,0 +1,16 @@
+﻿{
+  "format": "engine3d-whole-installation-1",
+  "private_local_only": true,
+  "manufacturer_calibrated": false,
+  "catalogue_sha256": "c36e759d6e8a1122142d0324c2ed70e3c6557a1198e8bbcafe3c083abbb5c5b9",
+  "rules_sha256": "8039fcc5c1f6e6cf94ee3cc9e1945c7a92cec49965eeade57c8a0e17e33bb443",
+  "profiles_sha256": "d57712eea3546c17363f435040030441c947f63b55fb6d981cb7dff15895f31a",
+  "references_sha256": "ab6fafe3464b489d7d5ac9451c32e82b675915f0914208ec55e99473efbf22db",
+  "native_library": "native/engine3d/bin/engine3d.dll",
+  "native_library_sha256": "bb084c1329c5301d8cbaaeac256b09c6a8e57d2c6517b6bb88780056227e47b4",
+  "source_scope": "handoff-original-v9b-bytes-1;G01-exact67b-rigid-authored-display;G01-exact6031-rigid-authored-display",
+  "seven_source_factory_status": "P0_NOT_CLOSED_BY_RESOURCE_INSTALL",
+  "original_geometry_manifest_sha256": "fa5162cfc6b4f159e6c217eccf8ef7e132e8e33d93e9ff07a066cb18604286fe",
+  "capability": "Exact67b default uses authored rigid display with hose and two bands omitted; old v9c retained; not manufacturer calibrated; exact6031 default also uses the G01 rigid display",
+  "maximum_immutable_plan_bytes": 134217728
+}

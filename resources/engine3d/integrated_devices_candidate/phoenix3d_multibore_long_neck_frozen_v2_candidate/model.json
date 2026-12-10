@@ -1,0 +1,854 @@
+{
+  "schema": "integrated-device-visual-candidate/v1",
+  "model_id": "phoenix3d_multibore_long_neck_frozen_v2_candidate",
+  "lods": {
+    "high": {
+      "file": "high.bin",
+      "sha256": "98f07ef07614498282d4e8cfbf30e03948f3a1ffbbb8e6e1584215846a4edcd0",
+      "vertices": 405264,
+      "triangles": 135088,
+      "bytes": 19452672,
+      "bounds": {
+        "min": [
+          -1.2899999618530273,
+          0.0,
+          -1.0172500610351562
+        ],
+        "max": [
+          1.2899999618530273,
+          2.869539976119995,
+          1.0172500610351562
+        ]
+      },
+      "tessellation": {
+        "radial": 32,
+        "bevel": 3,
+        "tube": 12,
+        "curve": 48,
+        "fasteners": true
+      },
+      "parts_file": "high.parts.json"
+    },
+    "medium": {
+      "file": "medium.bin",
+      "sha256": "2840b9bd716008a96362990a380e39faea2bda51ab846ae11c497fe35129956e",
+      "vertices": 232212,
+      "triangles": 77404,
+      "bytes": 11146176,
+      "bounds": {
+        "min": [
+          -1.2899999618530273,
+          0.0,
+          -1.0172500610351562
+        ],
+        "max": [
+          1.2899999618530273,
+          2.869539976119995,
+          1.0172500610351562
+        ]
+      },
+      "tessellation": {
+        "radial": 16,
+        "bevel": 2,
+        "tube": 8,
+        "curve": 24,
+        "fasteners": true
+      },
+      "parts_file": "medium.parts.json"
+    },
+    "far": {
+      "file": "far.bin",
+      "sha256": "fa4edf6e971bdedb276df2aa132b00c900d237bd7e500c5f434c53568ecee144",
+      "vertices": 58392,
+      "triangles": 19464,
+      "bytes": 2802816,
+      "bounds": {
+        "min": [
+          -1.2899999618530273,
+          0.0,
+          -1.0172500610351562
+        ],
+        "max": [
+          1.2899999618530273,
+          2.869539976119995,
+          1.0172500610351562
+        ]
+      },
+      "tessellation": {
+        "radial": 8,
+        "bevel": 1,
+        "tube": 6,
+        "curve": 12,
+        "fasteners": false
+      },
+      "parts_file": "far.parts.json"
+    }
+  },
+  "classification": "private_visual_candidate_not_promoted",
+  "calibration_status": "normalized_reference_proportions_unmeasured",
+  "coordinate_system": "right-handed +Y up, column vectors",
+  "length_unit": "authored_model_unit",
+  "metric_scale": null,
+  "physical_dimensions_calibrated": false,
+  "automatic_placement": false,
+  "geometry_ready": false,
+  "physics_calibrated": false,
+  "installation_calibrated": false,
+  "source_figures_redistributed": false,
+  "mesh_format": {
+    "stride_bytes": 48,
+    "float32_fields": [
+      "position3",
+      "normal3",
+      "sRGB3",
+      "metallic",
+      "roughness",
+      "legacy_group_zero"
+    ],
+    "byte_order": "little"
+  },
+  "bind_convention": "common assembled neutral bind space; node delta matrices; no reparenting into separate fixture identities",
+  "nodes": [
+    {
+      "node_id": 0,
+      "name": "fixed_approved_base",
+      "parent_id": null,
+      "kind": "fixed"
+    },
+    {
+      "node_id": 1,
+      "name": "approved_outer",
+      "parent_id": 0,
+      "kind": "revolute",
+      "axis_bind": [
+        1,
+        0,
+        0
+      ],
+      "pivot_bind": [
+        0,
+        1.1,
+        0
+      ],
+      "control_semantic": "motor_x_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null,
+        "status": "unknown hardware limits"
+      }
+    },
+    {
+      "node_id": 2,
+      "name": "approved_inner",
+      "parent_id": 1,
+      "kind": "revolute",
+      "axis_bind": [
+        0,
+        0,
+        1
+      ],
+      "pivot_bind": [
+        0,
+        1.1,
+        0
+      ],
+      "control_semantic": "motor_y_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null,
+        "status": "unknown hardware limits"
+      }
+    },
+    {
+      "node_id": 3,
+      "name": "source_supply_hose",
+      "parent_id": 0,
+      "kind": "original_source_visual_deformer",
+      "status": "approved source group3 editorial deformation; unsupported replacement must reject nonneutral"
+    },
+    {
+      "node_id": 4,
+      "name": "source_service_loop",
+      "parent_id": 0,
+      "kind": "original_source_visual_deformer",
+      "status": "approved source group4 editorial deformation; normals inherited from original approximation"
+    },
+    {
+      "node_id": 10,
+      "name": "lamp_1_outer",
+      "parent_id": 0,
+      "kind": "revolute",
+      "axis_bind": [
+        1,
+        0,
+        0
+      ],
+      "pivot_bind": [
+        0.96,
+        0.9,
+        0.75
+      ],
+      "control_semantic": "lamp_1_outer_solved_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null,
+        "status": "unknown hardware limits"
+      }
+    },
+    {
+      "node_id": 11,
+      "name": "lamp_1_inner",
+      "parent_id": 10,
+      "kind": "revolute",
+      "axis_bind": [
+        0,
+        0,
+        1
+      ],
+      "pivot_bind": [
+        0.96,
+        0.9,
+        0.75
+      ],
+      "control_semantic": "lamp_1_inner_solved_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null,
+        "status": "unknown hardware limits"
+      }
+    },
+    {
+      "node_id": 12,
+      "name": "lamp_1_outer_rod",
+      "parent_id": 0,
+      "kind": "closed_chain_rod",
+      "endpoint_a_bind": [
+        0.5,
+        0.78,
+        0.08
+      ],
+      "endpoint_b_bind": [
+        0.96,
+        0.5800000000000001,
+        0.83
+      ],
+      "length_reference": 0.9022749026765623
+    },
+    {
+      "node_id": 13,
+      "name": "lamp_1_inner_rod",
+      "parent_id": 0,
+      "kind": "closed_chain_rod",
+      "endpoint_a_bind": [
+        0.08,
+        0.8,
+        -0.26
+      ],
+      "endpoint_b_bind": [
+        1.04,
+        0.6000000000000001,
+        0.49
+      ],
+      "length_reference": 1.2345444503945575
+    },
+    {
+      "node_id": 14,
+      "name": "lamp_2_outer",
+      "parent_id": 0,
+      "kind": "revolute",
+      "axis_bind": [
+        1,
+        0,
+        0
+      ],
+      "pivot_bind": [
+        -0.96,
+        0.9,
+        0.75
+      ],
+      "control_semantic": "lamp_2_outer_solved_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null,
+        "status": "unknown hardware limits"
+      }
+    },
+    {
+      "node_id": 15,
+      "name": "lamp_2_inner",
+      "parent_id": 14,
+      "kind": "revolute",
+      "axis_bind": [
+        0,
+        0,
+        1
+      ],
+      "pivot_bind": [
+        -0.96,
+        0.9,
+        0.75
+      ],
+      "control_semantic": "lamp_2_inner_solved_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null,
+        "status": "unknown hardware limits"
+      }
+    },
+    {
+      "node_id": 16,
+      "name": "lamp_2_outer_rod",
+      "parent_id": 0,
+      "kind": "closed_chain_rod",
+      "endpoint_a_bind": [
+        -0.5,
+        0.78,
+        0.08
+      ],
+      "endpoint_b_bind": [
+        -0.96,
+        0.5800000000000001,
+        0.83
+      ],
+      "length_reference": 0.9022749026765623
+    },
+    {
+      "node_id": 17,
+      "name": "lamp_2_inner_rod",
+      "parent_id": 0,
+      "kind": "closed_chain_rod",
+      "endpoint_a_bind": [
+        -0.08,
+        0.8,
+        -0.26
+      ],
+      "endpoint_b_bind": [
+        -1.04,
+        0.6000000000000001,
+        0.49
+      ],
+      "length_reference": 1.2345444503945575
+    },
+    {
+      "node_id": 18,
+      "name": "lamp_3_outer",
+      "parent_id": 0,
+      "kind": "revolute",
+      "axis_bind": [
+        1,
+        0,
+        0
+      ],
+      "pivot_bind": [
+        -0.96,
+        0.9,
+        -0.75
+      ],
+      "control_semantic": "lamp_3_outer_solved_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null,
+        "status": "unknown hardware limits"
+      }
+    },
+    {
+      "node_id": 19,
+      "name": "lamp_3_inner",
+      "parent_id": 18,
+      "kind": "revolute",
+      "axis_bind": [
+        0,
+        0,
+        1
+      ],
+      "pivot_bind": [
+        -0.96,
+        0.9,
+        -0.75
+      ],
+      "control_semantic": "lamp_3_inner_solved_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null,
+        "status": "unknown hardware limits"
+      }
+    },
+    {
+      "node_id": 20,
+      "name": "lamp_3_outer_rod",
+      "parent_id": 0,
+      "kind": "closed_chain_rod",
+      "endpoint_a_bind": [
+        -0.5,
+        0.78,
+        -0.08
+      ],
+      "endpoint_b_bind": [
+        -0.96,
+        0.5800000000000001,
+        -0.83
+      ],
+      "length_reference": 0.9022749026765623
+    },
+    {
+      "node_id": 21,
+      "name": "lamp_3_inner_rod",
+      "parent_id": 0,
+      "kind": "closed_chain_rod",
+      "endpoint_a_bind": [
+        -0.08,
+        0.8,
+        0.26
+      ],
+      "endpoint_b_bind": [
+        -1.04,
+        0.6000000000000001,
+        -0.49
+      ],
+      "length_reference": 1.2345444503945575
+    },
+    {
+      "node_id": 22,
+      "name": "lamp_4_outer",
+      "parent_id": 0,
+      "kind": "revolute",
+      "axis_bind": [
+        1,
+        0,
+        0
+      ],
+      "pivot_bind": [
+        0.96,
+        0.9,
+        -0.75
+      ],
+      "control_semantic": "lamp_4_outer_solved_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null,
+        "status": "unknown hardware limits"
+      }
+    },
+    {
+      "node_id": 23,
+      "name": "lamp_4_inner",
+      "parent_id": 22,
+      "kind": "revolute",
+      "axis_bind": [
+        0,
+        0,
+        1
+      ],
+      "pivot_bind": [
+        0.96,
+        0.9,
+        -0.75
+      ],
+      "control_semantic": "lamp_4_inner_solved_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null,
+        "status": "unknown hardware limits"
+      }
+    },
+    {
+      "node_id": 24,
+      "name": "lamp_4_outer_rod",
+      "parent_id": 0,
+      "kind": "closed_chain_rod",
+      "endpoint_a_bind": [
+        0.5,
+        0.78,
+        -0.08
+      ],
+      "endpoint_b_bind": [
+        0.96,
+        0.5800000000000001,
+        -0.83
+      ],
+      "length_reference": 0.9022749026765623
+    },
+    {
+      "node_id": 25,
+      "name": "lamp_4_inner_rod",
+      "parent_id": 0,
+      "kind": "closed_chain_rod",
+      "endpoint_a_bind": [
+        0.08,
+        0.8,
+        0.26
+      ],
+      "endpoint_b_bind": [
+        1.04,
+        0.6000000000000001,
+        -0.49
+      ],
+      "length_reference": 1.2345444503945575
+    },
+    {
+      "node_id": 5,
+      "name": "device_local_axial_head_rotation",
+      "parent_id": 2,
+      "kind": "revolute",
+      "axis_bind": [
+        0,
+        1,
+        0
+      ],
+      "pivot_bind": [
+        0,
+        2.13,
+        0
+      ],
+      "control_semantic": "device_z_rad",
+      "limits_rad": {
+        "min": null,
+        "max": null,
+        "status": "unknown hardware limits"
+      }
+    }
+  ],
+  "outlets": [
+    {
+      "outlet_id": "fan_hole_1",
+      "node_id": 5,
+      "position_bind": [
+        -0.2725397829896866,
+        2.817659552352288,
+        0.0
+      ],
+      "direction_bind": [
+        -0.36779997704411144,
+        0.9299049289504552,
+        0.0
+      ],
+      "bore_radius_reference": 0.019500000000000003,
+      "provenance": "retained authored patent-reference multibore phoenix head; unmeasured bore count"
+    },
+    {
+      "outlet_id": "fan_hole_2",
+      "node_id": 5,
+      "position_bind": [
+        -0.16603338883642524,
+        2.8507592025249644,
+        0.0
+      ],
+      "direction_bind": [
+        -0.2240666516011137,
+        0.974573822570802,
+        0.0
+      ],
+      "bore_radius_reference": 0.019500000000000003,
+      "provenance": "retained authored patent-reference multibore phoenix head; unmeasured bore count"
+    },
+    {
+      "outlet_id": "fan_hole_3",
+      "node_id": 5,
+      "position_bind": [
+        -0.05576557817570677,
+        2.867498640065557,
+        0.0
+      ],
+      "direction_bind": [
+        -0.07525719052052195,
+        0.9971641566336797,
+        0.0
+      ],
+      "bore_radius_reference": 0.019500000000000003,
+      "provenance": "retained authored patent-reference multibore phoenix head; unmeasured bore count"
+    },
+    {
+      "outlet_id": "fan_hole_4",
+      "node_id": 5,
+      "position_bind": [
+        0.0557655781757068,
+        2.867498640065557,
+        0.0
+      ],
+      "direction_bind": [
+        0.075257190520522,
+        0.9971641566336797,
+        0.0
+      ],
+      "bore_radius_reference": 0.019500000000000003,
+      "provenance": "retained authored patent-reference multibore phoenix head; unmeasured bore count"
+    },
+    {
+      "outlet_id": "fan_hole_5",
+      "node_id": 5,
+      "position_bind": [
+        0.16603338883642527,
+        2.8507592025249644,
+        0.0
+      ],
+      "direction_bind": [
+        0.22406665160111372,
+        0.974573822570802,
+        0.0
+      ],
+      "bore_radius_reference": 0.019500000000000003,
+      "provenance": "retained authored patent-reference multibore phoenix head; unmeasured bore count"
+    },
+    {
+      "outlet_id": "fan_hole_6",
+      "node_id": 5,
+      "position_bind": [
+        0.2725397829896866,
+        2.817659552352288,
+        0.0
+      ],
+      "direction_bind": [
+        0.36779997704411144,
+        0.9299049289504552,
+        0.0
+      ],
+      "bore_radius_reference": 0.019500000000000003,
+      "provenance": "retained authored patent-reference multibore phoenix head; unmeasured bore count"
+    }
+  ],
+  "lamps": [
+    {
+      "lamp_id": "lamp_1",
+      "mount_node_id": 11,
+      "lens_center_bind": [
+        0.96,
+        1.15,
+        0.75
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.15180000000000002,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_LAMP",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred"
+    },
+    {
+      "lamp_id": "lamp_2",
+      "mount_node_id": 15,
+      "lens_center_bind": [
+        -0.96,
+        1.15,
+        0.75
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.15180000000000002,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_LAMP",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred"
+    },
+    {
+      "lamp_id": "lamp_3",
+      "mount_node_id": 19,
+      "lens_center_bind": [
+        -0.96,
+        1.15,
+        -0.75
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.15180000000000002,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_LAMP",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred"
+    },
+    {
+      "lamp_id": "lamp_4",
+      "mount_node_id": 23,
+      "lens_center_bind": [
+        0.96,
+        1.15,
+        -0.75
+      ],
+      "front_normal_bind": [
+        0,
+        1,
+        0
+      ],
+      "source_radius_reference": 0.15180000000000002,
+      "optical_role": "visible opaque inspection optics, emission supplied separately by existing parent lighting identity",
+      "photometric_calibration": null,
+      "evidence_keys": [
+        "U_LAMP",
+        "A_STYLE"
+      ],
+      "electrical_identity": "same parent fixture, no extra channel or patch inferred"
+    }
+  ],
+  "notes": [
+    "Original approved base/body/motor geometry retained; old tapered outlet removed, new slender neck/union/head authored after user correction.",
+    "All current geometry/outlet/head-pivot coordinates authored together; no shell-only stretch or fixed hard-coded old exit.",
+    "Frozen compact-v2 four-lamp mechanism is retained strictly as a visual reference; full-range +/-70-degree qualification and rod clearance FAILED. Do not claim mechanical acceptance.",
+    "Local axial rotation (3D types) is nested under original XY inner axis; fixed frame remains fixed; four lamp heads retain their own XY linkage only.",
+    "No water simulation, factory millimetres, calibrated photometry, hardware control or production fixture admission."
+  ],
+  "source_refs": {
+    "V_HOLLOW": {
+      "evidence_class": "direct_video_pixels",
+      "private_file": "evidence/hengyuan_video_references/hollow_jet_t054103.png",
+      "time_interval_seconds": [
+        54.103,
+        54.21
+      ],
+      "observed": "three distinct circular LED lamps on shared three-lobe bracket; six visible optical cells per front lamp; no continuous ring lamp"
+    },
+    "V_HOLLOW_BODY": {
+      "evidence_class": "direct_video_pixels",
+      "private_file": "evidence/hengyuan_video_references/hollow_jet_t035208.png",
+      "time_interval_seconds": [
+        35.208,
+        35.52
+      ],
+      "observed": "fixed vertical tube, long rail base, finned side/rear enclosure and horizontal cylindrical shell; internal functions unknown"
+    },
+    "V_FAN": {
+      "evidence_class": "direct_video_pixels",
+      "private_file": "evidence/hengyuan_video_references/wide_rail_t061566.png",
+      "time_interval_seconds": [
+        61.566495,
+        61.566495
+      ],
+      "observed": "separate disk LED heads, external fan head side profile; total lamp count unobserved"
+    },
+    "V_AIR": {
+      "evidence_class": "direct_video_pixels",
+      "private_file": "evidence/hengyuan_video_references/air_burst_t071985.png",
+      "time_interval_seconds": [
+        71.984853,
+        71.984853
+      ],
+      "observed": "tall shoulder-topped principal cylinder with long outlet, adjacent shorter narrower cylinder; no internals"
+    },
+    "U_LAMP": {
+      "evidence_class": "user_requested_authored_design",
+      "source": "trusted user transcript and ../lamp_linkage/four_lamp_authored_reference.json",
+      "observed": "four surrounding fixed supports, each lamp its own axes, linkage; not WET four-linked product evidence"
+    },
+    "U_FAN": {
+      "evidence_class": "user_requested_authored_design",
+      "source": "trusted user transcript",
+      "observed": "retain approved 2D body, add device-local axial rotation and replace nozzle with fan head"
+    },
+    "U_AIR": {
+      "evidence_class": "user_requested_authored_design",
+      "source": "trusted user transcript",
+      "observed": "air tank plus water tank, pressure-regulator visual on top of water tank, no pump; pressure command and valve-open command only"
+    },
+    "U_HOLLOW": {
+      "evidence_class": "user_requested_authored_design",
+      "source": "trusted user transcript",
+      "observed": "fixed enhanced straight-running jet; no effects motor, swivel or deflector"
+    },
+    "T_VARIO": {
+      "evidence_class": "other_manufacturer_patent_reference",
+      "private_file": "research/device_mechanics_20261027/private_refs/CN214717848U_page-09.png",
+      "source": "CN214717848U Fig1-3",
+      "observed": "fixed nozzle; wider-top frustum and shaft move axially; NOT Hengyuan mechanical identification"
+    },
+    "T_FAN": {
+      "evidence_class": "other_manufacturer_patent_reference",
+      "source": "CN204220380U Fig1-2 / existing reviewed authored mesh",
+      "observed": "hollow fan chamber and distributed bores; count and dimensions authored, not Hengyuan exact head"
+    },
+    "A_STYLE": {
+      "evidence_class": "authored_visual_proportion",
+      "source": "this generator",
+      "observed": "editable normalized proportions, materials, fastening details; not measured dimensions"
+    },
+    "RECOVERED": {
+      "evidence_class": "user_approved_teaching_asset",
+      "source": "../approved_nozzle/manifest.json and hierarchy.json",
+      "observed": "approved two-axis detailed teaching model, not manufacturer CAD"
+    },
+    "U_REFINEMENT_20261027": {
+      "evidence_class": "user_requested_authored_refinement",
+      "source": "trusted user transcript 2026-10-27; user IMG_9440.jpeg viewed",
+      "observed": "Airburst four fixed lamps; numeric heads need longer natural neck/flange transition; separate phoenix multi-bore from duckbill continuous-slit water-film 3D. User image shows water film and nearby light effects, not hidden hardware."
+    },
+    "OASE_SLIT": {
+      "evidence_class": "other_manufacturer_manual_reference",
+      "source": "research/device_mechanics_20261027/private_refs/OASE_FanJet_manual_page-1.png, actually viewed",
+      "observed": "FanJet15-8E has one continuous narrow slot, curved fan upper edge, round threaded inlet; used for topology only, not Hengyuan scale or calibrated flow."
+    }
+  },
+  "source_asset_hashes": {
+    "approved_nozzle/approved_nozzle_hi.bin": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+    "patent_devices/cn204220380u_fig1_fig2_fan/high.bin": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+    "patent_devices/cn204220380u_fig1_fig2_fan/medium.bin": "dd0ee9e609c23536c1e27845f72151b6ac4b557fb2d37ce936d9a7daa48f06b5",
+    "approved_nozzle/approved_nozzle_far.bin": "058ccc92e803140f2e45ab1c80751abc3924d241f466398f7675f2f44c607b98",
+    "patent_devices/cn204220380u_fig1_fig2_fan/far.bin": "488f9224c055b788726c2ee0728fdd4413985973b40759f31444f4fa571ba92f",
+    "integrated_devices_candidate/compact_four_lamp_reference_approved_v2_snapshot.json": "fcee496c445760a4d22c157d1796587a25247ef339155f2fb206fa98a70d1a29"
+  },
+  "generator_sha256": "6e07b1a6868118c88e435c9dd5301d05d1140cf23ecab8ff69588f01602bb429",
+  "reviewed_primitive_source_sha256": "5269d728e50e5abf29077345451aba479cf8b7c12453dec84fb7d09760590cde",
+  "object_boundary": {
+    "parent_fixture_uuid": "supplied once by existing scene fixture",
+    "child_objects": "render components/joints/optical mounts only",
+    "independent_child_fixtures": false,
+    "new_dmx_addresses": false,
+    "profile_identity_changed": false
+  },
+  "readiness": {
+    "geometry_numerical_validation": "passed",
+    "independent_visual_review": "pending",
+    "native_pose_integration": "not promoted",
+    "metric_calibration": "unknown",
+    "lamp_photometry": "unknown",
+    "hardware_control_mapping": "unchanged, not inferred"
+  },
+  "display_name_zh": "凤尾三维·长颈过渡",
+  "head_classification": "phoenix_multibore_not_duckbill",
+  "lamp_linkage": {
+    "definition_resource": "integrated_devices_candidate/compact_four_lamp_reference_approved_v2_snapshot.json",
+    "native_solver": "devices::lamps::evaluate_attachment; candidate node IDs 10+4*i map to solver 3+4*i",
+    "status": "authored visual closed-chain design, not factory linkage; loads, hardware limits and photometry unverified",
+    "frame_motion": "all eight support posts and compact corner ears remain node0, sharing original base; no separate floor frame"
+  },
+  "source_body_reuse": "approved_body fan=True excludes only old tapered_nozzle/bore_depth/coupler_ring; all other body/lamps exact frozen reference",
+  "source_deformers": "original approved hose/cable editorial deformer required; physical certification unknown",
+  "head_transition": {
+    "lower_flange_y": 1.47,
+    "neck_straight_range": [
+      1.55,
+      2.02
+    ],
+    "head_base_y": 2.23,
+    "units": "normalized authored_model_unit"
+  },
+  "inspection_pose_contract": {
+    "kind": "two_axis_plus_local_axial",
+    "xy_example_rad": [
+      -0.2,
+      0.2
+    ],
+    "full_range_qualified": false,
+    "local_axial_pivot_bind": [
+      0,
+      2.13,
+      0
+    ]
+  },
+  "user_revision": "20261027 long-neck and phoenix/duckbill distinction",
+  "isolated_generator_sha256": "f5e3edc22861734ea76fcad12684ee4c235264614770c7b147ff26c05234da9a"
+}

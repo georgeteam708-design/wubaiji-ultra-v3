@@ -1,0 +1,144 @@
+{
+  "schema": "patent-device-mesh/v1",
+  "model_id": "authored_dual_axis_jet_v1",
+  "classification": "authored_device_reference",
+  "calibration_status": "not_manufacturer_measured",
+  "coordinate_system": "right-handed +Y up, authored metre reference",
+  "mesh_format": {
+    "stride_bytes": 48,
+    "float32_fields": [
+      "position3",
+      "normal3",
+      "sRGB3",
+      "metallic",
+      "roughness",
+      "legacy_group_zero"
+    ],
+    "byte_order": "little"
+  },
+  "lods": {
+    "high": {
+      "sha256": "82c28db4d7f92665bd322afe181304598d4d80844f2bdf575cc04ca71f88ebfb",
+      "vertices": 20616,
+      "triangles": 6872,
+      "bytes": 989568,
+      "file": "high.bin",
+      "bounds": {
+        "min": [
+          -0.23999999463558197,
+          0.0,
+          -0.23999999463558197
+        ],
+        "max": [
+          0.2524999976158142,
+          0.6399999856948853,
+          0.23999999463558197
+        ]
+      }
+    },
+    "medium": {
+      "sha256": "a37cd608d259c9162f51fb4913176581eb42b2d183a252dfb1676bb74eb7f0f3",
+      "vertices": 10632,
+      "triangles": 3544,
+      "bytes": 510336,
+      "file": "medium.bin",
+      "bounds": {
+        "min": [
+          -0.23999999463558197,
+          0.0,
+          -0.23999999463558197
+        ],
+        "max": [
+          0.2524999976158142,
+          0.6399999856948853,
+          0.23999999463558197
+        ]
+      }
+    },
+    "far": {
+      "sha256": "4bdbb423e8ca868b68ac6f303b86820d1e80da202323f215c1acf5bd03c4e714",
+      "vertices": 5640,
+      "triangles": 1880,
+      "bytes": 270720,
+      "file": "far.bin",
+      "bounds": {
+        "min": [
+          -0.23999999463558197,
+          0.0,
+          -0.23999999463558197
+        ],
+        "max": [
+          0.2524999976158142,
+          0.6399999856948853,
+          0.23999999463558197
+        ]
+      }
+    }
+  },
+  "nodes": [
+    {
+      "node_id": 0,
+      "parent_id": null,
+      "name": "fixed_body",
+      "kind": "fixed"
+    },
+    {
+      "node_id": 1,
+      "parent_id": 0,
+      "name": "outer_gimbal",
+      "kind": "revolute",
+      "axis_bind": [
+        1,
+        0,
+        0
+      ],
+      "pivot_bind": [
+        0,
+        0.25,
+        0
+      ],
+      "control_semantic": "motor_x_rad"
+    },
+    {
+      "node_id": 2,
+      "parent_id": 1,
+      "name": "inner_gimbal",
+      "kind": "revolute",
+      "axis_bind": [
+        0,
+        0,
+        1
+      ],
+      "pivot_bind": [
+        0,
+        0.25,
+        0
+      ],
+      "control_semantic": "motor_y_rad"
+    }
+  ],
+  "outlets": [
+    {
+      "outlet_id": "central_bore",
+      "node_id": 2,
+      "position_bind": [
+        0,
+        0.64,
+        0
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.016
+    }
+  ],
+  "notes": [
+    "Private authored reference body; not exact manufacturer CAD or certified hardware calibration.",
+    "Actual source IDs, channels and package membership are held separately. No private project is embedded in this asset.",
+    "Winch tube is retained as a tube; a sphere is not substituted. Zero fluid outlets for lamps, winches and pump bodies.",
+    "Gimbal topology references the mature orthogonal-gimbal approach; authored dimensions and feed-joint envelope remain unmeasured."
+  ],
+  "reviewed_primitives_sha256": "5269d728e50e5abf29077345451aba479cf8b7c12453dec84fb7d09760590cde"
+}

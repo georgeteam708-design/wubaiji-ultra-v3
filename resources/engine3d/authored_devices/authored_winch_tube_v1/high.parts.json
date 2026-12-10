@@ -1,0 +1,83 @@
+{
+  "file": "high.bin",
+  "sha256": "4e45029ccd9555df4b4df153b5155dd81a74766cb07b75068a72253365fd8f18",
+  "vertices": 7368,
+  "triangles": 2456,
+  "bytes": 353664,
+  "part_ranges": [
+    {
+      "part_id": "motor.case",
+      "node_id": 0,
+      "material": "body",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 0,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "mount.plate",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 324,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "drum.core",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 648,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "drum.flange-0.11",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 1608,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "drum.flange0.04",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 2568,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "cable.payout",
+      "node_id": 2,
+      "material": "cable",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 3528,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "tube.diffuser",
+      "node_id": 1,
+      "material": "lens",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 4488,
+      "vertex_count": 960,
+      "optical_role": "inspection_lens"
+    },
+    {
+      "part_id": "tube.end_cap-0.35",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 5448,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "tube.end_cap-0.95",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "authored display geometry",
+      "first_vertex": 6408,
+      "vertex_count": 960
+    }
+  ],
+  "bin_ref": "../../_blobs/4e45029ccd9555df4b4df153b5155dd81a74766cb07b75068a72253365fd8f18.bin.zlib"
+}

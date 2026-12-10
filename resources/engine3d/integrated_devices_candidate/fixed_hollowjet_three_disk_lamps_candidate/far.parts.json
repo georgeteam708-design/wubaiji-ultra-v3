@@ -1,0 +1,1049 @@
+{
+  "file": "far.bin",
+  "sha256": "67b3f23fc86b9c40e45207c4b76b10e89e8dae6b3d767ea308b4eb2e4008cc31",
+  "vertices": 18924,
+  "triangles": 6308,
+  "bytes": 908352,
+  "bounds": {
+    "min": [
+      -0.6165509223937988,
+      0.017500001937150955,
+      -1.75
+    ],
+    "max": [
+      0.6165509223937988,
+      1.959999918937683,
+      1.5941600799560547
+    ]
+  },
+  "part_ranges": [
+    {
+      "part_id": "frame.long_rail",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 0,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "frame.mount_foot",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 324,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "frame.mount_foot.2",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 648,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "frame.long_rail.2",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 972,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "frame.mount_foot.3",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 1296,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "frame.mount_foot.4",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 1620,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "frame.cross_member",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 1944,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "frame.cross_member.2",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 2268,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "frame.cross_member.3",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 2592,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "frame.cross_member.4",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 2916,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "nozzle.triangular_support",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 3240,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "nozzle.triangular_support.2",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 3432,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "nozzle.triangular_support.3",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 3624,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "nozzle.triangular_support.4",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 3816,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "nozzle.base_collar",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 4008,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "nozzle.fixed_open_tube",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 4200,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "nozzle.top_open_lip",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 4392,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "nozzle.lower_pipe_union",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 4584,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "lamp_bracket.central_annulus",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 4776,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "lamp_bracket.broad_lobe_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 4968,
+      "vertex_count": 36
+    },
+    {
+      "part_id": "lamp_bracket.circular_seat_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 5004,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_1.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 5196,
+      "vertex_count": 336
+    },
+    {
+      "part_id": "fixed_lamp_1.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 5532,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_1.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 5724,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_1.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 5916,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_1.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 6108,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_1.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 6300,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_1.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 6492,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_1.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 6684,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_1.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 6876,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_1.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 7068,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_1.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 7260,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_1.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 7452,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_1.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 7644,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_1.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 7836,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_1.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 8028,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "lamp_bracket.broad_lobe_2",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 8220,
+      "vertex_count": 36
+    },
+    {
+      "part_id": "lamp_bracket.circular_seat_2",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 8256,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_2.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 8448,
+      "vertex_count": 336
+    },
+    {
+      "part_id": "fixed_lamp_2.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 8784,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_2.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 8976,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_2.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 9168,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_2.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 9360,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_2.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 9552,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_2.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 9744,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_2.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 9936,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_2.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 10128,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_2.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 10320,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_2.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 10512,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_2.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 10704,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_2.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 10896,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_2.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 11088,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_2.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 11280,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "lamp_bracket.broad_lobe_3",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 11472,
+      "vertex_count": 36
+    },
+    {
+      "part_id": "lamp_bracket.circular_seat_3",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 11508,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_3.turned_housing",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 11700,
+      "vertex_count": 336
+    },
+    {
+      "part_id": "fixed_lamp_3.rim",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 12036,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_3.recessed_optical_face",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 12228,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_3.cell_bezel",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 12420,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_3.cell_lens",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 12612,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_3.cell_bezel.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 12804,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_3.cell_lens.2",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 12996,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_3.cell_bezel.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 13188,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_3.cell_lens.3",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 13380,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_3.cell_bezel.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 13572,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_3.cell_lens.4",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 13764,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_3.cell_bezel.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 13956,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_3.cell_lens.5",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 14148,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_3.cell_bezel.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 14340,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "fixed_lamp_3.cell_lens.6",
+      "node_id": 0,
+      "material": "lens",
+      "source_component_ref": "V_HOLLOW",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW"
+      ],
+      "first_vertex": 14532,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "enclosure.lower_shell",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 14724,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "enclosure.seam_flange",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 15048,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "enclosure.upper_shell",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 15372,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "enclosure.visible_heat_fin",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 15696,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "enclosure.visible_heat_fin.2",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 16020,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "enclosure.visible_heat_fin.3",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 16344,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "enclosure.visible_heat_fin.4",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 16668,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "enclosure.visible_heat_fin.5",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 16992,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "enclosure.visible_heat_fin.6",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 17316,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "enclosure.visible_heat_fin.7",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 17640,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "unidentified.horizontal_cylindrical_shell",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 17964,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "unidentified.shell_endcap",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 18156,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "unidentified.shell_endcap.2",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 18348,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "unidentified.shell_external_band",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 18540,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "unidentified.shell_external_band.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "V_HOLLOW_BODY",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "V_HOLLOW_BODY"
+      ],
+      "first_vertex": 18732,
+      "vertex_count": 192
+    }
+  ],
+  "tessellation": {
+    "radial": 8,
+    "bevel": 1,
+    "tube": 6,
+    "curve": 12,
+    "fasteners": false
+  },
+  "bin_ref": "../../_blobs/67b3f23fc86b9c40e45207c4b76b10e89e8dae6b3d767ea308b4eb2e4008cc31.bin.zlib"
+}

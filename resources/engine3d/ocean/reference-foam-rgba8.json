@@ -1,0 +1,21 @@
+{
+  "generator": "assets/fountain_lite/reference_foam.js#createReferenceFoam",
+  "sourceSha256": "85dfbe1b572a867bd5736f4dfde9d841ae4d45ee8ef9a6e1820f7d4c6dafd6ad",
+  "license": "MIT, assets/fountain_lite/vendor/tidewater/LICENSE",
+  "capture": "Windows WebView2, Three r185, ANGLE Direct3D11 on Intel Arc B390",
+  "format": "linear RGBA8 UNORM",
+  "layout": "nine tightly packed square levels in decreasing size, each in increasing texture v row order",
+  "sha256": "a7a64065394b681238d9b672dae7699eb48c77ce10ed49096d224d6ff496e56f",
+  "bytes": 349524,
+  "levels": [
+    { "size": 256, "sha256": "39e97113e14e0fb04c5075ebbd2c443cceb05606c0a077d18230b670dfa971d0" },
+    { "size": 128, "sha256": "76a25c853d83b305b96e8aa0aed0be23fee8c853901a748636a567980a8b72fe" },
+    { "size": 64, "sha256": "1ba6be86a68eecfe72c70641e00027703b8082bdb5b628678054e0c032addc8f" },
+    { "size": 32, "sha256": "5feac8140f937c47f6befb9ca64e761f7f3da01cd46682c33c45296f7abfd488" },
+    { "size": 16, "sha256": "e5f748bcc16029575347ab1e22c3870ab5dd407db03bdc2a9e8e234af72b63c1" },
+    { "size": 8, "sha256": "cdf23b87ceeab3024a39fb2920e0bd58dcec2a97f81ef285c8a1fcbf35196a48" },
+    { "size": 4, "sha256": "73a04744d7e84d79b7b8485c827a69c98492f455f4ceb86682821488ef70ba94" },
+    { "size": 2, "sha256": "d15844592b71bed039a6b7691f587dcb0a7934ce666d44e23ffd65ff3758ae9f" },
+    { "size": 1, "sha256": "c90fd8e37326ac8d54a27636a6191b9cd1a39e900b499cc1fb8b893c0980b2d8" }
+  ]
+}

@@ -1,0 +1,832 @@
+{
+  "file": "high.bin",
+  "sha256": "a902a08f626691bd1132da3ac0e6192764dbeb0ed8ee8fab4e71e0d164a34d00",
+  "vertices": 51780,
+  "triangles": 17260,
+  "bytes": 2485440,
+  "part_ranges": [
+    {
+      "part_id": "P70.chamber_wall",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "70 Fig12",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 0,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P70.top_retainer",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "70/76 rim",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 768,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P74.bottom_retainer",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "74 rim",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1536,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P70.retainer_bolts.washer",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2304,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P70.retainer_bolts.head",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3072,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.socket",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3216,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.washer.2",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3360,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P70.retainer_bolts.head.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4128,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.socket.2",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4272,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.washer.3",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4416,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P70.retainer_bolts.head.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5184,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.socket.3",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5328,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.washer.4",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 5472,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P70.retainer_bolts.head.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6240,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.socket.4",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6384,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.washer.5",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 6528,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P70.retainer_bolts.head.5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7296,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.socket.5",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7440,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.washer.6",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 7584,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P70.retainer_bolts.head.6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8352,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.socket.6",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8496,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.washer.7",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 8640,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P70.retainer_bolts.head.7",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9408,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.socket.7",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9552,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.washer.8",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 9696,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P70.retainer_bolts.head.8",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10464,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.socket.8",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10608,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.washer.9",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 10752,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P70.retainer_bolts.head.9",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 11520,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.socket.9",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 11664,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.washer.10",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 11808,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P70.retainer_bolts.head.10",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 12576,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.socket.10",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 12720,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.washer.11",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 12864,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P70.retainer_bolts.head.11",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 13632,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.socket.11",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 13776,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.washer.12",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 13920,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P70.retainer_bolts.head.12",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 14688,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P70.retainer_bolts.socket.12",
+      "node_id": 0,
+      "material": "bore",
+      "source_component_ref": "editorial fastening reference detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 14832,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell1",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 14976,
+      "vertex_count": 648
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 15624,
+      "vertex_count": 684
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 16308,
+      "vertex_count": 666
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 16974,
+      "vertex_count": 666
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell5",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 17640,
+      "vertex_count": 684
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell6",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 18324,
+      "vertex_count": 666
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell7",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 18990,
+      "vertex_count": 666
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell8",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 19656,
+      "vertex_count": 684
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell9",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 20340,
+      "vertex_count": 684
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell10",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 21024,
+      "vertex_count": 684
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell11",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 21708,
+      "vertex_count": 648
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell12",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 22356,
+      "vertex_count": 684
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell13",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 23040,
+      "vertex_count": 684
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell14",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 23724,
+      "vertex_count": 684
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell15",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 24408,
+      "vertex_count": 684
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell16",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 25092,
+      "vertex_count": 684
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell17",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 25776,
+      "vertex_count": 648
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell18",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 26424,
+      "vertex_count": 684
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell19",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 27108,
+      "vertex_count": 684
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell20",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 27792,
+      "vertex_count": 684
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell21",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 28476,
+      "vertex_count": 738
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell22",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 29214,
+      "vertex_count": 720
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell23",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 29934,
+      "vertex_count": 720
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell24",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 30654,
+      "vertex_count": 720
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell25",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 31374,
+      "vertex_count": 720
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell26",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 32094,
+      "vertex_count": 720
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell27",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 32814,
+      "vertex_count": 720
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell28",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 33534,
+      "vertex_count": 738
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell29",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 34272,
+      "vertex_count": 684
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell30",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 34956,
+      "vertex_count": 738
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell31",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 35694,
+      "vertex_count": 720
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell32",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 36414,
+      "vertex_count": 720
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell33",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 37134,
+      "vertex_count": 720
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell34",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 37854,
+      "vertex_count": 720
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell35",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 38574,
+      "vertex_count": 720
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell36",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 39294,
+      "vertex_count": 720
+    },
+    {
+      "part_id": "P76.nozzle_plate.cell37",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "76/78 Fig11/12 actual open countersunk holes",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 40014,
+      "vertex_count": 738
+    },
+    {
+      "part_id": "P74.transparent_bottom",
+      "node_id": 0,
+      "material": "glass",
+      "source_component_ref": "74 explicitly transparent Fig12",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "optical_role": "transparent bottom plate; actual transmission requires material-aware renderer; opaque fallback labelled",
+      "first_vertex": 40752,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P72.horizontal_supply",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "72 Fig12 water-containing supply",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 41520,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P72.supply_elbow",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "72",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 42288,
+      "vertex_count": 792
+    },
+    {
+      "part_id": "P72.supply_storage_leg",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "72 retained reservoir volume; total length unknown",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 43080,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P72.supply_union",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "72 coupling display interpretation",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 43848,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P80.upper_support_ring",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "80 Fig10/12",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 44616,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P80.splayed_support",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "80 three-leg normalized interpretation",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 45384,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P80.splayed_support.2",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "80 three-leg normalized interpretation",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 46152,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P80.splayed_support.3",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "80 three-leg normalized interpretation",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 46920,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P84.lamp_support",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "84 support Fig12",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 47688,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "P84.lamp_bowl",
+      "node_id": 0,
+      "material": "dark",
+      "source_component_ref": "84 Fig12 lamp below bottom",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 49452,
+      "vertex_count": 1344
+    },
+    {
+      "part_id": "P84.lamp_lens",
+      "node_id": 0,
+      "material": "glass",
+      "source_component_ref": "84 lens visualization",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "optical_role": "lamp lens; emission is separate lighting semantic, not baked lit mesh",
+      "first_vertex": 50796,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P84.lamp_cable",
+      "node_id": 0,
+      "material": "black",
+      "source_component_ref": "Fig12 cable depiction",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 51564,
+      "vertex_count": 216
+    }
+  ],
+  "bounds": {
+    "min": [
+      -1.3900001049041748,
+      0.014351153746247292,
+      -0.8188247084617615
+    ],
+    "max": [
+      0.9800000190734863,
+      1.6067500114440918,
+      0.8188247084617615
+    ]
+  },
+  "tessellation": {
+    "radial": 32,
+    "bevel": 3,
+    "tube": 12,
+    "curve": 48,
+    "fasteners": true
+  },
+  "bin_ref": "../../_blobs/a902a08f626691bd1132da3ac0e6192764dbeb0ed8ee8fab4e71e0d164a34d00.bin.zlib"
+}

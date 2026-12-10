@@ -1,0 +1,18 @@
+:root{--web-ui-font:"HYWenHei-85W","汉仪文黑-85W","汉仪文黑 85W","HYWenHei 85W","HYWenHei-HEW","Source Han Sans SC"}
+
+/* The release may supply a licensed face alongside this sheet. All sources are local. */
+@font-face {
+  font-family: "HYWenHei-85W";
+  src: local("HYWenHei-HEW"), local("HYWenHei-85W"), local("汉仪文黑-85W"), local("汉仪文黑 85W"), local("HYWenHei 85W"),
+       url("./HYWenHei-85W.ttf") format("truetype"),
+       url("./HYWenHei-85W.otf") format("opentype"),
+       url("./HYWenHei-85W.ttc");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Source Han Sans SC";
+  src: url("./SourceHanSansSC-Bold.otf") format("opentype");
+  font-style: normal;
+  font-display: swap;
+}

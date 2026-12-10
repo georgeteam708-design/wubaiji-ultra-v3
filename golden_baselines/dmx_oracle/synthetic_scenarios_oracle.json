@@ -1,0 +1,4779 @@
+{
+  "schema_version": "wubaiji.dmx_oracle_synthetic/v1",
+  "recorded_at_utc": "2026-12-09T11:35:50.210361+00:00",
+  "scenario_count": 8,
+  "scenarios": {
+    "16bit_coarse_fine_motors": {
+      "description": "16-bit coarse/fine motors + absolute home=0 motor_z + motor_limit_scale=0.6",
+      "project_dict": {
+        "name": "synthetic_16bit_motors",
+        "created_at": 1796816150.0499876,
+        "bpm": 120.0,
+        "sample_rate": 40.0,
+        "timecode_fps": 25.0,
+        "markers": [],
+        "loop": {},
+        "network_config": {
+          "protocol": "Art-Net",
+          "input_mode": "broadcast",
+          "input_ip": "0.0.0.0",
+          "input_universes": [
+            1
+          ],
+          "input_enabled": false,
+          "output_mode": "broadcast",
+          "output_ip": "255.255.255.255",
+          "output_universes": [
+            1
+          ],
+          "output_port": 6454,
+          "sacn_priority": 100
+        },
+        "input_filter": {
+          "universe": 1,
+          "channels": []
+        },
+        "output_filter": {
+          "universe": 1,
+          "channels": []
+        },
+        "tracks": [
+          {
+            "id": "tr_m",
+            "name": "Motors",
+            "universe": 1,
+            "universes": [
+              1
+            ],
+            "filter_rule": {
+              "universe": 1,
+              "channels": []
+            },
+            "universe_filters": {},
+            "color": "#4A90D9",
+            "height": 60,
+            "muted": false,
+            "solo": false,
+            "is_folder": false,
+            "is_audio_mod": false,
+            "move_in_dry": false,
+            "move_in_dry_lead_sec": 0.6,
+            "parent_id": "",
+            "folder_expanded": true,
+            "clips": [
+              {
+                "id": "clip_motor16",
+                "track_id": "tr_m",
+                "start_time": 0.5,
+                "duration": 2.0,
+                "label": "",
+                "preset_name": "",
+                "clip_universes": [
+                  1
+                ],
+                "active_channels_by_universe": {
+                  "1": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23
+                  ]
+                },
+                "recorded_channel_masks": {},
+                "curve": null,
+                "trajectories": {},
+                "fade_in": 0.0,
+                "fade_out": 0.0,
+                "fade_direction": "none",
+                "fade_in_direction": "none",
+                "fade_out_direction": "none",
+                "fade_direction_edge": "both",
+                "fade_groups": 1,
+                "fade_group_sequence_mode": "parallel",
+                "fade_group_pause": 0.0,
+                "fade_group_pauses": [],
+                "fade_group_single_duration": 0.0,
+                "fade_group_sequence_batches": 0,
+                "fade_group_spatial_scope": "follow",
+                "fade_group_skip_base_order": false,
+                "process_sheet_id": "",
+                "fade_group_direction_overrides": [],
+                "seq_delay_in": 0.0,
+                "seq_delay_out": 0.0,
+                "seq_delay_curve": null,
+                "fade_type_ratio_in": {},
+                "fade_type_ratio_out": {},
+                "smooth_preset": "",
+                "smooth_preset_name": "",
+                "light_tracking_enabled": false,
+                "light_tracking_source": "pump",
+                "light_tracking_threshold": 128,
+                "light_tracking_attack": 0.08,
+                "light_tracking_release": 0.22,
+                "light_tracking_color": "#FFFFFF",
+                "light_tracking_max_brightness": 255,
+                "record_output_source_enabled": false,
+                "is_preset_clip": false,
+                "motor_transition_phase_enabled": false,
+                "motor_transition_phase_amount": 1.0,
+                "hold_last_frame": false,
+                "hold_mode": "none",
+                "hold_restore_fade_out": 0.0,
+                "playback_rate": 1.0,
+                "resize_cycle": true,
+                "source_duration": 0.0,
+                "base_order_fixture_ids": [
+                  "m_0",
+                  "m_1",
+                  "m_2",
+                  "m_3"
+                ],
+                "base_fixture_positions": {},
+                "xy_reference_mode": "frozen",
+                "xy_reference_state": {},
+                "precharge_enabled": false,
+                "precharge_lead_ms": 1000.0,
+                "precharge_level": 13,
+                "transitions_optimized": "",
+                "motor_force_preset": "",
+                "motor_force_phase_amount": 0.0,
+                "motor_force_accel": 0.2,
+                "motor_force_cruise": 0.6,
+                "motor_force_decel": 0.2,
+                "motor_limit_scale": 0.6,
+                "motor_speed_limit_dps": 0.0,
+                "pump_master_scale": 1.0,
+                "transition_strategy": "standard_fade",
+                "transition_strategy_in": "",
+                "transition_strategy_out": "",
+                "transition_curve": "Linear",
+                "transition_curve_in": "",
+                "transition_curve_out": "",
+                "run_mode": "normal",
+                "frame_count": 81,
+                "frames_blob": {
+                  "v": 2,
+                  "n": 81,
+                  "unis": [
+                    1
+                  ],
+                  "b": "KLUv/WQ0pAUqAJpAFA9DYFabDvNBqv4w3HOgTcLCNmlCIIual61rCoOsncWiVf3APvQDe64etZiwaJi+eqX30jGBW1J5bI7jlxw2xwPnOd45GfMA7ADkANyGZ4/H0wwv2zUufozh6NDRMk2LqpjThncNy+z42NGUIU87BxY9wm5c2HFcwwo9MKYKnLox7DwdS7rbZQs6eF82YN48HKPiTqr04qy6MDl2Xkku28pfUtR1IWV+3S4o6KJHLb3njEPlqkHh5cMtJ+ZaIwlOQHeCCTleBGEP8ggl4rZoOOCF+8ENnBYRg47NDUi8QYcUvIh4wYhp1gwEzkU3gY0blpABncb2gIi2ZxABDrkLhGC7kiGgS+YBNWtWQADeSRwAhFrVD4vT0mX5kEYVY0Un267QoE35qPDMreLhTKonpW/mlBmzKBj4fTGWwWB7z09HfoyRuRycUxyKVTExLPOuOSX62AGWaTpaE2KPMOmu4WU3DvXAotxmjzEZydPB+00OW8LifUExziu1YXgnfeacHlUqYudVtTfnSYV1XVJ8Z0ORCOmiUJ0nP4+IULmcsM9LVWNwrmXKQD3KSFCOK20h/lQUGLd1xIl2Ew1AOK2ibpSXiP7eoEMvEk4a8ptmBeWlbjSjzw3rZzdxIiG+tmcPf9pCQUPYrnh6VAaS4a5Z7bxU2Aeoq1Xt/Ow8P59GlbOhfCeGELQpHM739rmeSZXo0ZzTE8QsasQrxTgwgJTlCJHD+s0LKxnUhz0W+t2uv+VX/duqP1f1Yz39Lafqz9My/S3X/zMYO4Oxmlg8Sozf9yvT8E5JTumbUswidpFbhWd6OSmsc2xXdLJdWUI6RpfFaRltQoSqiAO8k1yXg3OHeUCXbC0F5Qx3AQ7JKwPjCPmB3bjFBBBO0E3gXNSi/Hv7wwteROik35QvN+jYrCV9bn0/4IVYSvjarjzCHnxKDmGzuhOcgFdJ3LUqbnn5rCK7ml7OvVdBftrdduFXqkchaHT8ZVunHK9nci6MsyrVGMTsDce8eVFIgJS1ZQvdLgejlUxtY+BUqMU9Hmdcw44LGGOMMY75lr/686vf7VH07yj6cRT9LYeiP0PR7/ZN/XtTP97U3/In+vMT/W7X1L819WNN/S3P1J8z9bsdU//G1I8x9bfcif7sRL/bs/p3Vj/O6m95E/25iX63X+rfl/rxpf6WW+rPlvrdXql/V+rHlUz0ZyaU+jcl5eQSJZKSSSIhHx8dG5HodzujfsyoPy/q30cU9bs9UT9O1L8P9bsdqz8b6m95oX5MqH8P6nd7oP4MqL/lfvpxX4GVqNF0IkeB5/EG0iTDARLg8A2d+P//kfADfqZLj3wgf7HejJeH/DC/tz7MF8HZUP6zfraPj/Ii/A1Flik7AbGADTABG7BApgGFzGQ/agU/Q51lUF9a5MP5vLlh3ogXKxCCHAVy8qDn+TnuzpVTSFVekFN5QVrlBQmVF6RUXpCoXEiu8gGZyoekKheSqFxIrvKAhMoL0iovSKi8IKXygkTlQnKVD8hUPiRVuZBE5UJylQckVF6QVnlBQuUFKZUXJCoXkqt8QKbyIanKhSQqF5KrPCCh8oK0ygsSKi9IqbwgUbmQXOUDMpUPSVUuJFG5kFzlAQmVF6RVXpBQeUFK5QWJyoXkKh+QqXxIqnIhicqF5CoPSKi8IK3ygoTKC1IqL0hULiRX+YBM5UNSlQtJVC4kV3lAQuUFaZUXJFRekFJ5QaJyIbnKB2QqH5KqXEiiciG5ygMSKi9Iq7wgofKClMoLEpULyVU+IFP5kJSqfICdROVGJoOyCqLFbYs="
+                }
+              }
+            ]
+          }
+        ],
+        "fixture_defs": [
+          {
+            "id": "def_motor16",
+            "name": "SwingNozzle16Bit",
+            "channel_count": 6,
+            "channels": [
+              "pump",
+              "motor_x",
+              "motor_x_fine",
+              "motor_y",
+              "motor_y_fine",
+              "motor_z"
+            ],
+            "function_channel_names": {},
+            "function_channel_defaults": {
+              "motor_z": 0
+            },
+            "channel_modes": {},
+            "motor_ranges": {}
+          }
+        ],
+        "fixtures": [
+          {
+            "id": "m_0",
+            "def_id": "def_motor16",
+            "name": "Motor1",
+            "universe": 1,
+            "start_channel": 1,
+            "pos_x": 0.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "m_1",
+            "def_id": "def_motor16",
+            "name": "Motor2",
+            "universe": 1,
+            "start_channel": 7,
+            "pos_x": 2.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "m_2",
+            "def_id": "def_motor16",
+            "name": "Motor3",
+            "universe": 1,
+            "start_channel": 13,
+            "pos_x": 4.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "m_3",
+            "def_id": "def_motor16",
+            "name": "Motor4",
+            "universe": 1,
+            "start_channel": 19,
+            "pos_x": 6.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          }
+        ],
+        "fixture_groups": [],
+        "logical_devices": [],
+        "light_control_mode": "whole",
+        "audio_path": "",
+        "audio_clip_state": {},
+        "programs": [],
+        "current_program_id": "",
+        "audio_bridge_state": {},
+        "matrix_slideshow_state": {},
+        "audio_driver_state": {},
+        "effect_browser_state": {},
+        "processor_state": {},
+        "topview_state": {},
+        "route_order_state": {},
+        "splines": [],
+        "delay_function_presets": {},
+        "clip_postprocess_profiles": {},
+        "programmer_cues_data": {},
+        "param_envelopes_data": {},
+        "custom_effects_data": {},
+        "baked_arrangement_data": {},
+        "trajectory_curves_data": {},
+        "route_animator_state": {},
+        "dispatch_state": {},
+        "programmer_state": {},
+        "clip_studio_state": {},
+        "audio_modulation_state": {},
+        "engine3d_state": {}
+      },
+      "frames": [
+        {
+          "mode": "seq",
+          "t": 0.0,
+          "universes": {
+            "1": {
+              "sha256": "4207f64212cb017bfcbe5da8d2e3cfa9208ebdb2d3262f4454612e42210208ca",
+              "nz": 8,
+              "sum": 1024
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 0.5,
+          "universes": {
+            "1": {
+              "sha256": "3f18e11b11f7c87db6a45ed12484fa0125305e3947d0a0f217ad00908a21be38",
+              "nz": 12,
+              "sum": 2540,
+              "active_sha256": "a965ba4d439e6b7c296e773fe5105d5cf954ac561b67825beb20b2b3c258d789",
+              "active_count": 23
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 1.0,
+          "universes": {
+            "1": {
+              "sha256": "d88cd5a6966540fc0dfd9e68050440d80eb02ce1cc267319a78f66e465a9f6ce",
+              "nz": 19,
+              "sum": 2800,
+              "active_sha256": "a965ba4d439e6b7c296e773fe5105d5cf954ac561b67825beb20b2b3c258d789",
+              "active_count": 23
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 1.5,
+          "universes": {
+            "1": {
+              "sha256": "3df58ae7919f2603ab2bbe30725acab98465eebc1ab62312d2c95c3ceb7882c5",
+              "nz": 19,
+              "sum": 3060,
+              "active_sha256": "a965ba4d439e6b7c296e773fe5105d5cf954ac561b67825beb20b2b3c258d789",
+              "active_count": 23
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 2.0,
+          "universes": {
+            "1": {
+              "sha256": "663a87306d63893c27323405f73c54b1686dcb0a526393c1ee71636761664895",
+              "nz": 19,
+              "sum": 3320,
+              "active_sha256": "a965ba4d439e6b7c296e773fe5105d5cf954ac561b67825beb20b2b3c258d789",
+              "active_count": 23
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 2.475,
+          "universes": {
+            "1": {
+              "sha256": "7a9a219e91993455fcbd29bed148a1befca756e81122be91b335db85d66ceb6b",
+              "nz": 23,
+              "sum": 3567,
+              "active_sha256": "a965ba4d439e6b7c296e773fe5105d5cf954ac561b67825beb20b2b3c258d789",
+              "active_count": 23
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 2.6,
+          "universes": {
+            "1": {
+              "sha256": "4207f64212cb017bfcbe5da8d2e3cfa9208ebdb2d3262f4454612e42210208ca",
+              "nz": 8,
+              "sum": 1024
+            }
+          }
+        }
+      ]
+    },
+    "hold_mode_consumption": {
+      "description": "last_frame + partial takeover consumption + last_cycle + rewind reset",
+      "project_dict": {
+        "name": "synthetic_hold_consumption",
+        "created_at": 1796816150.0538967,
+        "bpm": 120.0,
+        "sample_rate": 40.0,
+        "timecode_fps": 25.0,
+        "markers": [],
+        "loop": {},
+        "network_config": {
+          "protocol": "Art-Net",
+          "input_mode": "broadcast",
+          "input_ip": "0.0.0.0",
+          "input_universes": [
+            1
+          ],
+          "input_enabled": false,
+          "output_mode": "broadcast",
+          "output_ip": "255.255.255.255",
+          "output_universes": [
+            1
+          ],
+          "output_port": 6454,
+          "sacn_priority": 100
+        },
+        "input_filter": {
+          "universe": 1,
+          "channels": []
+        },
+        "output_filter": {
+          "universe": 1,
+          "channels": []
+        },
+        "tracks": [
+          {
+            "id": "tr_h",
+            "name": "HoldTrack",
+            "universe": 1,
+            "universes": [
+              1
+            ],
+            "filter_rule": {
+              "universe": 1,
+              "channels": []
+            },
+            "universe_filters": {},
+            "color": "#4A90D9",
+            "height": 60,
+            "muted": false,
+            "solo": false,
+            "is_folder": false,
+            "is_audio_mod": false,
+            "move_in_dry": false,
+            "move_in_dry_lead_sec": 0.6,
+            "parent_id": "",
+            "folder_expanded": true,
+            "clips": [
+              {
+                "id": "clip_hold1",
+                "track_id": "tr_h",
+                "start_time": 0.0,
+                "duration": 1.0,
+                "label": "",
+                "preset_name": "",
+                "clip_universes": [
+                  1
+                ],
+                "active_channels_by_universe": {
+                  "1": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "recorded_channel_masks": {},
+                "curve": null,
+                "trajectories": {},
+                "fade_in": 0.0,
+                "fade_out": 0.0,
+                "fade_direction": "none",
+                "fade_in_direction": "none",
+                "fade_out_direction": "none",
+                "fade_direction_edge": "both",
+                "fade_groups": 1,
+                "fade_group_sequence_mode": "parallel",
+                "fade_group_pause": 0.0,
+                "fade_group_pauses": [],
+                "fade_group_single_duration": 0.0,
+                "fade_group_sequence_batches": 0,
+                "fade_group_spatial_scope": "follow",
+                "fade_group_skip_base_order": false,
+                "process_sheet_id": "",
+                "fade_group_direction_overrides": [],
+                "seq_delay_in": 0.0,
+                "seq_delay_out": 0.0,
+                "seq_delay_curve": null,
+                "fade_type_ratio_in": {},
+                "fade_type_ratio_out": {},
+                "smooth_preset": "",
+                "smooth_preset_name": "",
+                "light_tracking_enabled": false,
+                "light_tracking_source": "pump",
+                "light_tracking_threshold": 128,
+                "light_tracking_attack": 0.08,
+                "light_tracking_release": 0.22,
+                "light_tracking_color": "#FFFFFF",
+                "light_tracking_max_brightness": 255,
+                "record_output_source_enabled": false,
+                "is_preset_clip": false,
+                "motor_transition_phase_enabled": false,
+                "motor_transition_phase_amount": 1.0,
+                "hold_last_frame": true,
+                "hold_mode": "last_frame",
+                "hold_restore_fade_out": 0.0,
+                "playback_rate": 1.0,
+                "resize_cycle": true,
+                "source_duration": 0.0,
+                "base_order_fixture_ids": [
+                  "p_0",
+                  "p_1"
+                ],
+                "base_fixture_positions": {},
+                "xy_reference_mode": "frozen",
+                "xy_reference_state": {},
+                "precharge_enabled": false,
+                "precharge_lead_ms": 1000.0,
+                "precharge_level": 13,
+                "transitions_optimized": "",
+                "motor_force_preset": "",
+                "motor_force_phase_amount": 0.0,
+                "motor_force_accel": 0.2,
+                "motor_force_cruise": 0.6,
+                "motor_force_decel": 0.2,
+                "motor_limit_scale": 1.0,
+                "motor_speed_limit_dps": 0.0,
+                "pump_master_scale": 1.0,
+                "transition_strategy": "standard_fade",
+                "transition_strategy_in": "",
+                "transition_strategy_out": "",
+                "transition_curve": "Linear",
+                "transition_curve_in": "",
+                "transition_curve_out": "",
+                "run_mode": "normal",
+                "frame_count": 41,
+                "frames_blob": {
+                  "v": 2,
+                  "n": 41,
+                  "unis": [
+                    1
+                  ],
+                  "b": "KLUv/WSkUk0JALLLLDJgVxoDMEjjMZrGY9zA8V32tDR9N+jqrTp3n4I4rRxVqRxW0JR6gaZAr/s61wLZoiiIU23b9vDs6GhaDs5NltnU0PhTYn4x3834TybGn/Lye/kPxp/S8t2LH6GL3xb/sfhTrvhOxY8Qxe+JP6UfIYn/KN+J+AXxI+zw3caFH6F/qValWikmJVTIhweHRgaGRQVFnIiAeHBoYFhQSEA4eAYFBAOTQADASBQCbVW3z1Z1GpEIUqgQoCLrHLCDFLMGEqChCcKC//8ZgvcP+gwPg8NtiPJ6BAcys5UHBz2srQ0aG6Ihy8+pRY11bH2Yy+vHX378858ffvzmjz/+/OTHD3/88scPfvzzxy9+/PKHH/785Icf/vzmhx9//PLDL34A8A/A8JszBdnYZIs="
+                }
+              },
+              {
+                "id": "clip_hold2",
+                "track_id": "tr_h",
+                "start_time": 2.0,
+                "duration": 1.0,
+                "label": "",
+                "preset_name": "",
+                "clip_universes": [
+                  1
+                ],
+                "active_channels_by_universe": {
+                  "1": [
+                    0,
+                    1
+                  ]
+                },
+                "recorded_channel_masks": {},
+                "curve": null,
+                "trajectories": {},
+                "fade_in": 0.0,
+                "fade_out": 0.0,
+                "fade_direction": "none",
+                "fade_in_direction": "none",
+                "fade_out_direction": "none",
+                "fade_direction_edge": "both",
+                "fade_groups": 1,
+                "fade_group_sequence_mode": "parallel",
+                "fade_group_pause": 0.0,
+                "fade_group_pauses": [],
+                "fade_group_single_duration": 0.0,
+                "fade_group_sequence_batches": 0,
+                "fade_group_spatial_scope": "follow",
+                "fade_group_skip_base_order": false,
+                "process_sheet_id": "",
+                "fade_group_direction_overrides": [],
+                "seq_delay_in": 0.0,
+                "seq_delay_out": 0.0,
+                "seq_delay_curve": null,
+                "fade_type_ratio_in": {},
+                "fade_type_ratio_out": {},
+                "smooth_preset": "",
+                "smooth_preset_name": "",
+                "light_tracking_enabled": false,
+                "light_tracking_source": "pump",
+                "light_tracking_threshold": 128,
+                "light_tracking_attack": 0.08,
+                "light_tracking_release": 0.22,
+                "light_tracking_color": "#FFFFFF",
+                "light_tracking_max_brightness": 255,
+                "record_output_source_enabled": false,
+                "is_preset_clip": false,
+                "motor_transition_phase_enabled": false,
+                "motor_transition_phase_amount": 1.0,
+                "hold_last_frame": true,
+                "hold_mode": "last_cycle",
+                "hold_restore_fade_out": 0.0,
+                "playback_rate": 1.0,
+                "resize_cycle": true,
+                "source_duration": 0.0,
+                "base_order_fixture_ids": [
+                  "p_0"
+                ],
+                "base_fixture_positions": {},
+                "xy_reference_mode": "frozen",
+                "xy_reference_state": {},
+                "precharge_enabled": false,
+                "precharge_lead_ms": 1000.0,
+                "precharge_level": 13,
+                "transitions_optimized": "",
+                "motor_force_preset": "",
+                "motor_force_phase_amount": 0.0,
+                "motor_force_accel": 0.2,
+                "motor_force_cruise": 0.6,
+                "motor_force_decel": 0.2,
+                "motor_limit_scale": 1.0,
+                "motor_speed_limit_dps": 0.0,
+                "pump_master_scale": 1.0,
+                "transition_strategy": "standard_fade",
+                "transition_strategy_in": "",
+                "transition_strategy_out": "",
+                "transition_curve": "Linear",
+                "transition_curve_in": "",
+                "transition_curve_out": "",
+                "run_mode": "normal",
+                "frame_count": 41,
+                "frames_blob": {
+                  "v": 2,
+                  "n": 41,
+                  "unis": [
+                    1
+                  ],
+                  "b": "KLUv/WSkUmUIAPJNJSaASzIcQKmj6+g6aqTHJlfBu7yQYFaagv4BM1DdLGeithd1E/KqFP//4dHBMZlsaGRIJBgXFutSkfXIairWQzGxLgVZh6xHYl1qWU3EmhDE+sN6HNalGlbDsCa0sK6wLrUmlLAehNUYrBesCRGsZkBgTWi9ysvKy5xzzjnnnHPOOeecc84555xzzjnnnHPOOecc4CAgUqgQMFPWA8CDFBsSoKEJGK7g/3+G4P0D0tdxkz7N2ZwHF0lPapC/kc1r7t5oWBiRahulNjCOQ1og+qa03me//fe7/z772+9+++2z33333We/9t1nn/3su++++9nXvvvsZ599993vPvvadz/77LPvfnNfVVIRX5ML"
+                }
+              }
+            ]
+          }
+        ],
+        "fixture_defs": [
+          {
+            "id": "def_pump",
+            "name": "Pump",
+            "channel_count": 2,
+            "channels": [
+              "pump",
+              "valve"
+            ],
+            "function_channel_names": {},
+            "function_channel_defaults": {},
+            "channel_modes": {},
+            "motor_ranges": {}
+          }
+        ],
+        "fixtures": [
+          {
+            "id": "p_0",
+            "def_id": "def_pump",
+            "name": "Pump1",
+            "universe": 1,
+            "start_channel": 1,
+            "pos_x": 0.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "p_1",
+            "def_id": "def_pump",
+            "name": "Pump2",
+            "universe": 1,
+            "start_channel": 3,
+            "pos_x": 1.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "p_2",
+            "def_id": "def_pump",
+            "name": "Pump3",
+            "universe": 1,
+            "start_channel": 5,
+            "pos_x": 2.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "p_3",
+            "def_id": "def_pump",
+            "name": "Pump4",
+            "universe": 1,
+            "start_channel": 7,
+            "pos_x": 3.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          }
+        ],
+        "fixture_groups": [],
+        "logical_devices": [],
+        "light_control_mode": "whole",
+        "audio_path": "",
+        "audio_clip_state": {},
+        "programs": [],
+        "current_program_id": "",
+        "audio_bridge_state": {},
+        "matrix_slideshow_state": {},
+        "audio_driver_state": {},
+        "effect_browser_state": {},
+        "processor_state": {},
+        "topview_state": {},
+        "route_order_state": {},
+        "splines": [],
+        "delay_function_presets": {},
+        "clip_postprocess_profiles": {},
+        "programmer_cues_data": {},
+        "param_envelopes_data": {},
+        "custom_effects_data": {},
+        "baked_arrangement_data": {},
+        "trajectory_curves_data": {},
+        "route_animator_state": {},
+        "dispatch_state": {},
+        "programmer_state": {},
+        "clip_studio_state": {},
+        "audio_modulation_state": {},
+        "engine3d_state": {}
+      },
+      "frames": [
+        {
+          "mode": "seq",
+          "t": 0.0,
+          "universes": {
+            "1": {
+              "sha256": "b004ac89600c2e7ea33323891a39d96af01b54b3a7000c04d1de8d620832e555",
+              "nz": 3,
+              "sum": 505,
+              "active_sha256": "19ab437aa0f8ac1c6940dee6559b3d98633d013db2ca9cd9876638d4810f0d62",
+              "active_count": 3
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 0.5,
+          "universes": {
+            "1": {
+              "sha256": "656dc3c8f8465719551484f4945f60389dacb455290e794fa084776b4cd5f833",
+              "nz": 3,
+              "sum": 585,
+              "active_sha256": "19ab437aa0f8ac1c6940dee6559b3d98633d013db2ca9cd9876638d4810f0d62",
+              "active_count": 3
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 1.0,
+          "universes": {
+            "1": {
+              "sha256": "f3f0da8e8f215e2f1a0c725852ab528ad9155fbd6ee3a873eef4f91a5eec235b",
+              "nz": 3,
+              "sum": 665,
+              "active_sha256": "19ab437aa0f8ac1c6940dee6559b3d98633d013db2ca9cd9876638d4810f0d62",
+              "active_count": 3
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 1.5,
+          "universes": {
+            "1": {
+              "sha256": "f3f0da8e8f215e2f1a0c725852ab528ad9155fbd6ee3a873eef4f91a5eec235b",
+              "nz": 3,
+              "sum": 665,
+              "active_sha256": "19ab437aa0f8ac1c6940dee6559b3d98633d013db2ca9cd9876638d4810f0d62",
+              "active_count": 3
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 2.0,
+          "universes": {
+            "1": {
+              "sha256": "a093209eb754b1a6461996187f9e9d032daaa72955aaf1e6b9ec9a1117107cb0",
+              "nz": 3,
+              "sum": 565,
+              "active_sha256": "19ab437aa0f8ac1c6940dee6559b3d98633d013db2ca9cd9876638d4810f0d62",
+              "active_count": 3
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 2.5,
+          "universes": {
+            "1": {
+              "sha256": "a093209eb754b1a6461996187f9e9d032daaa72955aaf1e6b9ec9a1117107cb0",
+              "nz": 3,
+              "sum": 565,
+              "active_sha256": "19ab437aa0f8ac1c6940dee6559b3d98633d013db2ca9cd9876638d4810f0d62",
+              "active_count": 3
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 3.0,
+          "universes": {
+            "1": {
+              "sha256": "a093209eb754b1a6461996187f9e9d032daaa72955aaf1e6b9ec9a1117107cb0",
+              "nz": 3,
+              "sum": 565,
+              "active_sha256": "19ab437aa0f8ac1c6940dee6559b3d98633d013db2ca9cd9876638d4810f0d62",
+              "active_count": 3
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 3.5,
+          "universes": {
+            "1": {
+              "sha256": "a093209eb754b1a6461996187f9e9d032daaa72955aaf1e6b9ec9a1117107cb0",
+              "nz": 3,
+              "sum": 565,
+              "active_sha256": "19ab437aa0f8ac1c6940dee6559b3d98633d013db2ca9cd9876638d4810f0d62",
+              "active_count": 3
+            }
+          }
+        },
+        {
+          "mode": "seek",
+          "step": 0,
+          "t": 3.5,
+          "universes": {
+            "1": {
+              "sha256": "a093209eb754b1a6461996187f9e9d032daaa72955aaf1e6b9ec9a1117107cb0",
+              "nz": 3,
+              "sum": 565,
+              "active_sha256": "19ab437aa0f8ac1c6940dee6559b3d98633d013db2ca9cd9876638d4810f0d62",
+              "active_count": 3
+            }
+          }
+        },
+        {
+          "mode": "seek",
+          "step": 1,
+          "t": 1.5,
+          "universes": {
+            "1": {
+              "sha256": "f3f0da8e8f215e2f1a0c725852ab528ad9155fbd6ee3a873eef4f91a5eec235b",
+              "nz": 3,
+              "sum": 665,
+              "active_sha256": "19ab437aa0f8ac1c6940dee6559b3d98633d013db2ca9cd9876638d4810f0d62",
+              "active_count": 3
+            }
+          }
+        },
+        {
+          "mode": "seek",
+          "step": 2,
+          "t": 0.5,
+          "universes": {
+            "1": {
+              "sha256": "656dc3c8f8465719551484f4945f60389dacb455290e794fa084776b4cd5f833",
+              "nz": 3,
+              "sum": 585,
+              "active_sha256": "19ab437aa0f8ac1c6940dee6559b3d98633d013db2ca9cd9876638d4810f0d62",
+              "active_count": 3
+            }
+          }
+        },
+        {
+          "mode": "seek",
+          "step": 3,
+          "t": 2.5,
+          "universes": {
+            "1": {
+              "sha256": "a093209eb754b1a6461996187f9e9d032daaa72955aaf1e6b9ec9a1117107cb0",
+              "nz": 3,
+              "sum": 565,
+              "active_sha256": "19ab437aa0f8ac1c6940dee6559b3d98633d013db2ca9cd9876638d4810f0d62",
+              "active_count": 3
+            }
+          }
+        }
+      ]
+    },
+    "light_tracking_water_to_rgbw": {
+      "description": "Pump-driven RGBW light tracking with threshold/attack/release/color/max_brightness",
+      "project_dict": {
+        "name": "synthetic_light_tracking",
+        "created_at": 1796816150.0608206,
+        "bpm": 120.0,
+        "sample_rate": 40.0,
+        "timecode_fps": 25.0,
+        "markers": [],
+        "loop": {},
+        "network_config": {
+          "protocol": "Art-Net",
+          "input_mode": "broadcast",
+          "input_ip": "0.0.0.0",
+          "input_universes": [
+            1
+          ],
+          "input_enabled": false,
+          "output_mode": "broadcast",
+          "output_ip": "255.255.255.255",
+          "output_universes": [
+            1
+          ],
+          "output_port": 6454,
+          "sacn_priority": 100
+        },
+        "input_filter": {
+          "universe": 1,
+          "channels": []
+        },
+        "output_filter": {
+          "universe": 1,
+          "channels": []
+        },
+        "tracks": [
+          {
+            "id": "tr_lt",
+            "name": "LTTrack",
+            "universe": 1,
+            "universes": [
+              1
+            ],
+            "filter_rule": {
+              "universe": 1,
+              "channels": []
+            },
+            "universe_filters": {},
+            "color": "#4A90D9",
+            "height": 60,
+            "muted": false,
+            "solo": false,
+            "is_folder": false,
+            "is_audio_mod": false,
+            "move_in_dry": false,
+            "move_in_dry_lead_sec": 0.6,
+            "parent_id": "",
+            "folder_expanded": true,
+            "clips": [
+              {
+                "id": "clip_lt",
+                "track_id": "tr_lt",
+                "start_time": 0.0,
+                "duration": 2.0,
+                "label": "",
+                "preset_name": "",
+                "clip_universes": [
+                  1
+                ],
+                "active_channels_by_universe": {
+                  "1": [
+                    0,
+                    6,
+                    12,
+                    18
+                  ]
+                },
+                "recorded_channel_masks": {},
+                "curve": null,
+                "trajectories": {},
+                "fade_in": 0.0,
+                "fade_out": 0.0,
+                "fade_direction": "none",
+                "fade_in_direction": "none",
+                "fade_out_direction": "none",
+                "fade_direction_edge": "both",
+                "fade_groups": 1,
+                "fade_group_sequence_mode": "parallel",
+                "fade_group_pause": 0.0,
+                "fade_group_pauses": [],
+                "fade_group_single_duration": 0.0,
+                "fade_group_sequence_batches": 0,
+                "fade_group_spatial_scope": "follow",
+                "fade_group_skip_base_order": false,
+                "process_sheet_id": "",
+                "fade_group_direction_overrides": [],
+                "seq_delay_in": 0.0,
+                "seq_delay_out": 0.0,
+                "seq_delay_curve": null,
+                "fade_type_ratio_in": {},
+                "fade_type_ratio_out": {},
+                "smooth_preset": "",
+                "smooth_preset_name": "",
+                "light_tracking_enabled": true,
+                "light_tracking_source": "pump",
+                "light_tracking_threshold": 20,
+                "light_tracking_attack": 0.15,
+                "light_tracking_release": 0.35,
+                "light_tracking_color": [
+                  255,
+                  160,
+                  40
+                ],
+                "light_tracking_max_brightness": 220,
+                "record_output_source_enabled": false,
+                "is_preset_clip": false,
+                "motor_transition_phase_enabled": false,
+                "motor_transition_phase_amount": 1.0,
+                "hold_last_frame": false,
+                "hold_mode": "none",
+                "hold_restore_fade_out": 0.0,
+                "playback_rate": 1.0,
+                "resize_cycle": true,
+                "source_duration": 0.0,
+                "base_order_fixture_ids": [
+                  "lt_0",
+                  "lt_1",
+                  "lt_2",
+                  "lt_3"
+                ],
+                "base_fixture_positions": {},
+                "xy_reference_mode": "frozen",
+                "xy_reference_state": {},
+                "precharge_enabled": false,
+                "precharge_lead_ms": 1000.0,
+                "precharge_level": 13,
+                "transitions_optimized": "",
+                "motor_force_preset": "",
+                "motor_force_phase_amount": 0.0,
+                "motor_force_accel": 0.2,
+                "motor_force_cruise": 0.6,
+                "motor_force_decel": 0.2,
+                "motor_limit_scale": 1.0,
+                "motor_speed_limit_dps": 0.0,
+                "pump_master_scale": 1.0,
+                "transition_strategy": "standard_fade",
+                "transition_strategy_in": "",
+                "transition_strategy_out": "",
+                "transition_curve": "Linear",
+                "transition_curve_in": "",
+                "transition_curve_out": "",
+                "run_mode": "normal",
+                "frame_count": 81,
+                "frames_blob": {
+                  "v": 2,
+                  "n": 81,
+                  "unis": [
+                    1
+                  ],
+                  "b": "KLUv/WQ0pB0VAAalcELglslyBHIS0giBP/jxnRYAEAj7i/3iXnQRYwagisUstlj3q1al9ep26p1AsosMeKsLwPgq5XI4SA6rMJ9wn+KiQApgAF0AZQCrvllp2a59TDRs2DhustOyYazk1bNZXOSkZZu45qFhg9jGPLvWsIuRrJrCKhYyam0S8zjoBHuYxjsPGMPcOEs4xTY3eMQ0H7jDMwf4wjJzmBn8soFdBjDLK6ucsowhMQFvuMA3DvGCe3xiCBu5xRbOOcYcTtnnHItY5aJ/jOKVo3zkmFlmrfOMXX79s45fjn00kGGendpb5tmtmTxz7KeBpvm1bKRtbj17aZxTz256Z6NjPx20k1/LRp0z61ns5zGxGxM70xKrLaXYLZWKopSEQkFBOjIyKiIaYj9PiF2I1YLYDejJz49PD88OO7vp5LDakiTs7OexHXfDbkRYLQg723E1rLajBttx7G2555Z7FjCCHTzhDBP4wwou8YNXXOEXAf9/hHbcjNVm7OfJ2E3GLmM7LsZqMfbzYOwGY4exHffEak/s573Y7cX+YjvOidWc2M9zsZuL3cV2XBOrNbGf12K3FnuL7TgWq7HYz1ux24p9xXacitVUAYDxqBAgVx6ggyTZ4xJgKA3hwv//jwh9M9AMfqqWMk/scvwpPeFP0SLqy10If6HlAPxHirC/hpRMvB0U4wzk3KHWA9R6AK5DceQRP9gwQwKZxP5bqHG4QKLvblIGwf4fUjG5ewMbrICAwOdT3bo2CAJw/kC0SnykZ9J39rnf+9439Vi/1JP13zv/ffH+fFeT7jQ9VfpfevX0sukL0x/S26V3mj6ZXm16W7pr+pTpK+lO019J30ynmz4+3XH6QvqbdK7pp9JPTud5P78b3713znpTX+tv/djH/fff/p9oAcQi5Wk="
+                }
+              }
+            ]
+          }
+        ],
+        "fixture_defs": [
+          {
+            "id": "def_combo",
+            "name": "JetWithRGBW",
+            "channel_count": 6,
+            "channels": [
+              "pump",
+              "dimmer",
+              "R",
+              "G",
+              "B",
+              "W"
+            ],
+            "function_channel_names": {},
+            "function_channel_defaults": {},
+            "channel_modes": {},
+            "motor_ranges": {}
+          }
+        ],
+        "fixtures": [
+          {
+            "id": "lt_0",
+            "def_id": "def_combo",
+            "name": "Jet1",
+            "universe": 1,
+            "start_channel": 1,
+            "pos_x": 0.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "lt_1",
+            "def_id": "def_combo",
+            "name": "Jet2",
+            "universe": 1,
+            "start_channel": 7,
+            "pos_x": 1.5,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "lt_2",
+            "def_id": "def_combo",
+            "name": "Jet3",
+            "universe": 1,
+            "start_channel": 13,
+            "pos_x": 3.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "lt_3",
+            "def_id": "def_combo",
+            "name": "Jet4",
+            "universe": 1,
+            "start_channel": 19,
+            "pos_x": 4.5,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          }
+        ],
+        "fixture_groups": [],
+        "logical_devices": [],
+        "light_control_mode": "whole",
+        "audio_path": "",
+        "audio_clip_state": {},
+        "programs": [],
+        "current_program_id": "",
+        "audio_bridge_state": {},
+        "matrix_slideshow_state": {},
+        "audio_driver_state": {},
+        "effect_browser_state": {},
+        "processor_state": {},
+        "topview_state": {},
+        "route_order_state": {},
+        "splines": [],
+        "delay_function_presets": {},
+        "clip_postprocess_profiles": {},
+        "programmer_cues_data": {},
+        "param_envelopes_data": {},
+        "custom_effects_data": {},
+        "baked_arrangement_data": {},
+        "trajectory_curves_data": {},
+        "route_animator_state": {},
+        "dispatch_state": {},
+        "programmer_state": {},
+        "clip_studio_state": {},
+        "audio_modulation_state": {},
+        "engine3d_state": {}
+      },
+      "frames": [
+        {
+          "mode": "seq",
+          "t": 0.0,
+          "universes": {
+            "1": {
+              "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+              "nz": 0,
+              "sum": 0,
+              "active_sha256": "9751412aade48536d9ac3864fde274c825a055ec95d90540ecb2ff9cef335a34",
+              "active_count": 12
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 0.25,
+          "universes": {
+            "1": {
+              "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+              "nz": 0,
+              "sum": 0,
+              "active_sha256": "9751412aade48536d9ac3864fde274c825a055ec95d90540ecb2ff9cef335a34",
+              "active_count": 12
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 0.5,
+          "universes": {
+            "1": {
+              "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+              "nz": 0,
+              "sum": 0,
+              "active_sha256": "9751412aade48536d9ac3864fde274c825a055ec95d90540ecb2ff9cef335a34",
+              "active_count": 12
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 0.75,
+          "universes": {
+            "1": {
+              "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+              "nz": 0,
+              "sum": 0,
+              "active_sha256": "9751412aade48536d9ac3864fde274c825a055ec95d90540ecb2ff9cef335a34",
+              "active_count": 12
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 1.0,
+          "universes": {
+            "1": {
+              "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+              "nz": 0,
+              "sum": 0,
+              "active_sha256": "9751412aade48536d9ac3864fde274c825a055ec95d90540ecb2ff9cef335a34",
+              "active_count": 12
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 1.25,
+          "universes": {
+            "1": {
+              "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+              "nz": 0,
+              "sum": 0,
+              "active_sha256": "9751412aade48536d9ac3864fde274c825a055ec95d90540ecb2ff9cef335a34",
+              "active_count": 12
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 1.5,
+          "universes": {
+            "1": {
+              "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+              "nz": 0,
+              "sum": 0,
+              "active_sha256": "9751412aade48536d9ac3864fde274c825a055ec95d90540ecb2ff9cef335a34",
+              "active_count": 12
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 1.75,
+          "universes": {
+            "1": {
+              "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+              "nz": 0,
+              "sum": 0,
+              "active_sha256": "9751412aade48536d9ac3864fde274c825a055ec95d90540ecb2ff9cef335a34",
+              "active_count": 12
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 2.0,
+          "universes": {}
+        }
+      ]
+    },
+    "wing_group_sequential_fades": {
+      "description": "8 fixtures, 4 fade groups, mirror wings, interleave, ltr in / rtc out",
+      "project_dict": {
+        "name": "synthetic_wing_group_fades",
+        "created_at": 1796816150.0655282,
+        "bpm": 120.0,
+        "sample_rate": 40.0,
+        "timecode_fps": 25.0,
+        "markers": [],
+        "loop": {},
+        "network_config": {
+          "protocol": "Art-Net",
+          "input_mode": "broadcast",
+          "input_ip": "0.0.0.0",
+          "input_universes": [
+            1
+          ],
+          "input_enabled": false,
+          "output_mode": "broadcast",
+          "output_ip": "255.255.255.255",
+          "output_universes": [
+            1
+          ],
+          "output_port": 6454,
+          "sacn_priority": 100
+        },
+        "input_filter": {
+          "universe": 1,
+          "channels": []
+        },
+        "output_filter": {
+          "universe": 1,
+          "channels": []
+        },
+        "tracks": [
+          {
+            "id": "tr_w",
+            "name": "WingTrack",
+            "universe": 1,
+            "universes": [
+              1
+            ],
+            "filter_rule": {
+              "universe": 1,
+              "channels": []
+            },
+            "universe_filters": {},
+            "color": "#4A90D9",
+            "height": 60,
+            "muted": false,
+            "solo": false,
+            "is_folder": false,
+            "is_audio_mod": false,
+            "move_in_dry": false,
+            "move_in_dry_lead_sec": 0.6,
+            "parent_id": "",
+            "folder_expanded": true,
+            "clips": [
+              {
+                "id": "clip_wing",
+                "track_id": "tr_w",
+                "start_time": 0.0,
+                "duration": 3.0,
+                "label": "",
+                "preset_name": "",
+                "clip_universes": [
+                  1
+                ],
+                "active_channels_by_universe": {
+                  "1": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15
+                  ]
+                },
+                "recorded_channel_masks": {},
+                "curve": null,
+                "trajectories": {},
+                "fade_in": 1.0,
+                "fade_out": 1.0,
+                "fade_direction": "none",
+                "fade_in_direction": "ltr",
+                "fade_out_direction": "rtc",
+                "fade_direction_edge": "both",
+                "fade_groups": 4,
+                "fade_group_sequence_mode": "parallel",
+                "fade_group_pause": 0.0,
+                "fade_group_pauses": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fade_group_single_duration": 0.0,
+                "fade_group_sequence_batches": 0,
+                "fade_group_spatial_scope": "follow",
+                "fade_group_skip_base_order": false,
+                "fade_group_mirror": true,
+                "fade_group_interleave": true,
+                "process_sheet_id": "",
+                "fade_group_direction_overrides": [],
+                "seq_delay_in": 0.15,
+                "seq_delay_out": 0.15,
+                "seq_delay_curve": null,
+                "fade_type_ratio_in": {},
+                "fade_type_ratio_out": {},
+                "smooth_preset": "",
+                "smooth_preset_name": "",
+                "light_tracking_enabled": false,
+                "light_tracking_source": "pump",
+                "light_tracking_threshold": 128,
+                "light_tracking_attack": 0.08,
+                "light_tracking_release": 0.22,
+                "light_tracking_color": "#FFFFFF",
+                "light_tracking_max_brightness": 255,
+                "record_output_source_enabled": false,
+                "is_preset_clip": false,
+                "motor_transition_phase_enabled": false,
+                "motor_transition_phase_amount": 1.0,
+                "hold_last_frame": false,
+                "hold_mode": "none",
+                "hold_restore_fade_out": 0.0,
+                "playback_rate": 1.0,
+                "resize_cycle": true,
+                "source_duration": 0.0,
+                "base_order_fixture_ids": [
+                  "w_0",
+                  "w_1",
+                  "w_2",
+                  "w_3",
+                  "w_4",
+                  "w_5",
+                  "w_6",
+                  "w_7"
+                ],
+                "base_fixture_positions": {},
+                "xy_reference_mode": "frozen",
+                "xy_reference_state": {},
+                "precharge_enabled": false,
+                "precharge_lead_ms": 1000.0,
+                "precharge_level": 13,
+                "transitions_optimized": "",
+                "motor_force_preset": "",
+                "motor_force_phase_amount": 0.0,
+                "motor_force_accel": 0.2,
+                "motor_force_cruise": 0.6,
+                "motor_force_decel": 0.2,
+                "motor_limit_scale": 1.0,
+                "motor_speed_limit_dps": 0.0,
+                "pump_master_scale": 1.0,
+                "transition_strategy": "standard_fade",
+                "transition_strategy_in": "",
+                "transition_strategy_out": "",
+                "transition_curve": "Linear",
+                "transition_curve_in": "",
+                "transition_curve_out": "",
+                "run_mode": "normal",
+                "frame_count": 121,
+                "frames_blob": {
+                  "v": 2,
+                  "n": 121,
+                  "unis": [
+                    1
+                  ],
+                  "b": "KLUv/WTE9W0ZAOZ0cjVQa5J0OBwOIiIighg8lafyVNfPJi17uNX7isRGNNnh/8wMziy4MzNT89MYmZmZDLPWWmttCkUAQwB6AF9++eWXX3755Zdffvnll19++eWXX3755Zdffvnll19++eWXX3755Zdffvnll19++eWXX3755Zdffvnll19++eWXYxwIEF9++eWXX3755Zdffvnll19++eWXX3755Zdffvnll19++eWXX3755Zdffvnll19++eWXX3755Zdffvnll19++eWXXwYYtQajNsZFLV2w1pAeOnCwsNigIUNFBYYLFmoRRFGbopYq1BoKE2oRNFF7otZIqEWQRC1FqD0OhNoPao2DWgQ1qCUGtcdZUFtBLYJqj5Og1iCoJQO1C9Qeh0AtDRBQe5zaIpaIWOLLL7/88ssvv/zyyy+//PLLL7/8Mv8P4HK5XC4Wi8ViqVQqlQqFQqFQJpPJZCKRSCSSCLPHiTBrIsxShFmEmZlZmtnMHqe11FoEhdSakNohtccJUUshahEEUmtAaoPUHgdELYGoRdBHrfmo/VF7nA+19KEWQR61xqO2R+1xOmqpoxZBHLWGozZH7XE2ammjFkEatUajtkbtcTJqKaMWQQGBa6ghJLGoB6EHSTMGEiDxEARJCIYV/v9XBH7mcZBEgSTKwjQWpjGPg0gUJFEWTLMwuIEWLKOp8RcNgqqfv1T+C61gsf1e1/np9XA8b7+r6/x0PRyXt9/rOl+6Ho7n7Xc1qR/FCspp/s0/stXu87BMw2baxnVmC5PM+Sg4ULf5bJ6c1+fw+Bv+p9PF9egbvtNZwaTQN0rcNVBL37qvv+t4vdfFulmX62FdrPP6rH/rex3XrXVdl3XHeq7DurS+67t+ref1XDfrdF2sj3W5jutnfa/PdbXe62XdrMt1sS7WeX2tv/W9DtfXuq7LemM912GdWt/1XX+t83quG+u6LtbHelzH9bPu1+e6Wt/rsm7WxfVYF+u8ftbf+l6H62td19W6sZ7rYF2t7/quv9Z5PdeZdV0X68c6ruP6sf7rc12t73VZN+vkeqyLdb0+6299Xsf1ta7rZd1Yz3Wwrta3jyBTFSLTMgA="
+                }
+              }
+            ]
+          }
+        ],
+        "fixture_defs": [
+          {
+            "id": "def_pump",
+            "name": "Pump",
+            "channel_count": 2,
+            "channels": [
+              "pump",
+              "valve"
+            ],
+            "function_channel_names": {},
+            "function_channel_defaults": {},
+            "channel_modes": {},
+            "motor_ranges": {}
+          }
+        ],
+        "fixtures": [
+          {
+            "id": "w_0",
+            "def_id": "def_pump",
+            "name": "Wing1",
+            "universe": 1,
+            "start_channel": 1,
+            "pos_x": 0.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "w_1",
+            "def_id": "def_pump",
+            "name": "Wing2",
+            "universe": 1,
+            "start_channel": 3,
+            "pos_x": 2.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "w_2",
+            "def_id": "def_pump",
+            "name": "Wing3",
+            "universe": 1,
+            "start_channel": 5,
+            "pos_x": 4.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "w_3",
+            "def_id": "def_pump",
+            "name": "Wing4",
+            "universe": 1,
+            "start_channel": 7,
+            "pos_x": 6.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "w_4",
+            "def_id": "def_pump",
+            "name": "Wing5",
+            "universe": 1,
+            "start_channel": 9,
+            "pos_x": 8.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "w_5",
+            "def_id": "def_pump",
+            "name": "Wing6",
+            "universe": 1,
+            "start_channel": 11,
+            "pos_x": 10.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "w_6",
+            "def_id": "def_pump",
+            "name": "Wing7",
+            "universe": 1,
+            "start_channel": 13,
+            "pos_x": 12.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "w_7",
+            "def_id": "def_pump",
+            "name": "Wing8",
+            "universe": 1,
+            "start_channel": 15,
+            "pos_x": 14.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          }
+        ],
+        "fixture_groups": [],
+        "logical_devices": [],
+        "light_control_mode": "whole",
+        "audio_path": "",
+        "audio_clip_state": {},
+        "programs": [],
+        "current_program_id": "",
+        "audio_bridge_state": {},
+        "matrix_slideshow_state": {},
+        "audio_driver_state": {},
+        "effect_browser_state": {},
+        "processor_state": {},
+        "topview_state": {},
+        "route_order_state": {},
+        "splines": [],
+        "delay_function_presets": {},
+        "clip_postprocess_profiles": {},
+        "programmer_cues_data": {},
+        "param_envelopes_data": {},
+        "custom_effects_data": {},
+        "baked_arrangement_data": {},
+        "trajectory_curves_data": {},
+        "route_animator_state": {},
+        "dispatch_state": {},
+        "programmer_state": {},
+        "clip_studio_state": {},
+        "audio_modulation_state": {},
+        "engine3d_state": {}
+      },
+      "frames": [
+        {
+          "mode": "seq",
+          "t": 0.0,
+          "universes": {
+            "1": {
+              "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+              "nz": 0,
+              "sum": 0,
+              "active_sha256": "d48547272fea71762eac2289d31048ec9d1081e17d799b54b6d0ae285b5cb90d",
+              "active_count": 15
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 0.2,
+          "universes": {
+            "1": {
+              "sha256": "90f36ba11708a1ffe395504f3d8799ce9d7cfd2c1187d89e614ac670d221263b",
+              "nz": 15,
+              "sum": 182,
+              "active_sha256": "d48547272fea71762eac2289d31048ec9d1081e17d799b54b6d0ae285b5cb90d",
+              "active_count": 15
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 0.4,
+          "universes": {
+            "1": {
+              "sha256": "9bd42e311dde217a0bf261d1822160a48588e63cd394685626e89c3aa62a1030",
+              "nz": 15,
+              "sum": 907,
+              "active_sha256": "d48547272fea71762eac2289d31048ec9d1081e17d799b54b6d0ae285b5cb90d",
+              "active_count": 15
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 0.6,
+          "universes": {
+            "1": {
+              "sha256": "cae12244f173988a7872a429e97760374e3a96c6c7fef4b575084aeb791d7f8e",
+              "nz": 15,
+              "sum": 1955,
+              "active_sha256": "d48547272fea71762eac2289d31048ec9d1081e17d799b54b6d0ae285b5cb90d",
+              "active_count": 15
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 0.8,
+          "universes": {
+            "1": {
+              "sha256": "0b1b3a53eeea14fb61f74e4fb45dc199c8acd6a94a2b3f67851ce8fb89937170",
+              "nz": 15,
+              "sum": 2964,
+              "active_sha256": "d48547272fea71762eac2289d31048ec9d1081e17d799b54b6d0ae285b5cb90d",
+              "active_count": 15
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 1.0,
+          "universes": {
+            "1": {
+              "sha256": "b291e00b678d60ac87143b5222978a44b1b20ea500c1f15d037cac76d7722058",
+              "nz": 15,
+              "sum": 3581,
+              "active_sha256": "d48547272fea71762eac2289d31048ec9d1081e17d799b54b6d0ae285b5cb90d",
+              "active_count": 15
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 1.5,
+          "universes": {
+            "1": {
+              "sha256": "8bb52764882099e37440d88134008e806898df93004fb0b3d07163da6316f2ea",
+              "nz": 15,
+              "sum": 3705,
+              "active_sha256": "d48547272fea71762eac2289d31048ec9d1081e17d799b54b6d0ae285b5cb90d",
+              "active_count": 15
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 2.0,
+          "universes": {
+            "1": {
+              "sha256": "391ba37c44ad3200464c47419b84dbb2e9458cd26f599b87a2d4eb3bef3f044e",
+              "nz": 15,
+              "sum": 3581,
+              "active_sha256": "d48547272fea71762eac2289d31048ec9d1081e17d799b54b6d0ae285b5cb90d",
+              "active_count": 15
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 2.2,
+          "universes": {
+            "1": {
+              "sha256": "64baa1770ca1d5382a08e57199a4534036f7dba27087184ae7e66bd465daa7d4",
+              "nz": 15,
+              "sum": 2964,
+              "active_sha256": "d48547272fea71762eac2289d31048ec9d1081e17d799b54b6d0ae285b5cb90d",
+              "active_count": 15
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 2.5,
+          "universes": {
+            "1": {
+              "sha256": "6a877d0ac6072fdda3219f8172b5272aef4706c0bf14ca86a1ab80314246ac30",
+              "nz": 15,
+              "sum": 1413,
+              "active_sha256": "d48547272fea71762eac2289d31048ec9d1081e17d799b54b6d0ae285b5cb90d",
+              "active_count": 15
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 2.8,
+          "universes": {
+            "1": {
+              "sha256": "b840bd750cdc3c821290e17ce54649b94739671d4ae8c4c2080366f866192e7d",
+              "nz": 15,
+              "sum": 182,
+              "active_sha256": "d48547272fea71762eac2289d31048ec9d1081e17d799b54b6d0ae285b5cb90d",
+              "active_count": 15
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 3.0,
+          "universes": {}
+        }
+      ]
+    },
+    "multilayer_mixer_ltp_shape_clip": {
+      "description": "NetworkManager BASE+SHAPE(direct/soft)+AUDIO_HTP+CLIP_OVERRIDE+GrandMaster",
+      "inputs": {
+        "programmer_0_7": [
+          100,
+          150,
+          200,
+          240,
+          128,
+          64,
+          10,
+          255
+        ],
+        "effect_0_7": [
+          160,
+          180,
+          160,
+          200,
+          160,
+          96,
+          128,
+          180
+        ],
+        "audio_bridge_2_5": [
+          230,
+          100,
+          210,
+          180
+        ],
+        "clip_playback_6_7": [
+          77,
+          88
+        ]
+      },
+      "results": [
+        {
+          "blend_mode": "direct",
+          "grand_master": 1.0,
+          "first_16_bytes": [
+            160,
+            180,
+            160,
+            200,
+            160,
+            96,
+            77,
+            88,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": {
+            "sha256": "c9623de379057d4b307632b2981bc449a9fca758566becc3ca635a81e9e05902",
+            "nz": 8,
+            "sum": 1121
+          }
+        },
+        {
+          "blend_mode": "direct",
+          "grand_master": 0.5,
+          "first_16_bytes": [
+            80,
+            90,
+            80,
+            100,
+            80,
+            48,
+            39,
+            44,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": {
+            "sha256": "b215073810befcc22acc0952e186faa88731361fa2c225f0872b0712f6860b58",
+            "nz": 8,
+            "sum": 561
+          }
+        },
+        {
+          "blend_mode": "direct",
+          "grand_master": 0.0,
+          "first_16_bytes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": {
+            "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+            "nz": 0,
+            "sum": 0
+          }
+        },
+        {
+          "blend_mode": "soft",
+          "grand_master": 1.0,
+          "first_16_bytes": [
+            100,
+            150,
+            200,
+            240,
+            128,
+            64,
+            77,
+            88,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": {
+            "sha256": "943b0f050833046fb38b7b448a629b53410c699a0556033f499b85a360e4fc77",
+            "nz": 8,
+            "sum": 1047
+          }
+        },
+        {
+          "blend_mode": "soft",
+          "grand_master": 0.5,
+          "first_16_bytes": [
+            50,
+            75,
+            100,
+            120,
+            64,
+            32,
+            39,
+            44,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": {
+            "sha256": "589d2b586f8855b78c575e384fc8a997ae1ac983e8e7d3e6fdc1af2abd01a12f",
+            "nz": 8,
+            "sum": 524
+          }
+        },
+        {
+          "blend_mode": "soft",
+          "grand_master": 0.0,
+          "first_16_bytes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": {
+            "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+            "nz": 0,
+            "sum": 0
+          }
+        }
+      ]
+    },
+    "safety_interlock_6state": {
+      "description": "SafetyInterlock DISARMED->ARMED->WARNING->SOFT_LIMIT->HARD_STOP->BLACKOUT",
+      "steps": [
+        {
+          "step": 0,
+          "label": "disarmed_passthrough",
+          "input_0_7": [
+            255,
+            255,
+            0,
+            0,
+            250,
+            250,
+            50,
+            50
+          ],
+          "global_state": "DISARMED",
+          "global_state_int": 0,
+          "device_states": {
+            "servo-1": "DISARMED",
+            "pump-1": "DISARMED",
+            "pump-2": "DISARMED"
+          },
+          "output_0_7": [
+            255,
+            255,
+            0,
+            0,
+            250,
+            250,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "60622b2af30365b3ab68f2180530b17324d2df6101b048df7b6efebad0e98d6e",
+            "nz": 6,
+            "sum": 1110
+          }
+        },
+        {
+          "step": 1,
+          "label": "arm_clean_frame",
+          "input_0_7": [
+            100,
+            100,
+            100,
+            100,
+            50,
+            50,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "ARMED",
+            "pump-1": "ARMED",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            100,
+            100,
+            100,
+            100,
+            50,
+            50,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "2d90960ebc6cf14b8addc70eb4c2c2c81db88fac495ef8d413aa3aa8f53ae7c4",
+            "nz": 8,
+            "sum": 600
+          }
+        },
+        {
+          "step": 2,
+          "label": "servo_viol_1_warning",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            50,
+            50,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "WARNING",
+            "pump-1": "ARMED",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            200,
+            200,
+            200,
+            200,
+            50,
+            50,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "b06857750ed9d9f2aa826a6cf388556bfa3b474c9d463a0e98f16a721fc49fee",
+            "nz": 8,
+            "sum": 1000
+          }
+        },
+        {
+          "step": 3,
+          "label": "servo_viol_2",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            50,
+            50,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "WARNING",
+            "pump-1": "ARMED",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            200,
+            200,
+            200,
+            200,
+            50,
+            50,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "b06857750ed9d9f2aa826a6cf388556bfa3b474c9d463a0e98f16a721fc49fee",
+            "nz": 8,
+            "sum": 1000
+          }
+        },
+        {
+          "step": 4,
+          "label": "servo_viol_3_soft_limit",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            50,
+            50,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "SOFT_LIMIT",
+            "pump-1": "ARMED",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            200,
+            200,
+            200,
+            200,
+            50,
+            50,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "b06857750ed9d9f2aa826a6cf388556bfa3b474c9d463a0e98f16a721fc49fee",
+            "nz": 8,
+            "sum": 1000
+          }
+        },
+        {
+          "step": 5,
+          "label": "servo_viol_4",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            50,
+            50,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "SOFT_LIMIT",
+            "pump-1": "ARMED",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            200,
+            200,
+            200,
+            200,
+            50,
+            50,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "b06857750ed9d9f2aa826a6cf388556bfa3b474c9d463a0e98f16a721fc49fee",
+            "nz": 8,
+            "sum": 1000
+          }
+        },
+        {
+          "step": 6,
+          "label": "servo_viol_5",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            50,
+            50,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "SOFT_LIMIT",
+            "pump-1": "ARMED",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            200,
+            200,
+            200,
+            200,
+            50,
+            50,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "b06857750ed9d9f2aa826a6cf388556bfa3b474c9d463a0e98f16a721fc49fee",
+            "nz": 8,
+            "sum": 1000
+          }
+        },
+        {
+          "step": 7,
+          "label": "servo_viol_6",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            50,
+            50,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "SOFT_LIMIT",
+            "pump-1": "ARMED",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            200,
+            200,
+            200,
+            200,
+            50,
+            50,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "b06857750ed9d9f2aa826a6cf388556bfa3b474c9d463a0e98f16a721fc49fee",
+            "nz": 8,
+            "sum": 1000
+          }
+        },
+        {
+          "step": 8,
+          "label": "servo_viol_7",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            50,
+            50,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "SOFT_LIMIT",
+            "pump-1": "ARMED",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            200,
+            200,
+            200,
+            200,
+            50,
+            50,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "b06857750ed9d9f2aa826a6cf388556bfa3b474c9d463a0e98f16a721fc49fee",
+            "nz": 8,
+            "sum": 1000
+          }
+        },
+        {
+          "step": 9,
+          "label": "servo_viol_8",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            50,
+            50,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "SOFT_LIMIT",
+            "pump-1": "ARMED",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            200,
+            200,
+            200,
+            200,
+            50,
+            50,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "b06857750ed9d9f2aa826a6cf388556bfa3b474c9d463a0e98f16a721fc49fee",
+            "nz": 8,
+            "sum": 1000
+          }
+        },
+        {
+          "step": 10,
+          "label": "servo_viol_9_hard_stop",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            220,
+            220,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "HARD_STOP",
+            "pump-1": "WARNING",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            128,
+            128,
+            128,
+            128,
+            180,
+            180,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "76be0b403452ddf36bfbc2414bda89cd0b8348e10a4ec9be23927028c8abb2b1",
+            "nz": 8,
+            "sum": 972
+          }
+        },
+        {
+          "step": 11,
+          "label": "pump1_viol_2",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            220,
+            220,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "HARD_STOP",
+            "pump-1": "WARNING",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            128,
+            128,
+            128,
+            128,
+            180,
+            180,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "76be0b403452ddf36bfbc2414bda89cd0b8348e10a4ec9be23927028c8abb2b1",
+            "nz": 8,
+            "sum": 972
+          }
+        },
+        {
+          "step": 12,
+          "label": "pump1_viol_3_soft_limit",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            220,
+            220,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "HARD_STOP",
+            "pump-1": "SOFT_LIMIT",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            128,
+            128,
+            128,
+            128,
+            180,
+            180,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "76be0b403452ddf36bfbc2414bda89cd0b8348e10a4ec9be23927028c8abb2b1",
+            "nz": 8,
+            "sum": 972
+          }
+        },
+        {
+          "step": 13,
+          "label": "pump1_viol_4",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            220,
+            220,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "HARD_STOP",
+            "pump-1": "SOFT_LIMIT",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            128,
+            128,
+            128,
+            128,
+            180,
+            180,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "76be0b403452ddf36bfbc2414bda89cd0b8348e10a4ec9be23927028c8abb2b1",
+            "nz": 8,
+            "sum": 972
+          }
+        },
+        {
+          "step": 14,
+          "label": "pump1_viol_5",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            220,
+            220,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "HARD_STOP",
+            "pump-1": "SOFT_LIMIT",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            128,
+            128,
+            128,
+            128,
+            180,
+            180,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "76be0b403452ddf36bfbc2414bda89cd0b8348e10a4ec9be23927028c8abb2b1",
+            "nz": 8,
+            "sum": 972
+          }
+        },
+        {
+          "step": 15,
+          "label": "pump1_viol_6",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            220,
+            220,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "HARD_STOP",
+            "pump-1": "SOFT_LIMIT",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            128,
+            128,
+            128,
+            128,
+            180,
+            180,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "76be0b403452ddf36bfbc2414bda89cd0b8348e10a4ec9be23927028c8abb2b1",
+            "nz": 8,
+            "sum": 972
+          }
+        },
+        {
+          "step": 16,
+          "label": "pump1_viol_7",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            220,
+            220,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "HARD_STOP",
+            "pump-1": "SOFT_LIMIT",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            128,
+            128,
+            128,
+            128,
+            180,
+            180,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "76be0b403452ddf36bfbc2414bda89cd0b8348e10a4ec9be23927028c8abb2b1",
+            "nz": 8,
+            "sum": 972
+          }
+        },
+        {
+          "step": 17,
+          "label": "pump1_viol_8",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            220,
+            220,
+            50,
+            50
+          ],
+          "global_state": "ARMED",
+          "global_state_int": 1,
+          "device_states": {
+            "servo-1": "HARD_STOP",
+            "pump-1": "SOFT_LIMIT",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            128,
+            128,
+            128,
+            128,
+            180,
+            180,
+            50,
+            50
+          ],
+          "digest": {
+            "sha256": "76be0b403452ddf36bfbc2414bda89cd0b8348e10a4ec9be23927028c8abb2b1",
+            "nz": 8,
+            "sum": 972
+          }
+        },
+        {
+          "step": 18,
+          "label": "pump1_viol_9_triggers_blackout",
+          "input_0_7": [
+            240,
+            240,
+            240,
+            240,
+            220,
+            220,
+            50,
+            50
+          ],
+          "global_state": "BLACKOUT",
+          "global_state_int": 5,
+          "device_states": {
+            "servo-1": "HARD_STOP",
+            "pump-1": "HARD_STOP",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": {
+            "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+            "nz": 0,
+            "sum": 0
+          }
+        },
+        {
+          "step": 19,
+          "label": "post_blackout_stays_zero",
+          "input_0_7": [
+            100,
+            100,
+            100,
+            100,
+            50,
+            50,
+            50,
+            50
+          ],
+          "global_state": "BLACKOUT",
+          "global_state_int": 5,
+          "device_states": {
+            "servo-1": "HARD_STOP",
+            "pump-1": "HARD_STOP",
+            "pump-2": "ARMED"
+          },
+          "output_0_7": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": {
+            "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+            "nz": 0,
+            "sum": 0
+          }
+        }
+      ]
+    },
+    "clip_post_program_playback": {
+      "description": "ClipPostProgram AST evaluated inside PlaybackEngine",
+      "project_dict": {
+        "name": "synthetic_clip_post_program",
+        "created_at": 1796816150.0744622,
+        "bpm": 120.0,
+        "sample_rate": 40.0,
+        "timecode_fps": 25.0,
+        "markers": [],
+        "loop": {},
+        "network_config": {
+          "protocol": "Art-Net",
+          "input_mode": "broadcast",
+          "input_ip": "0.0.0.0",
+          "input_universes": [
+            1
+          ],
+          "input_enabled": false,
+          "output_mode": "broadcast",
+          "output_ip": "255.255.255.255",
+          "output_universes": [
+            1
+          ],
+          "output_port": 6454,
+          "sacn_priority": 100
+        },
+        "input_filter": {
+          "universe": 1,
+          "channels": []
+        },
+        "output_filter": {
+          "universe": 1,
+          "channels": []
+        },
+        "tracks": [
+          {
+            "id": "tr_cp",
+            "name": "PostTrack",
+            "universe": 1,
+            "universes": [
+              1
+            ],
+            "filter_rule": {
+              "universe": 1,
+              "channels": []
+            },
+            "universe_filters": {},
+            "color": "#4A90D9",
+            "height": 60,
+            "muted": false,
+            "solo": false,
+            "is_folder": false,
+            "is_audio_mod": false,
+            "move_in_dry": false,
+            "move_in_dry_lead_sec": 0.6,
+            "parent_id": "",
+            "folder_expanded": true,
+            "clips": [
+              {
+                "id": "clip_post_ast",
+                "track_id": "tr_cp",
+                "start_time": 0.0,
+                "duration": 1.0,
+                "label": "",
+                "preset_name": "",
+                "clip_universes": [
+                  1
+                ],
+                "active_channels_by_universe": {
+                  "1": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ]
+                },
+                "recorded_channel_masks": {},
+                "curve": null,
+                "trajectories": {},
+                "fade_in": 0.0,
+                "fade_out": 0.0,
+                "fade_direction": "none",
+                "fade_in_direction": "none",
+                "fade_out_direction": "none",
+                "fade_direction_edge": "both",
+                "fade_groups": 1,
+                "fade_group_sequence_mode": "parallel",
+                "fade_group_pause": 0.0,
+                "fade_group_pauses": [],
+                "fade_group_single_duration": 0.0,
+                "fade_group_sequence_batches": 0,
+                "fade_group_spatial_scope": "follow",
+                "fade_group_skip_base_order": false,
+                "process_sheet_id": "",
+                "fade_group_direction_overrides": [],
+                "post_process_programs": [
+                  {
+                    "name": "oracle_wave_scale",
+                    "enabled": true,
+                    "parameters": {
+                      "param_1": 0.5
+                    },
+                    "outputs": {
+                      "pump": "clip(pump * (param_1 + 0.5 * sin(2 * pi * t + u * pi)), 0, 255)"
+                    }
+                  }
+                ],
+                "seq_delay_in": 0.0,
+                "seq_delay_out": 0.0,
+                "seq_delay_curve": null,
+                "fade_type_ratio_in": {},
+                "fade_type_ratio_out": {},
+                "smooth_preset": "",
+                "smooth_preset_name": "",
+                "light_tracking_enabled": false,
+                "light_tracking_source": "pump",
+                "light_tracking_threshold": 128,
+                "light_tracking_attack": 0.08,
+                "light_tracking_release": 0.22,
+                "light_tracking_color": "#FFFFFF",
+                "light_tracking_max_brightness": 255,
+                "record_output_source_enabled": false,
+                "is_preset_clip": false,
+                "motor_transition_phase_enabled": false,
+                "motor_transition_phase_amount": 1.0,
+                "hold_last_frame": false,
+                "hold_mode": "none",
+                "hold_restore_fade_out": 0.0,
+                "playback_rate": 1.0,
+                "resize_cycle": true,
+                "source_duration": 0.0,
+                "base_order_fixture_ids": [
+                  "p_0",
+                  "p_1",
+                  "p_2",
+                  "p_3"
+                ],
+                "base_fixture_positions": {},
+                "xy_reference_mode": "frozen",
+                "xy_reference_state": {},
+                "precharge_enabled": false,
+                "precharge_lead_ms": 1000.0,
+                "precharge_level": 13,
+                "transitions_optimized": "",
+                "motor_force_preset": "",
+                "motor_force_phase_amount": 0.0,
+                "motor_force_accel": 0.2,
+                "motor_force_cruise": 0.6,
+                "motor_force_decel": 0.2,
+                "motor_limit_scale": 1.0,
+                "motor_speed_limit_dps": 0.0,
+                "pump_master_scale": 1.0,
+                "transition_strategy": "standard_fade",
+                "transition_strategy_in": "",
+                "transition_strategy_out": "",
+                "transition_curve": "Linear",
+                "transition_curve_in": "",
+                "transition_curve_out": "",
+                "run_mode": "normal",
+                "frame_count": 41,
+                "frames_blob": {
+                  "v": 2,
+                  "n": 41,
+                  "unis": [
+                    1
+                  ],
+                  "b": "KLUv/WSkUmUKAPaSLyqQRVkOvxZCCBGEEGGftWmxsI/liu8yXE+AD5pZ/mBm1s3M9jqf+f+DkgIaABgAKgDffffdd999991333333Xfffffdd999N8FCQd99991333333Xfffffdd99999133333XY8TISoQYsM8iDuIjyM2TIO4MIiKgniC2DAIonJgIDaMSMcPx4/vvvvuu/9/wEABApPJAAEBJBIAGxri40TEI6KSIS4YF+LjQMQh4mIhPs5DVCrEhqEQnxAXCTF7qBAgVrYBwIMUGgMSIBFxBaDw/38ifD+FzSvIP8DaR8hXB//E+rYJpN9sk6eFUmmQFZCwgqwgihF4bNYJGkdSy2ItCD/n43zMW/M9n+bVPJ3v+WL+58P8m9fzMk/Nz/k0b+bhPM5P8zsP5818n4/5az7n57ybl/M4f5jfeTQv5vF8zi/zPP/A4i0Fx1/5dg=="
+                }
+              }
+            ]
+          }
+        ],
+        "fixture_defs": [
+          {
+            "id": "def_pump",
+            "name": "Pump",
+            "channel_count": 2,
+            "channels": [
+              "pump",
+              "valve"
+            ],
+            "function_channel_names": {},
+            "function_channel_defaults": {},
+            "channel_modes": {},
+            "motor_ranges": {}
+          }
+        ],
+        "fixtures": [
+          {
+            "id": "p_0",
+            "def_id": "def_pump",
+            "name": "Pump1",
+            "universe": 1,
+            "start_channel": 1,
+            "pos_x": 0.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "p_1",
+            "def_id": "def_pump",
+            "name": "Pump2",
+            "universe": 1,
+            "start_channel": 3,
+            "pos_x": 1.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "p_2",
+            "def_id": "def_pump",
+            "name": "Pump3",
+            "universe": 1,
+            "start_channel": 5,
+            "pos_x": 2.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          },
+          {
+            "id": "p_3",
+            "def_id": "def_pump",
+            "name": "Pump4",
+            "universe": 1,
+            "start_channel": 7,
+            "pos_x": 3.0,
+            "pos_y": 0.0,
+            "pos_z": 0.0,
+            "world_x": 0.0,
+            "world_z": 0.0,
+            "rot_x": 0.0,
+            "rot_z": 0.0,
+            "rot_y": 0.0,
+            "installation_quaternion": null,
+            "preview_physical": {}
+          }
+        ],
+        "fixture_groups": [],
+        "logical_devices": [],
+        "light_control_mode": "whole",
+        "audio_path": "",
+        "audio_clip_state": {},
+        "programs": [],
+        "current_program_id": "",
+        "audio_bridge_state": {},
+        "matrix_slideshow_state": {},
+        "audio_driver_state": {},
+        "effect_browser_state": {},
+        "processor_state": {},
+        "topview_state": {},
+        "route_order_state": {},
+        "splines": [],
+        "delay_function_presets": {},
+        "clip_postprocess_profiles": {},
+        "programmer_cues_data": {},
+        "param_envelopes_data": {},
+        "custom_effects_data": {},
+        "baked_arrangement_data": {},
+        "trajectory_curves_data": {},
+        "route_animator_state": {},
+        "dispatch_state": {},
+        "programmer_state": {},
+        "clip_studio_state": {},
+        "audio_modulation_state": {},
+        "engine3d_state": {}
+      },
+      "frames": [
+        {
+          "mode": "seq",
+          "t": 0.0,
+          "universes": {
+            "1": {
+              "sha256": "0b8b9bb3a77a41c192847461c1e573cf04d80712c82c4cf3a731a9b39dca76e9",
+              "nz": 7,
+              "sum": 1485,
+              "active_sha256": "aa7197312cf5ec1306c41e2ddaa5583704bb150f9370409241b3a2a8529abbd1",
+              "active_count": 7
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 0.125,
+          "universes": {
+            "1": {
+              "sha256": "0b8b9bb3a77a41c192847461c1e573cf04d80712c82c4cf3a731a9b39dca76e9",
+              "nz": 7,
+              "sum": 1485,
+              "active_sha256": "aa7197312cf5ec1306c41e2ddaa5583704bb150f9370409241b3a2a8529abbd1",
+              "active_count": 7
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 0.25,
+          "universes": {
+            "1": {
+              "sha256": "0b8b9bb3a77a41c192847461c1e573cf04d80712c82c4cf3a731a9b39dca76e9",
+              "nz": 7,
+              "sum": 1485,
+              "active_sha256": "aa7197312cf5ec1306c41e2ddaa5583704bb150f9370409241b3a2a8529abbd1",
+              "active_count": 7
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 0.5,
+          "universes": {
+            "1": {
+              "sha256": "0b8b9bb3a77a41c192847461c1e573cf04d80712c82c4cf3a731a9b39dca76e9",
+              "nz": 7,
+              "sum": 1485,
+              "active_sha256": "aa7197312cf5ec1306c41e2ddaa5583704bb150f9370409241b3a2a8529abbd1",
+              "active_count": 7
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 0.75,
+          "universes": {
+            "1": {
+              "sha256": "0b8b9bb3a77a41c192847461c1e573cf04d80712c82c4cf3a731a9b39dca76e9",
+              "nz": 7,
+              "sum": 1485,
+              "active_sha256": "aa7197312cf5ec1306c41e2ddaa5583704bb150f9370409241b3a2a8529abbd1",
+              "active_count": 7
+            }
+          }
+        },
+        {
+          "mode": "seq",
+          "t": 1.0,
+          "universes": {}
+        }
+      ]
+    },
+    "effect_presets_23_families": {
+      "description": "One deterministic preset per live EffectEngine category (23 categories) on 8-fixture rig",
+      "preset_count": 23,
+      "presets": [
+        {
+          "preset_id": "matrix_alternate",
+          "category": "Matrix",
+          "name": "双图案交替",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "dimmer",
+            "pattern_id": "builtin_棋盘格",
+            "pattern2_id": "builtin_全亮",
+            "rate": 1.0,
+            "on_val": 255,
+            "off_val": 0,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "655be36c35d98717f737d6534b58a577cfe5dee25751714abb1200a96f9c0e81",
+                "nz": 4,
+                "sum": 1020
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "655be36c35d98717f737d6534b58a577cfe5dee25751714abb1200a96f9c0e81",
+                "nz": 4,
+                "sum": 1020
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "655be36c35d98717f737d6534b58a577cfe5dee25751714abb1200a96f9c0e81",
+                "nz": 4,
+                "sum": 1020
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "4b0ef10baba2f506c673155ee0bd959164851e8d76dc041d0a94a822a9dd00f1",
+                "nz": 8,
+                "sum": 2040
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "4b0ef10baba2f506c673155ee0bd959164851e8d76dc041d0a94a822a9dd00f1",
+                "nz": 8,
+                "sum": 2040
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "seq_中心环形层级_frame1",
+          "category": "图案/序列",
+          "name": "序列/中心环形层级（首帧）",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "dimmer",
+            "density": 0.28,
+            "size": 1.0,
+            "phase_start": 0.0,
+            "phase_speed": 0.01,
+            "group_size": 3,
+            "min_val": 0,
+            "max_val": 255,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "cur_fnt2_fan_s101",
+          "category": "水景/泵",
+          "name": "扇形展开",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "pump",
+            "speed": 1.0,
+            "width": 0.2,
+            "attack": 0.1,
+            "decay": 0.4,
+            "lo": 0,
+            "hi": 255,
+            "direction": "正向",
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "0039e071e7c5f9c9f13426109595a81eea18ec0f931bbedb7a1b38a87c4511d7",
+                "nz": 4,
+                "sum": 573
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "6c9d34871d5daaa6e1bfb60c545ba5236410eb2182bbfc0470537849f6cb9318",
+                "nz": 6,
+                "sum": 859
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "6aed58a43c688d4b1c01fba1a1a215efa15d61825a9985cce5becdf7da9ba62c",
+                "nz": 6,
+                "sum": 888
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "0039e071e7c5f9c9f13426109595a81eea18ec0f931bbedb7a1b38a87c4511d7",
+                "nz": 4,
+                "sum": 573
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "43940db925fc2170199b16ad26392d0dff321a071aad553b3134e85a93385b2f",
+                "nz": 4,
+                "sum": 653
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "cur_wc_archs153",
+          "category": "水景/编程秀",
+          "name": "水拱开合·常态",
+          "frame_count": 40,
+          "params": {
+            "speed": 1.0,
+            "spatial_freq": 1.0,
+            "groups": 3,
+            "gate_thr": 0.15,
+            "width": 0.15,
+            "direction": "正向",
+            "lo": 0,
+            "hi": 255,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "3bc5fe18fef25d5a41a7ecd72c73f1a9a95b1626a018b3e03ba341b9a29da7f3",
+                "nz": 10,
+                "sum": 1600
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "1ef92ba236eabc3de19fe36f8c88acaaffa0d8b6f72e4cdd29d8aa632e36de2b",
+                "nz": 12,
+                "sum": 2692
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "3bc5fe18fef25d5a41a7ecd72c73f1a9a95b1626a018b3e03ba341b9a29da7f3",
+                "nz": 10,
+                "sum": 1600
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "3bc5fe18fef25d5a41a7ecd72c73f1a9a95b1626a018b3e03ba341b9a29da7f3",
+                "nz": 10,
+                "sum": 1600
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "1b3fdae3792709e732da2bc725aaa4b0aeee678f1ca54d1544c6b63a546816ab",
+                "nz": 8,
+                "sum": 910
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "cur_valve2_bloom_s127",
+          "category": "水景/阀",
+          "name": "阀门绽放",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "valve",
+            "speed": 0.8,
+            "width": 0.2,
+            "attack": 0.1,
+            "decay": 0.4,
+            "lo": 0,
+            "hi": 255,
+            "direction": "正向",
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "c04b1523eb669fd76be5f231e907de0cd8aaca508aabed48ddc890e1e16953be",
+                "nz": 8,
+                "sum": 666
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "54b458d111ad63d8e1c43e77907f3ad4ac9d4f792bd75b17dd9d8d2e1b4ceb42",
+                "nz": 8,
+                "sum": 622
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "080846919b7d8329f4a76f310cc5a253fc9c4178c777e117cd55148b627c9612",
+                "nz": 8,
+                "sum": 226
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "03408f1986483791ff5bb2d2d7a97b1a1ed14a8f1d5444b225d680cce6fdc35f",
+                "nz": 8,
+                "sum": 436
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "eef16440684d186cd12d8db0a0f7ccd250f795eddfa1d1b1c606a74e714a6141",
+                "nz": 8,
+                "sum": 362
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "pump_matrix_beat_explosion_v28",
+          "category": "泵/矩阵",
+          "name": "泵矩阵节拍爆炸",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "pump",
+            "speed": 2.0,
+            "lo": 30,
+            "hi": 255,
+            "cols": 4,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "2011c680602136add07322085dfa3c87442aa8bea42ca596fe7eb8361357a7eb",
+                "nz": 8,
+                "sum": 712
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "a63970d627ae812a11607e366ff163942ac0bf541af7a65bfb3ff93db79d474b",
+                "nz": 8,
+                "sum": 428
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "2011c680602136add07322085dfa3c87442aa8bea42ca596fe7eb8361357a7eb",
+                "nz": 8,
+                "sum": 712
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "2011c680602136add07322085dfa3c87442aa8bea42ca596fe7eb8361357a7eb",
+                "nz": 8,
+                "sum": 712
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "796cb767457d1a293f9628b2d01ab07667815f486b32e38fd50c8a7431ffe562",
+                "nz": 8,
+                "sum": 240
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "cur_lb_bounce_s35",
+          "category": "灯光/明暗",
+          "name": "弹跳亮度",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "dimmer",
+            "speed": 1.2,
+            "spatial_freq": 1.0,
+            "lo": 0,
+            "hi": 255,
+            "ease": "linear",
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "1e9b63210b8b3719b61ec13aab6754deed3cb9cdba06a4579a25a94d64eb5eff",
+                "nz": 6,
+                "sum": 556
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "95dad4cf1074724a83d8adf6176aaaf5052b4f24b162754bdfac1868a8403ea2",
+                "nz": 7,
+                "sum": 636
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "bc339369cf4faa366b92f41971bbeac8010e509eda355e9cff232ec22dc20167",
+                "nz": 8,
+                "sum": 658
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "dd6815fbf0a4e6238b76dec7bff14c9a03cc652e7fb12d9cdf6ae6350e187b57",
+                "nz": 8,
+                "sum": 612
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "4f2e9db91cd9e5884484f5314845e3ecab71a375a6687d3b98c61ff0cd25f350",
+                "nz": 8,
+                "sum": 639
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "cur_lc_comets1",
+          "category": "灯光/跑灯",
+          "name": "灯光彗星拖尾",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "dimmer",
+            "speed": 1.5,
+            "width": 0.12,
+            "tail": 0.6,
+            "direction": "正向",
+            "lo": 0,
+            "hi": 255,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "1b2efec2ab2067027beb7c60bde39969d9ef81d2a520e0e29ef9953d10af6cc3",
+                "nz": 6,
+                "sum": 619
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "0f4f5e1aac9fae6263c67fd903762633a8a547b0278c9f160361551398c3ce20",
+                "nz": 4,
+                "sum": 231
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "87d06ac88a9f6f123f2002145a047ed5ca2c1fe6c0782a2fc95d91bb2cd1a0a0",
+                "nz": 5,
+                "sum": 177
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "29917aa72fdf561182f5cb3a12cd065a45af6d6d6f3efaa59b6643935409d2a9",
+                "nz": 5,
+                "sum": 201
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "5bf6497a3fece3a5157a6738dcf3232e984dcc57ab5ab3fd1589950a055c1cc0",
+                "nz": 5,
+                "sum": 328
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "color_aurora",
+          "category": "灯光/颜色",
+          "name": "极光效果",
+          "frame_count": 40,
+          "params": {
+            "speed": 0.3,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "bcb83098721d624f704e4443ed8e301800a199e94739ec5ac4d85fa66ec420f2",
+                "nz": 24,
+                "sum": 2600
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "ced66445453217dba9067af851abbcaf85462d58872f70939cc5ee90882ea75f",
+                "nz": 24,
+                "sum": 2551
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "fa625ad3208a5969b2f780128b79c80c349808335d8c9fdf979cc92078368b7e",
+                "nz": 24,
+                "sum": 2505
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "19e0a556171aeab6083f2e12cd59dd8471495b1b55183321007c7a6f1af5d71d",
+                "nz": 24,
+                "sum": 2405
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "9105522fd6526a4efafa680d90b6624e9b2451b3cb513a1130e4ee6eb5a8c79b",
+                "nz": 24,
+                "sum": 2222
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "cur_motor2_precess_fan",
+          "category": "电机/单体",
+          "name": "进动圆·扇展",
+          "frame_count": 40,
+          "params": {
+            "speed": 0.5,
+            "amplitude": 1.0,
+            "freq_x": 1.0,
+            "freq_y": 1.0,
+            "spread": 0.6,
+            "center": 128,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "efb3b0ed3f410245bd886cbb4c86ba7a0ce8d61b41a0977743c06c8ea89ca940",
+                "nz": 16,
+                "sum": 2544
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "28637d6c219f99e4f8f6c5d09602d52c249ee355e23b1ed7c969c3e2e5a81f61",
+                "nz": 16,
+                "sum": 2179
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "6b7e4e6844283ee1899df423ff02b053644bb21337ea51482ce8718669c35499",
+                "nz": 16,
+                "sum": 1857
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "5ea88ce79fe3d3a4dc034c8550a90178b6b4d16ca9ac4cb4e0d1ddb859a6f224",
+                "nz": 16,
+                "sum": 2040
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "6440fdba6ed411b7af72869f39f0508d6a612bfd1ae74f495ada1e7fa3a1e78c",
+                "nz": 16,
+                "sum": 2659
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "cur_fseq_ballet",
+          "category": "电机/序列",
+          "name": "机械芭蕾",
+          "frame_count": 40,
+          "params": {
+            "speed": 0.25,
+            "hold": 0.6,
+            "angle": 1.0,
+            "groups": 3,
+            "axis": "双轴XY",
+            "center": 128,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "e10cd4e5198af40d461e3cfec2b17a9774d7bfd26ad2484b33cbd58643a2ee0e",
+                "nz": 16,
+                "sum": 1992
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "7c32076ca1bcb1a6c4b50f6d91a112a30f4b82174fa6df1e1fd301925c9c3dd9",
+                "nz": 16,
+                "sum": 2294
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "bdd1c6c680ff838648badeb6a4f93ad6e075754a5006c008278698953ae98ba5",
+                "nz": 16,
+                "sum": 2512
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "20f7e4368ca2181b5c4d26661221c02b9b73035de64aa6e7bf24ad0b8df2b0d8",
+                "nz": 16,
+                "sum": 2574
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "c19558e4975559a3d7c7bbce3bb44e57a09670788f3985ae03679da8d4f3c7f8",
+                "nz": 16,
+                "sum": 1548
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "cur_fan_fan_bidirs1",
+          "category": "电机/编组",
+          "name": "双向覆盖扇",
+          "frame_count": 40,
+          "params": {
+            "speed": 0.5,
+            "angle": 1.0,
+            "groups": 4,
+            "axis": "双轴XY",
+            "spread": 0.0,
+            "mirror": false,
+            "center": 128,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "adef5074fb5f02149a56e7d8f1940c3201c5b5eabaa8ed466d41ba3aa44692dd",
+                "nz": 16,
+                "sum": 1664
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "70c83dea27b39110ebdf039690c679a7d526f42c3b7ca91565271f06c5e456f0",
+                "nz": 16,
+                "sum": 1866
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "22f9a69d39de6d9550eb27b70e80530b4b44d8ea02adc0ca5e62821e00998dd9",
+                "nz": 16,
+                "sum": 1868
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "dbac27a3ec6b6eec97519866b5efbd4e8335e871dae78eaa05923acff7187108",
+                "nz": 16,
+                "sum": 1954
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "90bfda695a309cb718d99746b2eeb3fe5aaa46ac8476f758a40717f7a52ba422",
+                "nz": 16,
+                "sum": 1662
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "matrix_arrow_fill_v29",
+          "category": "矩阵/空间编组",
+          "name": "箭头填充",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "dimmer",
+            "cols": 4,
+            "max_groups": 3,
+            "group_duration": 2.0,
+            "trigger_bpm": 60.0,
+            "shape_size": 2,
+            "lo": 0,
+            "hi": 255,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "85e6940d7d9c51f98f7a57dc61d4ab082788b478c6a45b978389558f541e0b5d",
+                "nz": 1,
+                "sum": 255
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "0aaba7f6d95ada98600a65f157fafe894d3b6c8868d0bab15c16b7a216762727",
+                "nz": 2,
+                "sum": 126
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "cb6c6be60de38615e025a699702fbde3274ffb0852b4bc3739fc063618fc6fd3",
+                "nz": 1,
+                "sum": 159
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "e625faa048d6ca71f889bb2ad8f4b97727b8f5baf2075ec2aef8a71f14d6ca69",
+                "nz": 2,
+                "sum": 318
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "6fb6ee9c81b36b8a2b3afe4c76b216d32c31540e87c479411e2bbf43e7f11467",
+                "nz": 3,
+                "sum": 765
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "cur_vs_arch",
+          "category": "通用/变速",
+          "name": "水拱吞速",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "dimmer",
+            "speed": 0.7,
+            "swing": 0.6,
+            "cycle": 4.0,
+            "vs_shape": "正弦",
+            "uniformity": 0.3,
+            "floor": 0.0,
+            "width": 0.18,
+            "lo": 0,
+            "hi": 255,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "5a46646ece902d98ec015a09a74cb2977c5f6f20305eb18f9e5e99f2ee5a0330",
+                "nz": 8,
+                "sum": 638
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "d946ea1d49b18dd25dd9a2b2f134d60c251319993c15d61a449adf2eae0c201a",
+                "nz": 8,
+                "sum": 306
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "1c14d695360d7cb7f72877fb3965dd6afabcaf21db2c3307b2403f4a031cb1af",
+                "nz": 8,
+                "sum": 290
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "a5c994560909a007e0bb9616fe0a056589572948d1e4bdccdd745979f3179c69",
+                "nz": 8,
+                "sum": 482
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "3a0a0d4e474480eb4c9fd69d29cd80ae881f20340ab81cc78961b003ac4673bf",
+                "nz": 8,
+                "sum": 218
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "bounce_ball",
+          "category": "通用/波形",
+          "name": "弹跳球",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "dimmer",
+            "speed": 2.0,
+            "gravity": 0.8,
+            "hi": 255,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "85e6940d7d9c51f98f7a57dc61d4ab082788b478c6a45b978389558f541e0b5d",
+                "nz": 1,
+                "sum": 255
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "85e6940d7d9c51f98f7a57dc61d4ab082788b478c6a45b978389558f541e0b5d",
+                "nz": 1,
+                "sum": 255
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "85e6940d7d9c51f98f7a57dc61d4ab082788b478c6a45b978389558f541e0b5d",
+                "nz": 1,
+                "sum": 255
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "522d726582d46303f0d021afa551ea374059e4927a973d4b539cd8d045c2515b",
+                "nz": 2,
+                "sum": 190
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "cur_br2_breathes1",
+          "category": "通用/渐变",
+          "name": "整片呼吸",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "dimmer",
+            "speed": 0.3,
+            "spread": 0.0,
+            "lo": 0,
+            "hi": 255,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "19e8b5321b5fe91319f60f78c76825aa9ab9c0669adff49f4576d6a543953761",
+                "nz": 8,
+                "sum": 16
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "b996c5877ad38a106258dc293c72f097dbab1082a86186833c886f01d315dba4",
+                "nz": 8,
+                "sum": 224
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "753f53621079bbd312a0b3f46b1e22d4c5b6e1d9164548c869d59a90869e98ff",
+                "nz": 8,
+                "sum": 1472
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "4d7869958f152ade0ccfc1033ae289283183b04a6dc906d8559480329390dbe7",
+                "nz": 8,
+                "sum": 2008
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "cur_fcdc_arch",
+          "category": "通用/级联",
+          "name": "水拱接力",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "dimmer",
+            "speed": 0.45,
+            "pause": 0.12,
+            "width": 0.2,
+            "groups": 1,
+            "accel": 0.35,
+            "handoff": "硬接",
+            "direction": "往返",
+            "seed": 0,
+            "lo": 0,
+            "hi": 255,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "6dbcda68cf5cb8204d184190d40cc454a575c0a36b5b11c7d96c5f920342286e",
+                "nz": 5,
+                "sum": 31
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "d3b8431518e9b0b59ddf3cbcda659153f8cc9ccb9056d21625acaffa1f3a5f6b",
+                "nz": 7,
+                "sum": 113
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "a40579bbdc517377ce65db04ac58d5f5a6129e8580b97c90fc79e7f06dfefac3",
+                "nz": 8,
+                "sum": 431
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "0c0edc46e267989fef40e9a48f89bdace2f806ea0a9c60ee53307eb2ee6f4835",
+                "nz": 8,
+                "sum": 362
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "cur_arr_breathe_grps141",
+          "category": "通用/编排",
+          "name": "组块呼吸·四组",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "dimmer",
+            "speed": 1.0,
+            "groups": 4,
+            "spread": 0.0,
+            "lo": 0,
+            "hi": 255,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "65051db316d9b98ab348654761a37e518aa9e321d5683ac9a9d05c231fb2fc76",
+                "nz": 5,
+                "sum": 891
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "28ed6894bee49565f821fd7968e648f896488472163880cc909ecb9641937d5e",
+                "nz": 7,
+                "sum": 1145
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "c18e097b222c75df1ee5b1ed3523b136580d2a1184da79415375ad3463f18697",
+                "nz": 6,
+                "sum": 1146
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "65051db316d9b98ab348654761a37e518aa9e321d5683ac9a9d05c231fb2fc76",
+                "nz": 5,
+                "sum": 891
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "47bb60a64dca2419627eadb003db20cf64726455d98b03963c65a34e5f7eed81",
+                "nz": 8,
+                "sum": 856
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "chase_alternate",
+          "category": "通用/跑灯",
+          "name": "奇偶交替",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "dimmer",
+            "rate": 4.0,
+            "on_val": 255,
+            "off_val": 0,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "357d5a3bddf60726be6c24568f52bd7e60ff00260904c7f3156e930603c0f021",
+                "nz": 4,
+                "sum": 1020
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "44ec20db166e393707da69d8f68dd583a0626eb86c3a06fd16afd769b2f0dae1",
+                "nz": 4,
+                "sum": 1020
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "357d5a3bddf60726be6c24568f52bd7e60ff00260904c7f3156e930603c0f021",
+                "nz": 4,
+                "sum": 1020
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "357d5a3bddf60726be6c24568f52bd7e60ff00260904c7f3156e930603c0f021",
+                "nz": 4,
+                "sum": 1020
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "44ec20db166e393707da69d8f68dd583a0626eb86c3a06fd16afd769b2f0dae1",
+                "nz": 4,
+                "sum": 1020
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "cur_randrun_burst",
+          "category": "通用/随机",
+          "name": "簇发乱蹦",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "dimmer",
+            "speed": 1.5,
+            "run_size": 2,
+            "proximity": 0.6,
+            "phase_gap": 0.3,
+            "decay": 0.45,
+            "direction_mode": "随机",
+            "seed": 0,
+            "lo": 0,
+            "hi": 255,
+            "density": 0.6,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "090cd2d9f10d0948a294c581918a8135506ef2514ae8c079592c89fea3aa1dc3",
+                "nz": 4,
+                "sum": 621
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "45a54acac5905d4a7d199787e17f697067ea8fba068702753da3ed9460a828ee",
+                "nz": 4,
+                "sum": 267
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "7cbfd269736f17811599fda23aa7fd42665dce2aec5137aa8ef21a440e621518",
+                "nz": 4,
+                "sum": 16
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "69045546bc6f99a627217572e939b290c85822e3032c47bebcc0bc0b011ab7df",
+                "nz": 4,
+                "sum": 619
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "atx_audio_signature_pulse",
+          "category": "通用/音频",
+          "name": "音频指纹脉冲",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "dimmer",
+            "rate": 1.0,
+            "spread": 0.0,
+            "lo": 0,
+            "hi": 255,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "cur_adv_avalanches1",
+          "category": "通用/高级",
+          "name": "沙堆雪崩",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "dimmer",
+            "speed": 1.0,
+            "spatial_freq": 3.0,
+            "scale": 1.0,
+            "density": 0.5,
+            "steps": 6,
+            "seed": 0,
+            "lo": 0,
+            "hi": 255,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "5cf9a8dccbb05727c6dfce6782682af5d492c14670eebb6db74026a6e20335cc",
+                "nz": 8,
+                "sum": 914
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "67d2642441db160155fd3821469e45eb9b04ae5e99d59072ad6e0191ede5e5e5",
+                "nz": 8,
+                "sum": 965
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "3c9e34f01a65152bdaf3255e390a123f86cdb8260bac1516ca31d892cd0638c8",
+                "nz": 8,
+                "sum": 1016
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "1c2cababf55df5faebd55bb1957ddd9ddafacdd50df82b912528f3e18abb0000",
+                "nz": 8,
+                "sum": 866
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "14c57e742b42416228995ed4fdc2e89c0ee2ad81e5fdfae755154bd912767c9a",
+                "nz": 8,
+                "sum": 808
+              }
+            }
+          ]
+        },
+        {
+          "preset_id": "cur_audio_audio_band_scroll",
+          "category": "音频反应",
+          "name": "频段滚动",
+          "frame_count": 40,
+          "params": {
+            "ch_type": "dimmer",
+            "rate": 1.0,
+            "decay": 0.3,
+            "sensitivity": 0.3,
+            "spread": 0.3,
+            "lo": 0,
+            "hi": 255,
+            "wings": 1,
+            "block_size": 1,
+            "wing_mirror": false,
+            "wing_reverse": false,
+            "effect_width": 1.0,
+            "phase_spread": 0.0,
+            "subset_delay_phase": 0.0,
+            "xy_envelope_source": "",
+            "xy_envelope_gain": 0.0,
+            "route_mask_enabled": false
+          },
+          "sampled": [
+            {
+              "frame_idx": 0,
+              "t": 0.0,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            },
+            {
+              "frame_idx": 5,
+              "t": 0.25,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            },
+            {
+              "frame_idx": 10,
+              "t": 0.5,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            },
+            {
+              "frame_idx": 20,
+              "t": 1.0,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            },
+            {
+              "frame_idx": 39,
+              "t": 1.95,
+              "digest": {
+                "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+                "nz": 0,
+                "sum": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "schema": "patent-device-mesh/v1",
+  "model_id": "authored_rgbw_lamp_v1",
+  "classification": "authored_device_reference",
+  "calibration_status": "not_manufacturer_measured",
+  "coordinate_system": "right-handed +Y up, authored metre reference",
+  "mesh_format": {
+    "stride_bytes": 48,
+    "float32_fields": [
+      "position3",
+      "normal3",
+      "sRGB3",
+      "metallic",
+      "roughness",
+      "legacy_group_zero"
+    ],
+    "byte_order": "little"
+  },
+  "lods": {
+    "high": {
+      "sha256": "579765200507f9cbbe6bb9fc773424d95cb936415f75600c912d221a5e1126ef",
+      "vertices": 7368,
+      "triangles": 2456,
+      "bytes": 353664,
+      "file": "high.bin",
+      "bounds": {
+        "min": [
+          -0.09000000357627869,
+          0.0,
+          -0.09000000357627869
+        ],
+        "max": [
+          0.09000000357627869,
+          0.12000000476837158,
+          0.09000000357627869
+        ]
+      }
+    },
+    "medium": {
+      "sha256": "54fa54fdd2c8500e24f34465c19ab0556889c4ece14847358abecdfd53274d94",
+      "vertices": 4008,
+      "triangles": 1336,
+      "bytes": 192384,
+      "file": "medium.bin",
+      "bounds": {
+        "min": [
+          -0.09000000357627869,
+          0.0,
+          -0.09000000357627869
+        ],
+        "max": [
+          0.09000000357627869,
+          0.12000000476837158,
+          0.09000000357627869
+        ]
+      }
+    },
+    "far": {
+      "sha256": "5249e5bc8f9a5f79338761fae97d492de4971bce51f5b601600b0317272bb74e",
+      "vertices": 2328,
+      "triangles": 776,
+      "bytes": 111744,
+      "file": "far.bin",
+      "bounds": {
+        "min": [
+          -0.09000000357627869,
+          0.0,
+          -0.09000000357627869
+        ],
+        "max": [
+          0.09000000357627869,
+          0.12000000476837158,
+          0.09000000357627869
+        ]
+      }
+    }
+  },
+  "nodes": [
+    {
+      "node_id": 0,
+      "parent_id": null,
+      "name": "fixed_body",
+      "kind": "fixed"
+    }
+  ],
+  "outlets": [],
+  "notes": [
+    "Private authored reference body; not exact manufacturer CAD or certified hardware calibration.",
+    "Actual source IDs, channels and package membership are held separately. No private project is embedded in this asset.",
+    "Winch tube is retained as a tube; a sphere is not substituted. Zero fluid outlets for lamps, winches and pump bodies.",
+    "Gimbal topology references the mature orthogonal-gimbal approach; authored dimensions and feed-joint envelope remain unmeasured."
+  ],
+  "reviewed_primitives_sha256": "5269d728e50e5abf29077345451aba479cf8b7c12453dec84fb7d09760590cde"
+}

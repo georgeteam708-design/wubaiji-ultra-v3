@@ -1,0 +1,209 @@
+{
+  "file": "far.bin",
+  "sha256": "ffd39418520ad345980fc4b8f541661383732883e8395886ec0ef05f9fab006d",
+  "vertices": 5004,
+  "triangles": 1668,
+  "bytes": 240192,
+  "part_ranges": [
+    {
+      "part_id": "P24.storage_cylinder",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "24 Fig6",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 0,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P28.reducing_nozzle",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "28 Fig6",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 192,
+      "vertex_count": 576
+    },
+    {
+      "part_id": "P28.nozzle_joint",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "Fig6 welded/bolted flange",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 768,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P26.bottom_flange",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "26 Fig7/8",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 960,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P44.mount_plate",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "44 Fig6-8; normalized round footprint interpretation",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1152,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P22.splayed_leg",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "22 Fig6 support legs",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1344,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P22.foot",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "22 editorial foot detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1536,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P22.splayed_leg.2",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "22 Fig6 support legs",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 1860,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P22.foot.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "22 editorial foot detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2052,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P22.splayed_leg.3",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "22 Fig6 support legs",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2376,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P22.foot.3",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "22 editorial foot detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2568,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P22.splayed_leg.4",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "22 Fig6 support legs",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 2892,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P22.foot.4",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "22 editorial foot detail",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3084,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P32.air_entry",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "32 Fig7",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3408,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P34.air_elbow",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "34 Fig7",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3600,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "P34.air_downpipe",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "34 Fig6/7",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3780,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P46.refill_flapper",
+      "node_id": 1,
+      "material": "case",
+      "source_component_ref": "46 Fig7/8 closed bind pose",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 3972,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P48.hinge_pin",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "48",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4164,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P48.hinge_bracket",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "48 bracket display interpretation",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4356,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "P48.hinge_bracket.2",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "48 bracket display interpretation",
+      "detail_provenance": "figure_topology_authored_proportions",
+      "first_vertex": 4680,
+      "vertex_count": 324
+    }
+  ],
+  "bounds": {
+    "min": [
+      -0.5489999651908875,
+      0.0020000003278255463,
+      -0.4399999976158142
+    ],
+    "max": [
+      0.4399999976158142,
+      3.7799999713897705,
+      0.4399999976158142
+    ]
+  },
+  "tessellation": {
+    "radial": 8,
+    "bevel": 1,
+    "tube": 6,
+    "curve": 12,
+    "fasteners": false
+  },
+  "bin_ref": "../../_blobs/ffd39418520ad345980fc4b8f541661383732883e8395886ec0ef05f9fab006d.bin.zlib"
+}

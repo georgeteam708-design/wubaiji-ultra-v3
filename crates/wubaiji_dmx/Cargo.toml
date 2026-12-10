@@ -1,0 +1,33 @@
+[package]
+name = "wubaiji_dmx"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+description = "Pure-Rust 15-layer sparse DMX512 mixer, 6-state safety interlock, wire codecs (Art-Net 4 / sACN E1.31 / BEYOND SNTC), and high-resolution output pacer for Wubaiji ULTRA."
+
+[lib]
+name = "wubaiji_dmx"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+socket2 = "0.5"
+thiserror = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.52", features = [
+    "Win32_Foundation",
+    "Win32_Media",
+    "Win32_Security",
+    "Win32_System_Performance",
+    "Win32_System_Threading",
+] }
+
+[lints.rust]
+unsafe_code = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

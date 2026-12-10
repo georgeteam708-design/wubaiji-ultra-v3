@@ -1,0 +1,130 @@
+{
+  "schema": "patent-device-mesh/v1",
+  "model_id": "authored_winch_tube_v1",
+  "classification": "authored_device_reference",
+  "calibration_status": "not_manufacturer_measured",
+  "coordinate_system": "right-handed +Y up, authored metre reference",
+  "mesh_format": {
+    "stride_bytes": 48,
+    "float32_fields": [
+      "position3",
+      "normal3",
+      "sRGB3",
+      "metallic",
+      "roughness",
+      "legacy_group_zero"
+    ],
+    "byte_order": "little"
+  },
+  "lods": {
+    "high": {
+      "sha256": "4e45029ccd9555df4b4df153b5155dd81a74766cb07b75068a72253365fd8f18",
+      "vertices": 7368,
+      "triangles": 2456,
+      "bytes": 353664,
+      "file": "high.bin",
+      "bounds": {
+        "min": [
+          -0.1899999976158142,
+          -0.9620000123977661,
+          -0.11999999731779099
+        ],
+        "max": [
+          0.24500000476837158,
+          0.13249999284744263,
+          0.11999999731779099
+        ]
+      }
+    },
+    "medium": {
+      "sha256": "d634516e1d0cfaf77e383ee1f872f8f706439a88b76e50abe99a787f7c8359b4",
+      "vertices": 4008,
+      "triangles": 1336,
+      "bytes": 192384,
+      "file": "medium.bin",
+      "bounds": {
+        "min": [
+          -0.1899999976158142,
+          -0.9620000123977661,
+          -0.11999999731779099
+        ],
+        "max": [
+          0.24500000476837158,
+          0.13249999284744263,
+          0.11999999731779099
+        ]
+      }
+    },
+    "far": {
+      "sha256": "e1bd851c0eb13ffbc9c1e1c8ab868ee2cbe4370452ce8f3c579e80e70a6153c5",
+      "vertices": 2328,
+      "triangles": 776,
+      "bytes": 111744,
+      "file": "far.bin",
+      "bounds": {
+        "min": [
+          -0.1899999976158142,
+          -0.9620000123977661,
+          -0.11999999731779099
+        ],
+        "max": [
+          0.24500000476837158,
+          0.13249999284744263,
+          0.11999999731779099
+        ]
+      }
+    }
+  },
+  "nodes": [
+    {
+      "node_id": 0,
+      "parent_id": null,
+      "name": "fixed_body",
+      "kind": "fixed"
+    },
+    {
+      "node_id": 1,
+      "parent_id": 0,
+      "name": "hanging_led_tube",
+      "kind": "prismatic",
+      "axis_bind": [
+        0,
+        -1,
+        0
+      ],
+      "control_semantic": "height_m"
+    },
+    {
+      "node_id": 2,
+      "parent_id": 0,
+      "name": "paying_out_cable",
+      "kind": "endpoint_blend_reference",
+      "fixed_endpoint_node": 0,
+      "moving_endpoint_node": 1
+    }
+  ],
+  "outlets": [],
+  "notes": [
+    "Private authored reference body; not exact manufacturer CAD or certified hardware calibration.",
+    "Actual source IDs, channels and package membership are held separately. No private project is embedded in this asset.",
+    "Winch tube is retained as a tube; a sphere is not substituted. Zero fluid outlets for lamps, winches and pump bodies.",
+    "Gimbal topology references the mature orthogonal-gimbal approach; authored dimensions and feed-joint envelope remain unmeasured."
+  ],
+  "linear_tether": {
+    "node": 2,
+    "fixed_node": 0,
+    "moving_node": 1,
+    "start_bind": [
+      0,
+      -0.08,
+      0
+    ],
+    "end_bind": [
+      0,
+      -0.35,
+      0
+    ],
+    "minimum_relative_jacobian": 0.1
+  },
+  "reviewed_primitives_sha256": "5269d728e50e5abf29077345451aba479cf8b7c12453dec84fb7d09760590cde"
+}

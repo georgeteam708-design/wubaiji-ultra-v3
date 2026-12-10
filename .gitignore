@@ -1,0 +1,74 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.venv/
+venv/
+
+# Tooling & test caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.import_linter_cache/
+.hypothesis/
+.coverage
+htmlcov/
+coverage/
+reports/
+
+# Rust / Cargo / Maturin
+crates/target/
+target/
+**/*.rs.bk
+*.pyd
+*.so
+
+# C / C++ / CMake / Native build artifacts
+build/
+out/
+CMakeCache.txt
+CMakeFiles/
+CMakeUserPresets.json
+cmake_install.cmake
+CTestTestfile.cmake
+*.obj
+*.o
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.idb
+*.dll.manifest
+Testing/
+
+# Packaging & distribution
+dist/
+build_release/
+*.spec.bak
+
+# Runtime & user project files
+autosave/
+*.dmxt
+*.dmxt.npz
+*.bkkeys
+*.log
+
+# Local AI weights (never commit)
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+checkpoints/
+
+# OS & IDE
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
+
+# Proprietary binary SDKs (kept locally for official builds; excluded from OSS Git tree)
+resources/engine3d/xess3/
+native/wubaiji_engine3d/third_party/xess3/

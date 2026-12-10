@@ -1,0 +1,5649 @@
+{
+  "file": "high.bin",
+  "sha256": "a9fef207000c43db73ef8434cb9ff982b8ac492ff03bf093cef4bd1601c12819",
+  "vertices": 400656,
+  "triangles": 133552,
+  "bytes": 19231488,
+  "bounds": {
+    "min": [
+      -1.2899999618530273,
+      0.0,
+      -1.0172500610351562
+    ],
+    "max": [
+      1.2899999618530273,
+      2.4195401668548584,
+      1.0172500610351562
+    ]
+  },
+  "part_ranges": [
+    {
+      "part_id": "mounting_base.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "mounting_base",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 0,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 0,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "base_dark_gasket.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "base_dark_gasket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 2916,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 2916,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "isolation_foot.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "isolation_foot",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 5832,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 5832,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "mount_bolt_washer.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "mount_bolt_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 7752,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 7752,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "mount_bolt_head.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "mount_bolt_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 9672,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 9672,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "mount_bolt_socket.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "mount_bolt_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 9852,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 9852,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "isolation_foot.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "isolation_foot",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 10032,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 10032,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "mount_bolt_washer.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "mount_bolt_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 11952,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 11952,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "mount_bolt_head.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "mount_bolt_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 13872,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 13872,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "mount_bolt_socket.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "mount_bolt_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 14052,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 14052,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "isolation_foot.source3",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "isolation_foot",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 14232,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 14232,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "mount_bolt_washer.source3",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "mount_bolt_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 16152,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 16152,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "mount_bolt_head.source3",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "mount_bolt_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 18072,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 18072,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "mount_bolt_socket.source3",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "mount_bolt_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 18252,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 18252,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "isolation_foot.source4",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "isolation_foot",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 18432,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 18432,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "mount_bolt_washer.source4",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "mount_bolt_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 20352,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 20352,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "mount_bolt_head.source4",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "mount_bolt_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 22272,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 22272,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "mount_bolt_socket.source4",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "mount_bolt_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 22452,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 22452,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "service_plate.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "service_plate",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 22632,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 22632,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "plate_fastener_washer.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "plate_fastener_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 25548,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 25548,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "plate_fastener_head.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "plate_fastener_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 27468,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 27468,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "plate_fastener_socket.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "plate_fastener_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 27648,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 27648,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "plate_fastener_washer.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "plate_fastener_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 27828,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 27828,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "plate_fastener_head.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "plate_fastener_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 29748,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 29748,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "plate_fastener_socket.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "plate_fastener_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 29928,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 29928,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "identity_tab.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "identity_tab",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 30108,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 30108,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "identity_tick.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "identity_tick",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 33024,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 33024,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "identity_tick.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "identity_tick",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 35940,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 35940,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "identity_tick.source3",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "identity_tick",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 38856,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 38856,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "upright_foot.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "upright_foot",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 41772,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 41772,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "upright_web.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "upright_web",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 44688,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 44688,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "fixed_journal.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "fixed_journal",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 47604,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 47604,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "bearing_bezel.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "bearing_bezel",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 49524,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 49524,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "bearing_seal.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "bearing_seal",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 51444,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 51444,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "support_bolt_washer.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "support_bolt_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 53364,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 53364,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "support_bolt_head.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "support_bolt_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 55284,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 55284,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "support_bolt_socket.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "support_bolt_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 55464,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 55464,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "support_bolt_washer.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "support_bolt_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 55644,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 55644,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "support_bolt_head.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "support_bolt_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 57564,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 57564,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "support_bolt_socket.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "support_bolt_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 57744,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 57744,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "upright_foot.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "upright_foot",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 57924,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 57924,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "upright_web.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "upright_web",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 60840,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 60840,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "fixed_journal.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "fixed_journal",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 63756,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 63756,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "bearing_bezel.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "bearing_bezel",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 65676,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 65676,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "bearing_seal.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "bearing_seal",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 67596,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 67596,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "support_bolt_washer.source3",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "support_bolt_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 69516,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 69516,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "support_bolt_head.source3",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "support_bolt_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 71436,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 71436,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "support_bolt_socket.source3",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "support_bolt_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 71616,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 71616,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "support_bolt_washer.source4",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "support_bolt_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 71796,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 71796,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "support_bolt_head.source4",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "support_bolt_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 73716,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 73716,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "support_bolt_socket.source4",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "support_bolt_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 73896,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 73896,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "x_drive_body.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_drive_body",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 74076,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 74076,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "x_drive_end.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_drive_end",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 75996,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 75996,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "x_drive_inlay.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_drive_inlay",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 77916,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 77916,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "x_drive_hub.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_drive_hub",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 79836,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 79836,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "x_motor_fastener_washer.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_motor_fastener_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 81756,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 81756,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "x_motor_fastener_head.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_motor_fastener_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 83676,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 83676,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "x_motor_fastener_socket.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_motor_fastener_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 83856,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 83856,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "x_motor_fastener_washer.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_motor_fastener_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 84036,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 84036,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "x_motor_fastener_head.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_motor_fastener_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 85956,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 85956,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "x_motor_fastener_socket.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_motor_fastener_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 86136,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 86136,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "x_motor_fastener_washer.source3",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_motor_fastener_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 86316,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 86316,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "x_motor_fastener_head.source3",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_motor_fastener_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 88236,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 88236,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "x_motor_fastener_socket.source3",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_motor_fastener_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 88416,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 88416,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "x_motor_fastener_washer.source4",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_motor_fastener_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 88596,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 88596,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "x_motor_fastener_head.source4",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_motor_fastener_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 90516,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 90516,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "x_motor_fastener_socket.source4",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_motor_fastener_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 90696,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 90696,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "x_heat_rib.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_heat_rib",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 90876,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 90876,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "x_heat_rib.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_heat_rib",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 92796,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 92796,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "x_heat_rib.source3",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_heat_rib",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 94716,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 94716,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "outer_cradle_side.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "outer_cradle_side",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 96636,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 96636,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "outer_cradle_side.source2",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "outer_cradle_side",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 99552,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 99552,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "outer_cradle_cross.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "outer_cradle_cross",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 102468,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 102468,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "outer_cradle_cross.source2",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "outer_cradle_cross",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 105384,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 105384,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "x_trunnion.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "x_trunnion",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 108300,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 108300,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "x_spacer.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "x_spacer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 110220,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 110220,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "x_trunnion.source2",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "x_trunnion",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 112140,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 112140,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "x_spacer.source2",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "x_spacer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 114060,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 114060,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "y_journal_mount.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_journal_mount",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 115980,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 115980,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "y_bearing.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_bearing",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 118896,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 118896,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "y_seal.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_seal",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 120816,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 120816,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "y_journal_mount.source2",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_journal_mount",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 122736,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 122736,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "y_bearing.source2",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_bearing",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 125652,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 125652,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "y_seal.source2",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_seal",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 127572,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 127572,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "y_drive_body.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_drive_body",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 129492,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 129492,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "y_drive_end.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_drive_end",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 131412,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 131412,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "y_drive_inlay.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_drive_inlay",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 133332,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 133332,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "y_drive_hub.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_drive_hub",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 135252,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 135252,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "y_motor_fastener_washer.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_motor_fastener_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 137172,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 137172,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "y_motor_fastener_head.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_motor_fastener_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 139092,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 139092,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "y_motor_fastener_socket.source1",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_motor_fastener_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 139272,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 139272,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "y_motor_fastener_washer.source2",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_motor_fastener_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 139452,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 139452,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "y_motor_fastener_head.source2",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_motor_fastener_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 141372,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 141372,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "y_motor_fastener_socket.source2",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_motor_fastener_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 141552,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 141552,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "y_motor_fastener_washer.source3",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_motor_fastener_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 141732,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 141732,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "y_motor_fastener_head.source3",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_motor_fastener_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 143652,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 143652,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "y_motor_fastener_socket.source3",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_motor_fastener_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 143832,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 143832,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "y_motor_fastener_washer.source4",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_motor_fastener_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 144012,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 144012,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "y_motor_fastener_head.source4",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_motor_fastener_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 145932,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 145932,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "y_motor_fastener_socket.source4",
+      "node_id": 1,
+      "material": "preserved_source",
+      "source_component_ref": "y_motor_fastener_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 146112,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 146112,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "nozzle_manifold.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "nozzle_manifold",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 146292,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 146292,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "y_trunnion.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "y_trunnion",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 149208,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 149208,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "y_shaft_seal.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "y_shaft_seal",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 151128,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 151128,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "y_trunnion.source2",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "y_trunnion",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 153048,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 153048,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "y_shaft_seal.source2",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "y_shaft_seal",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 154968,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 154968,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "outlet_socket.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "outlet_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 156888,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 156888,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "outlet_flange.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "outlet_flange",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 158808,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 158808,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "flange_bolt_washer.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 160728,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 160728,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "flange_bolt_head.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 162648,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 162648,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "flange_bolt_socket.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 162828,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 162828,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "flange_bolt_washer.source2",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 163008,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 163008,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "flange_bolt_head.source2",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 164928,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 164928,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "flange_bolt_socket.source2",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 165108,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 165108,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "flange_bolt_washer.source3",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 165288,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 165288,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "flange_bolt_head.source3",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 167208,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 167208,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "flange_bolt_socket.source3",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 167388,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 167388,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "flange_bolt_washer.source4",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 167568,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 167568,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "flange_bolt_head.source4",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 169488,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 169488,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "flange_bolt_socket.source4",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 169668,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 169668,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "flange_bolt_washer.source5",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 169848,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 169848,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "flange_bolt_head.source5",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 171768,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 171768,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "flange_bolt_socket.source5",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 171948,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 171948,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "flange_bolt_washer.source6",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_washer",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 172128,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 172128,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "flange_bolt_head.source6",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_head",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 174048,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 174048,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "flange_bolt_socket.source6",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "flange_bolt_socket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 174228,
+      "source_vertex_count": 180,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 174228,
+      "vertex_count": 180
+    },
+    {
+      "part_id": "outlet_gasket.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "outlet_gasket",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 174408,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 174408,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "inlet_stub.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "inlet_stub",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 186408,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 176328,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "inlet_nut.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "inlet_nut",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 188328,
+      "source_vertex_count": 240,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 178248,
+      "vertex_count": 240
+    },
+    {
+      "part_id": "inlet_clamp.source1",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "inlet_clamp",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 188568,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 178488,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "supply_bulkhead.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "supply_bulkhead",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 190488,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 180408,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "supply_collar.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "supply_collar",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 192408,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 182328,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "connector_box.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "connector_box",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 194328,
+      "source_vertex_count": 2916,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 184248,
+      "vertex_count": 2916
+    },
+    {
+      "part_id": "cable_gland.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "cable_gland",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 197244,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 187164,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "cable_gland.source2",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "cable_gland",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 199164,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 189084,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "water_supply_hose.source1",
+      "node_id": 3,
+      "material": "preserved_source",
+      "source_component_ref": "water_supply_hose",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 201084,
+      "source_vertex_count": 3936,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 191004,
+      "vertex_count": 3936
+    },
+    {
+      "part_id": "hose_band.source1",
+      "node_id": 3,
+      "material": "preserved_source",
+      "source_component_ref": "hose_band",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 205020,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 194940,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "hose_band.source2",
+      "node_id": 3,
+      "material": "preserved_source",
+      "source_component_ref": "hose_band",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 206940,
+      "source_vertex_count": 1920,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 196860,
+      "vertex_count": 1920
+    },
+    {
+      "part_id": "x_electrical_cable.source1",
+      "node_id": 0,
+      "material": "preserved_source",
+      "source_component_ref": "x_electrical_cable",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 208860,
+      "source_vertex_count": 2460,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 198780,
+      "vertex_count": 2460
+    },
+    {
+      "part_id": "y_electrical_service_loop.source1",
+      "node_id": 4,
+      "material": "preserved_source",
+      "source_component_ref": "y_electrical_service_loop",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "RECOVERED"
+      ],
+      "source_file": "approved_nozzle/approved_nozzle_hi.bin",
+      "source_first_vertex": 211320,
+      "source_vertex_count": 2700,
+      "source_bytes_sha256": "36158f6da3ee6757fc48eeddf396a374a1914322275547d389da4e6c25b72a77",
+      "first_vertex": 201240,
+      "vertex_count": 2700
+    },
+    {
+      "part_id": "lamp_1.shared_base_corner_ear",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 203940,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "lamp_1.short_mount_neck",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 205704,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "lamp_1.existing_mount_bolt_clearance",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 207468,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.fixed_post",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 208236,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.foot_pad",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 209004,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.outer_bearing",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 209772,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.outer_yoke",
+      "node_id": 10,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 210540,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.outer_yoke.2",
+      "node_id": 10,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 211308,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.outer_yoke.3",
+      "node_id": 10,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 212076,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.outer_yoke.4",
+      "node_id": 10,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 212844,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.inner_bearing",
+      "node_id": 10,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 213612,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.fixed_post.2",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 214380,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.foot_pad.2",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 215148,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.outer_bearing.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 215916,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.outer_yoke.5",
+      "node_id": 10,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 216684,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.outer_yoke.6",
+      "node_id": 10,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 217452,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.outer_yoke.7",
+      "node_id": 10,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 218220,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.outer_yoke.8",
+      "node_id": 10,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 218988,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.inner_bearing.2",
+      "node_id": 10,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 219756,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.outer_pin_arm",
+      "node_id": 10,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 220524,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.inner_pin_arm",
+      "node_id": 11,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 221292,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.inner_trunnion",
+      "node_id": 11,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 222060,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.lamp_stem",
+      "node_id": 11,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 222828,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.turned_housing",
+      "node_id": 11,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 223596,
+      "vertex_count": 1344
+    },
+    {
+      "part_id": "lamp_1.rim",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 224940,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.recessed_optical_face",
+      "node_id": 11,
+      "material": "dark",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 225708,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_bezel",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 226476,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_lens",
+      "node_id": 11,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 227244,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_core",
+      "node_id": 11,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 228012,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_bezel.2",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 228780,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_lens.2",
+      "node_id": 11,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 229548,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_core.2",
+      "node_id": 11,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 230316,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_bezel.3",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 231084,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_lens.3",
+      "node_id": 11,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 231852,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_core.3",
+      "node_id": 11,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 232620,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_bezel.4",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 233388,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_lens.4",
+      "node_id": 11,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 234156,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_core.4",
+      "node_id": 11,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 234924,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_bezel.5",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 235692,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_lens.5",
+      "node_id": 11,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 236460,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_core.5",
+      "node_id": 11,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 237228,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_bezel.6",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 237996,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_lens.6",
+      "node_id": 11,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 238764,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.cell_core.6",
+      "node_id": 11,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 239532,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.rim_fastener.washer",
+      "node_id": 11,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 240300,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.rim_fastener.head",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 241068,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_1.rim_fastener.socket",
+      "node_id": 11,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 241212,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_1.rim_fastener.washer.2",
+      "node_id": 11,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 241356,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.rim_fastener.head.2",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 242124,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_1.rim_fastener.socket.2",
+      "node_id": 11,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 242268,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_1.rim_fastener.washer.3",
+      "node_id": 11,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 242412,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.rim_fastener.head.3",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 243180,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_1.rim_fastener.socket.3",
+      "node_id": 11,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 243324,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_1.rim_fastener.washer.4",
+      "node_id": 11,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 243468,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.rim_fastener.head.4",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 244236,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_1.rim_fastener.socket.4",
+      "node_id": 11,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 244380,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_1.link_rod",
+      "node_id": 12,
+      "material": "brass",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 244524,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.rod_eye",
+      "node_id": 12,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 245292,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.rod_eye.2",
+      "node_id": 12,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 246060,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.driver_pickup",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 246828,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.link_rod.2",
+      "node_id": 13,
+      "material": "brass",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 247596,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.rod_eye.3",
+      "node_id": 13,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 248364,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.rod_eye.4",
+      "node_id": 13,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 249132,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_1.driver_pickup.2",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 249900,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.shared_base_corner_ear",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 250668,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "lamp_2.short_mount_neck",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 252432,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "lamp_2.existing_mount_bolt_clearance",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 254196,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.fixed_post",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 254964,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.foot_pad",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 255732,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.outer_bearing",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 256500,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.outer_yoke",
+      "node_id": 14,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 257268,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.outer_yoke.2",
+      "node_id": 14,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 258036,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.outer_yoke.3",
+      "node_id": 14,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 258804,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.outer_yoke.4",
+      "node_id": 14,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 259572,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.inner_bearing",
+      "node_id": 14,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 260340,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.fixed_post.2",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 261108,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.foot_pad.2",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 261876,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.outer_bearing.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 262644,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.outer_yoke.5",
+      "node_id": 14,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 263412,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.outer_yoke.6",
+      "node_id": 14,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 264180,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.outer_yoke.7",
+      "node_id": 14,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 264948,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.outer_yoke.8",
+      "node_id": 14,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 265716,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.inner_bearing.2",
+      "node_id": 14,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 266484,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.outer_pin_arm",
+      "node_id": 14,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 267252,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.inner_pin_arm",
+      "node_id": 15,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 268020,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.inner_trunnion",
+      "node_id": 15,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 268788,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.lamp_stem",
+      "node_id": 15,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 269556,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.turned_housing",
+      "node_id": 15,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 270324,
+      "vertex_count": 1344
+    },
+    {
+      "part_id": "lamp_2.rim",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 271668,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.recessed_optical_face",
+      "node_id": 15,
+      "material": "dark",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 272436,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_bezel",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 273204,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_lens",
+      "node_id": 15,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 273972,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_core",
+      "node_id": 15,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 274740,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_bezel.2",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 275508,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_lens.2",
+      "node_id": 15,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 276276,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_core.2",
+      "node_id": 15,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 277044,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_bezel.3",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 277812,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_lens.3",
+      "node_id": 15,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 278580,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_core.3",
+      "node_id": 15,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 279348,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_bezel.4",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 280116,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_lens.4",
+      "node_id": 15,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 280884,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_core.4",
+      "node_id": 15,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 281652,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_bezel.5",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 282420,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_lens.5",
+      "node_id": 15,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 283188,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_core.5",
+      "node_id": 15,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 283956,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_bezel.6",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 284724,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_lens.6",
+      "node_id": 15,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 285492,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.cell_core.6",
+      "node_id": 15,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 286260,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.rim_fastener.washer",
+      "node_id": 15,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 287028,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.rim_fastener.head",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 287796,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_2.rim_fastener.socket",
+      "node_id": 15,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 287940,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_2.rim_fastener.washer.2",
+      "node_id": 15,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 288084,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.rim_fastener.head.2",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 288852,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_2.rim_fastener.socket.2",
+      "node_id": 15,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 288996,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_2.rim_fastener.washer.3",
+      "node_id": 15,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 289140,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.rim_fastener.head.3",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 289908,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_2.rim_fastener.socket.3",
+      "node_id": 15,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 290052,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_2.rim_fastener.washer.4",
+      "node_id": 15,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 290196,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.rim_fastener.head.4",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 290964,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_2.rim_fastener.socket.4",
+      "node_id": 15,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 291108,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_2.link_rod",
+      "node_id": 16,
+      "material": "brass",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 291252,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.rod_eye",
+      "node_id": 16,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 292020,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.rod_eye.2",
+      "node_id": 16,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 292788,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.driver_pickup",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 293556,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.link_rod.2",
+      "node_id": 17,
+      "material": "brass",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 294324,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.rod_eye.3",
+      "node_id": 17,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 295092,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.rod_eye.4",
+      "node_id": 17,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 295860,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_2.driver_pickup.2",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 296628,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.shared_base_corner_ear",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 297396,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "lamp_3.short_mount_neck",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 299160,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "lamp_3.existing_mount_bolt_clearance",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 300924,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.fixed_post",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 301692,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.foot_pad",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 302460,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.outer_bearing",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 303228,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.outer_yoke",
+      "node_id": 18,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 303996,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.outer_yoke.2",
+      "node_id": 18,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 304764,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.outer_yoke.3",
+      "node_id": 18,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 305532,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.outer_yoke.4",
+      "node_id": 18,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 306300,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.inner_bearing",
+      "node_id": 18,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 307068,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.fixed_post.2",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 307836,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.foot_pad.2",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 308604,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.outer_bearing.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 309372,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.outer_yoke.5",
+      "node_id": 18,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 310140,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.outer_yoke.6",
+      "node_id": 18,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 310908,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.outer_yoke.7",
+      "node_id": 18,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 311676,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.outer_yoke.8",
+      "node_id": 18,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 312444,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.inner_bearing.2",
+      "node_id": 18,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 313212,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.outer_pin_arm",
+      "node_id": 18,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 313980,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.inner_pin_arm",
+      "node_id": 19,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 314748,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.inner_trunnion",
+      "node_id": 19,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 315516,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.lamp_stem",
+      "node_id": 19,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 316284,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.turned_housing",
+      "node_id": 19,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 317052,
+      "vertex_count": 1344
+    },
+    {
+      "part_id": "lamp_3.rim",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 318396,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.recessed_optical_face",
+      "node_id": 19,
+      "material": "dark",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 319164,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_bezel",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 319932,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_lens",
+      "node_id": 19,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 320700,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_core",
+      "node_id": 19,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 321468,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_bezel.2",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 322236,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_lens.2",
+      "node_id": 19,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 323004,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_core.2",
+      "node_id": 19,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 323772,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_bezel.3",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 324540,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_lens.3",
+      "node_id": 19,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 325308,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_core.3",
+      "node_id": 19,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 326076,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_bezel.4",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 326844,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_lens.4",
+      "node_id": 19,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 327612,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_core.4",
+      "node_id": 19,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 328380,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_bezel.5",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 329148,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_lens.5",
+      "node_id": 19,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 329916,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_core.5",
+      "node_id": 19,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 330684,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_bezel.6",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 331452,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_lens.6",
+      "node_id": 19,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 332220,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.cell_core.6",
+      "node_id": 19,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 332988,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.rim_fastener.washer",
+      "node_id": 19,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 333756,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.rim_fastener.head",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 334524,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_3.rim_fastener.socket",
+      "node_id": 19,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 334668,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_3.rim_fastener.washer.2",
+      "node_id": 19,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 334812,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.rim_fastener.head.2",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 335580,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_3.rim_fastener.socket.2",
+      "node_id": 19,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 335724,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_3.rim_fastener.washer.3",
+      "node_id": 19,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 335868,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.rim_fastener.head.3",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 336636,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_3.rim_fastener.socket.3",
+      "node_id": 19,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 336780,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_3.rim_fastener.washer.4",
+      "node_id": 19,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 336924,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.rim_fastener.head.4",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 337692,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_3.rim_fastener.socket.4",
+      "node_id": 19,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 337836,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_3.link_rod",
+      "node_id": 20,
+      "material": "brass",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 337980,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.rod_eye",
+      "node_id": 20,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 338748,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.rod_eye.2",
+      "node_id": 20,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 339516,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.driver_pickup",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 340284,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.link_rod.2",
+      "node_id": 21,
+      "material": "brass",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 341052,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.rod_eye.3",
+      "node_id": 21,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 341820,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.rod_eye.4",
+      "node_id": 21,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 342588,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_3.driver_pickup.2",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 343356,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.shared_base_corner_ear",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 344124,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "lamp_4.short_mount_neck",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 345888,
+      "vertex_count": 1764
+    },
+    {
+      "part_id": "lamp_4.existing_mount_bolt_clearance",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 347652,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.fixed_post",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 348420,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.foot_pad",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 349188,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.outer_bearing",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 349956,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.outer_yoke",
+      "node_id": 22,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 350724,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.outer_yoke.2",
+      "node_id": 22,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 351492,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.outer_yoke.3",
+      "node_id": 22,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 352260,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.outer_yoke.4",
+      "node_id": 22,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 353028,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.inner_bearing",
+      "node_id": 22,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 353796,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.fixed_post.2",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 354564,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.foot_pad.2",
+      "node_id": 0,
+      "material": "case",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 355332,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.outer_bearing.2",
+      "node_id": 0,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 356100,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.outer_yoke.5",
+      "node_id": 22,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 356868,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.outer_yoke.6",
+      "node_id": 22,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 357636,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.outer_yoke.7",
+      "node_id": 22,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 358404,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.outer_yoke.8",
+      "node_id": 22,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 359172,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.inner_bearing.2",
+      "node_id": 22,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 359940,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.outer_pin_arm",
+      "node_id": 22,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 360708,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.inner_pin_arm",
+      "node_id": 23,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 361476,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.inner_trunnion",
+      "node_id": 23,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 362244,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.lamp_stem",
+      "node_id": 23,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 363012,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.turned_housing",
+      "node_id": 23,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 363780,
+      "vertex_count": 1344
+    },
+    {
+      "part_id": "lamp_4.rim",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 365124,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.recessed_optical_face",
+      "node_id": 23,
+      "material": "dark",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 365892,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_bezel",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 366660,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_lens",
+      "node_id": 23,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 367428,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_core",
+      "node_id": 23,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 368196,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_bezel.2",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 368964,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_lens.2",
+      "node_id": 23,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 369732,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_core.2",
+      "node_id": 23,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 370500,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_bezel.3",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 371268,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_lens.3",
+      "node_id": 23,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 372036,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_core.3",
+      "node_id": 23,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 372804,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_bezel.4",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 373572,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_lens.4",
+      "node_id": 23,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 374340,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_core.4",
+      "node_id": 23,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 375108,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_bezel.5",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 375876,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_lens.5",
+      "node_id": 23,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 376644,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_core.5",
+      "node_id": 23,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 377412,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_bezel.6",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 378180,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_lens.6",
+      "node_id": 23,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 378948,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.cell_core.6",
+      "node_id": 23,
+      "material": "led",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 379716,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.rim_fastener.washer",
+      "node_id": 23,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 380484,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.rim_fastener.head",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 381252,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_4.rim_fastener.socket",
+      "node_id": 23,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 381396,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_4.rim_fastener.washer.2",
+      "node_id": 23,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 381540,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.rim_fastener.head.2",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 382308,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_4.rim_fastener.socket.2",
+      "node_id": 23,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 382452,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_4.rim_fastener.washer.3",
+      "node_id": 23,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 382596,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.rim_fastener.head.3",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 383364,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_4.rim_fastener.socket.3",
+      "node_id": 23,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 383508,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_4.rim_fastener.washer.4",
+      "node_id": 23,
+      "material": "dark",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 383652,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.rim_fastener.head.4",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 384420,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_4.rim_fastener.socket.4",
+      "node_id": 23,
+      "material": "bore",
+      "source_component_ref": "A_STYLE",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "A_STYLE"
+      ],
+      "first_vertex": 384564,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "lamp_4.link_rod",
+      "node_id": 24,
+      "material": "brass",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 384708,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.rod_eye",
+      "node_id": 24,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 385476,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.rod_eye.2",
+      "node_id": 24,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 386244,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.driver_pickup",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 387012,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.link_rod.2",
+      "node_id": 25,
+      "material": "brass",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 387780,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.rod_eye.3",
+      "node_id": 25,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 388548,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.rod_eye.4",
+      "node_id": 25,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 389316,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "lamp_4.driver_pickup.2",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_LAMP"
+      ],
+      "first_vertex": 390084,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "axial_adapter.fixed_bearing",
+      "node_id": 2,
+      "material": "case",
+      "source_component_ref": "U_FAN",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_FAN"
+      ],
+      "first_vertex": 390852,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "axial_adapter.rotating_collar",
+      "node_id": 5,
+      "material": "edge",
+      "source_component_ref": "U_FAN",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_FAN"
+      ],
+      "first_vertex": 391620,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "axial_adapter.open_neck",
+      "node_id": 5,
+      "material": "steel",
+      "source_component_ref": "U_FAN",
+      "detail_provenance": "authored normalized visual proportions; no measured dimensions",
+      "evidence_keys": [
+        "U_FAN"
+      ],
+      "first_vertex": 392388,
+      "vertex_count": 768
+    },
+    {
+      "part_id": "P10.fan_outer_face.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 66108,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 393156,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P10.fan_inner_face.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10 cavity",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 66252,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 393300,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P10.fan_outer_face.2.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 66396,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 393444,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P10.fan_inner_face.2.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10 cavity",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 66540,
+      "source_vertex_count": 144,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 393588,
+      "vertex_count": 144
+    },
+    {
+      "part_id": "P10.fan_side_wall.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 66684,
+      "source_vertex_count": 6,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 393732,
+      "vertex_count": 6
+    },
+    {
+      "part_id": "P10.fan_side_wall.2.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 66690,
+      "source_vertex_count": 6,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 393738,
+      "vertex_count": 6
+    },
+    {
+      "part_id": "P10.outlet_1.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 66696,
+      "source_vertex_count": 960,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 393744,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_1.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 67656,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 394704,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P10.outlet_2.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 67848,
+      "source_vertex_count": 960,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 394896,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_2.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 68808,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 395856,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P10.outlet_3.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 69000,
+      "source_vertex_count": 960,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 396048,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_3.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 69960,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 397008,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P10.outlet_4.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 70152,
+      "source_vertex_count": 960,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 397200,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_4.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 71112,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 398160,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P10.outlet_5.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 71304,
+      "source_vertex_count": 960,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 398352,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_5.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 72264,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 399312,
+      "vertex_count": 192
+    },
+    {
+      "part_id": "P10.outlet_6.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10 multiple holes (display count editable)",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 72456,
+      "source_vertex_count": 960,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 399504,
+      "vertex_count": 960
+    },
+    {
+      "part_id": "P10.perforated_arc_patch_6.source1",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "10 actual open hole",
+      "detail_provenance": "source-authored dimensions retained; not factory measurement",
+      "evidence_keys": [
+        "T_FAN"
+      ],
+      "source_file": "patent_devices/cn204220380u_fig1_fig2_fan/high.bin",
+      "source_first_vertex": 73416,
+      "source_vertex_count": 192,
+      "source_bytes_sha256": "53fd6d9af904480319ac3b85b82dd16ef4eee45a1a5c58fa9a3d166242f0f459",
+      "first_vertex": 400464,
+      "vertex_count": 192
+    }
+  ],
+  "tessellation": {
+    "radial": 32,
+    "bevel": 3,
+    "tube": 12,
+    "curve": 48,
+    "fasteners": true
+  },
+  "bin_ref": "../../_blobs/a9fef207000c43db73ef8434cb9ff982b8ac492ff03bf093cef4bd1601c12819.bin.zlib"
+}

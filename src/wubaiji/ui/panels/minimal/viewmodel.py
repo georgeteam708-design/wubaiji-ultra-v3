@@ -1,0 +1,652 @@
+"""Pure headless ViewModels for Minimal Mode (STRICTLY ZERO PySide6 imports).
+
+Implements 100% parity with `golden_baselines/feature_ui_parity_manifest.json`:
+- `SceneVaultViewModel`: exact drop defaults (`duration=4.0s`, `unit="seconds"`, `hold_mode="none"`,
+  `fade_in=0.3s`, `fade_out=0.3s`, `live=True`), `6.0px` click-vs-drag threshold, `70ms` flash release,
+  `(156, 33)` drag ghost geometry, `application/x-wubaiji-dispatch-scene` MIME type, and 1..15 numbered slots
+- `RadialMenuGeometry` & `RadialMenuStateMachine`: exact 8-sector Liquid Glass wheel (`diameter=394px`,
+  `cushion=8px`, `orbit=126px`, tile `121x34`, `18px` dead zone, `120ms` press-hold, `110ms` edge-center
+  adopt, `70px` direction sub-ring trigger, 8 primary + 8 direction sectors with exact angles/labels/icons)
+- `ParameterLanesViewModel`: BEYOND-style expandable Bezier curve math & ARM take recording
+- `MinimalTimelineViewModel`: interactive transport, playhead, polymorphic tracks, pen-draw placeholder
+  (`"制作效果"`, min `0.024s`), radial command execution, post-capsule actions, SceneVault drop placement
+- `UnifiedStudioViewModel`: live fixture parameter sculpt, macro knobs, offline starters, dynamic
+  `IAIRegistry` provider discovery, and `<1.5s` inline AI micro-sculpt (`Enter` Undo / `Esc` revert)
+"""
+
+from __future__ import annotations
+
+import math
+import uuid
+from collections.abc import Callable
+from typing import Any
+
+import msgspec
+
+from wubaiji.application.commands import (
+    find_clip_in_tracks,
+    get_document_tracks,
+    with_document_tracks,
+)
+from wubaiji.domain.enums import PlaybackState, TrackKind
+from wubaiji.domain.project import ProjectDocument
+from wubaiji.domain.timeline import Clip, ClipEffectRef, ClipMetadata, ClipTiming, Track
+from wubaiji.plugins.tracks.builtin_tracks import BUILTIN_TRACK_KINDS, BuiltinTrackPlugin
+from wubaiji.ui.theme.tokens import clamp01
+
+from ._vm_curves import (
+    ParameterLaneRow,
+    ParameterLanesViewModel,
+    add_curve_point,
+    delete_curve_point,
+    fit_recorded_take,
+    move_bezier_handle,
+    move_curve_point,
+    shape_curve_segment,
+)
+from ._vm_radial import (
+    RadialHitResult,
+    RadialMenuGeometry,
+    RadialMenuStateMachine,
+    Rect2D,
+    angular_distance_deg,
+    radial_group_from_distance,
+    radial_rate_from_distance,
+)
+from ._vm_scene_vault import (
+    SLOTS_PER_PAGE,
+    SceneGestureOutcome,
+    ScenePlacementOptions,
+    SceneVaultItem,
+    SceneVaultViewModel,
+)
+from ._vm_studio import (
+    STUDIO_MACRO_SPECS,
+    STUDIO_STARTERS,
+    AIProviderChoice,
+    MicroSculptPreview,
+    StudioStarterPreset,
+    UnifiedStudioViewModel,
+    validate_micro_sculpt_payload,
+)
+from ._vm_types import (
+    CLICK_VS_DRAG_THRESHOLD_PX,
+    DEAD_ZONE_PX,
+    DIRECTION_SECTORS,
+    DIRECTION_SUBRING_TRIGGER_RADIUS_PX,
+    DRAG_GHOST_SIZE_PX,
+    EDGE_CENTER_ADOPT_MS,
+    FLASH_RELEASE_MS,
+    GROUP_COUNT_CHOICES,
+    HOLD_MODES,
+    MIN_PLACEHOLDER_DURATION_S,
+    OBJECT_NAME_DIRECTION,
+    OBJECT_NAME_PRIMARY,
+    PLACEHOLDER_LABEL,
+    POST_CAPSULE_ACTIONS,
+    PRESS_HOLD_OPEN_MS,
+    PRIMARY_SECTORS,
+    RATE_CHOICES,
+    SCENE_MIME,
+    SCENE_SETTINGS_PREFIX,
+    SPRING_INITIAL,
+    SPRING_RATE,
+    SPRING_TARGET,
+    SPRING_ZETA,
+    TILE_HEIGHT_PX,
+    TILE_ORBIT_PX,
+    TILE_WIDTH_PX,
+    UNIFIED_STUDIO_INITIAL_SIZES,
+    UNIFIED_STUDIO_SPLITTER_OBJECT_NAME,
+    UNIFIED_STUDIO_STRETCH_FACTORS,
+    WHEEL_ANGLES_DEG,
+    WHEEL_CUSHION_PX,
+    WHEEL_DIAMETER_PX,
+    RadialSector,
+    _active_doc,
+    _commit_doc,
+)
+
+
+def _format_minimal_tc(seconds: float, fps: float = 25.0) -> str:
+    rate = max(1.0, float(fps) if math.isfinite(fps) and fps > 0.0 else 25.0)
+    val = max(0.0, float(seconds)) if math.isfinite(seconds) else 0.0
+    total_frames = round(val * rate)
+    rate_int = max(1, round(rate))
+    ff = total_frames % rate_int
+    total_sec = total_frames // rate_int
+    sec = total_sec % 60
+    mins = (total_sec // 60) % 60
+    return f"{mins:02d}:{sec:02d}.{ff:02d}"
+
+
+# ── 4. MinimalTimeline ViewModel ─────────────────────────────────────────────
+
+
+class MinimalTimelineViewModel:
+    """Headless ViewModel for `极简时间线` sharing exact `ctx.session`/`ctx.playback`/`ctx.selection` truth."""
+
+    def __init__(
+        self,
+        ctx: Any,
+        *,
+        scene_vault: SceneVaultViewModel | None = None,
+        parameter_lanes: ParameterLanesViewModel | None = None,
+    ) -> None:
+        self.ctx = ctx
+        self.scene_vault = scene_vault if scene_vault is not None else SceneVaultViewModel(ctx)
+        self.parameter_lanes = parameter_lanes if parameter_lanes is not None else ParameterLanesViewModel(ctx)
+        self.radial = RadialMenuStateMachine()
+        self.pen_mode: bool = False
+        self.edit_tool: str = "select"  # select | scissors | pen | magnet
+        self.magnetic_enabled: bool = True
+        self.px_per_sec: float = 52.0
+        self.scroll_x_px: float = 0.0
+        self._playhead_s: float = 0.0
+        self._playback_state: PlaybackState = PlaybackState.IDLE
+        self._recording: bool = False
+        self._armed_track_ids: set[str] = set()
+        self._drop_preview: tuple[str, float, float, str] | None = None
+        self._status_message: str = ""
+        self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._bind_services()
+
+    def _bind_services(self) -> None:
+        session = getattr(self.ctx, "session", None)
+        if session is not None and hasattr(session, "subscribe_changes"):
+            unsub = session.subscribe_changes(lambda _doc: self._notify())
+            if callable(unsub):
+                self._unsubs.append(unsub)
+        events = getattr(self.ctx, "events", None)
+        if events is not None and hasattr(events, "subscribe"):
+            unsub = events.subscribe("playback.telemetry", self._on_playback_telemetry)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+        playback = getattr(self.ctx, "playback", None)
+        if playback is not None and hasattr(playback, "telemetry"):
+            telem = playback.telemetry()
+            if telem is not None:
+                self._playhead_s = max(0.0, float(getattr(telem, "position_s", 0.0)))
+                state = getattr(telem, "state", PlaybackState.IDLE)
+                if isinstance(state, PlaybackState):
+                    self._playback_state = state
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
+
+    def _on_playback_telemetry(self, payload: Any) -> None:
+        if payload is None:
+            return
+        pos = getattr(payload, "position_s", None)
+        state = getattr(payload, "state", None)
+        if isinstance(pos, (int, float)) and math.isfinite(pos):
+            self._playhead_s = max(0.0, float(pos))
+        if isinstance(state, PlaybackState):
+            self._playback_state = state
+        self._notify()
+
+    def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
+        self._listeners.append(listener)
+
+        def _unsub() -> None:
+            if listener in self._listeners:
+                self._listeners.remove(listener)
+
+        return _unsub
+
+    def _notify(self) -> None:
+        for listener in list(self._listeners):
+            listener()
+
+    @property
+    def document(self) -> ProjectDocument:
+        return _active_doc(self.ctx)
+
+    @property
+    def tracks(self) -> tuple[Track, ...]:
+        return get_document_tracks(self.document)
+
+    @property
+    def bpm(self) -> float:
+        raw = float(self.document.metadata.bpm or 120.0)
+        return raw if math.isfinite(raw) and raw > 0.0 else 120.0
+
+    @property
+    def timecode_fps(self) -> float:
+        raw = float(self.document.metadata.timecode_fps or 25.0)
+        return raw if math.isfinite(raw) and raw > 0.0 else 25.0
+
+    @property
+    def playhead_s(self) -> float:
+        return self._playhead_s
+
+    @property
+    def is_playing(self) -> bool:
+        return self._playback_state == PlaybackState.PLAYING
+
+    @property
+    def is_recording(self) -> bool:
+        return self._recording
+
+    def formatted_playhead(self) -> str:
+        return _format_minimal_tc(self._playhead_s, self.timecode_fps)
+
+    def scrub_to(self, time_s: float) -> float:
+        pos = max(0.0, float(time_s)) if math.isfinite(time_s) else 0.0
+        self._playhead_s = pos
+        playback = getattr(self.ctx, "playback", None)
+        if playback is not None and hasattr(playback, "seek"):
+            playback.seek(pos)
+        self._notify()
+        return pos
+
+    def play(self) -> None:
+        playback = getattr(self.ctx, "playback", None)
+        if playback is not None and hasattr(playback, "play"):
+            playback.play(start_time_s=self._playhead_s)
+        self._playback_state = PlaybackState.PLAYING
+        self._notify()
+
+    def pause(self) -> None:
+        playback = getattr(self.ctx, "playback", None)
+        if playback is not None and hasattr(playback, "pause"):
+            playback.pause()
+        self._playback_state = PlaybackState.PAUSED
+        self._notify()
+
+    def toggle_play_pause(self) -> None:
+        if self.is_playing:
+            self.pause()
+        else:
+            self.play()
+
+    def stop(self) -> None:
+        playback = getattr(self.ctx, "playback", None)
+        if playback is not None and hasattr(playback, "stop"):
+            playback.stop()
+        self._playback_state = PlaybackState.IDLE
+        self._playhead_s = 0.0
+        self._recording = False
+        self._notify()
+
+    def toggle_record(self) -> bool:
+        self._recording = not self._recording
+        self._notify()
+        return self._recording
+
+    def set_edit_tool(self, tool: str) -> None:
+        self.edit_tool = str(tool or "select")
+        self.pen_mode = self.edit_tool == "pen"
+        self._notify()
+
+    def zoom_in(self) -> float:
+        self.px_per_sec = max(8.0, min(600.0, self.px_per_sec * 1.25))
+        self._notify()
+        return self.px_per_sec
+
+    def zoom_out(self) -> float:
+        self.px_per_sec = max(8.0, min(600.0, self.px_per_sec * 0.8))
+        self._notify()
+        return self.px_per_sec
+
+    def zoom_fit(self, viewport_w: float = 800.0) -> float:
+        dur = max(12.0, self.content_duration_s()) * 1.08
+        self.px_per_sec = max(8.0, min(600.0, max(120.0, float(viewport_w)) / dur))
+        self.scroll_x_px = 0.0
+        self._notify()
+        return self.px_per_sec
+
+    def content_duration_s(self) -> float:
+        end_s = 45.0
+        for tr in self.tracks:
+            for cl in tr.clips:
+                end_s = max(end_s, cl.end_time)
+        return end_s
+
+    def add_track(self, kind: TrackKind = TrackKind.DMX, name: str = "") -> Track:
+        tid = f"trk_{uuid.uuid4().hex[:10]}"
+        plugin = BuiltinTrackPlugin(kind) if kind in BUILTIN_TRACK_KINDS else BuiltinTrackPlugin(TrackKind.DMX)
+        new_track = plugin.create_default_track(tid, name or plugin.display_name)
+        doc = self.document
+        _commit_doc(
+            self.ctx,
+            with_document_tracks(doc, (*get_document_tracks(doc), new_track)),
+            label=f"添加轨道: {new_track.name}",
+        )
+        self._status_message = f"已添加轨道「{new_track.name}」"
+        self._notify()
+        return new_track
+
+    def toggle_track_flag(self, track_id: str, flag: str) -> bool:
+        if flag == "arm":
+            if track_id in self._armed_track_ids:
+                self._armed_track_ids.remove(track_id)
+            else:
+                self._armed_track_ids.add(track_id)
+            self._notify()
+            return True
+        doc = self.document
+        tracks = get_document_tracks(doc)
+        updated: list[Track] = []
+        changed = False
+        for tr in tracks:
+            if tr.id == track_id and flag in ("muted", "solo"):
+                updated.append(msgspec.structs.replace(tr, **{flag: not getattr(tr, flag)}))
+                changed = True
+            else:
+                updated.append(tr)
+        if not changed:
+            return False
+        _commit_doc(self.ctx, with_document_tracks(doc, updated), label=f"切换轨道状态: {flag}")
+        self._notify()
+        return True
+
+    def is_track_armed(self, track_id: str) -> bool:
+        return track_id in self._armed_track_ids
+
+    @property
+    def status_message(self) -> str:
+        return self._status_message
+
+    @property
+    def drop_preview(self) -> tuple[str, float, float, str] | None:
+        return self._drop_preview
+
+    @staticmethod
+    def is_placeholder(clip: Clip) -> bool:
+        return (
+            clip.effect.preset_name == PLACEHOLDER_LABEL and not clip.frames and clip.effect.effect_program_v3 is None
+        )
+
+    def can_pen_draw(self, *, alt_modifier: bool = False) -> bool:
+        return self.pen_mode or bool(alt_modifier)
+
+    def create_placeholder(self, track_id: str, start_s: float, end_s: float) -> Clip | None:
+        """Create a Minimal Mode `"制作效果"` placeholder clip (`duration >= 0.024s`)."""
+        left, right = sorted((max(0.0, float(start_s)), max(0.0, float(end_s))))
+        dur = right - left
+        if dur < MIN_PLACEHOLDER_DURATION_S:
+            return None
+        doc = self.document
+        tracks = get_document_tracks(doc)
+        target = next((t for t in tracks if t.id == track_id and t.kind == TrackKind.DMX), None)
+        if target is None:
+            return None
+        sel = getattr(self.ctx, "selection", None)
+        fixture_ids = tuple(str(f) for f in (getattr(sel, "selected_fixture_ids", ()) or ()))
+        clip = Clip(
+            id=f"clip_{uuid.uuid4().hex[:10]}",
+            track_id=target.id,
+            clip_universes=target.universes or (1,),
+            timing=ClipTiming(start_time=left, duration=dur, source_duration=dur),
+            effect=ClipEffectRef(preset_name=PLACEHOLDER_LABEL),
+            metadata=ClipMetadata(label=PLACEHOLDER_LABEL),
+        )
+        if fixture_ids:
+            clip = msgspec.structs.replace(
+                clip,
+                sequential=msgspec.structs.replace(clip.sequential, base_order_fixture_ids=fixture_ids),
+            )
+        updated = [
+            msgspec.structs.replace(tr, clips=tuple(sorted([*tr.clips, clip], key=lambda c: (c.start_time, c.id))))
+            if tr.id == target.id
+            else tr
+            for tr in tracks
+        ]
+        _commit_doc(self.ctx, with_document_tracks(doc, updated), label=f"绘制占位片段: {PLACEHOLDER_LABEL}")
+        self._select_clip(clip.id)
+        self._notify()
+        return clip
+
+    def preview_scene_drop(self, scene_id: str, track_id: str, start_s: float) -> tuple[str, float, float, str] | None:
+        scene = self.scene_vault.get_scene(scene_id)
+        if scene is None:
+            self._drop_preview = None
+            return None
+        opts = self.scene_vault.options
+        dur = opts.duration_seconds(self.bpm)
+        hold_map: dict[str, str] = {v: k for k, v in HOLD_MODES}
+        hold_label = hold_map.get(opts.hold_mode, "不保持")
+        self._drop_preview = (track_id, max(0.0, float(start_s)), dur, f"{dur:.2f}s · {hold_label} · {scene.name}")
+        self._notify()
+        return self._drop_preview
+
+    def clear_drop_preview(self) -> None:
+        if self._drop_preview is not None:
+            self._drop_preview = None
+            self._notify()
+
+    def drop_scene(self, scene_id: str, track_id: str, start_s: float) -> Clip | None:
+        scene = self.scene_vault.get_scene(scene_id)
+        self._drop_preview = None
+        if scene is None:
+            return None
+        doc = self.document
+        tracks = get_document_tracks(doc)
+        target = next((t for t in tracks if t.id == track_id and t.kind == TrackKind.DMX), None)
+        if target is None:
+            return None
+        clip = self.scene_vault.build_drop_clip(
+            scene,
+            track_id=target.id,
+            start_time_s=start_s,
+            bpm=self.bpm,
+            universes=target.universes or (1,),
+        )
+        updated = [
+            msgspec.structs.replace(tr, clips=tuple(sorted([*tr.clips, clip], key=lambda c: (c.start_time, c.id))))
+            if tr.id == target.id
+            else tr
+            for tr in tracks
+        ]
+        _commit_doc(self.ctx, with_document_tracks(doc, updated), label=f"投递场景: {scene.name}")
+        self._status_message = f"已将「{scene.name}」投递到时间线"
+        self._select_clip(clip.id)
+        self._notify()
+        return clip
+
+    def _select_clip(self, clip_id: str) -> None:
+        sel = getattr(self.ctx, "selection", None)
+        if sel is not None:
+            if hasattr(sel, "set_clips"):
+                sel.set_clips((clip_id,))
+            elif hasattr(sel, "selected_clip_ids"):
+                sel.selected_clip_ids = (clip_id,)
+
+    def _mutate_clip(self, clip_id: str, *, label: str, transform: Callable[[Clip], Clip]) -> Clip | None:
+        doc = self.document
+        tracks = get_document_tracks(doc)
+        track, clip = find_clip_in_tracks(tracks, clip_id)
+        if track is None or clip is None:
+            return None
+        new_clip = transform(clip)
+        updated = [
+            msgspec.structs.replace(tr, clips=tuple(new_clip if c.id == clip.id else c for c in tr.clips))
+            if tr.id == track.id
+            else tr
+            for tr in tracks
+        ]
+        _commit_doc(self.ctx, with_document_tracks(doc, updated), label=label)
+        self._notify()
+        return new_clip
+
+    def execute_radial_action(
+        self,
+        clip_id: str,
+        action_id: str,
+        *,
+        is_direction: bool = False,
+        measured_rate: float | None = None,
+        measured_group_count: int | None = None,
+    ) -> bool:
+        """Apply an 8-sector primary or 8-direction sub-ring radial menu action."""
+        if is_direction:
+            return (
+                self._mutate_clip(
+                    clip_id,
+                    label=f"设置过渡方向: {action_id}",
+                    transform=lambda c: msgspec.structs.replace(
+                        c,
+                        fade=msgspec.structs.replace(
+                            c.fade,
+                            fade_direction=action_id,
+                            fade_in_direction=action_id,
+                            fade_out_direction=action_id,
+                        ),
+                    ),
+                )
+                is not None
+            )
+
+        if action_id == "tracking":
+            return (
+                self._mutate_clip(
+                    clip_id,
+                    label="切换灯跟踪",
+                    transform=lambda c: msgspec.structs.replace(
+                        c,
+                        light_tracking=msgspec.structs.replace(c.light_tracking, enabled=not c.light_tracking.enabled),
+                    ),
+                )
+                is not None
+            )
+
+        if action_id == "groups":
+            count = measured_group_count or 2
+            return (
+                self._mutate_clip(
+                    clip_id,
+                    label=f"设置分组: {count} 组",
+                    transform=lambda c: msgspec.structs.replace(
+                        c, sequential=msgspec.structs.replace(c.sequential, fade_groups=max(1, int(count)))
+                    ),
+                )
+                is not None
+            )
+
+        if action_id == "rate":
+            rate = measured_rate if measured_rate is not None else 1.0
+            return (
+                self._mutate_clip(
+                    clip_id,
+                    label=f"调整速率: {rate:g}×",
+                    transform=lambda c: msgspec.structs.replace(
+                        c, timing=msgspec.structs.replace(c.timing, playback_rate=max(0.05, min(16.0, float(rate))))
+                    ),
+                )
+                is not None
+            )
+
+        if action_id == "lanes":
+            return self.parameter_lanes.toggle_for_clip(clip_id)
+
+        if action_id in ("studio", "post", "edit"):
+            events = getattr(self.ctx, "events", None)
+            if events is not None and hasattr(events, "publish"):
+                events.publish(f"minimal.radial.{action_id}", {"clip_id": clip_id})
+            return True
+
+        return False
+
+    def handle_post_capsule_action(self, clip_id: str, action: str, *, program_index: int = 0) -> bool:
+        """Execute post-capsule actions: `menu` | `toggle` | `compile` | `remove`."""
+        if action not in POST_CAPSULE_ACTIONS:
+            return False
+        if action == "toggle":
+
+            def _toggle(c: Clip) -> Clip:
+                progs = list(c.post.post_process_programs)
+                if 0 <= program_index < len(progs):
+                    progs[program_index] = msgspec.structs.replace(
+                        progs[program_index], enabled=not progs[program_index].enabled
+                    )
+                return msgspec.structs.replace(
+                    c,
+                    post=msgspec.structs.replace(c.post, post_process_programs=tuple(progs)),
+                )
+
+            return self._mutate_clip(clip_id, label="切换后处理状态", transform=_toggle) is not None
+        if action == "remove":
+
+            def _remove(c: Clip) -> Clip:
+                progs = [p for i, p in enumerate(c.post.post_process_programs) if i != program_index]
+                return msgspec.structs.replace(
+                    c,
+                    post=msgspec.structs.replace(c.post, post_process_programs=tuple(progs)),
+                )
+
+            return self._mutate_clip(clip_id, label="移除后处理", transform=_remove) is not None
+        events = getattr(self.ctx, "events", None)
+        if events is not None and hasattr(events, "publish"):
+            events.publish(f"minimal.post_capsule.{action}", {"clip_id": clip_id, "index": program_index})
+        return True
+
+
+__all__ = [
+    "CLICK_VS_DRAG_THRESHOLD_PX",
+    "DEAD_ZONE_PX",
+    "DIRECTION_SECTORS",
+    "DIRECTION_SUBRING_TRIGGER_RADIUS_PX",
+    "DRAG_GHOST_SIZE_PX",
+    "EDGE_CENTER_ADOPT_MS",
+    "FLASH_RELEASE_MS",
+    "GROUP_COUNT_CHOICES",
+    "HOLD_MODES",
+    "MIN_PLACEHOLDER_DURATION_S",
+    "OBJECT_NAME_DIRECTION",
+    "OBJECT_NAME_PRIMARY",
+    "PLACEHOLDER_LABEL",
+    "POST_CAPSULE_ACTIONS",
+    "PRESS_HOLD_OPEN_MS",
+    "PRIMARY_SECTORS",
+    "RATE_CHOICES",
+    "SCENE_MIME",
+    "SCENE_SETTINGS_PREFIX",
+    "SLOTS_PER_PAGE",
+    "SPRING_INITIAL",
+    "SPRING_RATE",
+    "SPRING_TARGET",
+    "SPRING_ZETA",
+    "STUDIO_MACRO_SPECS",
+    "STUDIO_STARTERS",
+    "TILE_HEIGHT_PX",
+    "TILE_ORBIT_PX",
+    "TILE_WIDTH_PX",
+    "UNIFIED_STUDIO_INITIAL_SIZES",
+    "UNIFIED_STUDIO_SPLITTER_OBJECT_NAME",
+    "UNIFIED_STUDIO_STRETCH_FACTORS",
+    "WHEEL_ANGLES_DEG",
+    "WHEEL_CUSHION_PX",
+    "WHEEL_DIAMETER_PX",
+    "AIProviderChoice",
+    "MicroSculptPreview",
+    "MinimalTimelineViewModel",
+    "ParameterLaneRow",
+    "ParameterLanesViewModel",
+    "RadialHitResult",
+    "RadialMenuGeometry",
+    "RadialMenuStateMachine",
+    "RadialSector",
+    "Rect2D",
+    "SceneGestureOutcome",
+    "ScenePlacementOptions",
+    "SceneVaultItem",
+    "SceneVaultViewModel",
+    "StudioStarterPreset",
+    "UnifiedStudioViewModel",
+    "add_curve_point",
+    "angular_distance_deg",
+    "clamp01",
+    "delete_curve_point",
+    "fit_recorded_take",
+    "move_bezier_handle",
+    "move_curve_point",
+    "radial_group_from_distance",
+    "radial_rate_from_distance",
+    "shape_curve_segment",
+    "validate_micro_sculpt_payload",
+]

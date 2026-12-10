@@ -1,0 +1,37 @@
+{
+  "schema_version": "wubaiji.contracts_manifest/v1",
+  "generated_at_utc": "2026-12-09T11:38:03.745487+00:00",
+  "reference_root": "<external-v2-oracle>",
+  "contracts": {
+    "artnet4": {
+      "file": "artnet4_vectors.json",
+      "bytes": 9333,
+      "sha256": "35721046d5fa80128853fe568ca9877a96ce29d3d70134d67086903853a142dc"
+    },
+    "sacn_e131": {
+      "file": "sacn_e131_vectors.json",
+      "bytes": 5756,
+      "sha256": "f10d0b86fd18fcb9c7e2509507771f5c0be61c63d591d5630f2e5d2939d5abd8"
+    },
+    "sntc_udp8405": {
+      "file": "sntc_udp8405_vectors.json",
+      "bytes": 4403,
+      "sha256": "b6396a5dccf3de26247cb3854266c7244eb9068e2254c87028c2f392dd5a2778"
+    },
+    "ast_and_sandbox": {
+      "file": "effect_v3_and_clip_post_ast_vectors.json",
+      "bytes": 14158,
+      "sha256": "5f98ed41440374f6d37089eed7e0e8eecb3ef34445b99e14484826fa1096e69e"
+    },
+    "formats": {
+      "file": "dmxt_v1_v2_v3_and_formats_vectors.json",
+      "bytes": 5200,
+      "sha256": "098948183857aa1e92af7805074d962ccae569c6f94dceeb61d6d0eda24452de"
+    },
+    "depence_snezhnaya_7_0": {
+      "file": "depence_snezhnaya_7_0_summary.json",
+      "bytes": 23829,
+      "sha256": "3f26ebb2db8c0800eeb15f835ecd8c91a59d3c2f9022814693b7c2616efc61b7"
+    }
+  }
+}

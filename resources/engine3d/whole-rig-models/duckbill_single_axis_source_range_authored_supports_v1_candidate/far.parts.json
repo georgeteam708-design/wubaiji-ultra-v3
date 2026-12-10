@@ -1,0 +1,1694 @@
+{
+  "file": "far.bin",
+  "sha256": "57610caae850dda95ecd3ee050aff8756698f54e7ba9d05a407d2adbc3539125",
+  "vertices": 31176,
+  "triangles": 10392,
+  "bytes": 1496448,
+  "bounds": {
+    "min": [
+      -5.400000095367432,
+      0.03999999910593033,
+      -3.950000047683716
+    ],
+    "max": [
+      5.400000095367432,
+      3.6500000953674316,
+      3.950000047683716
+    ]
+  },
+  "part_ranges": [
+    {
+      "part_id": "main.base_rail_-1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 0,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "main.shared_floor_cross_-1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 324,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "main.base_rail_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 648,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "main.shared_floor_cross_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 972,
+      "vertex_count": 324
+    },
+    {
+      "part_id": "main.fixed_feed",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 1296,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "main.fixed_feed_joint",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 1512,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "main.outer_visible_yoke",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 1800,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "main.inner_visible_yoke",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 2088,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "main.inner_trunnion_-1",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 2376,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "main.inner_support_arm_-1",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 2592,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "main.inner_trunnion_1",
+      "node_id": 1,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 2808,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "main.inner_support_arm_1",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 3024,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "main.repaired_visible_upright_web_-1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 3240,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "main.outer_trunnion_-1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 3456,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "main.repaired_visible_upright_web_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 3672,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "main.outer_trunnion_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 3888,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "retained_head.axial_adapter.refined_fixed_bearing",
+      "node_id": 2,
+      "material": "preserved_source",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "first_vertex": 4104,
+      "vertex_count": 192,
+      "source_part_id": "axial_adapter.refined_fixed_bearing",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        0.0,
+        0.8999999999999999,
+        0.0
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_head.axial_adapter.refined_rotating_collar",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "U_REFINEMENT_20261027",
+      "first_vertex": 4296,
+      "vertex_count": 192,
+      "source_part_id": "axial_adapter.refined_rotating_collar",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        0.0,
+        0.8999999999999999,
+        0.0
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_head.duckbill.continuous_outer_shell",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "OASE_SLIT|U_REFINEMENT_20261027",
+      "first_vertex": 4488,
+      "vertex_count": 288,
+      "source_part_id": "duckbill.continuous_outer_shell",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        0.0,
+        0.8999999999999999,
+        0.0
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_head.duckbill.connected_inner_chamber",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "OASE_SLIT|U_REFINEMENT_20261027",
+      "first_vertex": 4776,
+      "vertex_count": 288,
+      "source_part_id": "duckbill.connected_inner_chamber",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        0.0,
+        0.8999999999999999,
+        0.0
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_head.duckbill.single_open_slit_lip",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "OASE_SLIT|U_REFINEMENT_20261027",
+      "first_vertex": 5064,
+      "vertex_count": 96,
+      "source_part_id": "duckbill.single_open_slit_lip",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        0.0,
+        0.8999999999999999,
+        0.0
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_head.duckbill.open_inlet_annulus",
+      "node_id": 5,
+      "material": "preserved_source",
+      "source_component_ref": "OASE_SLIT|U_REFINEMENT_20261027",
+      "first_vertex": 5160,
+      "vertex_count": 96,
+      "source_part_id": "duckbill.open_inlet_annulus",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        0.0,
+        0.8999999999999999,
+        0.0
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "main.new_open_feed_neck",
+      "node_id": 2,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 5256,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "lamp_10.outer_yoke",
+      "node_id": 10,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 5544,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "lamp_11.inner_yoke",
+      "node_id": 11,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 5832,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "lamp_11.inner_trunnion_-1",
+      "node_id": 11,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 6120,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_11.inner_trunnion_1",
+      "node_id": 11,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 6336,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_10.visible_fixed_web_0",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 6552,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_10.fixed_bearing_web_0",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 6768,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_10.fixed_outer_bearing_0",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 6984,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_10.variable_length_support_0",
+      "node_id": 12,
+      "material": "brass",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 7200,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_10.pin_arm_0",
+      "node_id": 10,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 7416,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_10.visible_fixed_web_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 7632,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_10.fixed_bearing_web_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 7848,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_10.fixed_outer_bearing_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 8064,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_10.variable_length_support_1",
+      "node_id": 13,
+      "material": "brass",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 8280,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_10.pin_arm_1",
+      "node_id": 11,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 8496,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "retained_lamp.lamp_1.turned_housing",
+      "node_id": 11,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 8712,
+      "vertex_count": 336,
+      "source_part_id": "lamp_1.turned_housing",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_1.rim",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 9048,
+      "vertex_count": 192,
+      "source_part_id": "lamp_1.rim",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_1.recessed_optical_face",
+      "node_id": 11,
+      "material": "dark",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 9240,
+      "vertex_count": 192,
+      "source_part_id": "lamp_1.recessed_optical_face",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_1.cell_bezel",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 9432,
+      "vertex_count": 192,
+      "source_part_id": "lamp_1.cell_bezel",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_1.cell_lens",
+      "node_id": 11,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 9624,
+      "vertex_count": 192,
+      "source_part_id": "lamp_1.cell_lens",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_1.cell_bezel.2",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 9816,
+      "vertex_count": 192,
+      "source_part_id": "lamp_1.cell_bezel.2",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_1.cell_lens.2",
+      "node_id": 11,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 10008,
+      "vertex_count": 192,
+      "source_part_id": "lamp_1.cell_lens.2",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_1.cell_bezel.3",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 10200,
+      "vertex_count": 192,
+      "source_part_id": "lamp_1.cell_bezel.3",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_1.cell_lens.3",
+      "node_id": 11,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 10392,
+      "vertex_count": 192,
+      "source_part_id": "lamp_1.cell_lens.3",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_1.cell_bezel.4",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 10584,
+      "vertex_count": 192,
+      "source_part_id": "lamp_1.cell_bezel.4",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_1.cell_lens.4",
+      "node_id": 11,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 10776,
+      "vertex_count": 192,
+      "source_part_id": "lamp_1.cell_lens.4",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_1.cell_bezel.5",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 10968,
+      "vertex_count": 192,
+      "source_part_id": "lamp_1.cell_bezel.5",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_1.cell_lens.5",
+      "node_id": 11,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 11160,
+      "vertex_count": 192,
+      "source_part_id": "lamp_1.cell_lens.5",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_1.cell_bezel.6",
+      "node_id": 11,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 11352,
+      "vertex_count": 192,
+      "source_part_id": "lamp_1.cell_bezel.6",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_1.cell_lens.6",
+      "node_id": 11,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 11544,
+      "vertex_count": 192,
+      "source_part_id": "lamp_1.cell_lens.6",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "lamp_11.visible_optical_stem",
+      "node_id": 11,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 11736,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_14.outer_yoke",
+      "node_id": 14,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 11952,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "lamp_15.inner_yoke",
+      "node_id": 15,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 12240,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "lamp_15.inner_trunnion_-1",
+      "node_id": 15,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 12528,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_15.inner_trunnion_1",
+      "node_id": 15,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 12744,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_14.visible_fixed_web_0",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 12960,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_14.fixed_bearing_web_0",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 13176,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_14.fixed_outer_bearing_0",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 13392,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_14.variable_length_support_0",
+      "node_id": 16,
+      "material": "brass",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 13608,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_14.pin_arm_0",
+      "node_id": 14,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 13824,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_14.visible_fixed_web_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 14040,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_14.fixed_bearing_web_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 14256,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_14.fixed_outer_bearing_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 14472,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_14.variable_length_support_1",
+      "node_id": 17,
+      "material": "brass",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 14688,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_14.pin_arm_1",
+      "node_id": 15,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 14904,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "retained_lamp.lamp_2.turned_housing",
+      "node_id": 15,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 15120,
+      "vertex_count": 336,
+      "source_part_id": "lamp_2.turned_housing",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_2.rim",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 15456,
+      "vertex_count": 192,
+      "source_part_id": "lamp_2.rim",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_2.recessed_optical_face",
+      "node_id": 15,
+      "material": "dark",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 15648,
+      "vertex_count": 192,
+      "source_part_id": "lamp_2.recessed_optical_face",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_2.cell_bezel",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 15840,
+      "vertex_count": 192,
+      "source_part_id": "lamp_2.cell_bezel",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_2.cell_lens",
+      "node_id": 15,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 16032,
+      "vertex_count": 192,
+      "source_part_id": "lamp_2.cell_lens",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_2.cell_bezel.2",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 16224,
+      "vertex_count": 192,
+      "source_part_id": "lamp_2.cell_bezel.2",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_2.cell_lens.2",
+      "node_id": 15,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 16416,
+      "vertex_count": 192,
+      "source_part_id": "lamp_2.cell_lens.2",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_2.cell_bezel.3",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 16608,
+      "vertex_count": 192,
+      "source_part_id": "lamp_2.cell_bezel.3",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_2.cell_lens.3",
+      "node_id": 15,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 16800,
+      "vertex_count": 192,
+      "source_part_id": "lamp_2.cell_lens.3",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_2.cell_bezel.4",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 16992,
+      "vertex_count": 192,
+      "source_part_id": "lamp_2.cell_bezel.4",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_2.cell_lens.4",
+      "node_id": 15,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 17184,
+      "vertex_count": 192,
+      "source_part_id": "lamp_2.cell_lens.4",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_2.cell_bezel.5",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 17376,
+      "vertex_count": 192,
+      "source_part_id": "lamp_2.cell_bezel.5",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_2.cell_lens.5",
+      "node_id": 15,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 17568,
+      "vertex_count": 192,
+      "source_part_id": "lamp_2.cell_lens.5",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_2.cell_bezel.6",
+      "node_id": 15,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 17760,
+      "vertex_count": 192,
+      "source_part_id": "lamp_2.cell_bezel.6",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_2.cell_lens.6",
+      "node_id": 15,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 17952,
+      "vertex_count": 192,
+      "source_part_id": "lamp_2.cell_lens.6",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        4.436359268788263,
+        1.1,
+        -4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "lamp_15.visible_optical_stem",
+      "node_id": 15,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 18144,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_18.outer_yoke",
+      "node_id": 18,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 18360,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "lamp_19.inner_yoke",
+      "node_id": 19,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 18648,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "lamp_19.inner_trunnion_-1",
+      "node_id": 19,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 18936,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_19.inner_trunnion_1",
+      "node_id": 19,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 19152,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_18.visible_fixed_web_0",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 19368,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_18.fixed_bearing_web_0",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 19584,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_18.fixed_outer_bearing_0",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 19800,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_18.variable_length_support_0",
+      "node_id": 20,
+      "material": "brass",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 20016,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_18.pin_arm_0",
+      "node_id": 18,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 20232,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_18.visible_fixed_web_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 20448,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_18.fixed_bearing_web_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 20664,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_18.fixed_outer_bearing_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 20880,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_18.variable_length_support_1",
+      "node_id": 21,
+      "material": "brass",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 21096,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_18.pin_arm_1",
+      "node_id": 19,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 21312,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "retained_lamp.lamp_3.turned_housing",
+      "node_id": 19,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 21528,
+      "vertex_count": 336,
+      "source_part_id": "lamp_3.turned_housing",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_3.rim",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 21864,
+      "vertex_count": 192,
+      "source_part_id": "lamp_3.rim",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_3.recessed_optical_face",
+      "node_id": 19,
+      "material": "dark",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 22056,
+      "vertex_count": 192,
+      "source_part_id": "lamp_3.recessed_optical_face",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_3.cell_bezel",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 22248,
+      "vertex_count": 192,
+      "source_part_id": "lamp_3.cell_bezel",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_3.cell_lens",
+      "node_id": 19,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 22440,
+      "vertex_count": 192,
+      "source_part_id": "lamp_3.cell_lens",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_3.cell_bezel.2",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 22632,
+      "vertex_count": 192,
+      "source_part_id": "lamp_3.cell_bezel.2",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_3.cell_lens.2",
+      "node_id": 19,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 22824,
+      "vertex_count": 192,
+      "source_part_id": "lamp_3.cell_lens.2",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_3.cell_bezel.3",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 23016,
+      "vertex_count": 192,
+      "source_part_id": "lamp_3.cell_bezel.3",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_3.cell_lens.3",
+      "node_id": 19,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 23208,
+      "vertex_count": 192,
+      "source_part_id": "lamp_3.cell_lens.3",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_3.cell_bezel.4",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 23400,
+      "vertex_count": 192,
+      "source_part_id": "lamp_3.cell_bezel.4",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_3.cell_lens.4",
+      "node_id": 19,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 23592,
+      "vertex_count": 192,
+      "source_part_id": "lamp_3.cell_lens.4",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_3.cell_bezel.5",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 23784,
+      "vertex_count": 192,
+      "source_part_id": "lamp_3.cell_bezel.5",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_3.cell_lens.5",
+      "node_id": 19,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 23976,
+      "vertex_count": 192,
+      "source_part_id": "lamp_3.cell_lens.5",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_3.cell_bezel.6",
+      "node_id": 19,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 24168,
+      "vertex_count": 192,
+      "source_part_id": "lamp_3.cell_bezel.6",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_3.cell_lens.6",
+      "node_id": 19,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 24360,
+      "vertex_count": 192,
+      "source_part_id": "lamp_3.cell_lens.6",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        -2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "lamp_19.visible_optical_stem",
+      "node_id": 19,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 24552,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_22.outer_yoke",
+      "node_id": 22,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 24768,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "lamp_23.inner_yoke",
+      "node_id": 23,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 25056,
+      "vertex_count": 288
+    },
+    {
+      "part_id": "lamp_23.inner_trunnion_-1",
+      "node_id": 23,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 25344,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_23.inner_trunnion_1",
+      "node_id": 23,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 25560,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_22.visible_fixed_web_0",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 25776,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_22.fixed_bearing_web_0",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 25992,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_22.fixed_outer_bearing_0",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 26208,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_22.variable_length_support_0",
+      "node_id": 24,
+      "material": "brass",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 26424,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_22.pin_arm_0",
+      "node_id": 22,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 26640,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_22.visible_fixed_web_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 26856,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_22.fixed_bearing_web_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 27072,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_22.fixed_outer_bearing_1",
+      "node_id": 0,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 27288,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_22.variable_length_support_1",
+      "node_id": 25,
+      "material": "brass",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 27504,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "lamp_22.pin_arm_1",
+      "node_id": 23,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 27720,
+      "vertex_count": 216
+    },
+    {
+      "part_id": "retained_lamp.lamp_4.turned_housing",
+      "node_id": 23,
+      "material": "steel",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 27936,
+      "vertex_count": 336,
+      "source_part_id": "lamp_4.turned_housing",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_4.rim",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 28272,
+      "vertex_count": 192,
+      "source_part_id": "lamp_4.rim",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_4.recessed_optical_face",
+      "node_id": 23,
+      "material": "dark",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 28464,
+      "vertex_count": 192,
+      "source_part_id": "lamp_4.recessed_optical_face",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_4.cell_bezel",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 28656,
+      "vertex_count": 192,
+      "source_part_id": "lamp_4.cell_bezel",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_4.cell_lens",
+      "node_id": 23,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 28848,
+      "vertex_count": 192,
+      "source_part_id": "lamp_4.cell_lens",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_4.cell_bezel.2",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 29040,
+      "vertex_count": 192,
+      "source_part_id": "lamp_4.cell_bezel.2",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_4.cell_lens.2",
+      "node_id": 23,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 29232,
+      "vertex_count": 192,
+      "source_part_id": "lamp_4.cell_lens.2",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_4.cell_bezel.3",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 29424,
+      "vertex_count": 192,
+      "source_part_id": "lamp_4.cell_bezel.3",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_4.cell_lens.3",
+      "node_id": 23,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 29616,
+      "vertex_count": 192,
+      "source_part_id": "lamp_4.cell_lens.3",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_4.cell_bezel.4",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 29808,
+      "vertex_count": 192,
+      "source_part_id": "lamp_4.cell_bezel.4",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_4.cell_lens.4",
+      "node_id": 23,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 30000,
+      "vertex_count": 192,
+      "source_part_id": "lamp_4.cell_lens.4",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_4.cell_bezel.5",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 30192,
+      "vertex_count": 192,
+      "source_part_id": "lamp_4.cell_bezel.5",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_4.cell_lens.5",
+      "node_id": 23,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 30384,
+      "vertex_count": 192,
+      "source_part_id": "lamp_4.cell_lens.5",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_4.cell_bezel.6",
+      "node_id": 23,
+      "material": "edge",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 30576,
+      "vertex_count": 192,
+      "source_part_id": "lamp_4.cell_bezel.6",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "retained_lamp.lamp_4.cell_lens.6",
+      "node_id": 23,
+      "material": "lens",
+      "source_component_ref": "U_LAMP",
+      "first_vertex": 30768,
+      "vertex_count": 192,
+      "source_part_id": "lamp_4.cell_lens.6",
+      "source_sha256": "b307bea5cbd74c88f298eebe123863854da6031896220d6c9214ca26e77d78f4",
+      "authored_translation_bind": [
+        2.563640731211737,
+        1.1,
+        4.231530678740831
+      ],
+      "source_attributes_preserved": true
+    },
+    {
+      "part_id": "lamp_23.visible_optical_stem",
+      "node_id": 23,
+      "material": "steel",
+      "source_component_ref": "explicit full-travel authored support reference",
+      "first_vertex": 30960,
+      "vertex_count": 216
+    }
+  ],
+  "bin_ref": "../../_blobs/57610caae850dda95ecd3ee050aff8756698f54e7ba9d05a407d2adbc3539125.bin.zlib"
+}

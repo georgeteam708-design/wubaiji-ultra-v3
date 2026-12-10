@@ -1,0 +1,849 @@
+{
+  "schema": "patent-device-mesh/v1",
+  "model_id": "us4852801a_fig12_multipore_airburst",
+  "classification": "patent_reference_reconstruction",
+  "calibration_status": "not_manufacturer_measured",
+  "coordinate_system": "right-handed +Y up; normalized editable reference units",
+  "mesh_format": {
+    "stride_bytes": 48,
+    "float32_fields": [
+      "position3",
+      "normal3",
+      "sRGB3",
+      "metallic",
+      "roughness",
+      "legacy_group_zero"
+    ],
+    "byte_order": "little"
+  },
+  "bind_convention": "All vertices authored in common neutral bind space. delta_world=parent_delta*T(pivot_bind)*R(axis_bind,q)*T(-pivot_bind); translations similarly in named local axis. Node IDs come from part ranges, not legacy_group.",
+  "lods": {
+    "high": {
+      "file": "high.bin",
+      "sha256": "a902a08f626691bd1132da3ac0e6192764dbeb0ed8ee8fab4e71e0d164a34d00",
+      "vertices": 51780,
+      "triangles": 17260,
+      "bytes": 2485440,
+      "bounds": {
+        "min": [
+          -1.3900001049041748,
+          0.014351153746247292,
+          -0.8188247084617615
+        ],
+        "max": [
+          0.9800000190734863,
+          1.6067500114440918,
+          0.8188247084617615
+        ]
+      },
+      "tessellation": {
+        "radial": 32,
+        "bevel": 3,
+        "tube": 12,
+        "curve": 48,
+        "fasteners": true
+      },
+      "parts_file": "high.parts.json"
+    },
+    "medium": {
+      "file": "medium.bin",
+      "sha256": "0e34cf58970306457e850203c2f0967fb82a55d61a9b782b42428902c8356949",
+      "vertices": 29172,
+      "triangles": 9724,
+      "bytes": 1400256,
+      "bounds": {
+        "min": [
+          -1.3900001049041748,
+          0.014351153746247292,
+          -0.8188247084617615
+        ],
+        "max": [
+          0.9800000190734863,
+          1.6067500114440918,
+          0.8188247084617615
+        ]
+      },
+      "tessellation": {
+        "radial": 16,
+        "bevel": 2,
+        "tube": 8,
+        "curve": 24,
+        "fasteners": true
+      },
+      "parts_file": "medium.parts.json"
+    },
+    "far": {
+      "file": "far.bin",
+      "sha256": "b993aa8e28f9151a5d230cfa84e428295f4acf3da18c35b67dd9bc6c732651ef",
+      "vertices": 12468,
+      "triangles": 4156,
+      "bytes": 598464,
+      "bounds": {
+        "min": [
+          -1.3900001049041748,
+          0.014351153746247292,
+          -0.8188247084617615
+        ],
+        "max": [
+          0.9800000190734863,
+          1.5749999284744263,
+          0.8188247084617615
+        ]
+      },
+      "tessellation": {
+        "radial": 8,
+        "bevel": 1,
+        "tube": 6,
+        "curve": 12,
+        "fasteners": false
+      },
+      "parts_file": "far.parts.json"
+    }
+  },
+  "nodes": [
+    {
+      "node_id": 0,
+      "name": "fixed_multipore_chamber",
+      "parent_id": null,
+      "kind": "fixed"
+    }
+  ],
+  "parameters": {
+    "chamber_radius": {
+      "value": 0.77,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "chamber_bore_radius": {
+      "value": 0.72,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "chamber_bottom_y": {
+      "value": 0.73,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "chamber_top_y": {
+      "value": 1.53,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "plate_thickness": {
+      "value": 0.09,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "outlet_radius": {
+      "value": 0.032,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "underside_counterbore_radius": {
+      "value": 0.061,
+      "unit": "count",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "outlet_ring_count": {
+      "value": 3,
+      "unit": "count",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "ring_spacing": {
+      "value": 0.195,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "supply_pipe_radius": {
+      "value": 0.15,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "supply_pipe_bore_radius": {
+      "value": 0.125,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "supply_pipe_top_y": {
+      "value": 1.17,
+      "unit": "normalized_reference_unit",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    },
+    "hole_layout": {
+      "value": "37-hole concentric authored display layout; exact manufactured count/layout unknown",
+      "unit": "text",
+      "provenance": "authored normalized figure proportion; NOT measured",
+      "real_world_value": null,
+      "editable": true,
+      "uncertainty": "unmeasured"
+    }
+  },
+  "source_refs": [
+    {
+      "url": "https://patents.google.com/patent/US4852801A/en",
+      "figures": [
+        "Fig10",
+        "Fig11",
+        "Fig12"
+      ],
+      "parts": "70,72,74,76,78,80,84",
+      "actual_figure_viewed": true
+    }
+  ],
+  "outlets": [
+    {
+      "outlet_id": "multipore_1",
+      "node_id": 0,
+      "position_bind": [
+        0.0,
+        1.55,
+        0.0
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_2",
+      "node_id": 0,
+      "position_bind": [
+        0.195,
+        1.55,
+        0.0
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_3",
+      "node_id": 0,
+      "position_bind": [
+        0.09750000000000003,
+        1.55,
+        0.16887495373796554
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_4",
+      "node_id": 0,
+      "position_bind": [
+        -0.09749999999999996,
+        1.55,
+        0.16887495373796554
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_5",
+      "node_id": 0,
+      "position_bind": [
+        -0.195,
+        1.55,
+        2.3880612583373387e-17
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_6",
+      "node_id": 0,
+      "position_bind": [
+        -0.09750000000000009,
+        1.55,
+        -0.1688749537379655
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_7",
+      "node_id": 0,
+      "position_bind": [
+        0.09749999999999988,
+        1.55,
+        -0.16887495373796563
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_8",
+      "node_id": 0,
+      "position_bind": [
+        0.39,
+        1.55,
+        0.0
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_9",
+      "node_id": 0,
+      "position_bind": [
+        0.3377499074759311,
+        1.55,
+        0.19499999999999998
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_10",
+      "node_id": 0,
+      "position_bind": [
+        0.19500000000000006,
+        1.55,
+        0.3377499074759311
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_11",
+      "node_id": 0,
+      "position_bind": [
+        2.3880612583373387e-17,
+        1.55,
+        0.39
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_12",
+      "node_id": 0,
+      "position_bind": [
+        -0.19499999999999992,
+        1.55,
+        0.3377499074759311
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_13",
+      "node_id": 0,
+      "position_bind": [
+        -0.33774990747593103,
+        1.55,
+        0.19500000000000015
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_14",
+      "node_id": 0,
+      "position_bind": [
+        -0.39,
+        1.55,
+        4.7761225166746774e-17
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_15",
+      "node_id": 0,
+      "position_bind": [
+        -0.33774990747593114,
+        1.55,
+        -0.1949999999999999
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_16",
+      "node_id": 0,
+      "position_bind": [
+        -0.19500000000000017,
+        1.55,
+        -0.337749907475931
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_17",
+      "node_id": 0,
+      "position_bind": [
+        -7.164183775012016e-17,
+        1.55,
+        -0.39
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_18",
+      "node_id": 0,
+      "position_bind": [
+        0.19499999999999976,
+        1.55,
+        -0.33774990747593125
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_19",
+      "node_id": 0,
+      "position_bind": [
+        0.337749907475931,
+        1.55,
+        -0.19500000000000017
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_20",
+      "node_id": 0,
+      "position_bind": [
+        0.585,
+        1.55,
+        0.0
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_21",
+      "node_id": 0,
+      "position_bind": [
+        0.5497201831597563,
+        1.55,
+        0.2000817838455162
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_22",
+      "node_id": 0,
+      "position_bind": [
+        0.4481359992246021,
+        1.55,
+        0.3760307516666254
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_23",
+      "node_id": 0,
+      "position_bind": [
+        0.29250000000000004,
+        1.55,
+        0.5066248612138965
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_24",
+      "node_id": 0,
+      "position_bind": [
+        0.10158418393515428,
+        1.55,
+        0.5761125355121417
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_25",
+      "node_id": 0,
+      "position_bind": [
+        -0.10158418393515423,
+        1.55,
+        0.5761125355121417
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_26",
+      "node_id": 0,
+      "position_bind": [
+        -0.29249999999999987,
+        1.55,
+        0.5066248612138966
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_27",
+      "node_id": 0,
+      "position_bind": [
+        -0.44813599922460207,
+        1.55,
+        0.3760307516666256
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_28",
+      "node_id": 0,
+      "position_bind": [
+        -0.5497201831597563,
+        1.55,
+        0.20008178384551628
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_29",
+      "node_id": 0,
+      "position_bind": [
+        -0.585,
+        1.55,
+        7.164183775012016e-17
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_30",
+      "node_id": 0,
+      "position_bind": [
+        -0.5497201831597563,
+        1.55,
+        -0.20008178384551614
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_31",
+      "node_id": 0,
+      "position_bind": [
+        -0.4481359992246021,
+        1.55,
+        -0.3760307516666254
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_32",
+      "node_id": 0,
+      "position_bind": [
+        -0.29250000000000026,
+        1.55,
+        -0.5066248612138964
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_33",
+      "node_id": 0,
+      "position_bind": [
+        -0.10158418393515424,
+        1.55,
+        -0.5761125355121417
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_34",
+      "node_id": 0,
+      "position_bind": [
+        0.10158418393515403,
+        1.55,
+        -0.5761125355121417
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_35",
+      "node_id": 0,
+      "position_bind": [
+        0.29250000000000004,
+        1.55,
+        -0.5066248612138965
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_36",
+      "node_id": 0,
+      "position_bind": [
+        0.44813599922460196,
+        1.55,
+        -0.37603075166662564
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    },
+    {
+      "outlet_id": "multipore_37",
+      "node_id": 0,
+      "position_bind": [
+        0.5497201831597562,
+        1.55,
+        -0.20008178384551661
+      ],
+      "direction_bind": [
+        0,
+        1,
+        0
+      ],
+      "bore_radius_reference": 0.032
+    }
+  ],
+  "notes": [
+    "New authored normalized patent-reference reconstruction, not manufacturer CAD, measured dimensions, or construction/pressure-vessel design.",
+    "Mechanical dimensions, tessellation and material display values are editable assumptions; source part topology is separately cited.",
+    "No patent page or illustration is packaged in product resources.",
+    "No private project layout, IDs, license fields, authoring values or control-channel mapping is embedded.",
+    "Distinct shallow multipore chamber embodiment with retained water-containing supply pipe and transparent bottom; no Fig13/14 floating carrier.",
+    "Top plate selected opaque, as explicitly permitted in source; 37-hole layout is editable visual reconstruction, not measured hole count.",
+    "One below-chamber lamp is source-backed. Glass plates are explicit optical material parts, not proof of implemented transmission.",
+    "No gimbal or roll motors. Source refill/airpulse water behavior is separate from static mechanical structure."
+  ],
+  "materials": {
+    "status": "editorial rendering values, not source material measurements",
+    "table": {
+      "steel": [
+        "#AEB4B2",
+        0.72,
+        0.34
+      ],
+      "edge": [
+        "#D1D4CF",
+        0.8,
+        0.25
+      ],
+      "case": [
+        "#737C7B",
+        0.66,
+        0.34
+      ],
+      "dark": [
+        "#343D40",
+        0.6,
+        0.38
+      ],
+      "black": [
+        "#171E22",
+        0.12,
+        0.58
+      ],
+      "bore": [
+        "#070B0D",
+        0.02,
+        0.63
+      ],
+      "seal": [
+        "#222B2B",
+        0.02,
+        0.72
+      ],
+      "wire": [
+        "#87928F",
+        0.8,
+        0.27
+      ],
+      "glass": [
+        "#B6D6DD",
+        0.02,
+        0.14
+      ]
+    }
+  },
+  "source_figures_redistributed": false,
+  "generator_sha256": "fe302f4af1414bfbb9be7d0b3ee3592ac9b6865270d35ab9460c0aa977ff0ed8",
+  "reviewed_primitive_source_sha256": "5269d728e50e5abf29077345451aba479cf8b7c12453dec84fb7d09760590cde"
+}

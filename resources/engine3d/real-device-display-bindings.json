@@ -1,0 +1,5261 @@
+{
+  "private_local_only": true,
+  "derived_from": "real-device-bindings.json",
+  "control_source_unchanged": true,
+  "binding_names_authority": "Exact definition-name association frozen from current-projects-and-definitions.json; never substring/heuristic matching. Same canonical control payload may have a pump and curtain display association.",
+  "profiles": [
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "5897afef3012e04cbd69bdd9322e99432fcf6b3f545ca002ded2a2f868934b1b",
+      "source_definition": {
+        "channel_count": 8,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "pump",
+          "motor_x",
+          "motor_y",
+          "placeholder",
+          "placeholder"
+        ]
+      },
+      "physical_family": "two_axis_jet",
+      "source_names_for_review_only": [
+        "New Fixture",
+        "二维HJC数控",
+        "HJC 二维"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "motor_x",
+          "role": "rotate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70,
+            70
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        },
+        {
+          "semantic": "motor_y",
+          "role": "rotate",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70,
+            70
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "motor_x",
+          "role": "rotate",
+          "semantic": "motor_x"
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "motor_y",
+          "role": "rotate",
+          "semantic": "motor_y"
+        },
+        {
+          "ordinal": 6,
+          "source_alias": "placeholder",
+          "role": "unused"
+        },
+        {
+          "ordinal": 7,
+          "source_alias": "placeholder",
+          "role": "unused"
+        }
+      ],
+      "source_names_for_binding": [
+        "New Fixture",
+        "二维HJC数控",
+        "HJC 二维"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "jet",
+        "height_m": 15,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "6031b6c4a703107caf895871bbd70db0ee4af3e671122bbbaede7eef2f5a8695",
+      "source_definition": {
+        "channel_count": 8,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "pump",
+          "motor_x",
+          "motor_y",
+          "function_1",
+          "function_2"
+        ],
+        "function_channel_names": {
+          "function_1": "motor",
+          "function_2": "reset"
+        },
+        "function_channel_defaults": {
+          "function_1": 255,
+          "function_2": 0
+        }
+      },
+      "physical_family": "two_axis_jet",
+      "source_names_for_review_only": [
+        "HJC 二维",
+        "New Fixture"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "motor_x",
+          "role": "rotate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70,
+            70
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        },
+        {
+          "semantic": "motor_y",
+          "role": "rotate",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70,
+            70
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "motor_x",
+          "role": "rotate",
+          "semantic": "motor_x"
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "motor_y",
+          "role": "rotate",
+          "semantic": "motor_y"
+        },
+        {
+          "ordinal": 6,
+          "source_alias": "motor",
+          "role": "motor_enable"
+        },
+        {
+          "ordinal": 7,
+          "source_alias": "reset",
+          "role": "reset"
+        }
+      ],
+      "source_names_for_binding": [
+        "HJC 二维",
+        "New Fixture"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "jet",
+        "height_m": 15,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "7be5f69d6079cbd96d3d1c4761b29475b8c3612c98b7ec378830573e4f136201",
+      "source_definition": {
+        "channel_count": 3,
+        "channels": [
+          "R",
+          "G",
+          "B"
+        ],
+        "function_channel_names": {},
+        "function_channel_defaults": {}
+      },
+      "physical_family": "luminaire",
+      "source_names_for_review_only": [
+        "LED灯组"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        }
+      ],
+      "source_names_for_binding": [
+        "LED灯组"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "none",
+        "height_m": 0,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "b80572bbefd3d83156afaf2fc7e1beed662c50f74d0b7ab290b4b044e4e8d979",
+      "source_definition": {
+        "channel_count": 19,
+        "channels": [
+          "valve",
+          "function_1",
+          "pump",
+          "R",
+          "G",
+          "B",
+          "W",
+          "R",
+          "G",
+          "B",
+          "W",
+          "R",
+          "G",
+          "B",
+          "W",
+          "R",
+          "G",
+          "B",
+          "W"
+        ],
+        "function_channel_names": {
+          "function_1": "泵模式"
+        },
+        "function_channel_defaults": {
+          "function_1": 124
+        }
+      },
+      "physical_family": "airburst",
+      "source_names_for_review_only": [
+        "调压气爆"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "valve",
+          "role": "valve"
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "泵模式",
+          "role": "pump_mode"
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 6,
+          "source_alias": "W",
+          "role": "W",
+          "lamp": 0
+        },
+        {
+          "ordinal": 7,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 1
+        },
+        {
+          "ordinal": 8,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 1
+        },
+        {
+          "ordinal": 9,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 1
+        },
+        {
+          "ordinal": 10,
+          "source_alias": "W",
+          "role": "W",
+          "lamp": 1
+        },
+        {
+          "ordinal": 11,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 2
+        },
+        {
+          "ordinal": 12,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 2
+        },
+        {
+          "ordinal": 13,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 2
+        },
+        {
+          "ordinal": 14,
+          "source_alias": "W",
+          "role": "W",
+          "lamp": 2
+        },
+        {
+          "ordinal": 15,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 3
+        },
+        {
+          "ordinal": 16,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 3
+        },
+        {
+          "ordinal": 17,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 3
+        },
+        {
+          "ordinal": 18,
+          "source_alias": "W",
+          "role": "W",
+          "lamp": 3
+        }
+      ],
+      "source_names_for_binding": [
+        "调压气爆"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "airburst",
+        "height_m": 8,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump",
+        "shot_seconds": 0.12,
+        "refill_seconds": 0.3
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "e6e6b2e9e237489e69b3805b0a4367b1b80b7f5ecad47739ee8984230084bb68",
+      "source_definition": {
+        "channel_count": 1,
+        "channels": [
+          "dimmer"
+        ]
+      },
+      "physical_family": "luminaire",
+      "source_names_for_review_only": [
+        "New Fixture"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "dimmer",
+          "role": "dimmer",
+          "lamp": 0
+        }
+      ],
+      "source_names_for_binding": [
+        "New Fixture"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "none",
+        "height_m": 0,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "e138a57ae30cba3bc0a0b8e7a0efce12dbfd178b0299608c5f732ae4f7ff2169",
+      "source_definition": {
+        "channel_count": 5,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "pump",
+          "motor_x"
+        ]
+      },
+      "physical_family": "water_film",
+      "source_names_for_review_only": [
+        "HJC 水膜"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "motor_x",
+          "role": "rotate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70,
+            70
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "motor_x",
+          "role": "rotate",
+          "semantic": "motor_x"
+        }
+      ],
+      "source_names_for_binding": [
+        "HJC 水膜"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "film",
+        "height_m": 3,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "18fd0a5de746e85c50054b19cf18dd5feb0ead54fa7ce5098f0ca7e522e3c583",
+      "source_definition": {
+        "channel_count": 1,
+        "channels": [
+          "pump"
+        ],
+        "function_channel_names": {},
+        "function_channel_defaults": {},
+        "channel_modes": {},
+        "motor_ranges": {}
+      },
+      "physical_family": "pump",
+      "source_names_for_review_only": [
+        "单通道水泵",
+        "水帘泵"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "pump",
+          "role": "pump"
+        }
+      ],
+      "source_names_for_binding": [
+        "单通道水泵"
+      ],
+      "binding_variant": "pump",
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "pump",
+        "height_m": 3,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "18fd0a5de746e85c50054b19cf18dd5feb0ead54fa7ce5098f0ca7e522e3c583",
+      "source_definition": {
+        "channel_count": 1,
+        "channels": [
+          "pump"
+        ],
+        "function_channel_names": {},
+        "function_channel_defaults": {},
+        "channel_modes": {},
+        "motor_ranges": {}
+      },
+      "physical_family": "water_curtain",
+      "source_names_for_review_only": [
+        "单通道水泵",
+        "水帘泵"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "pump",
+          "role": "pump"
+        }
+      ],
+      "source_names_for_binding": [
+        "水帘泵"
+      ],
+      "binding_variant": "water_curtain",
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "curtain",
+        "height_m": 3,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "67b615eef9ccd797d6b0564fb9ad68cb8675aa51bce939a1b05ef5c51cd7ed13",
+      "source_definition": {
+        "channel_count": 8,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "pump",
+          "motor_x",
+          "motor_y",
+          "function_1",
+          "function_2"
+        ],
+        "function_channel_names": {
+          "function_1": "Motor",
+          "function_2": "Reset"
+        },
+        "function_channel_defaults": {
+          "motor_x": 128,
+          "motor_y": 128,
+          "function_1": 255
+        },
+        "channel_modes": {
+          "function_1": [
+            {
+              "name": "Enable",
+              "dmx_min": 255,
+              "dmx_max": 255
+            },
+            {
+              "name": "Disable",
+              "dmx_min": 0,
+              "dmx_max": 0
+            }
+          ]
+        },
+        "motor_ranges": {
+          "motor_x": [
+            -70.0,
+            70.0
+          ],
+          "motor_y": [
+            -70.0,
+            70.0
+          ]
+        }
+      },
+      "physical_family": "two_axis_jet",
+      "source_names_for_review_only": [
+        "2-Axis Jet  - 15m"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "motor_x",
+          "role": "rotate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70.0,
+            70.0
+          ],
+          "unit": "deg",
+          "range_source": "source motor_ranges",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        },
+        {
+          "semantic": "motor_y",
+          "role": "rotate",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70.0,
+            70.0
+          ],
+          "unit": "deg",
+          "range_source": "source motor_ranges",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "motor_x",
+          "role": "rotate",
+          "semantic": "motor_x"
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "motor_y",
+          "role": "rotate",
+          "semantic": "motor_y"
+        },
+        {
+          "ordinal": 6,
+          "source_alias": "Motor",
+          "role": "motor_enable",
+          "modes": [
+            {
+              "name": "Enable",
+              "min": 255,
+              "max": 255,
+              "action": "enable"
+            },
+            {
+              "name": "Disable",
+              "min": 0,
+              "max": 0,
+              "action": "disable"
+            }
+          ]
+        },
+        {
+          "ordinal": 7,
+          "source_alias": "Reset",
+          "role": "reset"
+        }
+      ],
+      "source_names_for_binding": [
+        "2-Axis Jet  - 15m"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "jet",
+        "height_m": 15,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "f4b5e08f7b415e88e41db4feb20885242a06adb317e8598ddcf50ddeca367c69",
+      "source_definition": {
+        "channel_count": 10,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "pump",
+          "motor_x",
+          "motor_y",
+          "motor_z",
+          "function_1",
+          "function_2",
+          "function_3"
+        ],
+        "function_channel_names": {
+          "function_1": "Turn",
+          "function_2": "Motor",
+          "function_3": "Reset"
+        },
+        "function_channel_defaults": {
+          "motor_x": 128,
+          "motor_y": 128,
+          "motor_z": 128,
+          "function_1": 128,
+          "function_2": 255
+        },
+        "channel_modes": {
+          "function_1": [
+            {
+              "name": "Motor Endless Rotate CW",
+              "dmx_min": 0,
+              "dmx_max": 126
+            },
+            {
+              "name": "Motor Normal",
+              "dmx_min": 127,
+              "dmx_max": 129
+            },
+            {
+              "name": "Motor Endless Rotate CCW",
+              "dmx_min": 130,
+              "dmx_max": 255
+            }
+          ],
+          "function_2": [
+            {
+              "name": "Enable",
+              "dmx_min": 255,
+              "dmx_max": 255
+            },
+            {
+              "name": "Disable",
+              "dmx_min": 0,
+              "dmx_max": 0
+            }
+          ]
+        },
+        "motor_ranges": {
+          "motor_x": [
+            -70.0,
+            70.0
+          ],
+          "motor_y": [
+            -70.0,
+            70.0
+          ],
+          "motor_z": [
+            -270.0,
+            270.0
+          ]
+        }
+      },
+      "physical_family": "fan_jet",
+      "source_names_for_review_only": [
+        "Nozzle Fan  - 7m"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "motor_x",
+          "role": "rotate",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70.0,
+            70.0
+          ],
+          "unit": "deg",
+          "range_source": "source motor_ranges",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        },
+        {
+          "semantic": "motor_y",
+          "role": "rotate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70.0,
+            70.0
+          ],
+          "unit": "deg",
+          "range_source": "source motor_ranges",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        },
+        {
+          "semantic": "motor_z",
+          "role": "rotate",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -270.0,
+            270.0
+          ],
+          "unit": "deg",
+          "range_source": "source motor_ranges",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": true,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "motor_x",
+          "role": "rotate",
+          "semantic": "motor_x"
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "motor_y",
+          "role": "rotate",
+          "semantic": "motor_y"
+        },
+        {
+          "ordinal": 6,
+          "source_alias": "motor_z",
+          "role": "rotate",
+          "semantic": "motor_z"
+        },
+        {
+          "ordinal": 7,
+          "source_alias": "Turn",
+          "role": "motion_mode",
+          "semantic": "motor_z",
+          "modes": [
+            {
+              "name": "Motor Endless Rotate CW",
+              "min": 0,
+              "max": 126,
+              "action": "cw"
+            },
+            {
+              "name": "Motor Normal",
+              "min": 127,
+              "max": 129,
+              "action": "direct"
+            },
+            {
+              "name": "Motor Endless Rotate CCW",
+              "min": 130,
+              "max": 255,
+              "action": "ccw"
+            }
+          ]
+        },
+        {
+          "ordinal": 8,
+          "source_alias": "Motor",
+          "role": "motor_enable",
+          "modes": [
+            {
+              "name": "Enable",
+              "min": 255,
+              "max": 255,
+              "action": "enable"
+            },
+            {
+              "name": "Disable",
+              "min": 0,
+              "max": 0,
+              "action": "disable"
+            }
+          ]
+        },
+        {
+          "ordinal": 9,
+          "source_alias": "Reset",
+          "role": "reset"
+        }
+      ],
+      "source_names_for_binding": [
+        "Nozzle Fan  - 7m"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "fan",
+        "height_m": 7,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "1445a816e0be59f319339b1ccdc70375061cec613e715b698ad21ec6451e9b54",
+      "source_definition": {
+        "channel_count": 5,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "pump",
+          "function_1"
+        ],
+        "function_channel_names": {
+          "function_1": "Zoom"
+        },
+        "function_channel_defaults": {
+          "R": 2,
+          "G": 2,
+          "B": 2
+        },
+        "channel_modes": {},
+        "motor_ranges": {}
+      },
+      "physical_family": "axial_vario",
+      "source_names_for_review_only": [
+        "Vario -  8m"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "Zoom",
+          "role": "shape"
+        }
+      ],
+      "source_names_for_binding": [
+        "Vario -  8m"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "vario",
+        "height_m": 8,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "823e9b49793774f0cfb8e396229e769187ef5b41a184b07b05fa6c7737dcb8e8",
+      "source_definition": {
+        "channel_count": 6,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "W",
+          "function_1",
+          "pump"
+        ],
+        "function_channel_names": {
+          "function_1": "PumpOnOff"
+        },
+        "function_channel_defaults": {},
+        "channel_modes": {
+          "function_1": [
+            {
+              "name": "Pump Off",
+              "dmx_min": 0,
+              "dmx_max": 10
+            },
+            {
+              "name": "Control Mode",
+              "dmx_min": 11,
+              "dmx_max": 49
+            },
+            {
+              "name": "Pump ON",
+              "dmx_min": 50,
+              "dmx_max": 99
+            },
+            {
+              "name": "Pump ON line comp",
+              "dmx_min": 100,
+              "dmx_max": 149
+            },
+            {
+              "name": "Reset",
+              "dmx_min": 240,
+              "dmx_max": 250
+            }
+          ]
+        },
+        "motor_ranges": {}
+      },
+      "physical_family": "airburst",
+      "source_names_for_review_only": [
+        "调气爆"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "W",
+          "role": "W",
+          "lamp": 0
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "PumpOnOff",
+          "role": "pump_mode",
+          "modes": [
+            {
+              "name": "Pump Off",
+              "min": 0,
+              "max": 10,
+              "action": "off"
+            },
+            {
+              "name": "Control Mode",
+              "min": 11,
+              "max": 49,
+              "action": "level"
+            },
+            {
+              "name": "Pump ON",
+              "min": 50,
+              "max": 99,
+              "action": "on"
+            },
+            {
+              "name": "Pump ON line comp",
+              "min": 100,
+              "max": 149,
+              "action": "on"
+            },
+            {
+              "name": "Reset",
+              "min": 240,
+              "max": 250,
+              "action": "reset"
+            }
+          ]
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "pump",
+          "role": "pump"
+        }
+      ],
+      "source_names_for_binding": [
+        "调气爆"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "airburst",
+        "height_m": 8,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump",
+        "shot_seconds": 0.12,
+        "refill_seconds": 0.3
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "14090504d2710c2f3685acedc2da74f4bcc9cf5e64c5582da7b3f3fa04a30ce5",
+      "source_definition": {
+        "channel_count": 1,
+        "channels": [
+          "valve"
+        ],
+        "function_channel_names": {},
+        "function_channel_defaults": {},
+        "channel_modes": {
+          "valve": [
+            {
+              "name": "Off",
+              "dmx_min": 0,
+              "dmx_max": 0
+            },
+            {
+              "name": "On",
+              "dmx_min": 1,
+              "dmx_max": 255
+            }
+          ]
+        },
+        "motor_ranges": {}
+      },
+      "physical_family": "mist",
+      "source_names_for_review_only": [
+        "雾森"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "valve",
+          "role": "valve",
+          "modes": [
+            {
+              "name": "Off",
+              "min": 0,
+              "max": 0,
+              "action": "close"
+            },
+            {
+              "name": "On",
+              "min": 1,
+              "max": 255,
+              "action": "open"
+            }
+          ]
+        }
+      ],
+      "source_names_for_binding": [
+        "雾森"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "mist",
+        "height_m": 1.5,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.8,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "9848e63d2015ff29a137caac2a91555d24cac233cd58d3bfeaed09241ded962e",
+      "source_definition": {
+        "channel_count": 5,
+        "channels": [
+          "motor_z",
+          "motor_z_fine",
+          "R",
+          "G",
+          "B"
+        ],
+        "function_channel_names": {},
+        "function_channel_defaults": {
+          "motor_z": 0
+        },
+        "channel_modes": {},
+        "motor_ranges": {}
+      },
+      "physical_family": "lift_luminaire",
+      "source_names_for_review_only": [
+        "Winch LED + Tube"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "height",
+          "role": "translate",
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            0,
+            10
+          ],
+          "unit": "m",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 1,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "motor_z",
+          "role": "translate",
+          "semantic": "height",
+          "fine_ordinal": 1
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        }
+      ],
+      "source_names_for_binding": [
+        "Winch LED + Tube"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "none",
+        "height_m": 0,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "543d6288b84c2d7245bb8237eb50ba000c6617a2c308d04f7b9fea4db0e7d6c5",
+      "source_definition": {
+        "channel_count": 5,
+        "channels": [
+          "motor_z",
+          "motor_z_fine",
+          "R",
+          "G",
+          "B"
+        ],
+        "function_channel_names": {},
+        "function_channel_defaults": {},
+        "channel_modes": {},
+        "motor_ranges": {}
+      },
+      "physical_family": "lift_luminaire",
+      "source_names_for_review_only": [
+        "Winch LED + Tube"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "height",
+          "role": "translate",
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            0,
+            10
+          ],
+          "unit": "m",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 1,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "motor_z",
+          "role": "translate",
+          "semantic": "height",
+          "fine_ordinal": 1
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        }
+      ],
+      "source_names_for_binding": [
+        "Winch LED + Tube"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "none",
+        "height_m": 0,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "0820958e1059fc1b6905eb79f3f4b60d7d35610c97c8e71cd431e974b80c47f7",
+      "source_definition": {
+        "channel_count": 6,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "pump",
+          "function_1",
+          "function_2"
+        ],
+        "function_channel_names": {
+          "function_1": "Ignition",
+          "function_2": "Gas"
+        },
+        "function_channel_defaults": {},
+        "channel_modes": {
+          "function_1": [
+            {
+              "name": "Ignition",
+              "dmx_min": 129,
+              "dmx_max": 255
+            },
+            {
+              "name": "Valve Close",
+              "dmx_min": 0,
+              "dmx_max": 128
+            }
+          ],
+          "function_2": [
+            {
+              "name": "Gas Open",
+              "dmx_min": 129,
+              "dmx_max": 255
+            },
+            {
+              "name": "Gas Close",
+              "dmx_min": 0,
+              "dmx_max": 128
+            }
+          ]
+        },
+        "motor_ranges": {}
+      },
+      "physical_family": "water_flame",
+      "source_names_for_review_only": [
+        "Water Flame - 18m"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "Ignition",
+          "role": "ignition",
+          "modes": [
+            {
+              "name": "Ignition",
+              "min": 129,
+              "max": 255,
+              "action": "open"
+            },
+            {
+              "name": "Valve Close",
+              "min": 0,
+              "max": 128,
+              "action": "close"
+            }
+          ]
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "Gas",
+          "role": "gas",
+          "modes": [
+            {
+              "name": "Gas Open",
+              "min": 129,
+              "max": 255,
+              "action": "open"
+            },
+            {
+              "name": "Gas Close",
+              "min": 0,
+              "max": 128,
+              "action": "close"
+            }
+          ]
+        }
+      ],
+      "source_names_for_binding": [
+        "Water Flame - 18m"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "water_flame",
+        "height_m": 18,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "11dbeea2381df79f40317aa12923b2f5033a3fe99c803f0a5841fb35c9dccc34",
+      "source_definition": {
+        "channel_count": 4,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "valve"
+        ],
+        "function_channel_names": {},
+        "function_channel_defaults": {},
+        "channel_modes": {
+          "valve": [
+            {
+              "name": "Valve Close",
+              "dmx_min": 0,
+              "dmx_max": 254
+            },
+            {
+              "name": "Valve Open",
+              "dmx_min": 255,
+              "dmx_max": 255
+            }
+          ]
+        },
+        "motor_ranges": {}
+      },
+      "physical_family": "valve_jet",
+      "source_names_for_review_only": [
+        "Shooting Jet -  40m"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "valve",
+          "role": "valve",
+          "modes": [
+            {
+              "name": "Valve Close",
+              "min": 0,
+              "max": 254,
+              "action": "close"
+            },
+            {
+              "name": "Valve Open",
+              "min": 255,
+              "max": 255,
+              "action": "open"
+            }
+          ]
+        }
+      ],
+      "source_names_for_binding": [
+        "Shooting Jet -  40m"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "jet",
+        "height_m": 40,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "2cd1efb924f2b43eb22b02f69232d1f497376484e8fd9a7d948d6e8b4c1e7d00",
+      "source_definition": {
+        "channel_count": 10,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "pump",
+          "motor_x",
+          "motor_y",
+          "motor_z",
+          "function_1",
+          "function_2",
+          "function_3"
+        ],
+        "function_channel_names": {
+          "function_1": "Turn",
+          "function_2": "Motor",
+          "function_3": "Reset"
+        },
+        "function_channel_defaults": {
+          "motor_x": 128,
+          "motor_y": 128,
+          "motor_z": 128,
+          "function_1": 128,
+          "function_2": 255
+        },
+        "channel_modes": {
+          "function_1": [
+            {
+              "name": "Motor Endless Rotate CW",
+              "dmx_min": 0,
+              "dmx_max": 126
+            },
+            {
+              "name": "Motor Normal",
+              "dmx_min": 127,
+              "dmx_max": 129
+            },
+            {
+              "name": "Motor Endless Rotate CCW",
+              "dmx_min": 130,
+              "dmx_max": 255
+            }
+          ],
+          "function_2": [
+            {
+              "name": "Enable",
+              "dmx_min": 255,
+              "dmx_max": 255
+            },
+            {
+              "name": "Disable",
+              "dmx_min": 0,
+              "dmx_max": 0
+            }
+          ]
+        },
+        "motor_ranges": {
+          "motor_x": [
+            -70.0,
+            70.0
+          ],
+          "motor_y": [
+            -70.0,
+            70.0
+          ],
+          "motor_z": [
+            -270.0,
+            270.0
+          ],
+          "function_1": [
+            -270.0,
+            270.0
+          ],
+          "function_2": [
+            -270.0,
+            270.0
+          ],
+          "function_3": [
+            -270.0,
+            270.0
+          ]
+        }
+      },
+      "physical_family": "fan_jet",
+      "source_names_for_review_only": [
+        "Nozzle Fan  - 7m"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "motor_x",
+          "role": "rotate",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70.0,
+            70.0
+          ],
+          "unit": "deg",
+          "range_source": "source motor_ranges",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        },
+        {
+          "semantic": "motor_y",
+          "role": "rotate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70.0,
+            70.0
+          ],
+          "unit": "deg",
+          "range_source": "source motor_ranges",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        },
+        {
+          "semantic": "motor_z",
+          "role": "rotate",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -270.0,
+            270.0
+          ],
+          "unit": "deg",
+          "range_source": "source motor_ranges",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": true,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "motor_x",
+          "role": "rotate",
+          "semantic": "motor_x"
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "motor_y",
+          "role": "rotate",
+          "semantic": "motor_y"
+        },
+        {
+          "ordinal": 6,
+          "source_alias": "motor_z",
+          "role": "rotate",
+          "semantic": "motor_z"
+        },
+        {
+          "ordinal": 7,
+          "source_alias": "Turn",
+          "role": "motion_mode",
+          "semantic": "motor_z",
+          "modes": [
+            {
+              "name": "Motor Endless Rotate CW",
+              "min": 0,
+              "max": 126,
+              "action": "cw"
+            },
+            {
+              "name": "Motor Normal",
+              "min": 127,
+              "max": 129,
+              "action": "direct"
+            },
+            {
+              "name": "Motor Endless Rotate CCW",
+              "min": 130,
+              "max": 255,
+              "action": "ccw"
+            }
+          ]
+        },
+        {
+          "ordinal": 8,
+          "source_alias": "Motor",
+          "role": "motor_enable",
+          "modes": [
+            {
+              "name": "Enable",
+              "min": 255,
+              "max": 255,
+              "action": "enable"
+            },
+            {
+              "name": "Disable",
+              "min": 0,
+              "max": 0,
+              "action": "disable"
+            }
+          ]
+        },
+        {
+          "ordinal": 9,
+          "source_alias": "Reset",
+          "role": "reset"
+        }
+      ],
+      "source_names_for_binding": [
+        "Nozzle Fan  - 7m"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "fan",
+        "height_m": 7,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "7d089d852f3e7c573b8ba8832714ea74c3085909cc9d3c8c33f6f7d49134f91c",
+      "source_definition": {
+        "channel_count": 3,
+        "channels": [
+          "R",
+          "G",
+          "B"
+        ],
+        "function_channel_names": {},
+        "function_channel_defaults": {},
+        "channel_modes": {},
+        "motor_ranges": {}
+      },
+      "physical_family": "luminaire",
+      "source_names_for_review_only": [
+        "超广角水下LED点光源RGB",
+        "LED灯组"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        }
+      ],
+      "source_names_for_binding": [
+        "超广角水下LED点光源RGB",
+        "LED灯组"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "none",
+        "height_m": 0,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "2f0467680817b2a86f7d2ca4de44ba1223bd82421b4cf28665635e00359ff7bb",
+      "source_definition": {
+        "channel_count": 8,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "pump",
+          "motor_x",
+          "motor_y",
+          "function_1",
+          "function_2"
+        ],
+        "function_channel_names": {
+          "function_1": "Motor",
+          "function_2": "Reset"
+        },
+        "function_channel_defaults": {
+          "motor_x": 128,
+          "motor_y": 128,
+          "function_1": 255
+        },
+        "channel_modes": {
+          "function_1": [
+            {
+              "name": "Enable",
+              "dmx_min": 255,
+              "dmx_max": 255
+            },
+            {
+              "name": "Disable",
+              "dmx_min": 0,
+              "dmx_max": 0
+            }
+          ]
+        },
+        "motor_ranges": {
+          "motor_x": [
+            -70.0,
+            70.0
+          ],
+          "motor_y": [
+            -70.0,
+            70.0
+          ],
+          "function_1": [
+            -270.0,
+            270.0
+          ],
+          "function_2": [
+            -270.0,
+            270.0
+          ]
+        }
+      },
+      "physical_family": "two_axis_jet",
+      "source_names_for_review_only": [
+        "2-Axis Jet  - 15m"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "motor_x",
+          "role": "rotate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70.0,
+            70.0
+          ],
+          "unit": "deg",
+          "range_source": "source motor_ranges",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        },
+        {
+          "semantic": "motor_y",
+          "role": "rotate",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70.0,
+            70.0
+          ],
+          "unit": "deg",
+          "range_source": "source motor_ranges",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "motor_x",
+          "role": "rotate",
+          "semantic": "motor_x"
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "motor_y",
+          "role": "rotate",
+          "semantic": "motor_y"
+        },
+        {
+          "ordinal": 6,
+          "source_alias": "Motor",
+          "role": "motor_enable",
+          "modes": [
+            {
+              "name": "Enable",
+              "min": 255,
+              "max": 255,
+              "action": "enable"
+            },
+            {
+              "name": "Disable",
+              "min": 0,
+              "max": 0,
+              "action": "disable"
+            }
+          ]
+        },
+        {
+          "ordinal": 7,
+          "source_alias": "Reset",
+          "role": "reset"
+        }
+      ],
+      "source_names_for_binding": [
+        "2-Axis Jet  - 15m"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "jet",
+        "height_m": 15,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "36b636cd5e1d84546abedecbdd215be4eee51a6dfa874815dca928a3c5303d80",
+      "source_definition": {
+        "channel_count": 6,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "W",
+          "valve",
+          "pump"
+        ],
+        "function_channel_names": {
+          "function_1": "PumpOnOff",
+          "function_2": "调压"
+        },
+        "function_channel_defaults": {
+          "function_1": 0,
+          "function_2": 0
+        },
+        "channel_modes": {
+          "function_1": [
+            {
+              "name": "Pump Off",
+              "dmx_min": 0,
+              "dmx_max": 10
+            },
+            {
+              "name": "Control Mode",
+              "dmx_min": 11,
+              "dmx_max": 49
+            },
+            {
+              "name": "Pump ON",
+              "dmx_min": 50,
+              "dmx_max": 99
+            },
+            {
+              "name": "Pump ON line comp",
+              "dmx_min": 100,
+              "dmx_max": 149
+            },
+            {
+              "name": "Reset",
+              "dmx_min": 240,
+              "dmx_max": 250
+            }
+          ]
+        },
+        "motor_ranges": {}
+      },
+      "physical_family": "airburst",
+      "source_names_for_review_only": [
+        "调气爆"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "W",
+          "role": "W",
+          "lamp": 0
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "valve",
+          "role": "valve"
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "pump",
+          "role": "pump"
+        }
+      ],
+      "source_names_for_binding": [
+        "调气爆"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "airburst",
+        "height_m": 8,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump",
+        "shot_seconds": 0.12,
+        "refill_seconds": 0.3
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "24748ba23e7b3066c6b78a6f051a185e14ccd21d1e39084a8004bdacbc84f1a7",
+      "source_definition": {
+        "channel_count": 8,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "pump",
+          "motor_x",
+          "motor_y",
+          "function_1",
+          "function_2"
+        ],
+        "function_channel_names": {
+          "function_1": "motor",
+          "function_2": "reset"
+        },
+        "function_channel_defaults": {
+          "function_1": 255,
+          "function_2": 0
+        },
+        "channel_modes": {},
+        "motor_ranges": {}
+      },
+      "physical_family": "two_axis_jet",
+      "source_names_for_review_only": [
+        "HJC 二维"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "motor_x",
+          "role": "rotate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70,
+            70
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        },
+        {
+          "semantic": "motor_y",
+          "role": "rotate",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70,
+            70
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "motor_x",
+          "role": "rotate",
+          "semantic": "motor_x"
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "motor_y",
+          "role": "rotate",
+          "semantic": "motor_y"
+        },
+        {
+          "ordinal": 6,
+          "source_alias": "motor",
+          "role": "motor_enable"
+        },
+        {
+          "ordinal": 7,
+          "source_alias": "reset",
+          "role": "reset"
+        }
+      ],
+      "source_names_for_binding": [
+        "HJC 二维"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "jet",
+        "height_m": 15,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "1c7483e195d9652b9eb7061a2aa1f0aa6ed3d4b3bb56fc41457407b1cc4713ce",
+      "source_definition": {
+        "channel_count": 19,
+        "channels": [
+          "valve",
+          "function_1",
+          "pump",
+          "R",
+          "G",
+          "B",
+          "W",
+          "R",
+          "G",
+          "B",
+          "W",
+          "R",
+          "G",
+          "B",
+          "W",
+          "R",
+          "G",
+          "B",
+          "W"
+        ],
+        "function_channel_names": {
+          "function_1": "泵模式"
+        },
+        "function_channel_defaults": {
+          "function_1": 124
+        },
+        "channel_modes": {},
+        "motor_ranges": {}
+      },
+      "physical_family": "airburst",
+      "source_names_for_review_only": [
+        "调压气爆"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "valve",
+          "role": "valve"
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "泵模式",
+          "role": "pump_mode"
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 6,
+          "source_alias": "W",
+          "role": "W",
+          "lamp": 0
+        },
+        {
+          "ordinal": 7,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 1
+        },
+        {
+          "ordinal": 8,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 1
+        },
+        {
+          "ordinal": 9,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 1
+        },
+        {
+          "ordinal": 10,
+          "source_alias": "W",
+          "role": "W",
+          "lamp": 1
+        },
+        {
+          "ordinal": 11,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 2
+        },
+        {
+          "ordinal": 12,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 2
+        },
+        {
+          "ordinal": 13,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 2
+        },
+        {
+          "ordinal": 14,
+          "source_alias": "W",
+          "role": "W",
+          "lamp": 2
+        },
+        {
+          "ordinal": 15,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 3
+        },
+        {
+          "ordinal": 16,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 3
+        },
+        {
+          "ordinal": 17,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 3
+        },
+        {
+          "ordinal": 18,
+          "source_alias": "W",
+          "role": "W",
+          "lamp": 3
+        }
+      ],
+      "source_names_for_binding": [
+        "调压气爆"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "airburst",
+        "height_m": 8,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump",
+        "shot_seconds": 0.12,
+        "refill_seconds": 0.3
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "6810fcba992ad381f8c710d3b106ce73cd86232d770c2e089e79fba2e13e9f09",
+      "source_definition": {
+        "channel_count": 8,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "pump",
+          "motor_x",
+          "motor_y",
+          "placeholder",
+          "placeholder"
+        ],
+        "function_channel_names": {},
+        "function_channel_defaults": {}
+      },
+      "physical_family": "two_axis_jet",
+      "source_names_for_review_only": [
+        "HJC 二维"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "motor_x",
+          "role": "rotate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70,
+            70
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        },
+        {
+          "semantic": "motor_y",
+          "role": "rotate",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70,
+            70
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "motor_x",
+          "role": "rotate",
+          "semantic": "motor_x"
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "motor_y",
+          "role": "rotate",
+          "semantic": "motor_y"
+        },
+        {
+          "ordinal": 6,
+          "source_alias": "placeholder",
+          "role": "unused"
+        },
+        {
+          "ordinal": 7,
+          "source_alias": "placeholder",
+          "role": "unused"
+        }
+      ],
+      "source_names_for_binding": [
+        "HJC 二维"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "jet",
+        "height_m": 15,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "dabc35a5e914e66c153bb00a7635b091b32df0d87a280467bbacfc54ad5bf2e1",
+      "source_definition": {
+        "channel_count": 1,
+        "channels": [
+          "pump"
+        ],
+        "function_channel_names": {},
+        "function_channel_defaults": {}
+      },
+      "physical_family": "water_curtain",
+      "source_names_for_review_only": [
+        "水帘泵"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "pump",
+          "role": "pump"
+        }
+      ],
+      "source_names_for_binding": [
+        "水帘泵"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "curtain",
+        "height_m": 3,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "a6e69857c3766086ded75d6dfefb082053e6544a428e6d0fd513764936d8faf8",
+      "source_definition": {
+        "channel_count": 5,
+        "channels": [
+          "motor_z",
+          "motor_z_fine",
+          "R",
+          "G",
+          "B"
+        ],
+        "function_channel_names": {},
+        "function_channel_defaults": {}
+      },
+      "physical_family": "lift_luminaire",
+      "source_names_for_review_only": [
+        "Winch LED + Tube"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "height",
+          "role": "translate",
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            0,
+            10
+          ],
+          "unit": "m",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 1,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "motor_z",
+          "role": "translate",
+          "semantic": "height",
+          "fine_ordinal": 1
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        }
+      ],
+      "source_names_for_binding": [
+        "Winch LED + Tube"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "none",
+        "height_m": 0,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "d0e9a326f0e6acafd0e8902203a108e96afd35b28980263a066e636ade7a0e2e",
+      "source_definition": {
+        "channel_count": 4,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "valve"
+        ],
+        "function_channel_names": {},
+        "function_channel_defaults": {}
+      },
+      "physical_family": "valve_jet",
+      "source_names_for_review_only": [
+        "Shooting Jet -  40m"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "valve",
+          "role": "valve"
+        }
+      ],
+      "source_names_for_binding": [
+        "Shooting Jet -  40m"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "jet",
+        "height_m": 40,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "a808d84619ccf7a821f67ab79e64b35a372dbc646e550067e5f995bf9ebeab4c",
+      "source_definition": {
+        "channel_count": 10,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "pump",
+          "motor_x",
+          "motor_y",
+          "motor_z",
+          "function_1",
+          "function_2",
+          "function_3"
+        ],
+        "function_channel_names": {
+          "function_1": "Turn",
+          "function_2": "Motor",
+          "function_3": "Reset"
+        },
+        "function_channel_defaults": {
+          "motor_x": 128,
+          "motor_y": 128,
+          "motor_z": 128,
+          "function_1": 128,
+          "function_2": 255
+        }
+      },
+      "physical_family": "fan_jet",
+      "source_names_for_review_only": [
+        "Nozzle Fan  - 7m"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "motor_x",
+          "role": "rotate",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70,
+            70
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        },
+        {
+          "semantic": "motor_y",
+          "role": "rotate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70,
+            70
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        },
+        {
+          "semantic": "motor_z",
+          "role": "rotate",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -180,
+            180
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": true,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "motor_x",
+          "role": "rotate",
+          "semantic": "motor_x"
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "motor_y",
+          "role": "rotate",
+          "semantic": "motor_y"
+        },
+        {
+          "ordinal": 6,
+          "source_alias": "motor_z",
+          "role": "rotate",
+          "semantic": "motor_z"
+        },
+        {
+          "ordinal": 7,
+          "source_alias": "Turn",
+          "role": "motion_mode",
+          "semantic": "motor_z"
+        },
+        {
+          "ordinal": 8,
+          "source_alias": "Motor",
+          "role": "motor_enable"
+        },
+        {
+          "ordinal": 9,
+          "source_alias": "Reset",
+          "role": "reset"
+        }
+      ],
+      "source_names_for_binding": [
+        "Nozzle Fan  - 7m"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "fan",
+        "height_m": 7,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "09f9b79bd24a711d65bdb137c88f100f1f7a52b9e2087a88ccca56b9b021fa55",
+      "source_definition": {
+        "channel_count": 6,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "pump",
+          "valve",
+          "valve#2"
+        ],
+        "function_channel_names": {
+          "valve#2": "Gas"
+        },
+        "function_channel_defaults": {}
+      },
+      "physical_family": "water_flame",
+      "source_names_for_review_only": [
+        "Water Flame - 18m"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "valve",
+          "role": "ignition"
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "Gas",
+          "role": "gas"
+        }
+      ],
+      "source_names_for_binding": [
+        "Water Flame - 18m"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "water_flame",
+        "height_m": 18,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "22fb6d078c5eb87d0044eea4a144bfd5ee9ecc296ae69412ee102dbf3f86ef90",
+      "source_definition": {
+        "channel_count": 5,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "pump",
+          "function_1"
+        ],
+        "function_channel_names": {
+          "function_1": "Zoom"
+        },
+        "function_channel_defaults": {
+          "R": 2,
+          "G": 2,
+          "B": 2
+        }
+      },
+      "physical_family": "axial_vario",
+      "source_names_for_review_only": [
+        "Vario -  8m"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "Zoom",
+          "role": "shape"
+        }
+      ],
+      "source_names_for_binding": [
+        "Vario -  8m"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "vario",
+        "height_m": 8,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "81353c4840ab581a43bd64c16a48ab1e1b5327cd6f03c39251143cbf9fa5ab6e",
+      "source_definition": {
+        "channel_count": 1,
+        "channels": [
+          "valve"
+        ],
+        "function_channel_names": {},
+        "function_channel_defaults": {}
+      },
+      "physical_family": "mist",
+      "source_names_for_review_only": [
+        "雾森"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "valve",
+          "role": "valve"
+        }
+      ],
+      "source_names_for_binding": [
+        "雾森"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "mist",
+        "height_m": 1.5,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.8,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "0f7326cc6ed246bf1d7f7f32b526d6af697fa8e2bece0801d88b36bfbd9e0c2b",
+      "source_definition": {
+        "channel_count": 5,
+        "channels": [
+          "function_1",
+          "function_2",
+          "R",
+          "G",
+          "B"
+        ],
+        "function_channel_names": {
+          "function_1": "Height",
+          "function_2": "Height Fine"
+        },
+        "function_channel_defaults": {},
+        "channel_modes": {}
+      },
+      "physical_family": "lift_luminaire",
+      "source_names_for_review_only": [
+        "Winch LED + Tube"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "height",
+          "role": "translate",
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            0,
+            10
+          ],
+          "unit": "m",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 1,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "Height",
+          "role": "translate",
+          "semantic": "height",
+          "fine_ordinal": 1
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        }
+      ],
+      "source_names_for_binding": [
+        "Winch LED + Tube"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "none",
+        "height_m": 0,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "70ae2264c7094f4e1a868d09558411708c32ec8cf463e005f5e24167c3e01b30",
+      "source_definition": {
+        "channel_count": 5,
+        "channels": [
+          "function_1",
+          "function_2",
+          "function_3",
+          "function_4",
+          "function_5"
+        ],
+        "function_channel_names": {
+          "function_1": "Yaw",
+          "function_2": "Yaw Fine",
+          "function_3": "Pan摇摆中心",
+          "function_4": " Pan速度",
+          "function_5": "Pan控制方式"
+        },
+        "function_channel_defaults": {
+          "function_1": 128,
+          "function_3": 128,
+          "function_4": 80,
+          "function_5": 15
+        },
+        "channel_modes": {
+          "function_5": [
+            {
+              "name": "电脑灯模式",
+              "dmx_min": 10,
+              "dmx_max": 19
+            },
+            {
+              "name": "摇摆中心",
+              "dmx_min": 20,
+              "dmx_max": 29
+            },
+            {
+              "name": "逆时针旋转",
+              "dmx_min": 30,
+              "dmx_max": 39
+            },
+            {
+              "name": "顺时针旋转",
+              "dmx_min": 40,
+              "dmx_max": 49
+            },
+            {
+              "name": "喷头到指定位置",
+              "dmx_min": 50,
+              "dmx_max": 59
+            },
+            {
+              "name": "复位",
+              "dmx_min": 60,
+              "dmx_max": 69
+            },
+            {
+              "name": "传感器复位",
+              "dmx_min": 70,
+              "dmx_max": 79
+            },
+            {
+              "name": "二仪（原点偏移180°）",
+              "dmx_min": 80,
+              "dmx_max": 89
+            },
+            {
+              "name": "三仪（原点偏移120°）",
+              "dmx_min": 90,
+              "dmx_max": 99
+            },
+            {
+              "name": "四仪（原点偏移90°）",
+              "dmx_min": 100,
+              "dmx_max": 109
+            },
+            {
+              "name": "内置手动调节",
+              "dmx_min": 110,
+              "dmx_max": 119
+            },
+            {
+              "name": "清除板卡数据",
+              "dmx_min": 120,
+              "dmx_max": 129
+            },
+            {
+              "name": "正向脉冲+1",
+              "dmx_min": 130,
+              "dmx_max": 139
+            },
+            {
+              "name": "反向脉冲+1",
+              "dmx_min": 140,
+              "dmx_max": 149
+            },
+            {
+              "name": "保存脉冲偏移数据",
+              "dmx_min": 150,
+              "dmx_max": 159
+            },
+            {
+              "name": "调出偏移数据",
+              "dmx_min": 160,
+              "dmx_max": 169
+            }
+          ]
+        }
+      },
+      "physical_family": "axis_controller",
+      "source_names_for_review_only": [
+        "全能卡一维（360°）"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "yaw",
+          "role": "rotate",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -180,
+            180
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": true,
+            "speed_source": "separate",
+            "maximum_speed": 720,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "Yaw",
+          "role": "rotate",
+          "semantic": "yaw",
+          "fine_ordinal": 1
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "Pan摇摆中心",
+          "role": "center",
+          "semantic": "yaw"
+        },
+        {
+          "ordinal": 3,
+          "source_alias": " Pan速度",
+          "role": "speed",
+          "semantic": "yaw"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "Pan控制方式",
+          "role": "motion_mode",
+          "semantic": "yaw",
+          "modes": [
+            {
+              "name": "电脑灯模式",
+              "min": 10,
+              "max": 19,
+              "action": "direct"
+            },
+            {
+              "name": "摇摆中心",
+              "min": 20,
+              "max": 29,
+              "action": "swivel"
+            },
+            {
+              "name": "逆时针旋转",
+              "min": 30,
+              "max": 39,
+              "action": "ccw"
+            },
+            {
+              "name": "顺时针旋转",
+              "min": 40,
+              "max": 49,
+              "action": "cw"
+            },
+            {
+              "name": "喷头到指定位置",
+              "min": 50,
+              "max": 59,
+              "action": "direct"
+            },
+            {
+              "name": "复位",
+              "min": 60,
+              "max": 69,
+              "action": "reset"
+            },
+            {
+              "name": "传感器复位",
+              "min": 70,
+              "max": 79,
+              "action": "reset"
+            },
+            {
+              "name": "二仪（原点偏移180°）",
+              "min": 80,
+              "max": 89,
+              "action": "observe"
+            },
+            {
+              "name": "三仪（原点偏移120°）",
+              "min": 90,
+              "max": 99,
+              "action": "observe"
+            },
+            {
+              "name": "四仪（原点偏移90°）",
+              "min": 100,
+              "max": 109,
+              "action": "observe"
+            },
+            {
+              "name": "内置手动调节",
+              "min": 110,
+              "max": 119,
+              "action": "observe"
+            },
+            {
+              "name": "清除板卡数据",
+              "min": 120,
+              "max": 129,
+              "action": "observe"
+            },
+            {
+              "name": "正向脉冲+1",
+              "min": 130,
+              "max": 139,
+              "action": "observe"
+            },
+            {
+              "name": "反向脉冲+1",
+              "min": 140,
+              "max": 149,
+              "action": "observe"
+            },
+            {
+              "name": "保存脉冲偏移数据",
+              "min": 150,
+              "max": 159,
+              "action": "observe"
+            },
+            {
+              "name": "调出偏移数据",
+              "min": 160,
+              "max": 169,
+              "action": "observe"
+            }
+          ]
+        }
+      ],
+      "source_names_for_binding": [
+        "全能卡一维（360°）"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "none",
+        "height_m": 0,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "6afff29a577fad72f67028588b1c4739931f59e85df1b53b53014a580342aa21",
+      "source_definition": {
+        "channel_count": 12,
+        "channels": [
+          "motor_x",
+          "motor_x_fine",
+          "function_1",
+          "function_2",
+          "motor_y",
+          "motor_y_fine",
+          "function_3",
+          "function_4",
+          "function_5",
+          "function_6",
+          "function_7",
+          "function_8"
+        ],
+        "function_channel_names": {
+          "function_1": "Speed Pan",
+          "function_2": "Control Pan",
+          "function_3": "Speed Tilt",
+          "function_4": "Control Tilt",
+          "function_5": "Yaw",
+          "function_6": "Yaw Fine",
+          "function_7": "Speed Yaw",
+          "function_8": "Control Yaw"
+        },
+        "function_channel_defaults": {
+          "motor_x": 128,
+          "function_1": 255,
+          "function_2": 200,
+          "motor_y": 128,
+          "function_3": 255,
+          "function_4": 200,
+          "function_5": 128,
+          "function_7": 255,
+          "function_8": 200
+        },
+        "channel_modes": {
+          "function_2": [
+            {
+              "name": "Swifel Mode",
+              "dmx_min": 8,
+              "dmx_max": 12
+            },
+            {
+              "name": "Park Position",
+              "dmx_min": 50,
+              "dmx_max": 55
+            },
+            {
+              "name": "Direct Position",
+              "dmx_min": 200,
+              "dmx_max": 204
+            },
+            {
+              "name": "Reference",
+              "dmx_min": 250,
+              "dmx_max": 253
+            }
+          ],
+          "function_4": [
+            {
+              "name": "Swifel Mode",
+              "dmx_min": 8,
+              "dmx_max": 12
+            },
+            {
+              "name": "Park Position",
+              "dmx_min": 50,
+              "dmx_max": 55
+            },
+            {
+              "name": "Direct Position",
+              "dmx_min": 200,
+              "dmx_max": 204
+            },
+            {
+              "name": "Reference",
+              "dmx_min": 250,
+              "dmx_max": 253
+            }
+          ],
+          "function_8": [
+            {
+              "name": "Swivel Mode",
+              "dmx_min": 8,
+              "dmx_max": 12
+            },
+            {
+              "name": "Park",
+              "dmx_min": 50,
+              "dmx_max": 55
+            },
+            {
+              "name": "Motor Endless Rotate CW",
+              "dmx_min": 190,
+              "dmx_max": 194
+            },
+            {
+              "name": "Motor Endless Rotate CCW",
+              "dmx_min": 195,
+              "dmx_max": 199
+            },
+            {
+              "name": "Direct Position",
+              "dmx_min": 200,
+              "dmx_max": 204
+            },
+            {
+              "name": "Reference Drive",
+              "dmx_min": 205,
+              "dmx_max": 209
+            }
+          ]
+        }
+      },
+      "physical_family": "mdd_three_axis",
+      "source_names_for_review_only": [
+        "Multi Directional Drive L 3D"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "motor_x",
+          "role": "rotate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -100,
+            100
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "separate",
+            "maximum_speed": 720,
+            "park": 0,
+            "reference": 0
+          }
+        },
+        {
+          "semantic": "motor_y",
+          "role": "rotate",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70,
+            70
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "separate",
+            "maximum_speed": 720,
+            "park": 0,
+            "reference": 0
+          }
+        },
+        {
+          "semantic": "yaw",
+          "role": "rotate",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -180,
+            180
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": true,
+            "speed_source": "separate",
+            "maximum_speed": 720,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "motor_x",
+          "role": "rotate",
+          "semantic": "motor_x",
+          "fine_ordinal": 1
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "Speed Pan",
+          "role": "speed",
+          "semantic": "motor_x"
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "Control Pan",
+          "role": "motion_mode",
+          "semantic": "motor_x",
+          "modes": [
+            {
+              "name": "Swifel Mode",
+              "min": 8,
+              "max": 12,
+              "action": "swivel"
+            },
+            {
+              "name": "Park Position",
+              "min": 50,
+              "max": 55,
+              "action": "park"
+            },
+            {
+              "name": "Direct Position",
+              "min": 200,
+              "max": 204,
+              "action": "direct"
+            },
+            {
+              "name": "Reference",
+              "min": 250,
+              "max": 253,
+              "action": "reference"
+            }
+          ]
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "motor_y",
+          "role": "rotate",
+          "semantic": "motor_y",
+          "fine_ordinal": 5
+        },
+        {
+          "ordinal": 6,
+          "source_alias": "Speed Tilt",
+          "role": "speed",
+          "semantic": "motor_y"
+        },
+        {
+          "ordinal": 7,
+          "source_alias": "Control Tilt",
+          "role": "motion_mode",
+          "semantic": "motor_y",
+          "modes": [
+            {
+              "name": "Swifel Mode",
+              "min": 8,
+              "max": 12,
+              "action": "swivel"
+            },
+            {
+              "name": "Park Position",
+              "min": 50,
+              "max": 55,
+              "action": "park"
+            },
+            {
+              "name": "Direct Position",
+              "min": 200,
+              "max": 204,
+              "action": "direct"
+            },
+            {
+              "name": "Reference",
+              "min": 250,
+              "max": 253,
+              "action": "reference"
+            }
+          ]
+        },
+        {
+          "ordinal": 8,
+          "source_alias": "Yaw",
+          "role": "rotate",
+          "semantic": "yaw",
+          "fine_ordinal": 9
+        },
+        {
+          "ordinal": 10,
+          "source_alias": "Speed Yaw",
+          "role": "speed",
+          "semantic": "yaw"
+        },
+        {
+          "ordinal": 11,
+          "source_alias": "Control Yaw",
+          "role": "motion_mode",
+          "semantic": "yaw",
+          "modes": [
+            {
+              "name": "Swivel Mode",
+              "min": 8,
+              "max": 12,
+              "action": "swivel"
+            },
+            {
+              "name": "Park",
+              "min": 50,
+              "max": 55,
+              "action": "park"
+            },
+            {
+              "name": "Motor Endless Rotate CW",
+              "min": 190,
+              "max": 194,
+              "action": "cw"
+            },
+            {
+              "name": "Motor Endless Rotate CCW",
+              "min": 195,
+              "max": 199,
+              "action": "ccw"
+            },
+            {
+              "name": "Direct Position",
+              "min": 200,
+              "max": 204,
+              "action": "direct"
+            },
+            {
+              "name": "Reference Drive",
+              "min": 205,
+              "max": 209,
+              "action": "reference"
+            }
+          ]
+        }
+      ],
+      "source_names_for_binding": [
+        "Multi Directional Drive L 3D"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "none",
+        "height_m": 0,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "bfa8eb664c4b62c69a9aec53a38631fd093c465aafb7c9107f2688b77f6ab7da",
+      "source_definition": {
+        "channel_count": 1,
+        "channels": [
+          "function_1"
+        ],
+        "function_channel_names": {
+          "function_1": "点火"
+        },
+        "function_channel_defaults": {},
+        "channel_modes": {
+          "function_1": [
+            {
+              "name": "点火",
+              "dmx_min": 129,
+              "dmx_max": 255
+            },
+            {
+              "name": "Gas Open",
+              "dmx_min": 1,
+              "dmx_max": 255
+            }
+          ]
+        }
+      },
+      "physical_family": "water_flame",
+      "source_names_for_review_only": [
+        "水火交融1ch"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "点火",
+          "role": "ignition",
+          "modes": [
+            {
+              "name": "点火",
+              "min": 129,
+              "max": 255,
+              "action": "open"
+            }
+          ]
+        },
+        {
+          "ordinal": 0,
+          "source_alias": "点火",
+          "role": "gas",
+          "modes": [
+            {
+              "name": "Gas Open",
+              "min": 1,
+              "max": 255,
+              "action": "open"
+            }
+          ]
+        }
+      ],
+      "source_names_for_binding": [
+        "水火交融1ch"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "water_flame",
+        "height_m": 18,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "b66595d7c611f63289753006f8b4d18e87807349d63e3b7c34f6c74bdd0c7ad6",
+      "source_definition": {
+        "channel_count": 4,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "W"
+        ],
+        "function_channel_names": {},
+        "function_channel_defaults": {},
+        "channel_modes": {}
+      },
+      "physical_family": "luminaire",
+      "source_names_for_review_only": [
+        "超广角水下LED点光源RGBW-50",
+        "超广角水下Led 底座RGBW"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "W",
+          "role": "W",
+          "lamp": 0
+        }
+      ],
+      "source_names_for_binding": [
+        "超广角水下LED点光源RGBW-50",
+        "超广角水下Led 底座RGBW"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "none",
+        "height_m": 0,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "aeba839c730dea68d3dc57eb2180502cae2c55c702246754e0b2b4234c71115d",
+      "source_definition": {
+        "channel_count": 1,
+        "channels": [
+          "pump"
+        ],
+        "function_channel_names": {},
+        "function_channel_defaults": {},
+        "channel_modes": {}
+      },
+      "physical_family": "pump",
+      "source_names_for_review_only": [
+        "单通道水泵"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "pump",
+          "role": "pump"
+        }
+      ],
+      "source_names_for_binding": [
+        "单通道水泵"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "pump",
+        "height_m": 3,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "27f51f12e547cae0d28eb737a0bf16bca0331b791e1d8d3517a9e32108175ea1",
+      "source_definition": {
+        "channel_count": 1,
+        "channels": [
+          "function_1"
+        ],
+        "function_channel_names": {
+          "function_1": "Valve"
+        },
+        "function_channel_defaults": {},
+        "channel_modes": {
+          "function_1": [
+            {
+              "name": "Valve Open",
+              "dmx_min": 129,
+              "dmx_max": 255
+            }
+          ]
+        }
+      },
+      "physical_family": "airburst",
+      "source_names_for_review_only": [
+        "Air Nozzle 20 E vertical"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "Valve",
+          "role": "valve",
+          "modes": [
+            {
+              "name": "Valve Open",
+              "min": 129,
+              "max": 255,
+              "action": "open"
+            }
+          ]
+        }
+      ],
+      "source_names_for_binding": [
+        "Air Nozzle 20 E vertical"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "airburst",
+        "height_m": 8,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump",
+        "shot_seconds": 0.12,
+        "refill_seconds": 0.3
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "f516a97f787a9a42c75355c882c188b7f6bb6cf50954202700ebf70a4f40076c",
+      "source_definition": {
+        "channel_count": 2,
+        "channels": [
+          "function_1",
+          "pump"
+        ],
+        "function_channel_names": {
+          "function_1": "PumpOnOff"
+        },
+        "function_channel_defaults": {},
+        "channel_modes": {
+          "function_1": [
+            {
+              "name": "Control Mode",
+              "dmx_min": 11,
+              "dmx_max": 49
+            },
+            {
+              "name": "Pump ON",
+              "dmx_min": 50,
+              "dmx_max": 99
+            },
+            {
+              "name": "Pump ON line comp",
+              "dmx_min": 100,
+              "dmx_max": 149
+            },
+            {
+              "name": "Reset",
+              "dmx_min": 240,
+              "dmx_max": 250
+            }
+          ]
+        }
+      },
+      "physical_family": "pump",
+      "source_names_for_review_only": [
+        "Varionaut  400 DMX 02"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "PumpOnOff",
+          "role": "pump_mode",
+          "modes": [
+            {
+              "name": "Control Mode",
+              "min": 11,
+              "max": 49,
+              "action": "level"
+            },
+            {
+              "name": "Pump ON",
+              "min": 50,
+              "max": 99,
+              "action": "on"
+            },
+            {
+              "name": "Pump ON line comp",
+              "min": 100,
+              "max": 149,
+              "action": "on"
+            },
+            {
+              "name": "Reset",
+              "min": 240,
+              "max": 250,
+              "action": "reset"
+            }
+          ]
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "pump",
+          "role": "pump"
+        }
+      ],
+      "source_names_for_binding": [
+        "Varionaut  400 DMX 02"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "pump",
+        "height_m": 3,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "fb8c6e3747697d5fa9fd191ccbf1b76a167e81083638ba7d22d2b37039e3448a",
+      "source_definition": {
+        "channel_count": 2,
+        "channels": [
+          "function_1",
+          "function_2"
+        ],
+        "function_channel_names": {
+          "function_1": "正向变频控制",
+          "function_2": "反向变频输出"
+        },
+        "function_channel_defaults": {
+          "function_2": 255
+        },
+        "channel_modes": {}
+      },
+      "physical_family": "reversible_vario",
+      "source_names_for_review_only": [
+        "百变喷头"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "正向变频控制",
+          "role": "supply_forward"
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "反向变频输出",
+          "role": "supply_reverse"
+        }
+      ],
+      "source_names_for_binding": [
+        "百变喷头"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "swirl",
+        "height_m": 8,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "independent_mean"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "b63fbf67406ed7ab7620701c0c5b9d9bf72c5f1d2cfe72f082466c2727182d9c",
+      "source_definition": {
+        "channel_count": 1,
+        "channels": [
+          "function_1"
+        ],
+        "function_channel_names": {
+          "function_1": "开\\关"
+        },
+        "function_channel_defaults": {},
+        "channel_modes": {
+          "function_1": [
+            {
+              "name": "On",
+              "dmx_min": 1,
+              "dmx_max": 255
+            }
+          ]
+        }
+      },
+      "physical_family": "mist",
+      "source_names_for_review_only": [
+        "雾森"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "开\\关",
+          "role": "valve",
+          "modes": [
+            {
+              "name": "On",
+              "min": 1,
+              "max": 255,
+              "action": "open"
+            }
+          ]
+        }
+      ],
+      "source_names_for_binding": [
+        "雾森"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "mist",
+        "height_m": 1.5,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.8,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "9f462660c6a78ea737495882c784c1235374aec9f4243393638213deb2a1bc7f",
+      "source_definition": {
+        "channel_count": 10,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "pump",
+          "motor_x",
+          "motor_y",
+          "function_1",
+          "function_2",
+          "function_3",
+          "function_4"
+        ],
+        "function_channel_names": {
+          "function_1": "Rotation",
+          "function_2": "Turn",
+          "function_3": "Motor",
+          "function_4": "Reset"
+        },
+        "function_channel_defaults": {
+          "motor_x": 128,
+          "motor_y": 128,
+          "function_1": 128,
+          "function_2": 128,
+          "function_3": 255
+        },
+        "channel_modes": {
+          "function_2": [
+            {
+              "name": "Motor Normal",
+              "dmx_min": 127,
+              "dmx_max": 129
+            },
+            {
+              "name": "Motor Endless Rotate CCW",
+              "dmx_min": 130,
+              "dmx_max": 255
+            }
+          ],
+          "function_3": [
+            {
+              "name": "Disable",
+              "dmx_min": 0,
+              "dmx_max": 0
+            }
+          ]
+        }
+      },
+      "physical_family": "fan_jet",
+      "source_names_for_review_only": [
+        "Nozzle Fan  - 7m"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [
+        {
+          "semantic": "motor_x",
+          "role": "rotate",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70,
+            70
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        },
+        {
+          "semantic": "motor_y",
+          "role": "rotate",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -70,
+            70
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": false,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        },
+        {
+          "semantic": "motor_z",
+          "role": "rotate",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "calibrated": false,
+          "basis": "authored native reference axes; device mounting correction remains instance data",
+          "range": [
+            -180,
+            180
+          ],
+          "unit": "deg",
+          "range_source": "explicit authored virtual display basis, not measured hardware travel",
+          "motion": {
+            "provenance": "AUTHORED virtual point command display; limits/rate are not manufacturer calibration",
+            "initial": 0,
+            "cyclic": true,
+            "speed_source": "constant",
+            "constant_speed": 90,
+            "park": 0,
+            "reference": 0
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "motor_x",
+          "role": "rotate",
+          "semantic": "motor_x"
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "motor_y",
+          "role": "rotate",
+          "semantic": "motor_y"
+        },
+        {
+          "ordinal": 6,
+          "source_alias": "Rotation",
+          "role": "rotate",
+          "semantic": "motor_z"
+        },
+        {
+          "ordinal": 7,
+          "source_alias": "Turn",
+          "role": "motion_mode",
+          "semantic": "motor_z",
+          "modes": [
+            {
+              "name": "Motor Normal",
+              "min": 127,
+              "max": 129,
+              "action": "direct"
+            },
+            {
+              "name": "Motor Endless Rotate CCW",
+              "min": 130,
+              "max": 255,
+              "action": "ccw"
+            }
+          ]
+        },
+        {
+          "ordinal": 8,
+          "source_alias": "Motor",
+          "role": "motor_enable",
+          "modes": [
+            {
+              "name": "Disable",
+              "min": 0,
+              "max": 0,
+              "action": "disable"
+            }
+          ]
+        },
+        {
+          "ordinal": 9,
+          "source_alias": "Reset",
+          "role": "reset"
+        }
+      ],
+      "source_names_for_binding": [
+        "Nozzle Fan  - 7m"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "fan",
+        "height_m": 7,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "1a3594da446a99771ea5a899f282012a6ea175c968a00d616227ca43761a8647",
+      "source_definition": {
+        "channel_count": 4,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "function_1"
+        ],
+        "function_channel_names": {
+          "function_1": "Valve"
+        },
+        "function_channel_defaults": {},
+        "channel_modes": {
+          "function_1": [
+            {
+              "name": "Valve Open",
+              "dmx_min": 255,
+              "dmx_max": 255
+            }
+          ]
+        }
+      },
+      "physical_family": "valve_jet",
+      "source_names_for_review_only": [
+        "Shooting Jet -  40m"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "Valve",
+          "role": "valve",
+          "modes": [
+            {
+              "name": "Valve Open",
+              "min": 255,
+              "max": 255,
+              "action": "open"
+            }
+          ]
+        }
+      ],
+      "source_names_for_binding": [
+        "Shooting Jet -  40m"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "jet",
+        "height_m": 40,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "9f2af8bd6937342c624b49d21f2da7b1de0b375ae471349a15a0896b96e17338",
+      "source_definition": {
+        "channel_count": 5,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "pump",
+          "function_1"
+        ],
+        "function_channel_names": {
+          "function_1": "Valve"
+        },
+        "function_channel_defaults": {},
+        "channel_modes": {
+          "function_1": [
+            {
+              "name": "Valve Open",
+              "dmx_min": 251,
+              "dmx_max": 255
+            }
+          ]
+        }
+      },
+      "physical_family": "hollow_jet",
+      "source_names_for_review_only": [
+        "Hollow Jet  valve -  24m"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "pump",
+          "role": "pump"
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "Valve",
+          "role": "valve",
+          "modes": [
+            {
+              "name": "Valve Open",
+              "min": 251,
+              "max": 255,
+              "action": "open"
+            }
+          ]
+        }
+      ],
+      "source_names_for_binding": [
+        "Hollow Jet  valve -  24m"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "jet",
+        "height_m": 24,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump"
+      }
+    },
+    {
+      "format": "e3d.private-device-binding-1",
+      "source_signature": "ddb2615b9a10048b76b051e5c5e8b46720ea18e6f3ab94e8ce89d41fb904627e",
+      "source_definition": {
+        "channel_count": 6,
+        "channels": [
+          "R",
+          "G",
+          "B",
+          "W",
+          "valve",
+          "pump"
+        ],
+        "function_channel_names": {
+          "function_1": "PumpOnOff"
+        },
+        "function_channel_defaults": {
+          "function_1": 0
+        },
+        "channel_modes": {
+          "function_1": [
+            {
+              "name": "Pump Off",
+              "dmx_min": 0,
+              "dmx_max": 10
+            },
+            {
+              "name": "Control Mode",
+              "dmx_min": 11,
+              "dmx_max": 49
+            },
+            {
+              "name": "Pump ON",
+              "dmx_min": 50,
+              "dmx_max": 99
+            },
+            {
+              "name": "Pump ON line comp",
+              "dmx_min": 100,
+              "dmx_max": 149
+            },
+            {
+              "name": "Reset",
+              "dmx_min": 240,
+              "dmx_max": 250
+            }
+          ]
+        },
+        "motor_ranges": {}
+      },
+      "physical_family": "airburst",
+      "source_names_for_review_only": [
+        "调气爆"
+      ],
+      "requires_instance_family": false,
+      "geometry_status": "CONTROLLED_VIRTUAL_POINT_ALLOWED_BODY_REFINEMENT_DEFERRED",
+      "joints": [],
+      "bindings": [
+        {
+          "ordinal": 0,
+          "source_alias": "R",
+          "role": "R",
+          "lamp": 0
+        },
+        {
+          "ordinal": 1,
+          "source_alias": "G",
+          "role": "G",
+          "lamp": 0
+        },
+        {
+          "ordinal": 2,
+          "source_alias": "B",
+          "role": "B",
+          "lamp": 0
+        },
+        {
+          "ordinal": 3,
+          "source_alias": "W",
+          "role": "W",
+          "lamp": 0
+        },
+        {
+          "ordinal": 4,
+          "source_alias": "valve",
+          "role": "valve"
+        },
+        {
+          "ordinal": 5,
+          "source_alias": "pump",
+          "role": "pump"
+        }
+      ],
+      "source_names_for_binding": [
+        "调气爆"
+      ],
+      "virtual_display": {
+        "provenance": "AUTHORED virtual point fallback authorized 2026-10-26; no manufacturer calibration or complete body claim",
+        "water_role": "airburst",
+        "height_m": 8,
+        "nozzle_radius_m": 0.008,
+        "emission_hz": 100,
+        "lifetime_seconds": 6,
+        "drag_per_second": 0.12,
+        "flow_fallback": "raw_pump",
+        "shot_seconds": 0.12,
+        "refill_seconds": 0.3
+      }
+    }
+  ],
+  "authored_basis_policies": [
+    {
+      "format": "engine3d-authored-basis-1",
+      "version": 1,
+      "policy_id": "f4b5-original-two-axis-local-z-v1",
+      "kind": "AUTHORED_REFERENCE",
+      "manufacturer_calibrated": false,
+      "source_signature": "f4b5e08f7b415e88e41db4feb20885242a06adb317e8598ddcf50ddeca367c69",
+      "base_profile_sha256": "a519d2caf8ee65124bce26bd10648934b74070da4110bdf3111cf2fd00edc46c",
+      "effective_profile_sha256": "db7b3dc9703e93253ade9f453459df8ff9187ca47f7df3cc33aa9b7fa11bfb98",
+      "joint_axes": {
+        "motor_x": [
+          1,
+          0,
+          0
+        ],
+        "motor_y": [
+          0,
+          0,
+          1
+        ],
+        "motor_z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "evidence_manifest_sha256": "39e86ab1b892607f1513af7d90ab458489ff0ad090a33ccc410abc8ce7c6e943"
+    }
+  ]
+}

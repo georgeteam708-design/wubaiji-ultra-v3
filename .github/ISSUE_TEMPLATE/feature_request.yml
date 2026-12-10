@@ -1,0 +1,42 @@
+name: Feature Request
+description: Propose a new feature, plugin, codec, or workflow improvement for 雾白纪 ULTRA v3
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: extension_point
+    attributes:
+      label: Target Architecture Layer / Extension Point
+      options:
+        - Workspace Panel (L4 UI + zero-Qt ViewModel)
+        - Effect Plugin (L3.5 IEffectPlugin)
+        - Format Codec (L3 IFormatCodec)
+        - Timeline Track Type (L3.5 ITrackTypePlugin)
+        - AI Provider / MCP Tool (L3 IAIProvider)
+        - Rust Core / DX12 Engine
+        - Developer Tooling / Governance
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement & Use Case
+      description: What show-control or engineering workflow does this improve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Design
+      description: Outline domain models, SPI contracts, and UI/DMX parity considerations.
+    validations:
+      required: true
+  - type: checkboxes
+    id: alignment
+    attributes:
+      label: Architectural Alignment
+      options:
+        - label: Compatible with 5-layer Clean Architecture DAG and Warm-Ivory UI parity
+          required: true
+        - label: Uses strictly MIT / BSD / Apache-2.0 / LGPL dependencies (zero GPL)
+          required: true
