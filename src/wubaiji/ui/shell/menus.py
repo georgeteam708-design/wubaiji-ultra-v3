@@ -112,16 +112,16 @@ class MenuBarBuilder:
 
         import_sub = menu.addMenu("导入(&I)")
         self.menus["import"] = import_sub
-        self._add_action(import_sub, "import.depence_project", "导入 DEPENCE 工程 (.depence)…", icon_key="patch")
+        self._add_action(import_sub, "import.depence_project", "导入未加密 .depence XML 工程…", icon_key="patch")
         self._add_action(
             import_sub,
             "import.depence_sequences",
-            "导入 DEPENCE 节目时间线 (.depence)…",
+            "导入未加密 .depence 节目时间线…",
             icon_key="programs",
         )
-        self._add_action(import_sub, "import.depence_cfo", "导入 DEPENCE 效果库 (.cfo/.depence)…", icon_key="patch")
-        self._add_action(import_sub, "import.depence_oss", "导入 DEPENCE 录制流 (.oss/.depence)…", icon_key="programs")
-        self._add_action(import_sub, "import.patch_csv", "导入配接表 (DEPENCE R4 CSV)…", icon_key="patch")
+        self._add_action(import_sub, "import.depence_cfo", "导入未加密 .cfo/.depence 效果库…", icon_key="patch")
+        self._add_action(import_sub, "import.depence_oss", "导入未加密 .oss/.depence 录制流…", icon_key="programs")
+        self._add_action(import_sub, "import.patch_csv", "导入舞台配接表 (.csv)…", icon_key="patch")
         import_sub.addSeparator()
         self._add_action(import_sub, "import.mvr_gdtf", "导入 MVR / GDTF…", tabler_icon="packages")
         self._add_action(import_sub, "import.otio", "导入 OpenTimelineIO (.otio)…", tabler_icon="timeline-event")
@@ -132,7 +132,7 @@ class MenuBarBuilder:
         self._add_action(export_sub, "export.frames", "导出帧数据…", icon_key="export")
         self._add_action(export_sub, "export.mvr", "导出 MVR (.mvr)…", icon_key="export")
         self._add_action(export_sub, "export.otio", "导出 OpenTimelineIO (.otio)…", icon_key="export")
-        self._add_action(export_sub, "export.video_3d", "离线 3D 视频渲染导出 (Depence R4)…", tabler_icon="video")
+        self._add_action(export_sub, "export.video_3d", "离线 3D 视频渲染导出…", tabler_icon="video")
 
         menu.addSeparator()
         self._add_action(menu, "file.quit", "退出(&Q)", icon_key="exit", shortcut_hint="Ctrl+Q")

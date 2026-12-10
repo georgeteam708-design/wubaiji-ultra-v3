@@ -770,7 +770,7 @@ void RigState::decode_targets(const uint8_t* payload, size_t payload_len) {
             ++color_revision;
         }
 
-        /* DEPENCE fluid_controls evaluation (fluid_controls.js) */
+        /* Fixture fluid_controls evaluation (valve / pump_enabled / gas / ignition gates) */
         float pump_enabled = 1.0f;
         bool gas_on = false;
         bool ignition_on = false;

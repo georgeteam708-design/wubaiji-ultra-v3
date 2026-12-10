@@ -43,8 +43,7 @@ pub use grouping::{
 pub use kernels::{
     LinkPresetKind, LinkRuleSpec, MatrixBlendMode, MatrixSampleChannel, blend_matrix_rgba,
     eval_linker_preset, eval_linker_rule_batch, mix_clips_kernel, normalize_parked_motor_read,
-    resample_matrix_rgb_to_luma, zipcrypto_decrypt, zipcrypto_encrypt,
-    zipcrypto_keys_from_password, zipcrypto_keystream,
+    resample_matrix_rgb_to_luma,
 };
 pub use model::{
     ChannelFilterRuleDoc, ClipAudioModRefDoc, ClipDoc, ClipEffectRefDoc, ClipFadeConfigDoc,

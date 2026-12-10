@@ -1,5 +1,4 @@
 use std::collections::HashMap;
-use std::path::PathBuf;
 use std::time::Instant;
 
 use serde_json::Value as JsonValue;
@@ -14,29 +13,8 @@ use wubaiji_timeline::{
     evaluate_curve_batch_bytes, evaluate_curve_scalar, group_indices_for_spec, group_members,
     mirror_positions, mix_clips_kernel, motor_force_profile, motor_slew_clamp,
     normalize_move_in_dry_lead_sec, overrides_map_for_clip, parallel_wing_fit, rdp_reduce_vertical,
-    rdp_simplify, resample_matrix_rgb_to_luma, trapezoid_position, zipcrypto_decrypt,
-    zipcrypto_encrypt, zipcrypto_keys_from_password, zipcrypto_keystream,
+    rdp_simplify, resample_matrix_rgb_to_luma, trapezoid_position,
 };
-
-fn golden_formats_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-        .join("golden_baselines")
-        .join("contracts")
-        .join("dmxt_v1_v2_v3_and_formats_vectors.json")
-}
-
-fn hex_to_bytes(hex: &str) -> Vec<u8> {
-    (0..hex.len())
-        .step_by(2)
-        .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
-        .collect()
-}
-
-fn parse_hex_u32(raw: &str) -> u32 {
-    u32::from_str_radix(raw.trim_start_matches("0x"), 16).unwrap()
-}
 
 #[test]
 fn bezier_32_subdiv_curve_parity() {
@@ -121,45 +99,6 @@ fn numba_replacement_kernels_rdp_catmull_slew() {
     assert_eq!(oy, vec![0.0, 0.0, 0.0]);
     let (ex, ey) = motor_slew_clamp(&[], &[], 5.0).unwrap();
     assert!(ex.is_empty() && ey.is_empty());
-}
-
-#[test]
-fn golden_infozip_zipcrypto_vectors_exact_match() {
-    let raw = std::fs::read_to_string(golden_formats_path())
-        .expect("golden dmxt_v1_v2_v3_and_formats_vectors.json must exist");
-    let doc: JsonValue = serde_json::from_str(&raw).unwrap();
-    let zc = &doc["dfix_zipcrypto"];
-
-    let pw_bytes = zc["synthetic_password_utf8"].as_str().unwrap().as_bytes();
-    let synth_keys: Vec<u32> = zc["synthetic_keys_hex"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|v| parse_hex_u32(v.as_str().unwrap()))
-        .collect();
-    assert_eq!(
-        zipcrypto_keys_from_password(pw_bytes),
-        (synth_keys[0], synth_keys[1], synth_keys[2])
-    );
-
-    let expected_ks = hex_to_bytes(zc["zipcrypto_keystream_32b_hex"].as_str().unwrap());
-    let got_ks = zipcrypto_keystream(32, synth_keys[0], synth_keys[1], synth_keys[2]);
-    assert_eq!(
-        got_ks, expected_ks,
-        "synthetic 32B ZipCrypto keystream mismatch"
-    );
-
-    // Full multi-byte roundtrip encryption/decryption check with synthetic and password-derived keys
-    let plain = b"Wubaiji ULTRA deterministic ZipCrypto test!";
-    let cipher = zipcrypto_encrypt(plain, synth_keys[0], synth_keys[1], synth_keys[2]);
-    assert_ne!(&cipher[..], &plain[..]);
-    let recovered = zipcrypto_decrypt(&cipher, synth_keys[0], synth_keys[1], synth_keys[2]);
-    assert_eq!(&recovered[..], &plain[..]);
-
-    let (pk0, pk1, pk2) = zipcrypto_keys_from_password(b"wubaiji-secret");
-    let pw_cipher = zipcrypto_encrypt(plain, pk0, pk1, pk2);
-    let pw_recovered = zipcrypto_decrypt(&pw_cipher, pk0, pk1, pk2);
-    assert_eq!(&pw_recovered[..], &plain[..]);
 }
 
 #[test]

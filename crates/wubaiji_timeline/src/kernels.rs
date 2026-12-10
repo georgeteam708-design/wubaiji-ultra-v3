@@ -1,5 +1,4 @@
 //! High-ROI native compute kernels replacing Cython `_render_kernels.pyx` and hot Python DSP loops:
-//! - PKWARE Info-ZIP `zipcrypto_decrypt` / `zipcrypto_keystream` (exact CRC-32 `0xEDB88320` state)
 //! - Multi-clip primary+delta `mix_clips_kernel` (exact `_render_kernels.pyx` semantics)
 //! - Fast 2D matrix pixel RGBA blend & RGB->luma/channel resample kernel
 //! - Fast TrackLinker DSP rule batch evaluation kernel
@@ -16,94 +15,7 @@ use crate::error::TimelineError;
 pub const MOTOR_PARKED_READ_EPS: f64 = 1.0;
 
 // ---------------------------------------------------------------------------
-// 1. PKWARE Info-ZIP ZipCrypto (`_render_kernels.pyx:12-48`)
-// ---------------------------------------------------------------------------
-
-const fn build_crc32_table() -> [u32; 256] {
-    let mut table = [0u32; 256];
-    let mut i = 0usize;
-    while i < 256 {
-        let mut c = i as u32;
-        let mut j = 0;
-        while j < 8 {
-            if (c & 1) != 0 {
-                c = (c >> 1) ^ 0xEDB8_8320;
-            } else {
-                c >>= 1;
-            }
-            j += 1;
-        }
-        table[i] = c;
-        i += 1;
-    }
-    table
-}
-
-const CRC32_TABLE: [u32; 256] = build_crc32_table();
-
-#[inline]
-const fn update_keys(k0: &mut u32, k1: &mut u32, k2: &mut u32, plain: u8) {
-    *k0 = (*k0 >> 8) ^ CRC32_TABLE[((*k0 ^ (plain as u32)) & 0xFF) as usize];
-    *k1 = k1.wrapping_add(*k0 & 0xFF);
-    *k1 = k1.wrapping_mul(134_775_813).wrapping_add(1);
-    *k2 = (*k2 >> 8) ^ CRC32_TABLE[((*k2 ^ (*k1 >> 24)) & 0xFF) as usize];
-}
-
-#[inline]
-const fn decrypt_byte(k2: u32) -> u8 {
-    let tmp = (k2 | 2) & 0xFFFF;
-    ((tmp.wrapping_mul(tmp ^ 1) >> 8) & 0xFF) as u8
-}
-
-/// Derive initial Info-ZIP ZipCrypto internal keys `(k0, k1, k2)` from a raw password byte slice.
-#[must_use]
-pub fn zipcrypto_keys_from_password(password: &[u8]) -> (u32, u32, u32) {
-    let mut k0 = 0x1234_5678u32;
-    let mut k1 = 0x2345_6789u32;
-    let mut k2 = 0x3456_7890u32;
-    for &b in password {
-        update_keys(&mut k0, &mut k1, &mut k2, b);
-    }
-    (k0, k1, k2)
-}
-
-/// Decrypt a PKWARE ZipCrypto stream using internal state keys `(k0, k1, k2)`.
-///
-/// Exact byte-for-byte replacement of `src/engine/native/_render_kernels.pyx::zipcrypto_decrypt`.
-#[must_use]
-pub fn zipcrypto_decrypt(cipher: &[u8], mut k0: u32, mut k1: u32, mut k2: u32) -> Vec<u8> {
-    let mut out = vec![0u8; cipher.len()];
-    for (dst, &ci) in out.iter_mut().zip(cipher) {
-        let ks = decrypt_byte(k2);
-        let p = ci ^ ks;
-        *dst = p;
-        update_keys(&mut k0, &mut k1, &mut k2, p);
-    }
-    out
-}
-
-/// Encrypt a byte buffer with PKWARE ZipCrypto using internal keys `(k0, k1, k2)`.
-#[must_use]
-pub fn zipcrypto_encrypt(plain: &[u8], mut k0: u32, mut k1: u32, mut k2: u32) -> Vec<u8> {
-    let mut out = vec![0u8; plain.len()];
-    for (dst, &p) in out.iter_mut().zip(plain) {
-        let ks = decrypt_byte(k2);
-        *dst = p ^ ks;
-        update_keys(&mut k0, &mut k1, &mut k2, p);
-    }
-    out
-}
-
-/// Generate `len` bytes of raw Info-ZIP ZipCrypto keystream from internal keys `(k0, k1, k2)`
-/// (equivalent to decrypting `len` zero ciphertext bytes with `_ZipCrypto.decrypt(bytes(len))`).
-#[must_use]
-pub fn zipcrypto_keystream(len: usize, k0: u32, k1: u32, k2: u32) -> Vec<u8> {
-    let zeros = vec![0u8; len];
-    zipcrypto_decrypt(&zeros, k0, k1, k2)
-}
-
-// ---------------------------------------------------------------------------
-// 2. Multi-Clip Primary+Delta Mixer (`_render_kernels.pyx:53-143`)
+// 1. Multi-Clip Primary+Delta Mixer (`_render_kernels.pyx:53-143`)
 // ---------------------------------------------------------------------------
 
 /// Native Rust replacement for `src/engine/native/_render_kernels.pyx::mix_clips_kernel`.

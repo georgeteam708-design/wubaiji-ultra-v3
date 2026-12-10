@@ -1,9 +1,9 @@
-"""LGPL PyAV (`av`) Depence R4-grade Offline Video Exporter.
+"""LGPL PyAV (`av`) Broadcast-Grade 3D Offline Video Exporter.
 
 Replaces the legacy 201 MB static `ffmpeg.exe`/`ffprobe.exe` subprocess pipe with direct
 in-process `av` (PyAV, LGPL shared FFmpeg DLLs) muxing & probing:
 - ZERO `subprocess`, ZERO `ffmpeg.exe`/`ffprobe.exe`, ZERO Qt, ZERO `ctypes`!
-- Depence R4-grade presets: 720p–4K, 24–120fps exact rational frame rates,
+- Broadcast-grade presets: 720p–4K, 24–120fps exact rational frame rates,
   H.264 / H.265 (10-bit) / ProRes 422 HQ, QSV/NVENC/AMF/MF hardware + SW fallback.
 - Full ITU-T H.273 color signaling for SDR Rec.709 and HDR10 PQ (BT.2020 + SMPTE ST 2084),
   including pure-NumPy ACES Filmic tone mapping (`rgba16f` / `rgb10a2_pq` -> SDR) and
@@ -43,7 +43,7 @@ from wubaiji.ports.services import (
 _LOG = logging.getLogger(__name__)
 
 # =============================================================================
-# Depence R4-Grade Presets & ITU-T H.273 Color Signaling Constants
+# Broadcast-Grade Presets & ITU-T H.273 Color Signaling Constants
 # =============================================================================
 
 COLOR_SPACE_SDR_REC709: Final[str] = "sdr_rec709"
@@ -134,7 +134,7 @@ QUALITY_TIER_VALUES: Final[dict[str, int]] = {
 
 
 class FormatPresetSpec(msgspec.Struct, frozen=True):
-    """Static definition of a Depence R4 video format preset."""
+    """Static definition of a 3D offline video format preset."""
 
     preset_id: str
     label: str
@@ -241,7 +241,7 @@ class VideoExportCancelledError(VideoExportError):
 
 
 class VideoExportSettings(msgspec.Struct, frozen=True):
-    """Immutable Depence R4-grade video export request."""
+    """Immutable broadcast-grade 3D offline video export request."""
 
     output_path: str
     width: int = 1920
@@ -898,7 +898,7 @@ def probe_media(path: str | Path, *, count_frames: bool = False) -> MediaProbeRe
 
 
 class PyAvVideoExporter:
-    """Headless Depence R4-grade video exporter using PyAV and `IRender3DHost.render_offline_frame`.
+    """Headless broadcast-grade 3D offline video exporter using PyAV and `IRender3DHost.render_offline_frame`.
 
     Deterministic stepping guarantees:
     - Exact rational timestamps `start_seconds + Fraction(i * fps_den, fps_num)`.
@@ -1157,7 +1157,7 @@ class PyAvVideoExporter:
 
 
 def preset_catalog_summary(*, lgpl_only: bool = False) -> Mapping[str, Any]:
-    """Return a serializable summary of Depence R4 presets & locally available PyAV encoders."""
+    """Return a serializable summary of video export presets & locally available PyAV encoders."""
     return {
         "resolutions": dict(RESOLUTION_PRESETS),
         "fps": dict(FPS_PRESETS),

@@ -6,9 +6,8 @@ use std::thread;
 use rmpv::Value;
 use wubaiji_io::WubaijiIoError;
 use wubaiji_io::depence_xml::{
-    ENV_DEPENCE_ZIPCRYPTO_KEYS, ZipCryptoState, decrypt_zipcrypto_stored_entry,
     parse_depence_archive_bytes, parse_depence_project_xml, read_depence_zip_entry_bytes,
-    resolve_env_zipcrypto_keys, safe_zip_entry,
+    safe_zip_entry,
 };
 use wubaiji_io::frame_blob::{
     DMX_FRAME_BYTES, FrameCodec, decode_legacy_frame_block_b64, decode_legacy_v1_zlib_b64,
@@ -572,7 +571,7 @@ fn depence_xml_streaming_parser_extracts_all_entities() {
 }
 
 #[test]
-fn depence_xml_security_and_zipcrypto_archive_roundtrip() {
+fn depence_xml_security_and_encrypted_archive_rejection() {
     assert!(!safe_zip_entry("../evil.xml"));
     assert!(!safe_zip_entry("/etc/passwd"));
     assert!(!safe_zip_entry("C:\\evil.xml"));
@@ -585,37 +584,7 @@ fn depence_xml_security_and_zipcrypto_archive_roundtrip() {
         Err(WubaijiIoError::Xml(_))
     ));
 
-    // Synthetic PKWARE ZipCrypto keystream determinism & roundtrip checks.
-    let mut pw_state = ZipCryptoState::from_password(b"wubaiji-zipcrypto-vector");
-    let pw_stream: String = pw_state
-        .decrypt(&[0u8; 32])
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect();
-    assert_eq!(
-        pw_stream,
-        "f9de5fbe461ff7e7c4aeea6b62360d6bdd0cac6ca3d45ada1e6f1f080d986b76"
-    );
-
-    let synth_keys: [u32; 3] = [0x1234_5678, 0x2345_6789, 0x3456_789A];
-    let mut synth_ks_a = ZipCryptoState::from_keys(synth_keys[0], synth_keys[1], synth_keys[2]);
-    let mut synth_ks_b = ZipCryptoState::from_keys(synth_keys[0], synth_keys[1], synth_keys[2]);
-    assert_eq!(
-        synth_ks_a.decrypt(&[0u8; 32]),
-        synth_ks_b.decrypt(&[0u8; 32])
-    );
-
-    // ZipCrypto stream roundtrip using synthetic test keys.
-    let mut enc_state = ZipCryptoState::from_keys(synth_keys[0], synth_keys[1], synth_keys[2]);
-    let mut payload_with_hdr = vec![0x11u8; 12];
-    payload_with_hdr.extend_from_slice(SAMPLE_DEPENCE_XML.as_bytes());
-    let encrypted = enc_state.encrypt(&payload_with_hdr);
-    let decrypted = decrypt_zipcrypto_stored_entry(&encrypted, synth_keys).unwrap();
-    assert_eq!(decrypted, SAMPLE_DEPENCE_XML.as_bytes());
-    assert!(decrypt_zipcrypto_stored_entry(&[0u8; 5], synth_keys).is_err());
-    assert!(resolve_env_zipcrypto_keys(ENV_DEPENCE_ZIPCRYPTO_KEYS).is_ok());
-
-    // Build an in-memory .depence ZIP archive with deflated project.xml and parse it.
+    // Build an in-memory unencrypted .depence ZIP archive with deflated project.xml and parse it.
     let mut zip_buf = Cursor::new(Vec::new());
     {
         let mut writer = zip::ZipWriter::new(&mut zip_buf);
@@ -625,22 +594,18 @@ fn depence_xml_security_and_zipcrypto_archive_roundtrip() {
         writer.finish().unwrap();
     }
     let archive_bytes = zip_buf.into_inner();
-    let parsed = parse_depence_archive_bytes(&archive_bytes, None).unwrap();
+    let parsed = parse_depence_archive_bytes(&archive_bytes).unwrap();
     assert_eq!(parsed.fixtures.len(), 1);
-    assert!(read_depence_zip_entry_bytes(&archive_bytes, "../project.xml", None).is_err());
+    assert!(read_depence_zip_entry_bytes(&archive_bytes, "../project.xml").is_err());
 
-    // Encrypted entry without supplied keys must report a clear credential error.
+    // Encrypted ZIP entry (flag_bits = 0x1) MUST be cleanly refused with MVR 1.6 / GDTF 1.2 guidance.
     let mut enc_zip = Vec::new();
-    let plain_entry = b"<Syncronorm_ProjectFile/>";
-    let mut hdr_plus_plain = vec![0u8; 12];
-    hdr_plus_plain.extend_from_slice(plain_entry);
-    let mut enc_zip_state = ZipCryptoState::from_keys(synth_keys[0], synth_keys[1], synth_keys[2]);
-    let enc_payload = enc_zip_state.encrypt(&hdr_plus_plain);
+    let dummy_enc_payload = [0xAAu8; 24];
     let name_bytes = b"project.xml";
-    let comp_len = enc_payload.len() as u32;
-    let uncomp_len = plain_entry.len() as u32;
+    let comp_len = dummy_enc_payload.len() as u32;
+    let uncomp_len = 12u32;
     let flag_bits: u16 = 0x1;
-    // Minimal local header + central directory + EOCD
+    // Minimal local header + central directory + EOCD with encrypted flag set
     enc_zip.extend_from_slice(&0x0403_4B50u32.to_le_bytes());
     enc_zip.extend_from_slice(&20u16.to_le_bytes());
     enc_zip.extend_from_slice(&flag_bits.to_le_bytes());
@@ -652,7 +617,7 @@ fn depence_xml_security_and_zipcrypto_archive_roundtrip() {
     enc_zip.extend_from_slice(&(name_bytes.len() as u16).to_le_bytes());
     enc_zip.extend_from_slice(&0u16.to_le_bytes());
     enc_zip.extend_from_slice(name_bytes);
-    enc_zip.extend_from_slice(&enc_payload);
+    enc_zip.extend_from_slice(&dummy_enc_payload);
     let cd_offset = enc_zip.len() as u32;
     enc_zip.extend_from_slice(&0x0201_4B50u32.to_le_bytes());
     enc_zip.extend_from_slice(&20u16.to_le_bytes());
@@ -680,11 +645,12 @@ fn depence_xml_security_and_zipcrypto_archive_roundtrip() {
     enc_zip.extend_from_slice(&cd_offset.to_le_bytes());
     enc_zip.extend_from_slice(&0u16.to_le_bytes());
 
-    let missing_err = read_depence_zip_entry_bytes(&enc_zip, "project.xml", None).unwrap_err();
-    assert!(missing_err.to_string().contains(ENV_DEPENCE_ZIPCRYPTO_KEYS));
-    let dec_entry =
-        read_depence_zip_entry_bytes(&enc_zip, "project.xml", Some(synth_keys)).unwrap();
-    assert_eq!(dec_entry, plain_entry);
+    let refused = read_depence_zip_entry_bytes(&enc_zip, "project.xml").unwrap_err();
+    let msg = refused.to_string();
+    assert!(msg.contains("does not decrypt"), "unexpected error: {msg}");
+    assert!(msg.contains("MVR 1.6"), "unexpected error: {msg}");
+    assert!(msg.contains("GDTF 1.2"), "unexpected error: {msg}");
+    assert!(parse_depence_archive_bytes(&enc_zip).is_err());
 }
 
 // ============================================================================

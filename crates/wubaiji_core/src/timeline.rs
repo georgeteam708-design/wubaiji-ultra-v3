@@ -11,10 +11,7 @@ use wubaiji_timeline::{
     catmull_rom_2d as rust_catmull_rom_2d,
     evaluate_curve_batch_bytes as rust_evaluate_curve_batch_bytes,
     evaluate_curve_scalar as rust_evaluate_curve_scalar, motor_slew_clamp as rust_motor_slew_clamp,
-    rdp_simplify as rust_rdp_simplify, zipcrypto_decrypt as rust_zipcrypto_decrypt,
-    zipcrypto_encrypt as rust_zipcrypto_encrypt,
-    zipcrypto_keys_from_password as rust_zipcrypto_keys_from_password,
-    zipcrypto_keystream as rust_zipcrypto_keystream,
+    rdp_simplify as rust_rdp_simplify,
 };
 
 use crate::util::{extract_bytes_or_str, extract_bytes_vec, lock_unpoison, register_submodule};
@@ -115,54 +112,6 @@ fn motor_slew_clamp(
 ) -> PyResult<(Vec<f64>, Vec<f64>)> {
     py.detach(|| rust_motor_slew_clamp(&x, &y, max_step))
         .map_err(map_timeline_err)
-}
-
-/// Decrypt a PKWARE Info-ZIP ZipCrypto stream using internal keys `(k0, k1, k2)` (releases GIL).
-#[pyfunction]
-fn zipcrypto_decrypt<'py>(
-    py: Python<'py>,
-    cipher: &Bound<'py, PyAny>,
-    k0: u32,
-    k1: u32,
-    k2: u32,
-) -> PyResult<Bound<'py, PyBytes>> {
-    let raw = extract_bytes_vec(cipher, "cipher")?;
-    let plain = py.detach(|| rust_zipcrypto_decrypt(&raw, k0, k1, k2));
-    Ok(PyBytes::new(py, &plain))
-}
-
-/// Encrypt bytes with PKWARE Info-ZIP ZipCrypto using internal keys `(k0, k1, k2)` (releases GIL).
-#[pyfunction]
-fn zipcrypto_encrypt<'py>(
-    py: Python<'py>,
-    plain: &Bound<'py, PyAny>,
-    k0: u32,
-    k1: u32,
-    k2: u32,
-) -> PyResult<Bound<'py, PyBytes>> {
-    let raw = extract_bytes_vec(plain, "plain")?;
-    let cipher = py.detach(|| rust_zipcrypto_encrypt(&raw, k0, k1, k2));
-    Ok(PyBytes::new(py, &cipher))
-}
-
-/// Derive Info-ZIP ZipCrypto internal keys `(k0, k1, k2)` from raw password bytes.
-#[pyfunction]
-fn zipcrypto_keys_from_password(password: &Bound<'_, PyAny>) -> PyResult<(u32, u32, u32)> {
-    let raw = extract_bytes_vec(password, "password")?;
-    Ok(rust_zipcrypto_keys_from_password(&raw))
-}
-
-/// Generate `length` bytes of Info-ZIP ZipCrypto keystream from internal keys `(k0, k1, k2)`.
-#[pyfunction]
-fn zipcrypto_keystream<'py>(
-    py: Python<'py>,
-    length: usize,
-    k0: u32,
-    k1: u32,
-    k2: u32,
-) -> Bound<'py, PyBytes> {
-    let ks = py.detach(|| rust_zipcrypto_keystream(length, k0, k1, k2));
-    PyBytes::new(py, &ks)
 }
 
 /// Deterministic multi-track timeline evaluator with parallel `rayon` baking.
@@ -281,10 +230,6 @@ pub(crate) fn register(py: Python<'_>, parent: &Bound<'_, PyModule>) -> PyResult
     sub.add_function(wrap_pyfunction!(rdp_simplify, &sub)?)?;
     sub.add_function(wrap_pyfunction!(catmull_rom_2d, &sub)?)?;
     sub.add_function(wrap_pyfunction!(motor_slew_clamp, &sub)?)?;
-    sub.add_function(wrap_pyfunction!(zipcrypto_decrypt, &sub)?)?;
-    sub.add_function(wrap_pyfunction!(zipcrypto_encrypt, &sub)?)?;
-    sub.add_function(wrap_pyfunction!(zipcrypto_keys_from_password, &sub)?)?;
-    sub.add_function(wrap_pyfunction!(zipcrypto_keystream, &sub)?)?;
     sub.add_class::<PyTimelineEvaluator>()?;
     register_submodule(py, parent, "timeline", &sub)
 }

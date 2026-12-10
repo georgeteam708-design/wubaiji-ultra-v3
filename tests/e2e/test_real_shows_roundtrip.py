@@ -200,6 +200,8 @@ def test_real_depence_snezhnaya_7_0_golden_summary_parity() -> None:
     result = codec.decode(dep_path.read_bytes())
     decode_s = time.perf_counter() - t0
     doc = result.document
+    # Clean-room compliance: proprietary Geometry.dat / resource.depack blobs must never be extracted
+    assert "glb_models" not in result.metadata
 
     # 1. Exact fixture, profile, universe, spline & merged selection group parity
     assert len(doc.fixtures) == summary["fixture_row_count"] == 11382

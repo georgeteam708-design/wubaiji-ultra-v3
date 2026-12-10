@@ -25,7 +25,7 @@ pub enum WubaijiIoError {
     #[error("xml error: {0}")]
     Xml(String),
 
-    /// ZIP archive / ZipCrypto error.
+    /// ZIP archive error.
     #[error("zip error: {0}")]
     Zip(String),
 

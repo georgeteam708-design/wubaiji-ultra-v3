@@ -266,7 +266,7 @@ class SpatialPoseOverride(msgspec.Struct, frozen=True):
 
 
 class OfflineRenderSpec(msgspec.Struct, frozen=True):
-    """Deterministic Depence R4-grade offline frame render parameters."""
+    """Deterministic broadcast-grade offline 3D frame render parameters."""
 
     width: int = 1920
     height: int = 1080

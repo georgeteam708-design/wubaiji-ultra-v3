@@ -984,7 +984,7 @@ def test_scene3d_catalog_default_hierarchy_and_spawn() -> None:
     assert len(ctx.session.document.fixtures) == 1
     assert len(vm.list_hierarchy_rows()) >= 5
 
-    # Spawning an auxiliary Depence R4 component updates scene assets or tracks cleanly
+    # Spawning an auxiliary 3D stage component updates scene assets or tracks cleanly
     aux = vm.spawn_component_card("camera")
     assert aux is not None
     assert len(vm.list_component_cards()) == 11

@@ -1,18 +1,22 @@
-//! Fast `quick-xml` streaming parser and PKWARE ZipCrypto reader for `.depence` archives.
+//! Clean-room `quick-xml` streaming parser for unencrypted `.depence` ZIP / plain XML payloads.
 //!
-//! Replaces slow Python ElementTree DOM construction (1.37M+ XML elements on 270MB
-//! `.depence` archives) with a bounded single-pass `quick-xml` streaming state machine
-//! and native PKWARE ZipCrypto stream decryption.
+//! # Trademark & Legal Notice
+//! `Depence` is a trademark of Syncronorm GmbH. Wubaiji ULTRA (`wubaiji`) is an independent
+//! open-source project and is not affiliated with, endorsed by, or sponsored by Syncronorm GmbH.
+//! This module reads **unencrypted** plain ZIP entries and plain XML only; encrypted third-party
+//! archives are cleanly rejected with guidance to export open-standard **MVR 1.6 / GDTF 1.2**
+//! or unencrypted XML.
+//!
+//! Replaces slow Python ElementTree DOM construction with a bounded single-pass `quick-xml`
+//! streaming state machine.
 
 use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{Cursor, Read, Seek};
 use std::path::Path;
 
-use flate2::read::DeflateDecoder;
 use quick_xml::Reader;
 use quick_xml::events::{BytesStart, Event};
-use zip::CompressionMethod;
 use zip::ZipArchive;
 
 use crate::error::WubaijiIoError;
@@ -26,122 +30,6 @@ pub const MAX_ZIP_MEMBER_BYTES: u64 = 1024 * 1024 * 1024;
 /// Maximum allowed uncompressed/compressed ratio for entries > 1 MiB (zip-bomb guard).
 pub const MAX_ZIP_RATIO: f64 = 100.0;
 
-/// Optional environment variable carrying user-supplied PKWARE ZipCrypto keys (`k0,k1,k2` hex).
-pub const ENV_DEPENCE_ZIPCRYPTO_KEYS: &str = "WUBAIJI_DEPENCE_ZIPCRYPTO_KEYS";
-
-const CRC_TABLE: [u32; 256] = build_crc32_table();
-
-const fn build_crc32_table() -> [u32; 256] {
-    let mut table = [0u32; 256];
-    let mut n = 0usize;
-    while n < 256 {
-        let mut c = n as u32;
-        let mut k = 0;
-        while k < 8 {
-            c = if (c & 1) != 0 {
-                (c >> 1) ^ 0xEDB8_8320
-            } else {
-                c >> 1
-            };
-            k += 1;
-        }
-        table[n] = c;
-        n += 1;
-    }
-    table
-}
-
-#[inline]
-fn crc32_byte(crc: u32, b: u8) -> u32 {
-    (crc >> 8) ^ CRC_TABLE[((crc ^ u32::from(b)) & 0xFF) as usize]
-}
-
-/// PKWARE ZipCrypto stream cipher state.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct ZipCryptoState {
-    k0: u32,
-    k1: u32,
-    k2: u32,
-}
-
-impl ZipCryptoState {
-    /// Initialize directly from caller-supplied internal keys `(k0, k1, k2)`.
-    pub fn from_keys(k0: u32, k1: u32, k2: u32) -> Self {
-        Self { k0, k1, k2 }
-    }
-
-    /// Initialize from a password byte slice using standard PKWARE key schedule.
-    pub fn from_password(password: &[u8]) -> Self {
-        let mut st = Self {
-            k0: 305_419_896,
-            k1: 591_751_049,
-            k2: 878_082_192,
-        };
-        for &b in password {
-            st.update(b);
-        }
-        st
-    }
-
-    #[inline]
-    fn update(&mut self, b: u8) {
-        self.k0 = crc32_byte(self.k0, b);
-        self.k1 = self.k1.wrapping_add(self.k0 & 0xFF);
-        self.k1 = self.k1.wrapping_mul(134_775_813).wrapping_add(1);
-        self.k2 = crc32_byte(self.k2, (self.k1 >> 24) as u8);
-    }
-
-    #[inline]
-    fn stream_byte(&self) -> u8 {
-        let tmp = (self.k2 | 2) & 0xFFFF;
-        (((tmp.wrapping_mul(tmp ^ 1)) >> 8) & 0xFF) as u8
-    }
-
-    /// Decrypt ciphertext in-place.
-    pub fn decrypt_in_place(&mut self, buf: &mut [u8]) {
-        for c in buf.iter_mut() {
-            let p = *c ^ self.stream_byte();
-            *c = p;
-            self.update(p);
-        }
-    }
-
-    /// Decrypt ciphertext into a new buffer.
-    pub fn decrypt(&mut self, data: &[u8]) -> Vec<u8> {
-        let mut out = data.to_vec();
-        self.decrypt_in_place(&mut out);
-        out
-    }
-
-    /// Encrypt plaintext into a new buffer (useful for ZipCrypto roundtrip tests).
-    pub fn encrypt(&mut self, plain: &[u8]) -> Vec<u8> {
-        let mut out = Vec::with_capacity(plain.len());
-        for &p in plain {
-            let c = p ^ self.stream_byte();
-            self.update(p);
-            out.push(c);
-        }
-        out
-    }
-}
-
-/// Decrypt raw ZipCrypto bytes using `keys` and strip the 12-byte PKWARE encryption header.
-pub fn decrypt_zipcrypto_stored_entry(
-    encrypted_with_header: &[u8],
-    keys: [u32; 3],
-) -> Result<Vec<u8>, WubaijiIoError> {
-    if encrypted_with_header.len() < 12 {
-        return Err(WubaijiIoError::Zip(format!(
-            "encrypted ZipCrypto entry too short ({} < 12 bytes)",
-            encrypted_with_header.len()
-        )));
-    }
-    let mut state = ZipCryptoState::from_keys(keys[0], keys[1], keys[2]);
-    let mut plain = state.decrypt(encrypted_with_header);
-    plain.drain(..12);
-    Ok(plain)
-}
-
 /// Return `true` only for safe relative non-traversing ZIP member paths.
 pub fn safe_zip_entry(entry: &str) -> bool {
     if entry.is_empty() || entry.starts_with('/') || entry.starts_with('\\') || entry.contains(':')
@@ -151,62 +39,23 @@ pub fn safe_zip_entry(entry: &str) -> bool {
     !entry.replace('\\', "/").split('/').any(|seg| seg == "..")
 }
 
-/// Parse user-supplied PKWARE ZipCrypto keys (`k0,k1,k2` hex) from [`ENV_DEPENCE_ZIPCRYPTO_KEYS`].
-pub fn resolve_env_zipcrypto_keys(env_var: &str) -> Result<Option<[u32; 3]>, WubaijiIoError> {
-    let Ok(raw) = std::env::var(env_var) else {
-        return Ok(None);
-    };
-    let trimmed = raw.trim();
-    if trimmed.is_empty() {
-        return Ok(None);
-    }
-    let parts: Vec<&str> = trimmed
-        .split([',', ';', ' '])
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .collect();
-    if parts.len() != 3 {
-        return Err(WubaijiIoError::Zip(format!(
-            "{env_var} must contain 3 hex keys formatted as k0,k1,k2 (got {} token(s))",
-            parts.len()
-        )));
-    }
-    let mut keys = [0u32; 3];
-    for (idx, part) in parts.iter().enumerate() {
-        let hex = part
-            .strip_prefix("0x")
-            .or_else(|| part.strip_prefix("0X"))
-            .unwrap_or(part);
-        keys[idx] = u32::from_str_radix(hex, 16).map_err(|_| {
-            WubaijiIoError::Zip(format!("{env_var} contains invalid hex key {part:?}"))
-        })?;
-    }
-    Ok(Some(keys))
-}
-
-/// Safely read a plain or ZipCrypto-STORED member from a `.depence` ZIP file on disk.
-pub fn read_depence_zip_entry(
-    archive_path: &Path,
-    entry: &str,
-    keys: Option<[u32; 3]>,
-) -> Result<Vec<u8>, WubaijiIoError> {
+/// Safely read an unencrypted member from a `.depence` ZIP file on disk.
+pub fn read_depence_zip_entry(archive_path: &Path, entry: &str) -> Result<Vec<u8>, WubaijiIoError> {
     let file = File::open(archive_path)?;
-    read_depence_zip_entry_from_reader(file, entry, keys)
+    read_depence_zip_entry_from_reader(file, entry)
 }
 
-/// Safely read a plain or ZipCrypto-STORED member from an in-memory `.depence` ZIP slice.
+/// Safely read an unencrypted member from an in-memory `.depence` ZIP slice.
 pub fn read_depence_zip_entry_bytes(
     archive_bytes: &[u8],
     entry: &str,
-    keys: Option<[u32; 3]>,
 ) -> Result<Vec<u8>, WubaijiIoError> {
-    read_depence_zip_entry_from_reader(Cursor::new(archive_bytes), entry, keys)
+    read_depence_zip_entry_from_reader(Cursor::new(archive_bytes), entry)
 }
 
 fn read_depence_zip_entry_from_reader<R: Read + Seek>(
     reader: R,
     entry: &str,
-    keys: Option<[u32; 3]>,
 ) -> Result<Vec<u8>, WubaijiIoError> {
     if !safe_zip_entry(entry) {
         return Err(WubaijiIoError::Zip(format!(
@@ -220,16 +69,11 @@ fn read_depence_zip_entry_from_reader<R: Read + Seek>(
         .index_for_name(entry)
         .ok_or_else(|| WubaijiIoError::NotFound(format!("ZIP entry not found: {entry}")))?;
 
-    let (encrypted, method, uncomp_size, comp_size) = {
+    let (encrypted, uncomp_size, comp_size) = {
         let info = archive.by_index_raw(idx).map_err(|e| {
             WubaijiIoError::Zip(format!("failed to inspect ZIP entry {entry}: {e}"))
         })?;
-        (
-            info.encrypted(),
-            info.compression(),
-            info.size(),
-            info.compressed_size(),
-        )
+        (info.encrypted(), info.size(), info.compressed_size())
     };
 
     if uncomp_size > MAX_ZIP_MEMBER_BYTES {
@@ -245,36 +89,18 @@ fn read_depence_zip_entry_from_reader<R: Read + Seek>(
         )));
     }
 
-    if !encrypted {
-        let file = archive
-            .by_index(idx)
-            .map_err(|e| WubaijiIoError::Zip(format!("failed to open ZIP entry {entry}: {e}")))?;
-        return read_zip_bounded(file, MAX_ZIP_MEMBER_BYTES, entry);
-    }
-
-    let keys = match keys {
-        Some(k) => k,
-        None => resolve_env_zipcrypto_keys(ENV_DEPENCE_ZIPCRYPTO_KEYS)?.ok_or_else(|| {
-            WubaijiIoError::Zip(format!(
-                "ZIP entry {entry} is ZipCrypto-encrypted; encrypted third-party archives require user-supplied credentials via {ENV_DEPENCE_ZIPCRYPTO_KEYS} (comma-separated k0,k1,k2 hex) or explicit keys"
-            ))
-        })?,
-    };
-    if method != CompressionMethod::Stored && method != CompressionMethod::Deflated {
+    if encrypted {
         return Err(WubaijiIoError::Zip(format!(
-            "unsupported encrypted compression method ({method:?}) for {entry}"
+            "encrypted archive entry {entry:?} is not supported: Wubaiji ULTRA does not decrypt \
+             encrypted proprietary .depence/.dfix archives; export open-standard MVR 1.6 (.mvr) / \
+             GDTF 1.2 (.gdtf) or unencrypted plain XML instead"
         )));
     }
-    let raw_file = archive
-        .by_index_raw(idx)
-        .map_err(|e| WubaijiIoError::Zip(format!("failed to read raw encrypted {entry}: {e}")))?;
-    let raw = read_zip_bounded(raw_file, MAX_ZIP_MEMBER_BYTES.saturating_add(12), entry)?;
-    let plain = decrypt_zipcrypto_stored_entry(&raw, keys)?;
-    if method == CompressionMethod::Deflated {
-        let decoder = DeflateDecoder::new(Cursor::new(plain));
-        return read_zip_bounded(decoder, MAX_ZIP_MEMBER_BYTES, entry);
-    }
-    Ok(plain)
+
+    let file = archive
+        .by_index(idx)
+        .map_err(|e| WubaijiIoError::Zip(format!("failed to open ZIP entry {entry}: {e}")))?;
+    read_zip_bounded(file, MAX_ZIP_MEMBER_BYTES, entry)
 }
 
 fn read_zip_bounded<R: Read>(
@@ -452,21 +278,17 @@ pub struct DepenceProjectData {
     pub patched_fixture_guids: HashSet<String>,
 }
 
-/// Parse `project.xml` directly from a `.depence` archive path on disk.
-pub fn parse_depence_archive(
-    archive_path: &Path,
-    keys: Option<[u32; 3]>,
-) -> Result<DepenceProjectData, WubaijiIoError> {
-    let xml = read_depence_zip_entry(archive_path, "project.xml", keys)?;
+/// Parse `project.xml` directly from an unencrypted `.depence` archive path on disk.
+pub fn parse_depence_archive(archive_path: &Path) -> Result<DepenceProjectData, WubaijiIoError> {
+    let xml = read_depence_zip_entry(archive_path, "project.xml")?;
     parse_depence_project_xml(&xml)
 }
 
-/// Parse `project.xml` directly from an in-memory `.depence` ZIP byte slice.
+/// Parse `project.xml` directly from an in-memory unencrypted `.depence` ZIP byte slice.
 pub fn parse_depence_archive_bytes(
     archive_bytes: &[u8],
-    keys: Option<[u32; 3]>,
 ) -> Result<DepenceProjectData, WubaijiIoError> {
-    let xml = read_depence_zip_entry_bytes(archive_bytes, "project.xml", keys)?;
+    let xml = read_depence_zip_entry_bytes(archive_bytes, "project.xml")?;
     parse_depence_project_xml(&xml)
 }
 

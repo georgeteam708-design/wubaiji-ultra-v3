@@ -1,7 +1,7 @@
 """Warm-Ivory `Scene3DLibraryPanel` (`三维组件库`) matching `v2_construction.png`.
 
 Populates real physical fountain/lighting device thumbnail cards from `resources/engine3d/`
-plus all 11 Depence R4 auxiliary component cards with category filters, search, compact shelf
+plus all 11 3D stage auxiliary component cards with category filters, search, compact shelf
 toggle, specs/DMX quick-assign drawer, and click/double-click placement to stage.
 """
 

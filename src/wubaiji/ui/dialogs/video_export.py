@@ -1,4 +1,4 @@
-"""Depence R4 3D offline video export dialog (720p-4K, 24-120fps, QSV/SW, Rec.709/HDR10 PQ)."""
+"""3D offline video export dialog (720p-4K, 24-120fps, QSV/SW, Rec.709/HDR10 PQ)."""
 
 from __future__ import annotations
 
@@ -65,14 +65,14 @@ class VideoExportConfig:
 
 
 class VideoExportDialog(QDialog):
-    """Depence R4-grade 3D offline video export configuration & non-blocking launcher."""
+    """Broadcast-grade 3D offline video export configuration & non-blocking launcher."""
 
     def __init__(self, ctx: Any = None, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._ctx = ctx
         self._progress_dlg: TaskProgressDialog | None = None
         self.setObjectName("VideoExport")
-        self.setWindowTitle("导出三维渲染视频 (Depence R4)")
+        self.setWindowTitle("导出三维渲染视频")
         self.setMinimumWidth(520)
         self._build_ui()
 
@@ -233,7 +233,7 @@ class VideoExportDialog(QDialog):
                 task_ctx.report((frame_idx + 1) / total_frames, f"渲染帧 {frame_idx + 1}/{total_frames}")
             return cfg.output_path
 
-        dlg = TaskProgressDialog("正在导出 Depence R4 3D 视频", "正在初始化离线编码管线…", parent=self)
+        dlg = TaskProgressDialog("正在导出 3D 渲染视频", "正在初始化离线编码管线…", parent=self)
         self._progress_dlg = dlg
         dlg.task_succeeded.connect(lambda _res: self.accept())
         dlg.start_task(_run_export)

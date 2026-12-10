@@ -359,7 +359,7 @@ private:
     std::string held_nav_key_; /* Digit1=pan, Digit2=dolly, Digit3=orbit */
     MarqueeBox marquee_{};
 
-    /* R1.1 + R2.6 Blender/Depence Viewport UX state */
+    /* R1.1 + R2.6 3D Stage Viewport UX state */
     SafeFrameOverlay safe_frame_{};
     ViewportOverlaysState overlays_{};
     CategoryVisibilityState categories_{};

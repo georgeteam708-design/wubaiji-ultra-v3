@@ -336,7 +336,7 @@ void build_scene_asset_lod(ImportedSceneSubMesh& mesh, const std::function<bool(
 }
 
 /* Decode embedded PNG/JPEG/BMP bytes to tight RGBA8 using Windows Imaging Component (WIC).
-   Caps texture dimension at 1024px (Fant scaler) for fast UMA upload on 50+ texture Depence castles. */
+   Caps texture dimension at 1024px (Fant scaler) for fast UMA upload on 50+ texture stage architectural scenes. */
 bool decode_image_wic_rgba8(
     const uint8_t* encoded,
     size_t encoded_size,

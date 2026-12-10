@@ -483,7 +483,7 @@ bool draw_volumetric_3d_gizmo(ImDrawList* dl, ImFont* font, const ViewportHudFra
 
     constexpr std::array<glm::vec3, 3> world_axes{{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}};
     const auto& axis_dirs = frame.modal_axes ? *frame.modal_axes : world_axes;
-    // Rhine Lab / Depence luminous industrial palette: Coral Red, Mint Jade, PRTS Cobalt
+    // Luminous industrial palette: Coral Red, Mint Jade, PRTS Cobalt
     const glm::vec3 axis_rgb[3] = {
         {1.00f, 0.30f, 0.35f},
         {0.17f, 0.88f, 0.48f},
@@ -1124,7 +1124,7 @@ bool draw_volumetric_selection_and_gizmo(const ViewportHudFrame& frame, ImFont* 
                 ++pre_count;
                 drew_any = true;
             } else if (is_sel) {
-                // Active selection: Depence Blueprint Cyan #00D8FF
+                // Active selection: Blueprint Cyan #00D8FF
                 draw_l_corner_brackets(dl, frame, lo, hi, 0.0f, 0.85f, 1.0f, 0.96f, 2.4f * dpr, linear, true);
                 group_lo = glm::min(group_lo, lo);
                 group_hi = glm::max(group_hi, hi);
@@ -1256,7 +1256,7 @@ bool draw_volumetric_selection_and_gizmo(const ViewportHudFrame& frame, ImFont* 
         drew_any = true;
     }
 
-    // 3. DEPENCE SelectionHandle Rhine Lab target badge
+    // 3. SelectionHandle target badge
     if (frame.show_gizmos && frame.selection_handle_visible) {
         const ImVec2 hc{frame.selection_handle_xy.x * dpr, frame.selection_handle_xy.y * dpr};
         const float hr = 14.0f * dpr;

@@ -2054,7 +2054,7 @@ html:not([data-tutorial-bridge="1"]) .feat-index-card{cursor:default;}
       <tr><td>停止网络</td><td>停止输出。</td></tr>
       <tr><td>网络配置…</td><td>打开网络配置面板。</td></tr>
       <tr><td rowspan="4">帮助</td><td>使用教程 / 说明书</td><td>打开内置教程面板并载入本软件说明书（离线可读，详见「教程与说明书」一节）。</td></tr>
-      <tr><td>DEPENCE R4 官方文档</td><td>在内置阅读器中载入 DEPENCE R4 官方文档的离线副本；本地缺失时回落到官方在线文档。</td></tr>
+      <tr><td>开源许可与第三方声明</td><td>查看本软件 MIT 许可、LGPL 动态库边界与第三方格式互操作声明。</td></tr>
       <tr><td>自动保存设置…</td><td>配置自动保存开关与间隔（见 1.6 节）。</td></tr>
       <tr><td>关于 雾白纪…</td><td>版本、协议与作者信息。</td></tr>
     </tbody>
@@ -2199,7 +2199,7 @@ html:not([data-tutorial-bridge="1"]) .feat-index-card{cursor:default;}
   <div class="ch-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h7"/></svg></div>
   <span class="ch-tag">TUTORIAL</span>
   <h2>教程与说明书</h2>
-  <p class="lead">到目前为止，本手册一直以「纸面文档」的形态存在。而软件里内置了一套<strong>教程与说明书</strong>系统，把这份手册（以及 DEPENCE R4 的官方文档）装进程序内部离线阅读，并且更进一步——说明书里的功能不再只是文字，而是<strong>可以点开、直接把你带到软件里对应面板、并当场用引线标注出控件位置</strong>。本章讲清这两个内容源、三种阅读方式，以及它们背后的交互约定。</p>
+  <p class="lead">到目前为止，本手册一直以「纸面文档」的形态存在。而软件里内置了一套<strong>教程与说明书</strong>系统，把这份手册（以及内置专题指南）装进程序内部离线阅读，并且更进一步——说明书里的功能不再只是文字，而是<strong>可以点开、直接把你带到软件里对应面板、并当场用引线标注出控件位置</strong>。本章讲清内容源、三种阅读方式，以及它们背后的交互约定。</p>
 
   <div class="figure">
     <div class="fig-body">
@@ -2281,10 +2281,10 @@ html:not([data-tutorial-bridge="1"]) .feat-index-card{cursor:default;}
     <thead><tr><th style="width:30%">菜单命令</th><th>内容源</th></tr></thead>
     <tbody>
       <tr><td><span class="btn-lbl">帮助 ▸ 使用教程 / 说明书</span></td><td>本软件说明书——即这份 <code>用户手册.html</code> 的本地副本，随程序一同分发。</td></tr>
-      <tr><td><span class="btn-lbl">帮助 ▸ DEPENCE R4 官方文档</span></td><td>DEPENCE R4 官方文档的离线副本（含本地图片与目录页）。若本地未随包提供，则回落到官方在线文档地址。</td></tr>
+      <tr><td><span class="btn-lbl">帮助 ▸ 内置专题指南</span></td><td>雾白纪 ULTRA 原创专题参考章节（断网可读，不随包附带任何第三方商业软件文档）。</td></tr>
     </tbody>
   </table></div>
-  <p>两者<strong>都随包内置，断网亦可阅读</strong>。面板顶栏的<strong>内容源下拉</strong>可在「软件说明书」与「DEPENCE R4 官方文档」之间切换，另有 <span class="btn-lbl">◀</span> 后退 / <span class="btn-lbl">▶</span> 前进 / <span class="btn-lbl">⟳</span> 重新载入，以及 <span class="btn-lbl">在系统浏览器打开</span>（用系统默认浏览器打开当前页，便于大屏阅读或打印）。</p>
+  <p>以上内容<strong>均随包内置，断网亦可阅读</strong>。面板顶栏的<strong>内容源下拉</strong>可在「软件说明书」与内置专题指南之间切换，另有 <span class="btn-lbl">◀</span> 后退 / <span class="btn-lbl">▶</span> 前进 / <span class="btn-lbl">⟳</span> 重新载入，以及 <span class="btn-lbl">在系统浏览器打开</span>（用系统默认浏览器打开当前页，便于大屏阅读或打印）。</p>
   <div class="box tip"><span class="box-ico">✦</span>
     <b class="box-h">为什么用真正的浏览器引擎</b>
     本说明书含大量内嵌 SVG、CSS 动画与杂志版式，普通富文本控件无法 100% 还原。因此阅读器使用完整的浏览器引擎渲染；内容目录按「冻结包 → 可执行文件旁 → 工作区根」三处查找，缺内容时显示可读的提示页而不是白屏。</div>
@@ -2546,8 +2546,8 @@ html:not([data-tutorial-bridge="1"]) .feat-index-card{cursor:default;}
     <li><b>文件 ▸ 导入 DEPENCE 效果库 (.cfo/.depence)…</b> — 把 DEPENCE 效果库里的<strong>运动路径</strong>（转成轨迹曲线，前缀 <code>Cfo:</code>）、<strong>波形</strong>（转成效果波形，前缀 <code>Cfo</code>）、<strong>颜色渐变</strong>导入本软件复用。</li>
   </ol>
   <div class="box tip"><span class="box-ico">✦</span>
-    <b class="box-h">加密工程需要密钥</b>
-    DEPENCE 的真实大工程会加密其内部数据。软件读取无加密工程开箱即用；对加密工程，需把已恢复的解密密钥写入与工程同名的 <code>&lt;工程名&gt;.depence.bkkeys</code> 文件（三个十六进制数），或设环境变量 <code>QASCADE_DEPENCE_KEYS="X Y Z"</code> 后再导入。软件只做文件格式互操作，不触碰授权系统。</div>
+    <b class="box-h">仅支持未加密 XML / 推荐使用开放标准 MVR 1.6 与 GDTF 1.2</b>
+    本软件仅做无加密、用户自有 XML 工程数据的干净室（clean-room）互操作解析，<strong>不解密</strong>第三方加密专有 <code>.depence</code> / <code>.dfix</code> 归档，也不提取专有二进制三维模型或贴图。对于商业加密工程，请在原软件中导出开放标准 <strong>MVR 1.6 (.mvr)</strong> / <strong>GDTF 1.2 (.gdtf)</strong>、<strong>glTF / GLB / FBX</strong> 或未加密明文 XML 后导入。</div>
 
   <div class="box tip"><span class="box-ico">✦</span>
     <b class="box-h">16bit 电机与功能模式通道</b>
@@ -5706,7 +5706,7 @@ html:not([data-tutorial-bridge="1"]) .feat-index-card{cursor:default;}
 <tr><td><span class="cn">面板(&amp;P)</span></td><td>面板菜单：逐项显示 / 隐藏各功能面板，并含外接摇杆等入口。</td><td class="note">—</td></tr>
 <tr><td><span class="cn">传输(&amp;T)</span></td><td>传输菜单：播放 / 暂停、停止、回到开头。</td><td class="note">—</td></tr>
 <tr><td><span class="cn">网络(&amp;N)</span></td><td>网络菜单：启动 / 停止网络输出、打开网络配置。</td><td class="note">—</td></tr>
-<tr><td><span class="cn">帮助(&amp;H)</span></td><td>帮助菜单：使用教程、DEPENCE R4 官方文档、自动保存设置、关于。</td><td class="note">—</td></tr>
+<tr><td><span class="cn">帮助(&amp;H)</span></td><td>帮助菜单：使用教程、内置专题指南、自动保存设置、关于与开源许可。</td><td class="note">—</td></tr>
 </tbody></table></div></div></details></div></details><details class="fold"><summary><span>主窗口 — 面板开关栏 (PanelToolbar)</span><span class="fold-kind">补 7 项</span></summary><div class="fold-body"><details class="fold" open><summary><span>按钮</span><span class="fold-kind">4 项</span></summary><div class="fold-body"><div class="ctl-tbl"><table>
 <thead><tr><th style="width:30%">控件</th><th>作用 / 说明</th><th style="width:20%">取值 · 边界</th></tr></thead>
 <tbody>
@@ -5838,7 +5838,7 @@ html:not([data-tutorial-bridge="1"]) .feat-index-card{cursor:default;}
 <tbody>
 <tr><td><span class="cn">传输(&amp;T)</span></td><td>传输菜单：播放 / 暂停、停止、回到开头。</td><td class="note">—</td></tr>
 <tr><td><span class="cn">工作区布局 (&amp;W)</span></td><td>子菜单：编程 / 监控 / 全功能 / 最小四套预设布局，一键切换面板组合。</td><td class="note">—</td></tr>
-<tr><td><span class="cn">帮助(&amp;H)</span></td><td>帮助菜单：使用教程、DEPENCE R4 官方文档、自动保存设置、关于。</td><td class="note">—</td></tr>
+<tr><td><span class="cn">帮助(&amp;H)</span></td><td>帮助菜单：使用教程、内置专题指南、自动保存设置、关于与开源许可。</td><td class="note">—</td></tr>
 <tr><td><span class="cn">文件(&amp;F)</span></td><td>文件菜单：新建 / 打开 / 保存 / 导入导出 / 退出等工程与文件级命令。</td><td class="note">—</td></tr>
 <tr><td><span class="cn">编辑(&amp;E)</span></td><td>编辑菜单：撤销 / 重做 / 全选 / 删除等编辑级命令。</td><td class="note">—</td></tr>
 <tr><td><span class="cn">网络(&amp;N)</span></td><td>网络菜单：启动 / 停止网络输出、打开网络配置。</td><td class="note">—</td></tr>
@@ -9201,7 +9201,7 @@ html:not([data-tutorial-bridge="1"]) .feat-index-card{cursor:default;}
   <div class="ch-watermark" aria-hidden="true">R16</div>
   <span class="ch-tag">CONTROL REFERENCE · 16</span>
   <h2>教程阅读器与零基础模式逐控件参考</h2>
-  <p class="lead">内置教程阅读器离线可读，支持软件说明书与 DEPENCE R4 官方文档两套内容源，并内置「零基础模式」——一层随浏览的界面注释（不打开面板）。本页说明其顶栏与注释控制。</p>
+  <p class="lead">内置教程阅读器离线可读，支持软件说明书与内置专题指南，并内置「零基础模式」——一层随浏览的界面注释（不打开面板）。本页说明其顶栏与注释控制。</p>
 <div class="keystone"><div class="keystone-inner">
 <svg class="ks-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
 <span class="ks-tag">设计意图 · 说明书能「反向打开」软件</span>
@@ -9215,7 +9215,7 @@ html:not([data-tutorial-bridge="1"]) .feat-index-card{cursor:default;}
   <div class="ctl-tbl"><table>
     <thead><tr><th style="width:26%">控件</th><th>作用 / 说明</th><th style="width:22%">注意 · 边界</th></tr></thead>
     <tbody>
-      <tr><td><span class="cn">内容源下拉</span></td><td>切换「软件说明书 / DEPENCE R4 官方文档」。</td><td class="note">内容随包内置，断网可读。</td></tr>
+      <tr><td><span class="cn">内容源下拉</span></td><td>切换「软件说明书 / 内置专题指南」。</td><td class="note">内容随包内置，断网可读。</td></tr>
       <tr><td><span class="cn">◀ 后退 / ▶ 前进</span></td><td>页面历史导航。</td><td class="note"></td></tr>
       <tr><td><span class="cn">⟳ 重新载入</span></td><td>重新载入当前页。</td><td class="note"></td></tr>
       <tr><td><span class="cn">零基础模式 ▶ / 退出零基础模式</span></td><td>开启/退出界面上随浏览的注释层。开启后不打开任何面板，只标注当前可见控件。</td><td class="note">注释开启时按钮变为退出态。</td></tr>
@@ -10381,7 +10381,7 @@ html:not([data-tutorial-bridge="1"]) .feat-index-card{cursor:default;}
 </div>
 <div class="feat-index-grp">帮助</div>
 <div class="feat-index-grid">
-<div class="feat-index-card" id="feature:help.tutorial" data-feature="help.tutorial"><div class="fi-t">教程与说明书</div><div class="fi-b">帮助 ▸ 使用教程：内置说明书与 DEPENCE R4 官方文档，离线可读；说明书里的功能链接可直接打开对应面板并高亮标注。</div></div>
+<div class="feat-index-card" id="feature:help.tutorial" data-feature="help.tutorial"><div class="fi-t">教程与说明书</div><div class="fi-b">帮助 ▸ 使用教程：内置说明书与原创专题指南，离线可读；说明书里的功能链接可直接打开对应面板并高亮标注。</div></div>
 </div>
 </section>
 <section class="chapter" id="appendix">
@@ -10457,13 +10457,13 @@ html:not([data-tutorial-bridge="1"]) .feat-index-card{cursor:default;}
   </table></div>
 
   <h3><span class="h3num">D</span> 内置教程与超链接模式速查</h3>
-  <p>教程系统不依赖网络：软件说明书与 DEPENCE R4 官方文档离线副本都随包内置。下表汇总入口与全部交互方式。</p>
+  <p>教程系统不依赖网络：软件说明书与内置原创专题指南均随包内置。下表汇总入口与全部交互方式。</p>
   <div class="tbl-wrap"><table>
     <thead><tr><th style="width:34%">操作</th><th>结果</th></tr></thead>
     <tbody>
       <tr><td><span class="btn-lbl">帮助 ▸ 使用教程 / 说明书</span></td><td>打开教程面板并载入本软件说明书（离线）。</td></tr>
-      <tr><td><span class="btn-lbl">帮助 ▸ DEPENCE R4 官方文档</span></td><td>载入 DEPENCE R4 官方文档离线副本；本地缺失时回落在线地址。</td></tr>
-      <tr><td>顶栏内容源下拉</td><td>在「软件说明书」与「DEPENCE R4 官方文档」之间切换。</td></tr>
+      <tr><td><span class="btn-lbl">帮助 ▸ 内置专题指南</span></td><td>载入雾白纪 ULTRA 原创专题参考章节（离线）。</td></tr>
+      <tr><td>顶栏内容源下拉</td><td>在「软件说明书」与内置专题指南之间切换。</td></tr>
       <tr><td><span class="btn-lbl">◀</span> / <span class="btn-lbl">▶</span> / <span class="btn-lbl">⟳</span></td><td>后退 / 前进 / 重新载入当前页。</td></tr>
       <tr><td><span class="btn-lbl">在系统浏览器打开</span></td><td>用系统默认浏览器打开当前页（便于大屏阅读或打印 PDF）。</td></tr>
       <tr><td><span class="btn-lbl">▶ 在本软件中打开此功能</span>（正文链接）</td><td>触发超链接模式：打开对应面板并以引出标注高亮该功能。</td></tr>

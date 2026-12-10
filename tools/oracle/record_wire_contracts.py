@@ -727,8 +727,6 @@ def record_format_contracts() -> dict[str, Any]:
     )
     from src.ui.export_mvr import export_mvr
 
-    from wubaiji.infrastructure.codecs.depence_codec import ZipCryptoStream
-
     # 5A. .dmxt v1 / v2 / v3 structural parity
     v1_dict = {
         "name": "legacy_v1_show",
@@ -947,10 +945,7 @@ def record_format_contracts() -> dict[str, Any]:
             "security_rejections": otio_rejections,
         }
 
-    # 5D. .dfix / ZipCrypto Info-ZIP keystream + raw deflate (-15) synthetic golden vectors
-    synthetic_password = "wubaiji-zipcrypto-vector"
-    synth_stream = ZipCryptoStream.from_password(synthetic_password.encode("utf-8"))
-    synth_keys = (synth_stream.k0, synth_stream.k1, synth_stream.k2)
+    # 5D. Unencrypted .dfix XML + standard deflate structural contract (zero encryption circumvention)
     sample_xml = (
         b'\xef\xbb\xbf<?xml version="1.0" encoding="utf-8"?>\r\n'
         b'<Syncronorm_PackageFile PackageType="1"><TFixture IsAggregat="False"/></Syncronorm_PackageFile>'
@@ -958,25 +953,15 @@ def record_format_contracts() -> dict[str, Any]:
     comp = zlib.compressobj(level=6, method=zlib.DEFLATED, wbits=-15)
     raw_deflated = comp.compress(sample_xml) + comp.flush()
     assert zlib.decompress(raw_deflated, -15) == sample_xml
-    # Encrypt/decrypt keystream vector using ZipCryptoStream.from_keys (Info-ZIP internal CRC state)
-    # Note: ZipCrypto decrypt is stream-XOR; compute exact keystream by decrypting 0x00 bytes with fixed state!
-    zero_block = b"\x00" * 32
-    ks_synth = ZipCryptoStream.from_keys(*synth_keys).decrypt(zero_block)
     dfix_contract = {
-        "synthetic_password_utf8": synthetic_password,
-        "synthetic_keys_hex": [f"0x{k:08X}" for k in synth_keys],
-        "zipcrypto_keystream_32b_hex": ks_synth.hex(),
+        "encryption_supported": False,
         "raw_deflate_wbits": -15,
         "sample_xml_sha256": _sha256_bytes(sample_xml),
         "sample_raw_deflate_hex": raw_deflated.hex(),
         "structural_invariants": [
-            "Exactly 1 root TFixture (IsAggregat=False, PatchedMode=Mode GUID); nested TFixture breaks DEPENCE control",
-            "Feature.LinkedObjects.LinkedGUID MUST reference target's SpecifiedObjectGUID (not own GUID)",
-            "Package.xml MUST start with UTF-8 BOM + <?xml version='1.0' encoding='utf-8'?> + CRLF",
-            (
-                "ZIP member uses standard ZipCrypto (flag=0x0001, method=8 raw deflate -15) "
-                "with Info-ZIP internal CRC table"
-            ),
+            "Only standard unencrypted ZIP / plain XML / JSON .dfix payloads are parsed",
+            "Encrypted proprietary archives are rejected with guidance to export MVR 1.6 / GDTF 1.2",
+            "Package.xml starts with UTF-8 BOM + <?xml version='1.0' encoding='utf-8'?> + CRLF",
         ],
     }
 

@@ -6,10 +6,10 @@ import io
 import json
 import math
 import struct
+import zipfile
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 import pytest
 
 from wubaiji.domain.dmx import DMX_CHANNELS_PER_UNIVERSE, DmxFrame
@@ -32,8 +32,6 @@ from wubaiji.domain.timeline import (
     Track,
 )
 from wubaiji.infrastructure.codecs import (
-    ENV_DEPENCE_ZIPCRYPTO_KEYS,
-    ENV_DFIX_ZIPCRYPTO_KEYS,
     CodecRegistry,
     DdsfCodec,
     DepenceCodec,
@@ -49,14 +47,12 @@ from wubaiji.infrastructure.codecs import (
     OtioInterchangeError,
     PatchCsvCodec,
     QfpyroCodec,
-    ZipCryptoStream,
     build_xchange_message,
     parse_dmxt_json,
     parse_xchange_message,
     register_builtin_codecs,
 )
-from wubaiji.infrastructure.codecs.depence_codec import build_glb_v2_bytes, read_sn3dgeometry_meshes
-from wubaiji.infrastructure.codecs.fixture_codec import build_zipcrypto_archive, expand_builtin_ofl_profiles
+from wubaiji.infrastructure.codecs.fixture_codec import expand_builtin_ofl_profiles
 from wubaiji.ports.registries import IFormatCodec
 
 _CLEAN_ROOT = Path(__file__).resolve().parents[2]
@@ -197,21 +193,63 @@ def test_real_narcissus_dmxt_readonly_load() -> None:
     assert isinstance(doc.substores.delay_function_presets, DelayPresetsDoc)
 
 
+def _make_flagged_encrypted_zip(entry_name: str, dummy_payload: bytes = b"\xaa" * 24) -> bytes:
+    """Build a synthetic ZIP archive whose single entry has the encryption flag (`0x1`) set."""
+    name_bytes = entry_name.encode("utf-8")
+    comp_len = len(dummy_payload)
+    uncomp_len = 12
+    flag_bits = 0x1 | 0x800
+    local_hdr = struct.pack(
+        "<IHHHHHIIIHH",
+        0x04034B50,
+        20,
+        flag_bits,
+        0,
+        0,
+        0x5421,
+        0,
+        comp_len,
+        uncomp_len,
+        len(name_bytes),
+        0,
+    )
+    local_part = local_hdr + name_bytes + dummy_payload
+    cd_hdr = struct.pack(
+        "<IHHHHHHIIIHHHHHII",
+        0x02014B50,
+        20,
+        20,
+        flag_bits,
+        0,
+        0,
+        0x5421,
+        0,
+        comp_len,
+        uncomp_len,
+        len(name_bytes),
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+    )
+    cd_part = cd_hdr + name_bytes
+    eocd = struct.pack("<IHHHHIIH", 0x06054B50, 0, 0, 1, 1, len(cd_part), len(local_part), 0)
+    return local_part + cd_part + eocd
+
+
+def _make_plain_zip(entries: dict[str, bytes]) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for name, data in entries.items():
+            zf.writestr(name, data)
+    return buf.getvalue()
+
+
 @pytest.mark.contract
-def test_dfix_zipcrypto_keystream_and_roundtrip(
-    vectors: dict[str, Any],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    vec = vectors["dfix_zipcrypto"]
-    pw_stream = ZipCryptoStream.from_password(vec["synthetic_password_utf8"].encode("utf-8"))
-    synth_keys = (pw_stream.k0, pw_stream.k1, pw_stream.k2)
-    assert list(synth_keys) == [int(h, 16) for h in vec["synthetic_keys_hex"]]
-
-    # Verify exact 32-byte keystream match for synthetic PKWARE vector
-    ks_synth = ZipCryptoStream.from_keys(*synth_keys).decrypt(b"\x00" * 32).hex()
-    assert ks_synth == vec["zipcrypto_keystream_32b_hex"]
-
-    # Default encode/decode writes & reads standard plain ZIP (no credentials required)
+def test_dfix_unencrypted_roundtrip_and_encrypted_rejection() -> None:
+    # Default encode/decode writes & reads standard unencrypted ZIP (no credentials required)
     codec = DfixFixtureCodec()
     doc = ProjectDocument(
         fixture_profiles=(
@@ -232,18 +270,20 @@ def test_dfix_zipcrypto_keystream_and_roundtrip(
     assert p.channel_count == 6
     assert p.channels == ("dimmer", "R", "G", "B", "W", "motor_x")
 
-    # Encrypted .dfix requires explicit keys or WUBAIJI_DFIX_ZIPCRYPTO_KEYS
-    test_keys = (0x12345678, 0x23456789, 0x3456789A)
-    exported_enc = codec.encode(doc, options={"keys": test_keys})
-    with pytest.raises(ValueError, match=ENV_DFIX_ZIPCRYPTO_KEYS):
-        codec.decode(exported_enc.payload)
-    assert len(codec.decode(exported_enc.payload, options={"keys": test_keys}).document.fixture_profiles) == 1
-    monkeypatch.setenv(ENV_DFIX_ZIPCRYPTO_KEYS, "0x12345678,0x23456789,0x3456789A")
-    assert len(codec.decode(exported_enc.payload).document.fixture_profiles) == 1
+    # Plain XML .dfix also decodes cleanly without ZIP wrapper
+    with zipfile.ZipFile(io.BytesIO(exported_plain.payload)) as zf:
+        plain_xml = zf.read("Package.xml")
+    assert codec.sniff(plain_xml, "fixture.dfix")
+    assert len(codec.decode(plain_xml).document.fixture_profiles) == 1
+
+    # Encrypted proprietary .dfix MUST be cleanly rejected with open-standard export guidance
+    encrypted_dfix = _make_flagged_encrypted_zip("Package.xml")
+    with pytest.raises(ValueError, match=r"does not decrypt.*MVR 1\.6.*GDTF 1\.2"):
+        codec.decode(encrypted_dfix)
 
 
 @pytest.mark.contract
-def test_depence_codec_xml_slot1_mode_isolation_splines_and_sn3dgeometry() -> None:
+def test_depence_codec_unencrypted_xml_slot1_mode_isolation_and_refusals() -> None:
     package_xml = (
         b'<?xml version="1.0" encoding="utf-8"?>\n'
         b'<Syncronorm_PackageFile Version="4.0">'
@@ -268,36 +308,22 @@ def test_depence_codec_xml_slot1_mode_isolation_splines_and_sn3dgeometry() -> No
         b"</Syncronorm_PackageFile>"
     )
 
-    # Build minimal SN3DGEOMETRY mesh blob + zipcrypto package matching DEPENCE header layout
-    verts = np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]], dtype=np.float32)
-    norms = np.array([[0.0, 0.0, 1.0], [0.0, 0.0, 1.0], [0.0, 0.0, 1.0]], dtype=np.float32)
-    uvs = np.zeros((3, 2), dtype=np.float32)
-    interleaved = np.hstack([verts, norms, uvs]).astype(np.float32)
-    idx = np.array([0, 1, 2], dtype=np.uint32)
-    t3d_body = b"\x01" + struct.pack("<II", 3, 3) + interleaved.tobytes() + idx.tobytes()
-    mesh_hash = b"0123456789ABCDEF0123456789ABCDEF01234567"
-
-    geom_blob = bytearray(b"SN3DGEOMETRY\x00")
-    geom_blob.extend(struct.pack("<I", 1))
-    geom_blob.extend(b"\x00" * 8)  # 25-byte header
-    geom_blob.extend(b"\x00" + mesh_hash + struct.pack("<I", len(t3d_body)))  # 45-byte block header
-    geom_blob.extend(t3d_body)
-
-    meshes = read_sn3dgeometry_meshes(io.BytesIO(bytes(geom_blob)))
-    assert len(meshes) == 1
-    first_key = next(iter(meshes))
-    glb = build_glb_v2_bytes("TriMesh", meshes[first_key])
-    assert glb[:8] == b"glTF\x02\x00\x00\x00"
-
-    synth_keys = (0x12345678, 0x23456789, 0x3456789A)
-    archive = build_zipcrypto_archive(
-        {"project.xml": package_xml, "Content/Geometry.dat": bytes(geom_blob)},
-        keys=synth_keys,
-    )
     codec = DepenceCodec()
-    with pytest.raises(ValueError, match=ENV_DEPENCE_ZIPCRYPTO_KEYS):
-        codec.decode(archive)
-    res = codec.decode(archive, options={"extract_glb": True, "keys": synth_keys})
+
+    # 1. Plain XML payload decodes cleanly without ZIP wrapper
+    assert codec.sniff(package_xml, "show.depence")
+    plain_res = codec.decode(package_xml)
+    assert len(plain_res.document.fixtures) == 1
+
+    # 2. Unencrypted ZIP with proprietary binary containers: parses XML cleanly, refuses to rip binary models/textures
+    archive = _make_plain_zip(
+        {
+            "project.xml": package_xml,
+            "Content/Geometry.dat": b"opaque-proprietary-binary",
+            "Content/resource.depack": b"opaque-proprietary-textures",
+        }
+    )
+    res = codec.decode(archive)
     doc = res.document
     assert len(doc.fixtures) == 1
     fx = doc.fixtures[0]
@@ -311,13 +337,19 @@ def test_depence_codec_xml_slot1_mode_isolation_splines_and_sn3dgeometry() -> No
     assert prof.channels[2] == "motor_x"
     assert len(doc.fixture_groups) == 1
     assert len(doc.splines) == 1
-    assert len(res.metadata["glb_models"]) == 1
+    assert "glb_models" not in res.metadata
+    assert any("FBX" in w and "glTF/GLB" in w and "MVR 1.6" in w for w in res.warnings)
 
-    # Security: XXE/DTD forbidden
+    # 3. Encrypted .depence archive MUST be cleanly refused (zero circumvention)
+    encrypted_archive = _make_flagged_encrypted_zip("project.xml")
+    with pytest.raises(ValueError, match=r"does not decrypt.*MVR 1\.6.*GDTF 1\.2"):
+        codec.decode(encrypted_archive)
+
+    # 4. Security: XXE/DTD forbidden on unencrypted XML
     evil_xml = b'<!DOCTYPE foo [<!ENTITY xxe "bad">]><Syncronorm_PackageFile/>'
-    evil_zip = build_zipcrypto_archive({"project.xml": evil_xml}, keys=synth_keys)
+    evil_zip = _make_plain_zip({"project.xml": evil_xml})
     with pytest.raises(ValueError, match="DTD/ENTITY"):
-        codec.decode(evil_zip, options={"keys": synth_keys})
+        codec.decode(evil_zip)
 
 
 @pytest.mark.contract

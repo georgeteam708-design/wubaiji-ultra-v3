@@ -461,11 +461,11 @@ def test_dmx_output_pacer_live_loopback_udp() -> None:
 
 
 # ---------------------------------------------------------------------------
-# 3. `_wubaiji_core.timeline`: math, ZipCrypto & Tier-2 Golden Oracle parity
+# 3. `_wubaiji_core.timeline`: math & Tier-2 Golden Oracle parity (zero ZipCrypto)
 # ---------------------------------------------------------------------------
 
 
-def test_timeline_math_and_zipcrypto_golden_vectors() -> None:
+def test_timeline_math_golden_vectors_and_no_zipcrypto() -> None:
     # Curve scalar & batch evaluation
     pts = [(0.0, 0.0), (1.0, 255.0)]
     assert wc_timeline.evaluate_curve_scalar(pts, 0.5) == pytest.approx(127.5, abs=1e-6)
@@ -482,20 +482,14 @@ def test_timeline_math_and_zipcrypto_golden_vectors() -> None:
     for i in range(1, len(cx)):
         assert math.hypot(cx[i] - cx[i - 1], cy[i] - cy[i - 1]) <= 10.0 + 1e-9
 
-    # ZipCrypto golden 32B synthetic keystream (`wubaiji-zipcrypto-vector`)
-    fmt = _load_json(CONTRACTS_DIR / "dmxt_v1_v2_v3_and_formats_vectors.json")
-    zc = fmt["dfix_zipcrypto"]
-    synth_keys = [int(h, 16) for h in zc["synthetic_keys_hex"]]
-    assert list(wc_timeline.zipcrypto_keys_from_password(zc["synthetic_password_utf8"].encode("utf-8"))) == synth_keys
-    assert (
-        wc_timeline.zipcrypto_keystream(32, synth_keys[0], synth_keys[1], synth_keys[2]).hex()
-        == zc["zipcrypto_keystream_32b_hex"]
-    )
-    k0, k1, k2 = wc_timeline.zipcrypto_keys_from_password(b"wubaiji-secret")
-    plain = b"DMX512-Showfile-Payload-0123456789"
-    cipher = wc_timeline.zipcrypto_encrypt(plain, k0, k1, k2)
-    assert cipher != plain
-    assert wc_timeline.zipcrypto_decrypt(cipher, k0, k1, k2) == plain
+    # OSS legal compliance: raw ZipCrypto circumvention helpers must NOT be exposed in `_wubaiji_core.timeline`
+    for forbidden_fn in (
+        "zipcrypto_decrypt",
+        "zipcrypto_encrypt",
+        "zipcrypto_keys_from_password",
+        "zipcrypto_keystream",
+    ):
+        assert not hasattr(wc_timeline, forbidden_fn), f"Forbidden ZipCrypto helper exposed: {forbidden_fn}"
 
 
 @pytest.mark.parametrize(

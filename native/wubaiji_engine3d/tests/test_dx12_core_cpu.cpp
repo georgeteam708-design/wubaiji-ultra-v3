@@ -598,7 +598,7 @@ static void test_dmx_decode_and_motors() {
     REQUIRE_NEAR(motor_step(0.25f, 1.0f, 0.5f, 180.0f, &disabled, false), 0.25f, 1e-6f);
     REQUIRE_NEAR(motor_step(0.25f, 1.0f, 0.5f, 180.0f, &disabled, true), 0.25f, 1e-6f);
 
-    /* Bare pump (no water spec) + DEPENCE fluid_controls + direct flame spec + tint + moveFixtures by index */
+    /* Bare pump (no water spec) + fixture fluid_controls + direct flame spec + tint + moveFixtures by index */
     nlohmann::json dep_rig_j = {
         {"universes", {1}},
         {"fixtures", {

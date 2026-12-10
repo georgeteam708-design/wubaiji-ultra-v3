@@ -95,7 +95,7 @@ def build_device_card_icon(card: Scene3DDeviceCard, size: int = 84) -> QIcon:
 
 
 def build_component_card_pixmap(spec: AuxiliaryComponentCard, size: int = 84) -> QPixmap:
-    """Render a Warm-Ivory frosted card for one of the 11 Depence R4 auxiliary components."""
+    """Render a Warm-Ivory frosted card for one of the 11 3D stage auxiliary components."""
     key = (spec.key, int(size))
     cached = _COMP_CARD_CACHE.get(key)
     if cached is not None:

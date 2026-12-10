@@ -1,35 +1,37 @@
-"""Headless DEPENCE R4 (`.depence`) archive codec implementing `IFormatCodec`.
+"""Clean-room headless parser for unencrypted `.depence` ZIP / plain XML interchange (`IFormatCodec`).
+
+Trademark & Legal Notice:
+  `Depence` is a trademark of Syncronorm GmbH. Wubaiji ULTRA (`wubaiji`) is an independent
+  open-source project and is not affiliated with, endorsed by, or sponsored by Syncronorm GmbH.
+  This codec performs clean-room parsing of **unencrypted**, user-owned plain ZIP or plain XML
+  files only. It does **not** decrypt encrypted third-party archives and does **not** extract
+  proprietary binary 3D models or textures (`Content/Geometry.dat` / `resource.depack`).
+  For commercial encrypted projects, export open-standard **MVR 1.6 / GDTF 1.2** or unencrypted XML.
 
 Zero Qt imports, zero UI dialogs. Supports:
-  - Plain ZIP and PKWARE ZipCrypto-encrypted entries (STORED and raw deflate `-15`)
-  - Safe XML parsing (blocks DTD/ENTITY expansion and path traversal)
+  - Standard unencrypted ZIP archives and plain XML payloads only (encrypted entries rejected)
+  - Safe XML parsing (blocks DTD/ENTITY expansion and ZIP path traversal / zip-bombs)
   - Per-object `<Mode>` resolution (prevents shared-ModeGUID channel bleed)
   - 1-based `Slot1` offset alignment (`start_channel = dmxChan + min(Slot1) - 1`),
     gap/leading placeholder preservation, 16-bit `_fine` pairing, and `motor_z=0` invariance
   - Selection groups (`TGroupFolder` / `TSelectionGroup`) -> `FixtureGroup`
   - `TSpline3D` / `TStarSpline` / `TCircleSpline` -> `SplineSpec`
-  - `Showfiles/*.show` -> `TimelineProgram` / `Track` / `Clip`
-  - `Content/Geometry.dat` (`SN3DGEOMETRY`) + `resource.depack` texture lookup -> GLB v2 bytes
+  - Unencrypted `Showfiles/*.show` -> `TimelineProgram` / `Track` / `Clip`
 """
 
 from __future__ import annotations
 
 import io
-import json
 import math
-import os
 import re
-import struct
 import uuid
 import xml.etree.ElementTree as ET
 import zipfile
-import zlib
 from collections import defaultdict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Final
 
-import numpy as np
 from scipy.spatial.transform import Rotation
 
 from wubaiji.domain.enums import ABSOLUTE_HOME_MOTOR_CHANNELS, TrackKind
@@ -44,14 +46,11 @@ from wubaiji.domain.substores import SplineSpec
 from wubaiji.domain.timeline import Clip, ClipFadeConfig, ClipMetadata, ClipTiming, TimelineProgram, Track
 from wubaiji.ports.registries import CodecDescriptor, CodecExportResult, CodecImportResult
 
-ENV_DEPENCE_ZIPCRYPTO_KEYS: Final[str] = "WUBAIJI_DEPENCE_ZIPCRYPTO_KEYS"
-ENV_DFIX_ZIPCRYPTO_KEYS: Final[str] = "WUBAIJI_DFIX_ZIPCRYPTO_KEYS"
 ZERO_GUID: Final[str] = "00000000-0000-0000-0000-000000000000"
 MAX_DEPENCE_XML_BYTES: Final[int] = 512 * 1024 * 1024
 MAX_ZIP_MEMBER_BYTES: Final[int] = 1024 * 1024 * 1024
 _MAX_ZIP_RATIO: Final[float] = 100.0
 _XML_UNSAFE_RE: Final[re.Pattern[bytes]] = re.compile(rb"<!(?:DOCTYPE|ENTITY)\b", re.IGNORECASE)
-_CM_TO_M: Final[float] = 0.01
 
 _FEATURE_TO_CHANNEL: Final[dict[str, str]] = {
     "TFeature_Red": "R",
@@ -99,106 +98,6 @@ _MOTOR_TYPES: Final[tuple[str, ...]] = ("TMotorObject", "TMoveMotor")
 _SPLINE_TYPES: Final[tuple[str, ...]] = ("TSpline3D", "TStarSpline", "TCircleSpline")
 
 
-def _make_crc_table() -> tuple[int, ...]:
-    table: list[int] = []
-    for n in range(256):
-        c = n
-        for _ in range(8):
-            c = ((c >> 1) ^ 0xEDB88320) if (c & 1) else (c >> 1)
-        table.append(c)
-    return tuple(table)
-
-
-_CRC_TABLE: Final[tuple[int, ...]] = _make_crc_table()
-
-
-class ZipCryptoStream:
-    """Pure-Python Info-ZIP PKWARE ZipCrypto keystream engine."""
-
-    __slots__ = ("k0", "k1", "k2")
-
-    def __init__(self, k0: int, k1: int, k2: int) -> None:
-        self.k0 = k0 & 0xFFFFFFFF
-        self.k1 = k1 & 0xFFFFFFFF
-        self.k2 = k2 & 0xFFFFFFFF
-
-    @classmethod
-    def from_keys(cls, x: int, y: int, z: int) -> ZipCryptoStream:
-        return cls(x, y, z)
-
-    @classmethod
-    def from_password(cls, password: bytes) -> ZipCryptoStream:
-        st = cls(305419896, 591751049, 878082192)
-        for byte_val in password:
-            st.k0 = (st.k0 >> 8) ^ _CRC_TABLE[(st.k0 ^ byte_val) & 0xFF]
-            st.k1 = ((st.k1 + (st.k0 & 0xFF)) * 134775813 + 1) & 0xFFFFFFFF
-            st.k2 = (st.k2 >> 8) ^ _CRC_TABLE[(st.k2 ^ (st.k1 >> 24)) & 0xFF]
-        return st
-
-    def decrypt(self, data: bytes) -> bytes:
-        out = bytearray(len(data))
-        k0, k1, k2 = self.k0, self.k1, self.k2
-        tab = _CRC_TABLE
-        for idx, c in enumerate(data):
-            tmp = (k2 | 2) & 0xFFFF
-            p = c ^ (((tmp * (tmp ^ 1)) >> 8) & 0xFF)
-            out[idx] = p
-            k0 = (k0 >> 8) ^ tab[(k0 ^ p) & 0xFF]
-            k1 = ((k1 + (k0 & 0xFF)) * 134775813 + 1) & 0xFFFFFFFF
-            k2 = (k2 >> 8) ^ tab[(k2 ^ (k1 >> 24)) & 0xFF]
-        self.k0, self.k1, self.k2 = k0, k1, k2
-        return bytes(out)
-
-    def encrypt(self, data: bytes) -> bytes:
-        out = bytearray(len(data))
-        k0, k1, k2 = self.k0, self.k1, self.k2
-        tab = _CRC_TABLE
-        for idx, p in enumerate(data):
-            tmp = (k2 | 2) & 0xFFFF
-            c = p ^ (((tmp * (tmp ^ 1)) >> 8) & 0xFF)
-            out[idx] = c
-            k0 = (k0 >> 8) ^ tab[(k0 ^ p) & 0xFF]
-            k1 = ((k1 + (k0 & 0xFF)) * 134775813 + 1) & 0xFFFFFFFF
-            k2 = (k2 >> 8) ^ tab[(k2 ^ (k1 >> 24)) & 0xFF]
-        self.k0, self.k1, self.k2 = k0, k1, k2
-        return bytes(out)
-
-
-def resolve_env_zipcrypto_keys(env_var: str) -> tuple[int, int, int] | None:
-    """Read optional user-supplied PKWARE ZipCrypto keys (`k0,k1,k2` hex) from `env_var`."""
-    raw = os.environ.get(env_var, "").strip()
-    if not raw:
-        return None
-    parts = [tok for tok in re.split(r"[\s,;]+", raw) if tok]
-    if len(parts) != 3:
-        raise ValueError(f"{env_var} must contain 3 hex keys formatted as k0,k1,k2 (got {len(parts)})")
-    try:
-        k0, k1, k2 = (int(part, 16) & 0xFFFFFFFF for part in parts)
-    except ValueError as exc:
-        raise ValueError(f"{env_var} contains invalid hex ZipCrypto key: {raw!r}") from exc
-    return (k0, k1, k2)
-
-
-def resolve_zipcrypto_keys(
-    *,
-    keys: Sequence[int] | None = None,
-    password: bytes | str | None = None,
-    env_var: str | None = None,
-) -> tuple[int, int, int] | None:
-    """Resolve PKWARE ZipCrypto keys from explicit keys, password, or optional env var."""
-    if keys is not None:
-        if len(keys) != 3:
-            raise ValueError(f"ZipCrypto keys must contain exactly 3 integers (got {len(keys)})")
-        return (int(keys[0]) & 0xFFFFFFFF, int(keys[1]) & 0xFFFFFFFF, int(keys[2]) & 0xFFFFFFFF)
-    if password is not None:
-        pw_bytes = password.encode("utf-8") if isinstance(password, str) else bytes(password)
-        st = ZipCryptoStream.from_password(pw_bytes)
-        return (st.k0, st.k1, st.k2)
-    if env_var:
-        return resolve_env_zipcrypto_keys(env_var)
-    return None
-
-
 def safe_zip_entry(entry: str) -> bool:
     if not entry or entry.startswith(("/", "\\")) or ":" in entry:
         return False
@@ -223,42 +122,20 @@ def read_zip_entry_bytes(
     source_bytes: bytes,
     entry: str,
     *,
-    keys: tuple[int, int, int] | None = None,
-    password: bytes | str | None = None,
-    env_var: str = ENV_DEPENCE_ZIPCRYPTO_KEYS,
     max_bytes: int = MAX_ZIP_MEMBER_BYTES,
 ) -> bytes:
-    """Read a plain or ZipCrypto-encrypted (STORED or raw deflate -15) member from ZIP bytes."""
+    """Read an unencrypted member from ZIP bytes; cleanly reject encrypted third-party archives."""
     buf = io.BytesIO(source_bytes)
     with zipfile.ZipFile(buf) as archive:
         info = archive.getinfo(entry)
         validate_zip_member_info(info, max_bytes=max_bytes)
-        if not (info.flag_bits & 0x1):
-            return archive.read(entry)
-
-    resolved_keys = resolve_zipcrypto_keys(keys=keys, password=password, env_var=env_var)
-    if resolved_keys is None:
-        raise ValueError(
-            f"ZIP entry {entry!r} is ZipCrypto-encrypted; encrypted third-party archives require "
-            f"user-supplied credentials via `keys`/`password` or {env_var}."
-        )
-    if info.compress_type not in (0, 8):
-        raise ValueError(f"Unsupported compression method {info.compress_type} for encrypted entry {entry}")
-
-    buf.seek(info.header_offset)
-    hdr = buf.read(30)
-    if len(hdr) != 30:
-        raise ValueError("Truncated ZIP local file header")
-    sig, _v, _flag, _m, _mt, _md, _crc, _cs, _us, nlen, elen = struct.unpack("<IHHHHHIIIHH", hdr)
-    if sig != 0x04034B50:
-        raise ValueError(f"Invalid ZIP local file header signature: 0x{sig:x}")
-    buf.seek(nlen + elen, io.SEEK_CUR)
-    encrypted_payload = buf.read(info.compress_size)
-    decrypted = ZipCryptoStream.from_keys(*resolved_keys).decrypt(encrypted_payload)
-    body = decrypted[12:]
-    if info.compress_type == 8:
-        return zlib.decompress(body, -15)
-    return body
+        if info.flag_bits & 0x1:
+            raise ValueError(
+                f"Encrypted archive entry {entry!r} is not supported: Wubaiji ULTRA does not decrypt "
+                "encrypted proprietary .depence/.dfix archives. Export open-standard MVR 1.6 (.mvr) / "
+                "GDTF 1.2 (.gdtf) or unencrypted plain XML instead."
+            )
+        return archive.read(entry)
 
 
 def parse_xml_bytes_safe(raw: bytes, *, max_bytes: int = MAX_DEPENCE_XML_BYTES) -> ET.Element:
@@ -785,177 +662,16 @@ def _parse_sequence_program(xml_bytes: bytes) -> TimelineProgram | None:
     return TimelineProgram(id=prog_id, name=prog_name, tracks=final_tracks)
 
 
-# =============================================================================
-# SN3DGEOMETRY / resource.depack -> GLB v2 Extraction
-# =============================================================================
-
-
-def read_sn3dgeometry_meshes(
-    stream: io.BufferedReader | io.BytesIO | Any,
-    wanted: Iterable[str] | None = None,
-) -> dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]:
-    """Parse DEPENCE `Content/Geometry.dat` (`SN3DGEOMETRY`) into `{HASH: (pos_cm, norm, uv, idx)}`."""
-    wanted_set = {str(h).upper() for h in wanted if h} if wanted is not None else None
-    header = stream.read(25)
-    if len(header) < 25 or header[:12] != b"SN3DGEOMETRY":
-        raise ValueError("Invalid SN3DGEOMETRY header")
-    count = struct.unpack_from("<I", header, 13)[0]
-    found: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = {}
-    for _ in range(count):
-        block = stream.read(45)
-        if len(block) < 45:
-            raise ValueError("Geometry.dat: truncated block header")
-        key = block[1:41].decode("ascii", "replace").upper()
-        size = struct.unpack_from("<I", block, 41)[0]
-        if block[0] == 0 and size >= 9 and (wanted_set is None or key in wanted_set):
-            body = stream.read(size)
-            if len(body) < size:
-                raise ValueError("Geometry.dat: truncated T3D block")
-            vertices, indices = struct.unpack_from("<II", body, 1)
-            if 9 + vertices * 32 + indices * 4 == size and vertices > 0 and indices >= 3:
-                raw = np.frombuffer(body, dtype=np.float32, count=vertices * 8, offset=9).reshape(vertices, 8)
-                idx = np.frombuffer(body, dtype=np.uint32, count=indices, offset=9 + vertices * 32)
-                usable = (len(idx) // 3) * 3
-                if usable >= 3 and int(idx[:usable].max(initial=0)) < vertices:
-                    found[key] = (
-                        raw[:, 0:3].astype(np.float32, copy=True),
-                        raw[:, 3:6].astype(np.float32, copy=True),
-                        raw[:, 6:8].astype(np.float32, copy=True),
-                        idx[:usable].astype(np.uint32, copy=True),
-                    )
-        else:
-            stream.read(size)
-    return found
-
-
-def read_resource_depack_entry(depack_bytes: bytes, key_hash: str) -> bytes | None:
-    """Lookup a binary resource (texture/asset) by 40-char hash inside `resource.depack` (ZIP or packed)."""
-    target = key_hash.strip().upper()
-    if not depack_bytes or not target:
-        return None
-    if depack_bytes[:4] == b"PK\x03\x04":
-        try:
-            with zipfile.ZipFile(io.BytesIO(depack_bytes)) as zf:
-                for name in zf.namelist():
-                    if target in name.upper():
-                        return zf.read(name)
-        except (zipfile.BadZipFile, OSError, KeyError):
-            return None
-    return None
-
-
-def _pad4(data: bytes, pad: bytes = b"\x00") -> bytes:
-    rem = len(data) % 4
-    return data if rem == 0 else data + pad * (4 - rem)
-
-
-def build_glb_v2_bytes(
-    model_name: str,
-    mesh_tuple: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray],
-    *,
-    base_color_srgb: tuple[float, float, float] = (0.72, 0.74, 0.78),
-    metallic: float = 0.0,
-    roughness: float = 0.65,
-    scale_to_meters: float = _CM_TO_M,
-) -> bytes:
-    """Pack a single `(pos_cm, norm, uv, indices)` mesh into valid glTF 2.0 binary `.glb` bytes."""
-    pos, norm, uv, idx = mesh_tuple
-    pos_m = np.ascontiguousarray(pos * scale_to_meters, dtype="<f4")
-    norm_arr = np.ascontiguousarray(norm, dtype="<f4")
-    uv_arr = np.ascontiguousarray(uv, dtype="<f4")
-    idx_arr = np.ascontiguousarray(idx, dtype="<u4")
-
-    p_min = [float(v) for v in pos_m.min(axis=0)]
-    p_max = [float(v) for v in pos_m.max(axis=0)]
-
-    chunks: list[bytes] = []
-    buffer_views: list[dict[str, Any]] = []
-    offset = 0
-
-    def _add_view(raw: bytes, target: int) -> int:
-        nonlocal offset
-        padded = _pad4(raw, b"\x00")
-        bv_idx = len(buffer_views)
-        buffer_views.append({"buffer": 0, "byteOffset": offset, "byteLength": len(raw), "target": target})
-        chunks.append(padded)
-        offset += len(padded)
-        return bv_idx
-
-    pos_bv = _add_view(pos_m.tobytes(), 34962)
-    norm_bv = _add_view(norm_arr.tobytes(), 34962)
-    uv_bv = _add_view(uv_arr.tobytes(), 34962)
-    idx_bv = _add_view(idx_arr.tobytes(), 34963)
-
-    accessors = [
-        {
-            "bufferView": pos_bv,
-            "byteOffset": 0,
-            "componentType": 5126,
-            "count": len(pos_m),
-            "type": "VEC3",
-            "min": p_min,
-            "max": p_max,
-        },
-        {"bufferView": norm_bv, "byteOffset": 0, "componentType": 5126, "count": len(norm_arr), "type": "VEC3"},
-        {"bufferView": uv_bv, "byteOffset": 0, "componentType": 5126, "count": len(uv_arr), "type": "VEC2"},
-        {"bufferView": idx_bv, "byteOffset": 0, "componentType": 5125, "count": len(idx_arr), "type": "SCALAR"},
-    ]
-
-    gltf = {
-        "asset": {"version": "2.0", "generator": "Wubaiji DepenceCodec 3.0"},
-        "scene": 0,
-        "scenes": [{"name": model_name, "nodes": [0]}],
-        "nodes": [{"name": model_name, "mesh": 0}],
-        "meshes": [
-            {
-                "name": model_name,
-                "primitives": [
-                    {
-                        "attributes": {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2},
-                        "indices": 3,
-                        "material": 0,
-                        "mode": 4,
-                    }
-                ],
-            }
-        ],
-        "materials": [
-            {
-                "name": f"{model_name}_mat",
-                "pbrMetallicRoughness": {
-                    "baseColorFactor": [base_color_srgb[0], base_color_srgb[1], base_color_srgb[2], 1.0],
-                    "metallicFactor": metallic,
-                    "roughnessFactor": roughness,
-                },
-            }
-        ],
-        "accessors": accessors,
-        "bufferViews": buffer_views,
-        "buffers": [{"byteLength": offset}],
-    }
-    json_bytes = _pad4(json.dumps(gltf, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), b" ")
-    total_len = 12 + 8 + len(json_bytes) + 8 + offset
-    return b"".join(
-        (
-            struct.pack("<III", 0x46546C67, 2, total_len),
-            struct.pack("<II", len(json_bytes), 0x4E4F534A),
-            json_bytes,
-            struct.pack("<II", offset, 0x004E4942),
-            *chunks,
-        )
-    )
-
-
 class DepenceCodec:
-    """Headless `.depence` archive `IFormatCodec`."""
+    """Headless clean-room `.depence` unencrypted ZIP / plain XML `IFormatCodec` (import-only)."""
 
     _DESCRIPTOR: Final[CodecDescriptor] = CodecDescriptor(
         codec_id="depence",
-        display_name="Syncronorm DEPENCE R4 (.depence)",
+        display_name="Unencrypted .depence XML (Import-Only)",
         extensions=(".depence",),
         can_import=True,
         can_export=False,
-        media_type="application/vnd.syncronorm.depence+zip",
+        media_type="application/zip",
     )
 
     @property
@@ -963,8 +679,9 @@ class DepenceCodec:
         return self._DESCRIPTOR
 
     def sniff(self, header_bytes: bytes, filename: str = "") -> bool:
+        stripped = header_bytes.lstrip(b"\xef\xbb\xbf \t\r\n")
         if filename.casefold().endswith(".depence"):
-            return header_bytes[:4] == b"PK\x03\x04" or len(header_bytes) == 0
+            return header_bytes[:4] == b"PK\x03\x04" or stripped.startswith(b"<") or len(header_bytes) == 0
         return header_bytes[:4] == b"PK\x03\x04" and b"project.xml" in header_bytes
 
     @staticmethod
@@ -978,7 +695,6 @@ class DepenceCodec:
         list[ET.Element],
         list[ET.Element],
         list[ET.Element],
-        set[str],
     ]:
         mode_counts: dict[str, dict[tuple[Any, ...], list[Any]]] = {}
         objs_by_guid: dict[str, ET.Element] = {}
@@ -987,14 +703,13 @@ class DepenceCodec:
         patches: list[ET.Element] = []
         group_els: list[ET.Element] = []
         spline_els: list[ET.Element] = []
-        mesh_hashes: set[str] = set()
 
         for el in root.iter():
             tag = _ln(el.tag)
             if tag == "Mode":
                 DepenceCodec._collect_mode_count(el, mode_counts)
             elif tag == "Object":
-                DepenceCodec._collect_object_element(el, objs_by_guid, nodes, fixtures_all, spline_els, mesh_hashes)
+                DepenceCodec._collect_object_element(el, objs_by_guid, nodes, fixtures_all, spline_els)
             elif tag == "Patch":
                 patches.append(el)
             elif tag == "Group":
@@ -1003,7 +718,7 @@ class DepenceCodec:
         global_modes: dict[str, list[DepenceChannelDef]] = {
             mg: parse_depence_mode(max(vers.values(), key=lambda v: v[0])[1]) for mg, vers in mode_counts.items()
         }
-        return global_modes, objs_by_guid, nodes, fixtures_all, patches, group_els, spline_els, mesh_hashes
+        return global_modes, objs_by_guid, nodes, fixtures_all, patches, group_els, spline_els
 
     @staticmethod
     def _collect_mode_count(
@@ -1034,7 +749,6 @@ class DepenceCodec:
         nodes: dict[str, _ObjNode],
         fixtures_all: list[ET.Element],
         spline_els: list[ET.Element],
-        mesh_hashes: set[str],
     ) -> None:
         tn = _at(el, "TypeName") or ""
         guid = _at(el, "GUID") or ""
@@ -1044,10 +758,6 @@ class DepenceCodec:
                 objs_by_guid[guid] = el
         if tn in _SPLINE_TYPES:
             spline_els.append(el)
-        if tn == "T3DModel":
-            mh = (_at(el, "MeshHashCode") or "").strip().upper()
-            if mh:
-                mesh_hashes.add(mh)
         if not guid:
             return
         quat = next(
@@ -1313,44 +1023,22 @@ class DepenceCodec:
         ]
 
     @staticmethod
-    def _decode_archive_assets(
+    def _decode_archive_sequences(
         *,
         source: bytes,
-        keys: Any,
         show_names: list[str],
-        has_geom: bool,
-        mesh_hashes: set[str],
-        depack_entry: str | None,
-        opts: Mapping[str, Any],
         warnings: list[str],
-    ) -> tuple[list[TimelineProgram], dict[str, bytes]]:
+    ) -> list[TimelineProgram]:
         programs_out: list[TimelineProgram] = []
         for s_name in show_names:
             try:
-                s_bytes = read_zip_entry_bytes(source, s_name, keys=keys)
+                s_bytes = read_zip_entry_bytes(source, s_name)
                 prog = _parse_sequence_program(s_bytes)
                 if prog is not None:
                     programs_out.append(prog)
             except (ValueError, zipfile.BadZipFile, OSError) as exc:
                 warnings.append(f"Skipped sequence {s_name}: {exc}")
-
-        glb_models: dict[str, bytes] = {}
-        if has_geom and opts.get("extract_glb", True):
-            try:
-                geom_bytes = read_zip_entry_bytes(source, "Content/Geometry.dat", keys=keys)
-                meshes = read_sn3dgeometry_meshes(io.BytesIO(geom_bytes), mesh_hashes or None)
-                for mh, mesh_tuple in meshes.items():
-                    glb_models[mh] = build_glb_v2_bytes(f"depence_{mh[:8]}", mesh_tuple)
-            except (ValueError, zipfile.BadZipFile, OSError) as exc:
-                warnings.append(f"Geometry.dat extraction skipped: {exc}")
-
-        if depack_entry is not None and opts.get("inspect_depack", False):
-            try:
-                depack_bytes = read_zip_entry_bytes(source, depack_entry, keys=keys)
-                _ = read_resource_depack_entry(depack_bytes, "")
-            except (ValueError, zipfile.BadZipFile, OSError) as exc:
-                warnings.append(f"resource.depack read warning: {exc}")
-        return programs_out, glb_models
+        return programs_out
 
     def decode(
         self,
@@ -1359,48 +1047,51 @@ class DepenceCodec:
         options: Mapping[str, Any] | None = None,
     ) -> CodecImportResult:
         opts = dict(options or {})
-        keys = resolve_zipcrypto_keys(
-            keys=opts.get("keys") or opts.get("zip_keys"),
-            password=opts.get("password"),
-            env_var=ENV_DEPENCE_ZIPCRYPTO_KEYS,
-        )
         warnings: list[str] = []
+        show_names: list[str] = []
 
-        with zipfile.ZipFile(io.BytesIO(source)) as archive:
-            names = archive.namelist()
-            if "project.xml" not in names:
-                raise ValueError(".depence archive missing project.xml")
-            show_names = sorted(n for n in names if n.endswith(".show"))
-            has_geom = "Content/Geometry.dat" in names
-            depack_entry = next((n for n in names if n.lower().endswith("resource.depack")), None)
+        stripped = source.lstrip(b"\xef\xbb\xbf \t\r\n")
+        if stripped.startswith(b"<"):
+            xml_bytes = source
+        else:
+            with zipfile.ZipFile(io.BytesIO(source)) as archive:
+                names = archive.namelist()
+                if "project.xml" not in names:
+                    raise ValueError(".depence archive missing project.xml")
+                show_names = sorted(n for n in names if n.endswith(".show"))
+                skipped_proprietary = [
+                    n
+                    for n in names
+                    if n.replace("\\", "/").lower() == "content/geometry.dat" or n.lower().endswith(".depack")
+                ]
+                if skipped_proprietary:
+                    warnings.append(
+                        "Skipped proprietary binary 3D/resource container(s) "
+                        f"({', '.join(skipped_proprietary)}); Wubaiji ULTRA does not extract "
+                        "third-party proprietary models or textures. Import open-standard "
+                        "FBX, glTF/GLB, or MVR 1.6 assets instead."
+                    )
+            xml_bytes = read_zip_entry_bytes(source, "project.xml", max_bytes=MAX_DEPENCE_XML_BYTES)
 
-        xml_bytes = read_zip_entry_bytes(source, "project.xml", keys=keys, max_bytes=MAX_DEPENCE_XML_BYTES)
         root = parse_xml_bytes_safe(xml_bytes, max_bytes=MAX_DEPENCE_XML_BYTES)
 
-        global_modes, objs_by_guid, nodes, fixtures_all, patches, group_els, spline_els, mesh_hashes = (
-            self._scan_project_xml(root)
-        )
+        global_modes, objs_by_guid, nodes, fixtures_all, patches, group_els, spline_els = self._scan_project_xml(root)
         motor_ranges_by_fg = self._build_motor_ranges(root, fixtures_all)
         profile_by_sig, fixtures_out, guid_to_fixture_id = self._resolve_patched_fixtures(
             patches, objs_by_guid, nodes, global_modes, motor_ranges_by_fg
         )
         groups_out = self._build_selection_groups(group_els, guid_to_fixture_id)
         splines_out = _parse_splines(spline_els)
-        programs_out, glb_models = self._decode_archive_assets(
-            source=source,
-            keys=keys,
-            show_names=show_names,
-            has_geom=has_geom,
-            mesh_hashes=mesh_hashes,
-            depack_entry=depack_entry,
-            opts=opts,
-            warnings=warnings,
+        programs_out = (
+            self._decode_archive_sequences(source=source, show_names=show_names, warnings=warnings)
+            if show_names
+            else []
         )
 
         active_tracks = programs_out[0].tracks if programs_out else ()
         doc = ProjectDocument(
             metadata=ProjectMetadata(
-                name=str(opts.get("project_name", "DEPENCE Import")),
+                name=str(opts.get("project_name", "Unencrypted XML Import")),
                 current_program_id=programs_out[0].id if programs_out else "",
             ),
             fixture_profiles=tuple(profile_by_sig.values()),
@@ -1419,7 +1110,6 @@ class DepenceCodec:
                 "fixture_profile_count": len(profile_by_sig),
                 "selection_group_count": len(groups_out),
                 "spline_count": len(splines_out),
-                "glb_models": glb_models,
             },
         )
 
@@ -1434,19 +1124,13 @@ class DepenceCodec:
 
 
 __all__ = [
-    "ENV_DEPENCE_ZIPCRYPTO_KEYS",
-    "ENV_DFIX_ZIPCRYPTO_KEYS",
     "MAX_DEPENCE_XML_BYTES",
     "MAX_ZIP_MEMBER_BYTES",
     "DepenceChannelDef",
     "DepenceCodec",
-    "ZipCryptoStream",
-    "build_glb_v2_bytes",
     "parse_depence_mode",
     "parse_xml_bytes_safe",
-    "read_resource_depack_entry",
-    "read_sn3dgeometry_meshes",
     "read_zip_entry_bytes",
-    "resolve_env_zipcrypto_keys",
-    "resolve_zipcrypto_keys",
+    "safe_zip_entry",
+    "validate_zip_member_info",
 ]

@@ -313,7 +313,7 @@ WUBAIJI_DX12_API WubaijiDx12Status wubaiji_dx12_poll_events_fb(
     size_t* out_fb_written);
 
 /**
- * Deterministic offline 3D frame render & pixel readback (Depence R4-grade export)
+ * Deterministic offline 3D frame render & pixel readback (broadcast-grade export)
  * as well as synchronous headless test rendering (when WUBAIJI_OFFLINE_SYNC_RENDER_ONLY
  * is set in desc->flags).
  *

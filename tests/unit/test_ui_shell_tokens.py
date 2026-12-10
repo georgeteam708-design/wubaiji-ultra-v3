@@ -9,7 +9,7 @@ Verifies 100% parity against `golden_baselines/feature_ui_parity_manifest.json` 
 - All 6 workspace layouts (5 Classic + `minimal_studio` with exact title overrides)
 - All 41 keyboard shortcuts
 - `SecondOrderDynamics(3.2, 0.88, 0.15)` & playback-safe 120Hz motion invariant
-- Muted-by-default CC0 UI sound & offline manual/Depence HTML help resolution
+- Muted-by-default CC0 UI sound & offline manual HTML help resolution
 - Multi-mode CLI parser & static hygiene (zero PyQt6, QtWebEngine, QGraphicsView, sip, tools/)
 """
 

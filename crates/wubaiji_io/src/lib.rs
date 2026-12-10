@@ -1,4 +1,4 @@
-//! Wubaiji ULTRA standalone IO, persistent undo, temporal journal, DEPENCE XML, and WASAPI crate.
+//! Wubaiji ULTRA standalone IO, persistent undo, temporal journal, unencrypted XML interchange, and WASAPI crate.
 
 pub mod depence_xml;
 pub mod error;

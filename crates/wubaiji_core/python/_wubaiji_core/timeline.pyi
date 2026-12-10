@@ -18,22 +18,6 @@ def motor_slew_clamp(
     y: Sequence[float],
     max_step: float,
 ) -> tuple[list[float], list[float]]: ...
-def zipcrypto_decrypt(
-    cipher: bytes | bytearray | memoryview | Buffer,
-    k0: int,
-    k1: int,
-    k2: int,
-) -> bytes: ...
-def zipcrypto_encrypt(
-    plain: bytes | bytearray | memoryview | Buffer,
-    k0: int,
-    k1: int,
-    k2: int,
-) -> bytes: ...
-def zipcrypto_keys_from_password(
-    password: bytes | bytearray | memoryview | Buffer,
-) -> tuple[int, int, int]: ...
-def zipcrypto_keystream(length: int, k0: int, k1: int, k2: int) -> bytes: ...
 
 class TimelineEvaluator:
     def __init__(self) -> None: ...

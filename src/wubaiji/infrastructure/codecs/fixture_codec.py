@@ -1,4 +1,11 @@
-"""Headless fixture package codecs: DEPENCE `.dfix`, DEPENCE Patch `.csv`, and Open Fixture Library (`.ofl`).
+"""Headless fixture package codecs: unencrypted `.dfix`, Patch `.csv`, and Open Fixture Library (`.ofl`).
+
+Trademark & Legal Notice:
+  `Depence` is a trademark of Syncronorm GmbH. Wubaiji ULTRA (`wubaiji`) is an independent
+  open-source project and is not affiliated with, endorsed by, or sponsored by Syncronorm GmbH.
+  `.dfix` support is strictly limited to clean-room parsing/writing of **unencrypted** plain ZIP,
+  plain XML, or JSON fixture definitions; encrypted third-party `.dfix` archives are rejected
+  with guidance to export open-standard **GDTF 1.2 / MVR 1.6 / OFL** instead.
 
 Zero Qt imports, zero UI dialogs. All three codecs implement `IFormatCodec`.
 """
@@ -11,11 +18,9 @@ import io
 import json
 import math
 import statistics
-import struct
 import uuid
 import xml.etree.ElementTree as ET
 import zipfile
-import zlib
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -24,111 +29,14 @@ from typing import Any, Final
 from wubaiji.domain.fixtures import ChannelModeRange, FixtureInstance, FixtureProfile
 from wubaiji.domain.project import ProjectDocument, ProjectMetadata
 from wubaiji.infrastructure.codecs.depence_codec import (
-    ENV_DFIX_ZIPCRYPTO_KEYS,
-    ZipCryptoStream,
     parse_depence_mode,
     parse_xml_bytes_safe,
     read_zip_entry_bytes,
-    resolve_zipcrypto_keys,
 )
 from wubaiji.ports.registries import CodecDescriptor, CodecExportResult, CodecImportResult
 
 # ──────────────────────────────────────────────────────────────────────────────
-#  Shared ZipCrypto writer helper (for .dfix export roundtrip)
-# ──────────────────────────────────────────────────────────────────────────────
-
-
-def build_zipcrypto_archive(
-    entries: Mapping[str, bytes],
-    *,
-    keys: tuple[int, int, int] | None = None,
-    password: bytes | str | None = None,
-    compress: bool = True,
-) -> bytes:
-    """Create a PKWARE ZipCrypto-encrypted ZIP archive using caller-supplied credentials."""
-    resolved_keys = resolve_zipcrypto_keys(keys=keys, password=password)
-    if resolved_keys is None:
-        raise ValueError("build_zipcrypto_archive requires explicit `keys` or `password`.")
-    local_parts: list[bytes] = []
-    central_parts: list[bytes] = []
-    offset = 0
-
-    for filename, raw in entries.items():
-        name_bytes = filename.encode("utf-8")
-        crc = zlib.crc32(raw) & 0xFFFFFFFF
-        uncompressed_size = len(raw)
-
-        if compress:
-            comp = zlib.compressobj(level=6, wbits=-15)
-            body = comp.compress(raw) + comp.flush()
-            compress_type = 8
-        else:
-            body = raw
-            compress_type = 0
-
-        # PKWARE 12-byte encryption header ending with MSB of CRC32
-        header_plain = b"\x00" * 11 + bytes([(crc >> 24) & 0xFF])
-        stream = ZipCryptoStream.from_keys(*resolved_keys)
-        encrypted_payload = stream.encrypt(header_plain + body)
-        compressed_size = len(encrypted_payload)
-
-        flag_bits = 0x1 | 0x800  # encrypted + UTF-8 filename
-        local_hdr = struct.pack(
-            "<IHHHHHIIIHH",
-            0x04034B50,
-            20,
-            flag_bits,
-            compress_type,
-            0,
-            0x5421,
-            crc,
-            compressed_size,
-            uncompressed_size,
-            len(name_bytes),
-            0,
-        )
-        local_parts.append(local_hdr + name_bytes + encrypted_payload)
-
-        central_hdr = struct.pack(
-            "<IHHHHHHIIIHHHHHII",
-            0x02014B50,
-            20,
-            20,
-            flag_bits,
-            compress_type,
-            0,
-            0x5421,
-            crc,
-            compressed_size,
-            uncompressed_size,
-            len(name_bytes),
-            0,
-            0,
-            0,
-            0,
-            0,
-            offset,
-        )
-        central_parts.append(central_hdr + name_bytes)
-        offset += len(local_hdr) + len(name_bytes) + compressed_size
-
-    cd_bytes = b"".join(central_parts)
-    eocd = struct.pack(
-        "<IHHHHIIH",
-        0x06054B50,
-        0,
-        0,
-        len(entries),
-        len(entries),
-        len(cd_bytes),
-        offset,
-        0,
-    )
-    return b"".join(local_parts) + cd_bytes + eocd
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-#  1. DEPENCE Fixture Package Codec (.dfix)
+#  1. Unencrypted Fixture Package Codec (.dfix)
 # ──────────────────────────────────────────────────────────────────────────────
 
 _DEFAULT_DFIX_FAMILIES: Final[dict[str, str]] = {
@@ -167,15 +75,15 @@ def _ln(tag: str) -> str:
 
 
 class DfixFixtureCodec:
-    """Codec for DEPENCE `.dfix` fixture packages (`Syncronorm_PackageFile`)."""
+    """Clean-room codec for unencrypted `.dfix` fixture packages (plain ZIP, XML, or JSON)."""
 
     _DESCRIPTOR: Final[CodecDescriptor] = CodecDescriptor(
         codec_id="dfix",
-        display_name="DEPENCE Fixture Package (.dfix)",
+        display_name="Unencrypted Fixture Package (.dfix)",
         extensions=(".dfix",),
         can_import=True,
         can_export=True,
-        media_type="application/x-depence-fixture",
+        media_type="application/zip",
     )
 
     @property
@@ -184,10 +92,10 @@ class DfixFixtureCodec:
 
     def sniff(self, header_bytes: bytes, filename: str = "") -> bool:
         ext_match = filename.lower().endswith(".dfix")
-        stripped = header_bytes.lstrip()
+        stripped = header_bytes.lstrip(b"\xef\xbb\xbf \t\r\n")
         if header_bytes[:4] == b"PK\x03\x04":
             return ext_match
-        if ext_match and stripped.startswith((b"{", b"[")):
+        if ext_match and stripped.startswith((b"{", b"[", b"<")):
             return True
         return b"Syncronorm_PackageFile" in header_bytes[:256]
 
@@ -197,25 +105,18 @@ class DfixFixtureCodec:
         *,
         options: Mapping[str, Any] | None = None,
     ) -> CodecImportResult:
-        opts = options or {}
-        stripped = source.lstrip()
+        _ = options
+        stripped = source.lstrip(b"\xef\xbb\xbf \t\r\n")
         if stripped.startswith((b"{", b"[")):
             return self._decode_json_dfix(source)
 
-        resolved_keys = resolve_zipcrypto_keys(
-            keys=opts.get("keys") or opts.get("zip_keys"),
-            password=opts.get("password"),
-            env_var=ENV_DFIX_ZIPCRYPTO_KEYS,
-        )
-        try:
-            raw_xml = read_zip_entry_bytes(
-                source,
-                "Package.xml",
-                keys=resolved_keys,
-                env_var=ENV_DFIX_ZIPCRYPTO_KEYS,
-            )
-        except (KeyError, ValueError, zipfile.BadZipFile, zlib.error) as exc:
-            raise ValueError(f"Failed to read Package.xml from .dfix archive: {exc}") from exc
+        if stripped.startswith(b"<"):
+            raw_xml = source
+        else:
+            try:
+                raw_xml = read_zip_entry_bytes(source, "Package.xml")
+            except (KeyError, ValueError, zipfile.BadZipFile) as exc:
+                raise ValueError(f"Failed to read Package.xml from .dfix archive: {exc}") from exc
 
         root = parse_xml_bytes_safe(raw_xml)
         profiles: list[FixtureProfile] = []
@@ -378,19 +279,11 @@ class DfixFixtureCodec:
 
         xml_body = ET.tostring(root, encoding="unicode")
         package_xml = b"\xef\xbb\xbf" + b'<?xml version="1.0" encoding="utf-8"?>\r\n' + xml_body.encode("utf-8")
-        opts = options or {}
-        resolved_keys = resolve_zipcrypto_keys(
-            keys=opts.get("keys") or opts.get("zip_keys"),
-            password=opts.get("password"),
-            env_var=ENV_DFIX_ZIPCRYPTO_KEYS,
-        )
-        if resolved_keys is not None:
-            archive_bytes = build_zipcrypto_archive({"Package.xml": package_xml}, keys=resolved_keys, compress=True)
-        else:
-            buf = io.BytesIO()
-            with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
-                zf.writestr("Package.xml", package_xml)
-            archive_bytes = buf.getvalue()
+        _ = options
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+            zf.writestr("Package.xml", package_xml)
+        archive_bytes = buf.getvalue()
         return CodecExportResult(
             payload=archive_bytes,
             byte_count=len(archive_bytes),
@@ -417,7 +310,7 @@ def _channel_to_depence_feature(ch_type: str) -> str:
 
 
 # ──────────────────────────────────────────────────────────────────────────────
-#  2. DEPENCE Patch CSV Codec (.csv)
+#  2. Stage Patch CSV Codec (.csv)
 # ──────────────────────────────────────────────────────────────────────────────
 
 COL_CHECKED, COL_ID, COL_NAME = 0, 1, 2
@@ -588,11 +481,11 @@ def parse_patch_csv_bytes(raw: bytes, *, only_checked: bool = False) -> tuple[li
 
 
 class PatchCsvCodec:
-    """Headless DEPENCE R4 Patch CSV (`.csv`) importer & exporter."""
+    """Headless Stage Patch CSV (`.csv`) importer & exporter."""
 
     _DESCRIPTOR: Final[CodecDescriptor] = CodecDescriptor(
         codec_id="patch-csv",
-        display_name="DEPENCE Patch Table (.csv)",
+        display_name="Stage Patch Table (.csv)",
         extensions=(".csv",),
         can_import=True,
         can_export=True,
@@ -1284,7 +1177,6 @@ __all__ = [
     "PatchCsvCodec",
     "PatchRow",
     "PatchTypeGroup",
-    "build_zipcrypto_archive",
     "expand_builtin_ofl_profiles",
     "names_are_kin",
     "normalize_angle_deg",

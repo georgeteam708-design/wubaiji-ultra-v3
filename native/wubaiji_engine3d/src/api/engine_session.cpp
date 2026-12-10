@@ -4493,7 +4493,7 @@ void EngineSession::on_pointer(int32_t action, float x, float y, int32_t button,
         }
 
         if (mode == DragMode::Select && !live_mode_) {
-            /* 0. Blender/Depence top-right Orientation Axis Gizmo Orb click -> snap view */
+            /* 0. Top-right Orientation Axis Gizmo Orb click -> snap view */
             const bool cube_visible = renderer_.presented_view_cube().has_value();
             if (cube_visible && begin_view_cube_locked(x, y, ViewCubeFrame{navigator_.state, cw, ch,
                 swapchain_generation})) return;
@@ -4539,7 +4539,7 @@ void EngineSession::on_pointer(int32_t action, float x, float y, int32_t button,
                 wake_render_loop();
                 return;
             }
-            /* 1. DEPENCE SelectionHandle grip above selected devices (matches handle.js) */
+            /* 1. SelectionHandle grip above selected devices */
             glm::vec2 handle_xy{0.0f};
             if (compute_selection_handle_locked(handle_xy) &&
                 std::hypot(x - handle_xy.x, y - handle_xy.y) <= 18.0f) {
@@ -5001,7 +5001,7 @@ void EngineSession::on_key(bool pressed, const std::string& code, uint32_t modif
         wake_render_loop();
         return;
     }
-    /* Frame Selected: KeyF (Maya/Depence) / KeyO / Blender Numpad . */
+    /* Frame Selected: KeyF / KeyO / Numpad . */
     if ((code == "KeyF" && !ctrl) || code == "KeyO" || code == "NumpadDecimal") {
         process_command_locked("focusSelection", nullptr);
         wake_render_loop();
@@ -5047,7 +5047,7 @@ void EngineSession::on_key(bool pressed, const std::string& code, uint32_t modif
         wake_render_loop();
         return;
     }
-    /* Blender/DEPENCE Numpad 7/1/3 standard views */
+    /* Standard orthographic Numpad 7/1/3 views */
     if (code == "Numpad7") {
         navigator_.set_navigation_authored(true);
         navigator_.move_to({navigator_.state.target, navigator_.state.distance, navigator_.state.yaw_radians, ctrl ? -kPitchLimit : kPitchLimit});
@@ -5070,7 +5070,7 @@ void EngineSession::on_key(bool pressed, const std::string& code, uint32_t modif
         return;
     }
 
-    /* F1-F12 DEPENCE Camera Bookmarks */
+    /* F1-F12 Stage Camera Bookmarks */
     if (code.size() >= 2 && code[0] == 'F' && std::isdigit(static_cast<unsigned char>(code[1]))) {
         if (ctrl) {
             navigator_.store_bookmark(code);

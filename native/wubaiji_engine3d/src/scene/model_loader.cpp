@@ -140,7 +140,7 @@ public:
             if (id != node.end() && id->is_number_integer()) numeric_ids.insert(id->get<int>());
         }
 
-        // DEPENCE exports string keys. Reserve numeric keys first so mixed assets retain both identities.
+        // Interop XML rigs may emit string keys. Reserve numeric keys first so mixed assets retain both identities.
         int next_id = 0;
         for (const auto& node : nodes) {
             const auto id = node.find("node_id");

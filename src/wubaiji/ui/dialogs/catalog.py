@@ -28,7 +28,7 @@ DIALOG_CATALOG: tuple[DialogSpec, ...] = (
     ),
     DialogSpec(
         dialog_id="video_export",
-        title="导出三维渲染视频 (Depence R4)",
+        title="导出三维渲染视频",
         module_path="wubaiji.ui.dialogs.video_export",
         class_name="VideoExportDialog",
         category="export",

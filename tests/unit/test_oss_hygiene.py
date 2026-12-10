@@ -3,10 +3,18 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import subprocess
+import sys
+from pathlib import Path
 
 import pytest
-from tools.quality.check_commercial_gates import (
+
+_REPO_ROOT_STR = str(Path(__file__).resolve().parents[2])
+if _REPO_ROOT_STR not in sys.path:
+    sys.path.insert(0, _REPO_ROOT_STR)
+
+from tools.quality.check_commercial_gates import (  # noqa: E402
     _FORBIDDEN_KEY_SHA256_DIGESTS,
     _HEX8_TOKEN_RE,
     _HEX64_TOKEN_RE,
@@ -21,6 +29,22 @@ _FORBIDDEN_SUBSTRINGS: tuple[str, ...] = (
     "depence_" + "r4",
     "RECOVERED_" + "DEPENCE_KEYS",
     "RECOVERED_" + "DFIX_KEYS",
+)
+
+_FORBIDDEN_CIRCUMVENTION_AND_RIPPING_TOKENS: tuple[str, ...] = (
+    "WUBAIJI_DEPENCE_" + "ZIPCRYPTO_KEYS",
+    "WUBAIJI_DFIX_" + "ZIPCRYPTO_KEYS",
+    "QASCADE_" + "DEPENCE_KEYS",
+    ".depence." + "bkkeys",
+    "ZipCrypto" + "Stream",
+    "ZipCrypto" + "State",
+    "zipcrypto_" + "decrypt",
+    "zipcrypto_" + "keystream",
+    "decrypt_zipcrypto_" + "stored_entry",
+    "build_zipcrypto_" + "archive",
+    "SN3D" + "GEOMETRY",
+    "read_sn3dgeometry_" + "meshes",
+    "read_resource_" + "depack_entry",
 )
 
 
@@ -75,6 +99,46 @@ def test_zero_oss_leak_tokens_or_third_party_tutorial_dumps() -> None:
         for match in _HEX64_TOKEN_RE.finditer(text):
             digest = hashlib.sha256(match.group(1).lower().encode("ascii")).hexdigest()
             assert digest not in _FORBIDDEN_KEY_SHA256_DIGESTS, f"Forbidden keystream digest {digest[:12]} in {rel}"
+
+
+@pytest.mark.unit
+def test_zero_zipcrypto_circumvention_or_proprietary_asset_ripping() -> None:
+    """Permanent anti-circumvention & anti-proprietary-ripping compliance gate."""
+    scan_roots = (
+        REPO_ROOT / "src",
+        REPO_ROOT / "crates",
+        REPO_ROOT / "assets" / "tutorial",
+        REPO_ROOT / "LICENSES.md",
+    )
+    skip_dirs = {"target", "__pycache__", ".venv", "build"}
+    lowered = tuple(tok.casefold() for tok in _FORBIDDEN_CIRCUMVENTION_AND_RIPPING_TOKENS)
+    for root in scan_roots:
+        paths = [root] if root.is_file() else sorted(root.rglob("*"))
+        for path in paths:
+            if any(part in skip_dirs for part in path.parts) or not path.is_file():
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+            folded = text.casefold()
+            rel = path.relative_to(REPO_ROOT).as_posix()
+            for tok in lowered:
+                assert tok not in folded, f"Forbidden circumvention/ripping token {tok!r} in {rel}"
+
+    # Verify LICENSES.md carries clean-room interoperability & trademark disclaimer
+    licenses_text = (REPO_ROOT / "LICENSES.md").read_text(encoding="utf-8")
+    assert "Syncronorm GmbH" in licenses_text
+    assert "MVR 1.6" in licenses_text
+    assert "GDTF 1.2" in licenses_text
+    assert ("ZIPCRYPTO_" + "KEYS") not in licenses_text
+
+    # Verify icons manifest has clean MIT/permissive provenance and zero stale third-party source tags
+    manifest_raw = (REPO_ROOT / "resources" / "icons" / "manifest.json").read_text(encoding="utf-8")
+    assert "depence" not in manifest_raw.casefold()
+    assert "syncronorm" not in manifest_raw.casefold()
+    manifest_obj = json.loads(manifest_raw)
+    assert "MIT-licensed Tabler Icons" in str(manifest_obj.get("license_provenance", ""))
 
 
 @pytest.mark.unit

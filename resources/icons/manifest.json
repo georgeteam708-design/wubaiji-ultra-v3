@@ -1,5 +1,6 @@
 {
   "schema": "wubaiji-icons-manifest-v1",
+  "license_provenance": "All 737 Tabler SVGs are MIT-licensed Tabler Icons (resources/icons/tabler/LICENSE); all art_assets carry permissive licenses documented in resources/icons/art_assets/LICENSES.md; zero commercial third-party software icons are bundled.",
   "stats": {
     "tabler_source_svg_count": 6146,
     "tabler_pruned_name_count": 537,
@@ -189,8 +190,7 @@
         "<required-fallback>",
         "src/ui/effect_presets_audio_true_data.py",
         "src/ui/network_panel/network_diagnostic_widget.py",
-        "src/ui/network_panel/network_status_helpers.py",
-        "src/ui/patch_depence_bar.py"
+        "src/ui/network_panel/network_status_helpers.py"
       ]
     },
     "alpha": {
@@ -202,7 +202,6 @@
         }
       },
       "sources": [
-        "src/ui/fountain_lite/depence_effects.py",
         "src/ui/topview_wgpu_surface.py"
       ]
     },
@@ -255,7 +254,6 @@
         "src/ui/effect_presets_r8_audio.py",
         "src/ui/effect_presets_r8_common.py",
         "src/ui/effect_presets_v27.py",
-        "src/ui/fountain_lite/depence_motor_control.py",
         "src/ui/import_patch_csv.py",
         "src/ui/programmer_panel.py",
         "src/ui/topview_panel.py"
@@ -270,7 +268,6 @@
         }
       },
       "sources": [
-        "src/ui/depence_preview_import.py",
         "src/ui/effect_icon_library.py",
         "src/ui/fixture_import_semantics.py"
       ]
@@ -519,7 +516,6 @@
         "src/ui/engine3d_visual_inspector_tracks.py",
         "src/ui/minimal_mode/timeline_wheel.py",
         "src/ui/timeline/camera_keyframe_inspector.py",
-        "src/ui/timeline/timeline_depence_bar.py",
         "src/ui/tutorial_panel.py"
       ]
     },
@@ -985,7 +981,6 @@
         }
       },
       "sources": [
-        "src/ui/depence_scene_glb.py",
         "src/ui/engine3d_whole_rig_handle_api.py",
         "src/ui/fountain_lite/models.py"
       ]
@@ -999,7 +994,6 @@
         }
       },
       "sources": [
-        "src/ui/depence_preview_import.py",
         "src/ui/effect_browser_w2_store.py",
         "src/ui/local_ai_deployments.py"
       ]
@@ -1641,8 +1635,6 @@
         "src/ui/fountain_lite/bridge.py",
         "src/ui/fountain_lite/camera_object_ui.py",
         "src/ui/fountain_lite/camera_pilot.py",
-        "src/ui/fountain_lite/depence_video_export_backends.py",
-        "src/ui/fountain_lite/depence_video_export_snapshot.py",
         "src/ui/fountain_lite/dx12_surface.py",
         "src/ui/fountain_lite/live_imag_preview.py",
         "src/ui/fountain_lite/offline_video.py",
@@ -1658,7 +1650,6 @@
         "src/ui/timeline/camera_keyframe_interaction.py",
         "src/ui/timeline/camera_keyframe_paint.py",
         "src/ui/timeline/camera_keyframe_tracks.py",
-        "src/ui/timeline/timeline_depence_bar.py",
         "src/ui/timeline/unified_visual_lanes.py",
         "src/ui/timeline/visual_media_tracks.py",
         "src/ui/timeline/visual_track_binding.py"
@@ -1680,7 +1671,6 @@
         "src/ui/engine3d_remote_ui.py",
         "src/ui/fixture_group_panel.py",
         "src/ui/fountain_lite/bridge.py",
-        "src/ui/fountain_lite/depence_video_export_runner.py",
         "src/ui/fountain_lite/gizmo.py",
         "src/ui/joystick_control_binding_device.py",
         "src/ui/joystick_control_binding_dialogs.py",
@@ -2065,7 +2055,6 @@
       "sources": [
         "<required-fallback>",
         "src/ui/clip_studio/studio_palette.py",
-        "src/ui/fountain_lite/depence_video_export_presentation.py",
         "src/ui/programmer_panel.py",
         "src/ui/programmer_workspace_ui.py",
         "src/ui/qascade_theme.py"
@@ -2134,7 +2123,6 @@
       },
       "sources": [
         "src/ui/channel_controller.py",
-        "src/ui/depence_groups.py",
         "src/ui/domain_visualizers.py",
         "src/ui/effect_icon_library.py",
         "src/ui/effect_presets_curated.py",
@@ -2173,7 +2161,6 @@
       "sources": [
         "src/ui/local_ai_chat_activity.py",
         "src/ui/network_panel/network_status_helpers.py",
-        "src/ui/patch_depence_bar.py",
         "src/ui/toast_notification.py"
       ]
     },
@@ -2633,7 +2620,6 @@
         "src/ui/engine3d_standalone_acceptance.py",
         "src/ui/engine3d_standalone_initial_acceptance.py",
         "src/ui/engine3d_workspace_tools.py",
-        "src/ui/fountain_lite/depence_video_export_ffmpeg.py",
         "src/ui/fountain_lite/offline_video_sink.py",
         "src/ui/local_ai_chat_layout.py",
         "src/ui/main_icon_library.py",
@@ -2706,7 +2692,6 @@
       },
       "sources": [
         "src/ui/effect_icon_library.py",
-        "src/ui/patch_depence_bar.py",
         "src/ui/topview_cad_precision.py"
       ]
     },
@@ -2781,7 +2766,6 @@
         }
       },
       "sources": [
-        "src/ui/depence_scene_ui.py",
         "src/ui/engine3d_workspace_tools.py",
         "src/ui/fountain_lite/scene_asset_import.py"
       ]
@@ -2933,7 +2917,7 @@
         }
       },
       "sources": [
-        "src/ui/fountain_lite/depence_video_export_presets.py"
+        "<tabler-mit-pruned>"
       ]
     },
     "devices": {
@@ -3058,7 +3042,6 @@
         "src/ui/engine3d_device_host_owner.py",
         "src/ui/engine3d_native_abi.py",
         "src/ui/engine3d_native_adapter.py",
-        "src/ui/fountain_lite/depence_effects.py",
         "src/ui/minimal_mode/timeline_gestures.py",
         "src/ui/minimal_mode/timeline_wheel.py",
         "src/ui/network_panel/cosim_protocol_specs.py",
@@ -3098,7 +3081,6 @@
         "src/ui/effect_workspace_style.py",
         "src/ui/engine3d_workspace_modes.py",
         "src/ui/engine3d_workspace_theme.py",
-        "src/ui/fountain_lite/depence_video_export_presentation.py",
         "src/ui/modifier_studio/modifier_rack.py",
         "src/ui/modifier_studio/studio_style.py",
         "src/ui/point_layout_editor.py",
@@ -3203,7 +3185,6 @@
         "src/ui/engine3d_visual_inspector_tracks.py",
         "src/ui/fountain_lite/drone_point_ui.py",
         "src/ui/programme_visual_assets.py",
-        "src/ui/timeline/timeline_depence_bar.py",
         "src/ui/timeline/unified_visual_lanes.py",
         "src/ui/timeline/visual_media_tracks.py",
         "src/ui/timeline/visual_track_binding.py"
@@ -3605,8 +3586,6 @@
         "src/ui/audio_mod_workspace_binding.py",
         "src/ui/audio_pitch_controls.py",
         "src/ui/brand_font.py",
-        "src/ui/depence_scene_models.py",
-        "src/ui/depence_scene_water.py",
         "src/ui/effect_ai_api_settings.py",
         "src/ui/effect_ai_settings.py",
         "src/ui/effect_audio_runtime.py",
@@ -3797,9 +3776,6 @@
         "src/ui/effect_presets_curated_data.py",
         "src/ui/effect_presets_fam_data.py",
         "src/ui/engine3d_library_component_cards.py",
-        "src/ui/fountain_lite/depence_effects.py",
-        "src/ui/fountain_lite/depence_fluid_controls.py",
-        "src/ui/fountain_lite/depence_video_export_presets.py",
         "src/ui/fountain_lite/rig.py",
         "src/ui/rhine_archive_stage.py",
         "src/ui/timeline/visual_media_tracks.py"
@@ -4005,7 +3981,6 @@
       "sources": [
         "src/ui/audio/audio_bridge_panel.py",
         "src/ui/engine3d_workspace_shell.py",
-        "src/ui/fountain_lite/depence_video_export_presets.py",
         "src/ui/main_icon_library.py"
       ]
     },
@@ -4103,11 +4078,6 @@
         "src/ui/clip_studio/studio_frames_ui.py",
         "src/ui/engine3d_b390_telemetry.py",
         "src/ui/fountain_lite/configuration.py",
-        "src/ui/fountain_lite/depence_video_export_backends.py",
-        "src/ui/fountain_lite/depence_video_export_presentation.py",
-        "src/ui/fountain_lite/depence_video_export_snapshot.py",
-        "src/ui/fountain_lite/depence_video_export_sources.py",
-        "src/ui/fountain_lite/depence_video_export_worker.py",
         "src/ui/fountain_lite/offline_video.py",
         "src/ui/fountain_lite/offline_video_snapshot.py",
         "src/ui/fountain_lite/programme_visual_owner.py",
@@ -4410,8 +4380,6 @@
         }
       },
       "sources": [
-        "src/ui/fountain_lite/depence_models.py",
-        "src/ui/fountain_lite/depence_module_model.py",
         "src/ui/fountain_lite/offline_video.py",
         "src/ui/fountain_lite/offline_video_sink.py"
       ]
@@ -4442,9 +4410,6 @@
         "src/ui/engine3d_standalone_acceptance.py",
         "src/ui/engine3d_standalone_frame_acceptance.py",
         "src/ui/fountain_lite/browser_hdr_presentation.py",
-        "src/ui/fountain_lite/depence_video_export_backends.py",
-        "src/ui/fountain_lite/depence_video_export_presentation.py",
-        "src/ui/fountain_lite/depence_video_export_snapshot.py",
         "src/ui/fountain_lite/offline_video.py",
         "src/ui/fountain_lite/offline_video_sink.py",
         "src/ui/fountain_lite/offline_video_snapshot.py"
@@ -4755,8 +4720,6 @@
         "src/ui/clip_studio/studio_status.py",
         "src/ui/clip_studio/studio_thumb_refresh.py",
         "src/ui/clip_studio/studio_wire_ux.py",
-        "src/ui/depence_groups.py",
-        "src/ui/depence_repaired_project.py",
         "src/ui/dispatch/custom_effect_migration.py",
         "src/ui/dispatch/dispatch_undo.py",
         "src/ui/dispatch/group_resolution_cache.py",
@@ -4827,7 +4790,6 @@
         "src/ui/fountain_lite/camera_pilot.py",
         "src/ui/fountain_lite/configuration.py",
         "src/ui/fountain_lite/curve_guides.py",
-        "src/ui/fountain_lite/depence_discovery.py",
         "src/ui/fountain_lite/dx12_operator_reads.py",
         "src/ui/fountain_lite/dx12_spatial_bridge.py",
         "src/ui/fountain_lite/layout_tools.py",
@@ -4845,7 +4807,6 @@
         "src/ui/fountain_lite/webview2_diagnostics.py",
         "src/ui/fountain_lite/webview2_protocol.py",
         "src/ui/fountain_lite/webview2_surface.py",
-        "src/ui/import_depence.py",
         "src/ui/import_patch_csv.py",
         "src/ui/lab/lan_discovery.py",
         "src/ui/lab/topview_layout.py",
@@ -4897,7 +4858,6 @@
         "src/ui/output_preview_web.py",
         "src/ui/param_envelope.py",
         "src/ui/patch_actions.py",
-        "src/ui/patch_depence_bar.py",
         "src/ui/patch_guard.py",
         "src/ui/patch_panel.py",
         "src/ui/patch_table_io.py",
@@ -4946,7 +4906,6 @@
         "src/ui/timeline/clip_context_menu.py",
         "src/ui/timeline/timeline_atmosphere_mode.py",
         "src/ui/timeline/timeline_controller.py",
-        "src/ui/timeline/timeline_depence_bar.py",
         "src/ui/timeline/timeline_elastic_ux.py",
         "src/ui/timeline/timeline_inspector_drawer.py",
         "src/ui/timeline/timeline_micro_sculpt.py",
@@ -5028,8 +4987,6 @@
         "src/ui/effect_ai_responses.py",
         "src/ui/engine3d_native_mount.py",
         "src/ui/engine3d_whole_rig_handle_api.py",
-        "src/ui/fountain_lite/depence_video_export_config.py",
-        "src/ui/fountain_lite/depence_video_export_ffmpeg.py",
         "src/ui/fountain_lite/offline_video_sink.py"
       ]
     },
@@ -5103,7 +5060,6 @@
         "src/ui/effect_user_store.py",
         "src/ui/engine3d_model_surface_ui.py",
         "src/ui/engine3d_visual_inspector_r4.py",
-        "src/ui/fountain_lite/depence_kinematics_loader.py",
         "src/ui/lab/lab_window.py",
         "src/ui/lab/module_service.py",
         "src/ui/matrix_slideshow/matrix_ai_formula.py",
@@ -5265,7 +5221,6 @@
       "sources": [
         "src/ui/engine3d_model_surface_ui.py",
         "src/ui/engine3d_visual_inspector_cards.py",
-        "src/ui/fountain_lite/depence_models.py",
         "src/ui/fountain_lite/models.py"
       ]
     },
@@ -5337,7 +5292,6 @@
         "src/ui/effect_ai_draft_ui.py",
         "src/ui/effect_browser.py",
         "src/ui/engine3d_native_curve_guides.py",
-        "src/ui/fountain_lite/depence_import_audit.py",
         "src/ui/programmer_cockpit/perform_strip.py"
       ]
     },
@@ -5531,7 +5485,6 @@
       },
       "sources": [
         "src/ui/clip_studio/studio_edge_style.py",
-        "src/ui/depence_groups.py",
         "src/ui/domain_visualizers.py",
         "src/ui/effect_presets_v31.py",
         "src/ui/effect_presets_v32.py",
@@ -5649,7 +5602,6 @@
       },
       "sources": [
         "src/ui/audio_mod_draw/draw_effects.py",
-        "src/ui/patch_depence_bar.py",
         "src/ui/patch_workspace_style.py"
       ]
     },
@@ -5696,8 +5648,6 @@
         "src/ui/engine3d_object_manager.py",
         "src/ui/engine3d_object_outliner_ux.py",
         "src/ui/engine3d_workspace_tools.py",
-        "src/ui/fountain_lite/depence_video_export_dialog.py",
-        "src/ui/fountain_lite/depence_video_export_dialog_ui.py",
         "src/ui/main_icon_library.py",
         "src/ui/main_icon_qtawesome.py",
         "src/ui/main_toolbar_style.py",
@@ -5716,7 +5666,6 @@
       "sources": [
         "src/ui/engine3d_object_outliner_ux.py",
         "src/ui/engine3d_workspace_tools.py",
-        "src/ui/fountain_lite/depence_video_export_dialog.py",
         "src/ui/main_icon_library.py",
         "src/ui/network_panel/network_diagnostic_widget.py"
       ]
@@ -5785,7 +5734,6 @@
       "sources": [
         "src/ui/effect_presets_curated.py",
         "src/ui/effect_presets_curated_data.py",
-        "src/ui/timeline/timeline_depence_bar.py",
         "src/ui/timeline/timeline_widget.py"
       ]
     },
@@ -5937,8 +5885,6 @@
         "src/ui/effect_presets_v31.py",
         "src/ui/effect_presets_v32.py",
         "src/ui/engine3d_main_selection.py",
-        "src/ui/fountain_lite/depence_models.py",
-        "src/ui/fountain_lite/depence_module_model.py",
         "src/ui/import_patch_csv.py",
         "src/ui/local_ai_chat_context.py",
         "src/ui/main_icon_library.py",
@@ -6001,7 +5947,6 @@
         }
       },
       "sources": [
-        "src/ui/depence_scene_glb.py",
         "src/ui/engine3d_whole_rig_mixed.py"
       ]
     },
@@ -6262,8 +6207,6 @@
       "sources": [
         "src/ui/custom_effect_icon_map.py",
         "src/ui/engine3d_timeline_export.py",
-        "src/ui/fountain_lite/depence_video_export_dialog.py",
-        "src/ui/fountain_lite/depence_video_export_presets.py",
         "src/ui/timeline/visual_media_tracks.py",
         "src/ui/workspace_stage.py"
       ]
@@ -6441,7 +6384,6 @@
         }
       },
       "sources": [
-        "src/ui/depence_groups.py",
         "src/ui/effect_browser.py",
         "src/ui/effect_icon_library.py",
         "src/ui/engine3d_library_cards.py",
@@ -6805,8 +6747,7 @@
       },
       "sources": [
         "src/ui/effect_icon_library.py",
-        "src/ui/main_icon_library.py",
-        "src/ui/timeline/timeline_depence_bar.py"
+        "src/ui/main_icon_library.py"
       ]
     },
     "player-track-prev": {
@@ -6823,8 +6764,7 @@
         }
       },
       "sources": [
-        "src/ui/main_icon_library.py",
-        "src/ui/timeline/timeline_depence_bar.py"
+        "src/ui/main_icon_library.py"
       ]
     },
     "playlist": {
@@ -6921,8 +6861,7 @@
         }
       },
       "sources": [
-        "src/ui/fountain_lite/depence_video_export_config.py",
-        "src/ui/fountain_lite/depence_video_export_ffmpeg.py"
+        "<tabler-mit-pruned>"
       ]
     },
     "point": {
@@ -7050,7 +6989,6 @@
       "sources": [
         "src/ui/autobake_progress.py",
         "src/ui/engine3d_mcp_video.py",
-        "src/ui/fountain_lite/depence_video_export_runner.py",
         "src/ui/fountain_lite/offline_video.py",
         "src/ui/fountain_lite/ordered_host_finals.py"
       ]
@@ -7191,7 +7129,6 @@
         }
       },
       "sources": [
-        "src/ui/fountain_lite/depence_kinematics_loader.py",
         "src/ui/topview_import_transaction.py"
       ]
     },
@@ -7299,8 +7236,7 @@
       },
       "sources": [
         "src/ui/effect_icon_library.py",
-        "src/ui/main_window_menu_icons.py",
-        "src/ui/timeline/timeline_depence_bar.py"
+        "src/ui/main_window_menu_icons.py"
       ]
     },
     "replace": {
@@ -7320,9 +7256,6 @@
         "src/ui/audio_mod_draw/draw_canvas.py",
         "src/ui/clip_studio/studio_canvas_interact.py",
         "src/ui/clip_studio/studio_wire_ux.py",
-        "src/ui/depence_key_resolver.py",
-        "src/ui/depence_scene_glb.py",
-        "src/ui/depence_scene_models.py",
         "src/ui/effect_ai_backend.py",
         "src/ui/effect_ai_client.py",
         "src/ui/effect_ai_route_spec.py",
@@ -7341,9 +7274,6 @@
         "src/ui/engine3d_selection_tools_ui.py",
         "src/ui/engine3d_standalone.py",
         "src/ui/engine3d_whole_rig_handle_api.py",
-        "src/ui/fountain_lite/depence_geometry_stream.py",
-        "src/ui/fountain_lite/depence_video_export_backends.py",
-        "src/ui/fountain_lite/depence_video_export_ffmpeg.py",
         "src/ui/fountain_lite/dx12_helpers.py",
         "src/ui/fountain_lite/dx12_surface.py",
         "src/ui/fountain_lite/offline_video_sink.py",
@@ -7351,7 +7281,6 @@
         "src/ui/fountain_lite/subprocess_safety.py",
         "src/ui/fountain_lite/webview2_surface.py",
         "src/ui/fountain_lite/webview2_webroot.py",
-        "src/ui/import_depence_sequences.py",
         "src/ui/import_patch_csv.py",
         "src/ui/lab/lab_security.py",
         "src/ui/lab/lab_window.py",
@@ -7375,9 +7304,7 @@
         }
       },
       "sources": [
-        "src/ui/dispatch_flow.py",
-        "src/ui/fountain_lite/depence_video_export_runner.py",
-        "src/ui/fountain_lite/depence_video_export_worker.py"
+        "src/ui/dispatch_flow.py"
       ]
     },
     "resize": {
@@ -7477,7 +7404,6 @@
         }
       },
       "sources": [
-        "src/ui/depence_preview_import.py",
         "src/ui/effect_icon_library.py",
         "src/ui/effect_presets_audio_true_data.py",
         "src/ui/effect_presets_curated.py",
@@ -7494,8 +7420,6 @@
         "src/ui/engine3d_viewport_toolbar.py",
         "src/ui/engine3d_viewport_ux.py",
         "src/ui/engine3d_workspace_tools.py",
-        "src/ui/fountain_lite/depence_kinematics.py",
-        "src/ui/fountain_lite/depence_motor_turn.py",
         "src/ui/fountain_lite/gizmo.py",
         "src/ui/fountain_lite/rig_joints.py",
         "src/ui/minimal_mode/timeline_wheel.py",
@@ -7735,7 +7659,6 @@
       "sources": [
         "src/ui/clip_studio/studio_cards.py",
         "src/ui/clip_studio/studio_linker_model.py",
-        "src/ui/depence_scene_models.py",
         "src/ui/dispatch/scene_xray_preview.py",
         "src/ui/effect_ai_stage_preview.py",
         "src/ui/effect_engine.py",
@@ -7784,8 +7707,6 @@
         "src/ui/effect_presets_v31.py",
         "src/ui/effect_presets_v32.py",
         "src/ui/effect_presets_v36.py",
-        "src/ui/fountain_lite/depence_alternate_layout.py",
-        "src/ui/fountain_lite/depence_import_audit.py",
         "src/ui/matrix_slideshow/matrix_pixel_audio_modes.py",
         "src/ui/matrix_slideshow/matrix_pixel_engine.py",
         "src/ui/matrix_slideshow/matrix_pixel_param_filter.py",
@@ -7834,10 +7755,6 @@
         "src/ui/effect_ai_responses.py",
         "src/ui/engine3d_standalone_acceptance.py",
         "src/ui/engine3d_viewer_fullscreen_acceptance.py",
-        "src/ui/fountain_lite/depence_air_shooter.py",
-        "src/ui/fountain_lite/depence_label_cache.py",
-        "src/ui/fountain_lite/depence_models.py",
-        "src/ui/fountain_lite/depence_profile_cache.py",
         "src/ui/fountain_lite/offline_spool.py",
         "src/ui/timeline/timeline_clip_timing_ui.py",
         "src/ui/timeline/timeline_selection_shift_ui.py"
@@ -8144,7 +8061,6 @@
         "src/ui/effect_icon_library.py",
         "src/ui/effect_presets_v24.py",
         "src/ui/effect_width_capabilities.py",
-        "src/ui/fountain_lite/depence_kinematics.py",
         "src/ui/lab/field_mapper.py",
         "src/ui/trajectory_curve.py"
       ]
@@ -8313,7 +8229,6 @@
         "src/ui/engine3d_viewport_toolbar.py",
         "src/ui/engine3d_visual_inspector_cards.py",
         "src/ui/engine3d_visual_inspector_r4.py",
-        "src/ui/fountain_lite/depence_video_export_presets.py",
         "src/ui/local_ai_chat_welcome.py",
         "src/ui/minimal_mode/timeline_wheel.py",
         "src/ui/network_panel/cosim_protocols_widget.py",
@@ -8572,7 +8487,6 @@
       },
       "sources": [
         "src/ui/custom_effect_icon_map.py",
-        "src/ui/depence_groups.py",
         "src/ui/effect_browser.py",
         "src/ui/effect_category_bar.py",
         "src/ui/effect_icon_library.py",
@@ -8754,7 +8668,6 @@
         }
       },
       "sources": [
-        "src/ui/fountain_lite/depence_video_export_sources.py",
         "src/ui/patch_workspace_style.py"
       ]
     },
@@ -8819,7 +8732,6 @@
         "src/ui/clip_studio/studio_cards.py",
         "src/ui/clip_studio/studio_compile_params.py",
         "src/ui/clip_studio/studio_reverse.py",
-        "src/ui/depence_scene_glb.py",
         "src/ui/dispatch/cell_enrich.py",
         "src/ui/effect_ai_precision_review.py",
         "src/ui/effect_icon_library.py",
@@ -8832,7 +8744,6 @@
         "src/ui/fountain_lite/bookmarks.py",
         "src/ui/fountain_lite/camera_object_ui.py",
         "src/ui/fountain_lite/camera_pilot.py",
-        "src/ui/fountain_lite/depence_video_export_snapshot.py",
         "src/ui/fountain_lite/drone_point_ui.py",
         "src/ui/fountain_lite/gizmo.py",
         "src/ui/fountain_lite/scene_asset_import.py",
@@ -9262,7 +9173,6 @@
         }
       },
       "sources": [
-        "src/ui/depence_preview_import.py",
         "src/ui/dispatch/cell_clear.py",
         "src/ui/dispatch/cell_read.py",
         "src/ui/dispatch/panel_table_host.py",
@@ -9272,7 +9182,6 @@
         "src/ui/engine3d_native_task_prepare.py",
         "src/ui/engine3d_source_baseline.py",
         "src/ui/fixture_group_panel.py",
-        "src/ui/fountain_lite/depence_discovery.py",
         "src/ui/fountain_lite/rig.py",
         "src/ui/lab/topview_layout.py",
         "src/ui/main_window.py",
@@ -9288,7 +9197,6 @@
         "src/ui/monitor/monitor_scope.py",
         "src/ui/network_panel/network_binding_table.py",
         "src/ui/output_preview_web.py",
-        "src/ui/patch_depence_bar.py",
         "src/ui/patch_guard.py",
         "src/ui/patch_panel.py",
         "src/ui/patch_table_io.py",
@@ -9465,8 +9373,6 @@
         "src/ui/engine3d_object_outliner_ux.py",
         "src/ui/engine3d_visual_inspector_cards.py",
         "src/ui/engine3d_visual_inspector_tracks.py",
-        "src/ui/fountain_lite/depence_video_export_ffmpeg.py",
-        "src/ui/fountain_lite/depence_video_export_presets.py",
         "src/ui/fountain_lite/offline_video_sink.py",
         "src/ui/fountain_lite/visual_object_ui.py",
         "src/ui/local_ai_candidate_runtime.py",
@@ -9476,7 +9382,6 @@
         "src/ui/network_panel/cosim_protocol_specs.py",
         "src/ui/network_panel/cosim_protocols_widget.py",
         "src/ui/programme_visual_assets.py",
-        "src/ui/timeline/timeline_depence_bar.py",
         "src/ui/timeline/unified_visual_lanes.py",
         "src/ui/timeline/visual_media_tracks.py",
         "src/ui/timeline/visual_track_binding.py"
@@ -9568,8 +9473,7 @@
         "src/ui/effect_icon_library.py",
         "src/ui/engine3d_library_ux.py",
         "src/ui/main_icon_library.py",
-        "src/ui/minimal_mode/timeline_wheel.py",
-        "src/ui/patch_depence_bar.py"
+        "src/ui/minimal_mode/timeline_wheel.py"
       ]
     },
     "wave-saw-tool": {
@@ -9791,7 +9695,6 @@
         }
       },
       "sources": [
-        "src/ui/depence_repaired_project.py",
         "src/ui/effect_engine.py",
         "src/ui/engine3d_native_gizmo.py",
         "src/ui/engine3d_source_baseline.py",
@@ -9799,8 +9702,6 @@
         "src/ui/engine3d_viewport_toolbar.py",
         "src/ui/engine3d_viewport_ux.py",
         "src/ui/engine3d_workspace_tools.py",
-        "src/ui/fountain_lite/depence_import_audit.py",
-        "src/ui/fountain_lite/depence_layout_history.py",
         "src/ui/fountain_lite/dx12_spatial_bridge.py",
         "src/ui/fountain_lite/dx12_surface.py",
         "src/ui/fountain_lite/view_ux_mixin.py"
@@ -9815,11 +9716,9 @@
         }
       },
       "sources": [
-        "src/ui/depence_repaired_project.py",
         "src/ui/engine3d_native_control_pack.py",
         "src/ui/engine3d_source_baseline.py",
         "src/ui/engine3d_transform_tools.py",
-        "src/ui/fountain_lite/depence_import_audit.py",
         "src/ui/fountain_lite/rig.py",
         "src/ui/fountain_lite/topview_guides.py",
         "src/ui/lab/topview_layout.py",
@@ -9864,8 +9763,6 @@
         "src/ui/clip_studio/studio_panel.py",
         "src/ui/clip_studio/studio_skill_astrolabe.py",
         "src/ui/clip_studio/studio_skill_tree.py",
-        "src/ui/depence_fx_eval.py",
-        "src/ui/depence_groups.py",
         "src/ui/dispatch/scene_xray_preview.py",
         "src/ui/effect_advanced_window.py",
         "src/ui/effect_ai_program_context.py",
@@ -9882,8 +9779,6 @@
         "src/ui/engine3d_viewport_ux.py",
         "src/ui/fixture_group_deck.py",
         "src/ui/fixture_thumbnail_paint.py",
-        "src/ui/fountain_lite/depence_air_shooter.py",
-        "src/ui/fountain_lite/depence_video_export_ffmpeg.py",
         "src/ui/fountain_lite/dx12_helpers.py",
         "src/ui/fountain_lite/dx12_spatial_bridge.py",
         "src/ui/fountain_lite/offline_spool.py",
@@ -9891,8 +9786,6 @@
         "src/ui/fountain_lite/scene_asset_drop.py",
         "src/ui/fountain_lite/topview_guides.py",
         "src/ui/global_audio_source_bar.py",
-        "src/ui/import_depence.py",
-        "src/ui/import_depence_sequences.py",
         "src/ui/joystick_control_binding.py",
         "src/ui/joystick_control_binding_device.py",
         "src/ui/joystick_control_binding_dialogs.py",
@@ -9990,7 +9883,6 @@
       },
       "sources": [
         "src/ui/audio_mod_draw/draw_cards.py",
-        "src/ui/depence_preview_import.py",
         "src/ui/engine3d_standalone_operations.py",
         "src/ui/fixture_import_semantics.py",
         "src/ui/fountain_lite/rig.py",

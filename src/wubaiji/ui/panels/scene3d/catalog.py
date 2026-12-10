@@ -1,7 +1,7 @@
-"""Pure-Python 3D device library & Depence R4 auxiliary component catalog (ZERO Qt).
+"""Pure-Python 3D device library & stage auxiliary component catalog (ZERO Qt).
 
 Loads real device bindings, whole-rig defaults, verified visual registry, and SHA-256
-verified PNG thumbnails from `resources/engine3d/`.
+verified PNG thumbnails from `resources/engine3d/` (all project-authored reference assets).
 """
 
 from __future__ import annotations
@@ -108,7 +108,7 @@ class Scene3DDeviceCard:
 
 @dataclass(frozen=True, slots=True)
 class AuxiliaryComponentCard:
-    """Single draggable Depence R4 auxiliary component entry in 「配套组件」."""
+    """Single draggable 3D stage auxiliary component entry in 「配套组件」."""
 
     key: str
     label: str
@@ -133,7 +133,7 @@ AUXILIARY_COMPONENTS: Final[tuple[AuxiliaryComponentCard, ...]] = (
         "video",
         "投影",
         "status_info",
-        "Depence R4 视频投影机：支持投射比、流明、软边融合与四角校正",
+        "舞台视频投影机：支持投射比、流明、软边融合与四角校正",
     ),
     AuxiliaryComponentCard(
         "waterscreen_arc",
@@ -241,7 +241,7 @@ AUXILIARY_COMPONENTS: Final[tuple[AuxiliaryComponentCard, ...]] = (
         "camera",
         "机位",
         "camera_accent",
-        "Depence 3D 航拍摄像头：支持接管视角、关键帧运镜曲线与目标跟踪",
+        "3D 航拍摄像头：支持接管视角、关键帧运镜曲线与目标跟踪",
     ),
     AuxiliaryComponentCard(
         "camera_switcher",

@@ -1715,7 +1715,7 @@ void Dx12Renderer::build_overlay_geometry(
     };
     const float dpr = std::max(1.0f, in.dpi_scale);
 
-    /* Export Safe-Frame / Aspect Gate Overlay (Blender passepartout / Depence 16:9 frame) */
+    /* Export Safe-Frame / Aspect Gate Overlay (16:9 passepartout frame) */
     if (in.safe_frame.enabled && out_w >= 64 && out_h >= 64) {
         const float fw = static_cast<float>(out_w);
         const float fh = static_cast<float>(out_h);
@@ -1794,7 +1794,7 @@ void Dx12Renderer::build_overlay_geometry(
         push_2d(mcx, mcy - cr, mcx, mcy + cr, inner_col);
     }
 
-    /* DEPENCE SelectionHandle, Marquee, Circle & Lasso are rendered with smooth translucent AA in ViewportHud when active */
+    /* SelectionHandle, Marquee, Circle & Lasso are rendered with smooth translucent AA in ViewportHud when active */
     if (!volumetric_hud_owns_selection) {
         if (in.overlays.show_gizmos && in.selection_handle_visible) {
             const float cx = in.selection_handle_xy.x * dpr;
@@ -1840,7 +1840,7 @@ void Dx12Renderer::build_overlay_geometry(
         }
     }
 
-    /* Blender/Depence 3D Viewport Orientation Axis Gizmo Orb (top-right corner) */
+    /* 3D Viewport Orientation Axis Gizmo Orb (top-right corner) */
     if (!replace_axis_orb && in.overlays.show_axis_gizmo && in.camera && out_w >= 140 && out_h >= 140) {
         const float orb_cx = static_cast<float>(out_w) - 56.0f * dpr;
         const float orb_cy = 56.0f * dpr;
@@ -3327,7 +3327,7 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
             }
         }
 
-        /* Imported .depence / glTF / OBJ scene assets: frustum-culled + textured GPU-instanced submeshes! */
+        /* Imported glTF / GLB / FBX / OBJ scene assets: frustum-culled + textured GPU-instanced submeshes! */
         const auto add_scene_batches = [&](const SceneAssetManager* assets) {
             if (!assets || !in.categories.models) return;
             for (const auto& [id, asset] : assets->entries()) {
@@ -4505,7 +4505,7 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
     draw_calls += precipitation_.draw(cmd, precipitation, view, proj, cam_eye, water_y,
                                       up_st.render_height, precipitation_targets);
     gpu_water_fx_mark(WaterFxPoint::AfterPrecipitation);
-    /* Pass 6.5: Depence Translucent Blueprint Hologram Pass for Selected & Pre-Selected Devices (0 draw calls when empty!) */
+    /* Pass 6.5: Translucent Blueprint Hologram Pass for Selected & Pre-Selected Devices (0 draw calls when empty!) */
     if (!blueprint_batches_scratch_.empty() && pipelines_.pso_pbr_blueprint && pipelines_.pso_pbr_blueprint_xray) {
         bind_scene_globals(main_fcb_gpu);
         // 1. Subtle X-Ray silhouette behind underwater/occluding geometry (DepthFunc=GREATER)
@@ -4517,7 +4517,7 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
             cmd->DrawIndexedInstanced(b.mesh->index_count, b.instance_count, 0, 0, 0);
             ++draw_calls;
         }
-        // 2. Crisp front-visible translucent Depence Blueprint body + Fresnel + drafting grid (DepthFunc=LESS_EQUAL)
+        // 2. Crisp front-visible translucent Blueprint body + Fresnel + drafting grid (DepthFunc=LESS_EQUAL)
         cmd->SetPipelineState(scene_motion_data ? pipelines_.pso_pbr_blueprint.Get() : pipelines_.pso_pbr_blueprint_color.Get());
         for (const auto& b : blueprint_batches_scratch_) {
             cmd->SetGraphicsRootShaderResourceView(2, b.instances_gpu);

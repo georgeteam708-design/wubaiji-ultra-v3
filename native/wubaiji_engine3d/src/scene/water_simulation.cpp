@@ -470,7 +470,7 @@ void FountainSimulation::sample_timed_control(JetRuntime& jet, double seconds, b
 void FountainSimulation::step_airburst(JetRuntime& j, double demand, double now_seconds, bool ordered_sample) {
     auto& b = j.burst;
 
-    /* Authored DEPENCE air_shooter LUT path (exact port of water_burst.js stepAuthored) */
+    /* Authored air_shooter burst LUT path */
     if (has_authored_airburst(b)) {
         const bool high = demand > 0.0f;
         if (!ordered_sample && now_seconds < b.authored_last_t) {

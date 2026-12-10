@@ -82,7 +82,7 @@ struct AirburstState {
     AirburstWindow previous_window;
     double ready_at = -1e18;
 
-    /* Authored DEPENCE LUT air_shooter state (water_burst.js + air_shooter_fx.js) */
+    /* Authored air_shooter burst LUT state */
     std::shared_ptr<AuthoredAirShooterProfile> authored_profile;
     AuthoredBurstSegment current;
     AuthoredBurstSegment previous;

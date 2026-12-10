@@ -2043,12 +2043,12 @@ MrtOut ps_pbr_visible(PbrVsOut i, bool frontFacing : SV_IsFrontFace) {
     return ps_pbr(i, frontFacing);
 }
 
-// #403 Depence Translucent Blueprint Hologram Shader (Selected = #00D8FF Cyan, Pre-Select = #FFB020 Amber, Ctrl-Add = #34E89E Mint, Hover = #7CEEFF Ice Cyan)
+// #403 Translucent Blueprint Hologram Shader (Selected = #00D8FF Cyan, Pre-Select = #FFB020 Amber, Ctrl-Add = #34E89E Mint, Hover = #7CEEFF Ice Cyan)
 float3 blueprintTintColor(float mode) {
     if (mode > 3.5) return float3(0.48, 0.93, 1.00); // Hover Ice Cyan
     if (mode > 2.5) return float3(0.20, 0.91, 0.62); // Ctrl-Add PRTS Mint
     if (mode > 1.5) return float3(1.00, 0.69, 0.12); // Marquee Pre-Select Warm Amber
-    return float3(0.00, 0.85, 1.00);                 // Active Selection Depence Blueprint Cyan
+    return float3(0.00, 0.85, 1.00);                 // Active Selection Blueprint Cyan
 }
 
 MrtOut ps_blueprint(PbrVsOut i, bool frontFacing : SV_IsFrontFace) {
@@ -3042,7 +3042,7 @@ MrtOut ps_projector_beam(ProjectorBeamVsOut i) {
     float cosTheta = dot(rayDir, fwd);
     float g = 0.42;
     float phase = 0.45 + 0.65 * ((1.0 - g * g) / pow(max(0.20, 1.0 + g * g - 2.0 * g * cosTheta), 1.5));
-    // Deterministic 2-point Gauss-Legendre integral + smooth radial edge falloff (airy Depence R4 haze shafts, ZERO opaque sheet!)
+    // Deterministic 2-point Gauss-Legendre integral + smooth radial edge falloff (airy volumetric haze shafts, ZERO opaque sheet!)
     static const float kBeamU[2] = { 0.28, 0.72 };
     [unroll] for (uint s = 0u; s < 2u; ++s) {
         float3 p = uCamPosTime.xyz + rayDir * (tEnter + span * kBeamU[s]);
@@ -4621,7 +4621,7 @@ bool ShaderPipelineSet::initialize(Dx12Device& dev, std::string& out_error) {
         d.PS = {ps_pbr_depth_b->GetBufferPointer(), ps_pbr_depth_b->GetBufferSize()};
         if (!make_pso(d, pso_pbr_depth, "PSO_PBRDepth")) return false;
 
-        /* #403 Depence Translucent Blueprint Hologram PSOs (Front translucent + X-Ray occluded silhouette) */
+        /* #403 Translucent Blueprint Hologram PSOs (Front translucent + X-Ray occluded silhouette) */
         {
             auto bp = base_mrt_desc();
             bp.VS = {vs_pbr_b->GetBufferPointer(), vs_pbr_b->GetBufferSize()};
