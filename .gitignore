@@ -51,6 +51,7 @@ build_release/
 # Runtime & user project files
 autosave/
 *.dmxt
+!examples/*.dmxt
 *.dmxt.npz
 *.bkkeys
 *.log
