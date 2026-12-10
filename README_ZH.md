@@ -18,7 +18,9 @@
 
 ## 实机画面与核心亮点
 
-<!-- SHOWCASE_VIDEO_SLOT -->
+https://github.com/user-attachments/assets/89b1f958-2bae-4fa4-9296-8bdb097635e9
+
+*35 秒 Windows 11 硬件 DX12 实机录屏：Mode 0 幻想水景 → Mode 2 风格化 NPR + 绘本笔触 → Mode 1 2D 平面 → 120Hz FLIP 双系统切入极简 AI 创作台与 8 扇区液态玻璃轮盘 → 时间线氛围乐谱模式 → Boat Oarsmen 舞台与 4 角场景混合板。*
 
 <p align="center">
   <img src="docs/media/classic_3d_fantasy.webp" alt="雾白纪 ULTRA 经典 3D 建造工作区 — DirectX 12 Mode 0 幻想大气夜景" width="100%" />

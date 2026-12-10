@@ -18,7 +18,9 @@ Built with **Python 3.13**, **PySide6 (LGPL-3.0)**, **PySide6-QtAds (LGPL-2.1)**
 
 ## Visual Showcase
 
-<!-- SHOWCASE_VIDEO_SLOT -->
+https://github.com/user-attachments/assets/89b1f958-2bae-4fa4-9296-8bdb097635e9
+
+*35-second live desktop capture (Windows 11, hardware DX12): Mode 0 Fantasy → Mode 2 NPR + Soft Kuwahara → Mode 1 2D Plan → 120 Hz FLIP Dual-System Minimal Studio + 8-sector radial wheel → Timeline Atmosphere Musical-Score Mode → Boat Oarsmen + 4-Corner Scene Blend Pad.*
 
 <p align="center">
   <img src="docs/media/classic_3d_fantasy.webp" alt="Wubaiji ULTRA Classic 3D Construction workspace in DirectX 12 Mode 0 Fantasy Atmospheric twilight" width="100%" />
