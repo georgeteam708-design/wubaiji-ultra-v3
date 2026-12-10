@@ -26,6 +26,7 @@ from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 from wubaiji.ui.widgets import SimplePanelRegistration
 
 from .chase_panel import ChaseRunnerPanel
+from .scene_blend_pad import SceneLookBlendPad
 from .scene_grid import SceneGridWidget
 from .viewmodel import DispatchViewModel, EffectStateProjection, EffectStateProjectionRow
 
@@ -219,7 +220,14 @@ class DispatchPanel(QWidget):
         self._scene_grid.scene_released.connect(self._vm.release_scene)
         self._scene_grid.scene_deleted.connect(self._vm.delete_scene)
         self._scene_grid.release_all_requested.connect(self._vm.release_all_scenes)
+        self._scene_grid.assign_blend_corner.connect(self._on_assign_blend_corner)
         rv.addWidget(self._scene_grid, 1)
+
+        self._blend_pad = SceneLookBlendPad(right, scenes_provider=self._vm.scenes)
+        self._blend_pad.blend_preview_changed.connect(self._vm.apply_blend_preview)
+        self._blend_pad.capture_blend_requested.connect(self._on_capture_blend)
+        self._blend_pad.expanded_changed.connect(self._on_blend_pad_expanded)
+        rv.addWidget(self._blend_pad)
 
         self._chase_panel = ChaseRunnerPanel(right)
         self._chase_panel.bpm_changed.connect(lambda b: self._vm.set_chase_params(bpm=b))
@@ -249,6 +257,30 @@ class DispatchPanel(QWidget):
     @property
     def view_model(self) -> DispatchViewModel:
         return self._vm
+
+    @property
+    def blend_pad(self) -> SceneLookBlendPad:
+        return self._blend_pad
+
+    def set_blend_pad_expanded(self, expanded: bool) -> None:
+        """Expand or collapse the interactive 4-Corner Scene Blend Pad."""
+        self._blend_pad.set_expanded(expanded)
+
+    def _on_blend_pad_expanded(self, expanded: bool) -> None:
+        if expanded and not self._blend_pad.corners():
+            scenes = self._vm.scenes()
+            if scenes:
+                self._blend_pad.assign_scenes_auto(scenes[:4])
+
+    def _on_assign_blend_corner(self, slot: str, scene_id: str) -> None:
+        item = self._vm.get_scene(scene_id)
+        if item is not None:
+            self._blend_pad.assign_corner(slot, item)
+            if not self._blend_pad.is_expanded():
+                self._blend_pad.set_expanded(True)
+
+    def _on_capture_blend(self, payload: dict[str, Any]) -> None:
+        self._vm.capture_blend_as_scene(payload)
 
     @override
     def closeEvent(self, event: object) -> None:

@@ -71,6 +71,7 @@ class _TimelineViewModelBase:
 
         self._drag: DragSession | None = None
         self._clipboard: tuple[Clip, ...] = ()
+        self._track_height_resolver: Callable[[Track, int], int] | None = None
         self._listeners: list[Callable[[], None]] = []
         self._unsubscribers: list[Callable[[], Any]] = []
 
@@ -123,6 +124,15 @@ class _TimelineViewModelBase:
     def _notify(self) -> None:
         for listener in list(self._listeners):
             listener()
+
+    def set_track_height_resolver(self, resolver: Callable[[Track, int], int] | None) -> None:
+        """Register an optional height resolver (e.g. Atmosphere Mode track morphing)."""
+        self._track_height_resolver = resolver
+        self._notify()
+
+    def notify_layout_changed(self) -> None:
+        """Trigger subscriber refresh after external presentation/layout changes."""
+        self._notify()
 
     def _on_document_changed(self, _doc: ProjectDocument) -> None:
         self._notify()
@@ -458,6 +468,8 @@ class _TimelineViewModelBase:
             supports_dmx = plugin.supports_dmx_output if plugin is not None else default_dmx
             supports_mid = plugin.supports_move_in_dry if plugin is not None else default_mid
             base_h = max(28, int(track.height or default_h))
+            if self._track_height_resolver is not None:
+                base_h = max(28, int(self._track_height_resolver(track, base_h)))
             expanded = track.id in self._expanded_track_ids
             sublanes = _default_sublanes_for_track(track) if expanded else ()
             sub_h = sum(s.height_px for s in sublanes)

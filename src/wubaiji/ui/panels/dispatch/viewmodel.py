@@ -29,6 +29,117 @@ from wubaiji.ui.theme.tokens import BRAND_ORANGE_TEXT
 
 CHASE_DIRECTIONS: Final[tuple[str, ...]] = ("forward", "reverse", "pingpong", "random")
 TRIGGER_MODES: Final[tuple[str, ...]] = ("latch", "flash", "solo")
+CORNER_KEYS: Final[tuple[str, ...]] = ("tl", "tr", "bl", "br")
+CORNER_LABELS: Final[dict[str, str]] = {
+    "tl": "左上 A",
+    "tr": "右上 B",
+    "bl": "左下 C",
+    "br": "右下 D",
+}
+
+
+def bilinear_corner_weights(
+    nx: float,
+    ny: float,
+    occupied: set[str] | frozenset[str] | None = None,
+) -> dict[str, float]:
+    """Compute normalized bilinear weights `(w_tl, w_tr, w_bl, w_br)` summing to `1.0`."""
+    u = max(0.0, min(1.0, float(nx)))
+    v = max(0.0, min(1.0, float(ny)))
+    raw = {
+        "tl": (1.0 - u) * (1.0 - v),
+        "tr": u * (1.0 - v),
+        "bl": (1.0 - u) * v,
+        "br": u * v,
+    }
+    active = set(occupied) if occupied is not None else set(CORNER_KEYS)
+    filtered = {k: raw[k] for k in CORNER_KEYS if k in active}
+    if not filtered:
+        return {}
+    total = sum(filtered.values())
+    if total <= 1e-9:
+        even = 1.0 / float(len(filtered))
+        return dict.fromkeys(filtered, even)
+    return {k: val / total for k, val in filtered.items()}
+
+
+def _blend_scene_id(scene: Any) -> str:
+    if isinstance(scene, Mapping):
+        return str(scene.get("id") or scene.get("scene_id") or "")
+    return str(getattr(scene, "scene_id", None) or getattr(scene, "id", "") or "")
+
+
+def _blend_scene_entries(scene: Any) -> list[dict[str, Any]]:
+    raw = (
+        scene.get("entries") or scene.get("nodes") or ()
+        if isinstance(scene, Mapping)
+        else getattr(scene, "entries", None) or getattr(scene, "nodes", None) or ()
+    )
+    return [dict(item) for item in raw if isinstance(item, Mapping)]
+
+
+def _blend_scene_channels(scene: Any) -> Mapping[str, Any]:
+    if isinstance(scene, Mapping):
+        chs = scene.get("channel_values")
+        return chs if isinstance(chs, Mapping) else {}
+    chs = getattr(scene, "channel_values", None)
+    return chs if isinstance(chs, Mapping) else {}
+
+
+def _blend_scene_fixtures(scene: Any) -> tuple[str, ...]:
+    raw = scene.get("fixture_ids") if isinstance(scene, Mapping) else getattr(scene, "fixture_ids", None)
+    return tuple(str(fid) for fid in (raw or ()) if fid)
+
+
+def blend_scene_corners(corners: Mapping[str, Any], nx: float, ny: float) -> dict[str, Any]:
+    """Smoothly blend 1..4 assigned Dispatch/spatial scenes via bilinear corner interpolation."""
+    present = {k: v for k, v in (corners or {}).items() if k in CORNER_KEYS and v is not None}
+    if not present:
+        return {
+            "weights": {},
+            "blended_channels": {},
+            "blended_params": {},
+            "spatial_motion": [],
+            "fixture_ids": [],
+            "source_scene_ids": [],
+            "puck": (round(max(0.0, min(1.0, float(nx))), 4), round(max(0.0, min(1.0, float(ny))), 4)),
+            "dmx_write": False,
+        }
+    weights = bilinear_corner_weights(nx, ny, occupied=set(present.keys()))
+    blended_params: dict[str, float] = {}
+    blended_channels_f: dict[str, float] = {}
+    spatial_layers: list[dict[str, Any]] = []
+    fixture_ids: list[str] = []
+
+    for slot, scene in present.items():
+        w = weights.get(slot, 0.0)
+        fixture_ids.extend(_blend_scene_fixtures(scene))
+        for ch_code, val in _blend_scene_channels(scene).items():
+            if isinstance(val, (int, float)) and not isinstance(val, bool):
+                blended_channels_f[str(ch_code)] = blended_channels_f.get(str(ch_code), 0.0) + float(val) * w
+        for entry in _blend_scene_entries(scene):
+            node = entry.get("node") or {}
+            state = entry.get("state") or {}
+            if isinstance(node, Mapping):
+                fixture_ids.extend(str(fid) for fid in (node.get("fixture_ids") or ()) if fid)
+                if str(node.get("panel") or "") == "spatial_motion" and isinstance(state, Mapping):
+                    spatial_layers.append({"scene_id": _blend_scene_id(scene), "weight": w, "state": dict(state)})
+            if isinstance(state, Mapping):
+                for key, val in state.items():
+                    if isinstance(val, (int, float)) and not isinstance(val, bool):
+                        blended_params[str(key)] = blended_params.get(str(key), 0.0) + float(val) * w
+
+    blended_channels = {k: max(0, min(255, round(v))) for k, v in blended_channels_f.items()}
+    return {
+        "weights": weights,
+        "blended_channels": blended_channels,
+        "blended_params": {k: round(v, 4) for k, v in blended_params.items()},
+        "spatial_motion": spatial_layers,
+        "fixture_ids": list(dict.fromkeys(fixture_ids)),
+        "source_scene_ids": [_blend_scene_id(s) for s in present.values()],
+        "puck": (round(max(0.0, min(1.0, float(nx))), 4), round(max(0.0, min(1.0, float(ny))), 4)),
+        "dmx_write": False,
+    }
 
 
 @dataclass
@@ -374,6 +485,76 @@ class DispatchViewModel:
                     source_id="dispatch_scenes",
                 )
             )
+
+    # ── 4-Corner Scene Look Blend Pad Live Mixer Integration ─────────────────
+
+    def apply_blend_preview(self, blend_payload: Mapping[str, Any]) -> bool:
+        """Submit blended 4-corner DMX channel values live into `ctx.mixer` (`DmxLayerId.EFFECT`)."""
+        mixer = getattr(self._ctx, "mixer", None)
+        channels = blend_payload.get("blended_channels")
+        if mixer is None or not isinstance(channels, Mapping) or not channels:
+            return False
+
+        doc = self._document()
+        fixtures = {fx.id: fx for fx in doc.fixtures}
+        profiles = {fp.id: fp for fp in doc.fixture_profiles}
+        raw_fids = blend_payload.get("fixture_ids") or ()
+        target_fids = tuple(str(fid) for fid in raw_fids if str(fid) in fixtures) or tuple(fixtures.keys())
+
+        uni_bufs: dict[int, bytearray] = {}
+        uni_masks: dict[int, bytearray] = {}
+        for fid in target_fids:
+            fx = fixtures.get(fid)
+            prof = profiles.get(fx.def_id) if fx is not None else None
+            if fx is None or prof is None:
+                continue
+            offsets = {cd.channel_code: cd.offset for cd in prof.build_channel_defs()}
+            buf = uni_bufs.setdefault(fx.universe, bytearray(DMX_CHANNELS_PER_UNIVERSE))
+            mask = uni_masks.setdefault(fx.universe, bytearray(DMX_CHANNELS_PER_UNIVERSE))
+            for ch_code, val in channels.items():
+                off = offsets.get(str(ch_code))
+                if off is None:
+                    continue
+                idx = (fx.start_channel - 1) + off
+                if 0 <= idx < DMX_CHANNELS_PER_UNIVERSE:
+                    buf[idx] = max(0, min(255, round(float(val))))
+                    mask[idx] = 1
+
+        if not uni_bufs:
+            return False
+        for uni, buf in uni_bufs.items():
+            mixer.submit_layer(
+                DmxMixRequest(
+                    layer=DmxLayerId.EFFECT,
+                    universe=uni,
+                    channels=bytes(buf),
+                    active_mask=bytes(uni_masks[uni]),
+                    mix_mode=MixMode.DIRECT,
+                    source_id="dispatch_blend_pad",
+                )
+            )
+        self.refresh_projection()
+        self._notify()
+        return True
+
+    def clear_blend_preview(self) -> None:
+        """Restore active scene output (or clear `DmxLayerId.EFFECT`) when leaving blend preview."""
+        self._push_active_scenes_dmx()
+        self.refresh_projection()
+        self._notify()
+
+    def capture_blend_as_scene(self, blend_payload: Mapping[str, Any], *, name: str = "") -> DispatchSceneItem:
+        """Capture current 4-corner blended output as a new persisted SceneVault card."""
+        raw_chs = blend_payload.get("blended_channels")
+        chs = (
+            {str(k): max(0, min(255, round(float(v)))) for k, v in raw_chs.items()}
+            if isinstance(raw_chs, Mapping)
+            else {}
+        )
+        raw_fids = blend_payload.get("fixture_ids") or ()
+        fids = tuple(str(fid) for fid in raw_fids if fid)
+        label = name.strip() or f"混合场景 {len(self._scenes) + 1}"
+        return self.add_scene(label, trigger_mode="latch", fixture_ids=fids, channel_values=chs)
 
     # ── Chase Runner (BPM / Direction / Crossfade / Tap) ─────────────────────
 

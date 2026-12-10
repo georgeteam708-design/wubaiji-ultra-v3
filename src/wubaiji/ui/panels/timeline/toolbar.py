@@ -28,6 +28,7 @@ from wubaiji.domain.enums import TrackKind
 from wubaiji.ui.theme.icons import load_tabler_icon, load_toolbar_icon
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 
+from .atmosphere_mode import SegmentSwitchWidget, TimelineAtmosphereController
 from .viewmodel import (
     ALL_CANONICAL_TRACK_KINDS,
     MAGNETIC_TARGET_LABELS,
@@ -80,9 +81,21 @@ class TimelineToolbarWidget(QWidget):
     @override
     def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)
-        compact = self.width() < 520
+        compact = self.width() < 600
         for widget in self._secondary_controls:
             widget.setVisible(not compact)
+
+    @property
+    def mode_switch(self) -> SegmentSwitchWidget:
+        return self._mode_switch
+
+    @property
+    def unit_switch(self) -> SegmentSwitchWidget:
+        return self._unit_switch
+
+    def bind_atmosphere_controller(self, controller: TimelineAtmosphereController) -> None:
+        """Bind `编程 | 氛围` and `% | DMX` switches to the panel's Atmosphere controller."""
+        controller.attach_switches(self._mode_switch, self._unit_switch)
 
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
@@ -136,6 +149,27 @@ class TimelineToolbarWidget(QWidget):
         self._secondary_controls.append(self._fps_badge)
 
         row.addStretch(1)
+
+        self._mode_switch = SegmentSwitchWidget(
+            "编程",
+            "氛围",
+            default_mode="basic",
+            object_name="timelineAtmosphereModeSwitch",
+            parent=self,
+        )
+        self._mode_switch.setToolTip("编程模式（紧凑数据编辑） / 氛围模式（音乐喷泉编曲乐谱赏析）")
+        row.addWidget(self._mode_switch)
+
+        self._unit_switch = SegmentSwitchWidget(
+            "%",
+            "DMX",
+            default_mode="basic",
+            object_name="timelineAtmosphereUnitSwitch",
+            parent=self,
+        )
+        self._unit_switch.setToolTip("切换数值单位：0-100% / 0-255 DMX")
+        self._unit_switch.setVisible(False)
+        row.addWidget(self._unit_switch)
 
         self._tc_edit = QLineEdit("00:00.00", self)
         self._tc_edit.setObjectName("timelineTimecodeJump")

@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QGridLayout, QLabel, QScrollBar, QVBoxLayout, QWid
 
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 
+from .atmosphere_mode import TimelineAtmosphereController
 from .canvas import TimelineCanvasWidget
 from .ruler import RULER_HEIGHT_PX, TimelineRulerWidget
 from .toolbar import TimelineToolbarWidget
@@ -35,13 +36,40 @@ class TimelinePanel(QWidget):
         set_widget_semantic_props(self, role="panel", repolish=False)
         self._vm = view_model if view_model is not None else TimelineViewModel(ctx)
         self._owns_vm = view_model is None
+        self._atmosphere = TimelineAtmosphereController(self._vm, self)
         self._build_ui()
+        self._toolbar.bind_atmosphere_controller(self._atmosphere)
+        self._canvas.set_atmosphere_controller(self._atmosphere)
         self._unsub = self._vm.subscribe(self._sync_scrollbars)
         self._sync_scrollbars()
 
     @property
     def view_model(self) -> TimelineViewModel:
         return self._vm
+
+    @property
+    def atmosphere_controller(self) -> TimelineAtmosphereController:
+        return self._atmosphere
+
+    @property
+    def atmosphere_mode(self) -> bool:
+        return self._atmosphere.is_atmosphere()
+
+    @property
+    def canvas(self) -> TimelineCanvasWidget:
+        return self._canvas
+
+    @property
+    def toolbar(self) -> TimelineToolbarWidget:
+        return self._toolbar
+
+    def set_atmosphere_mode(self, enabled: bool, *, animate: bool = False) -> None:
+        """Toggle Timeline Atmosphere / Musical-Score Mode (`False` = 编程, `True` = 氛围)."""
+        self._atmosphere.set_atmosphere_mode(enabled, animate=animate)
+
+    def set_atmosphere_unit(self, unit: str) -> None:
+        """Switch Atmosphere numeric unit (`'percent'` or `'dmx'`)."""
+        self._atmosphere.set_unit(unit)
 
     def closeEvent(self, event: object) -> None:  # noqa: N802
         self._unsub()

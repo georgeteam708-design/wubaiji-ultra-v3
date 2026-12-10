@@ -6,8 +6,13 @@ from typing import Any
 
 from wubaiji.domain.enums import UiMode
 from wubaiji.ports.registries import PanelDescriptor
-from wubaiji.ui.widgets.common_chrome import SimplePanelRegistration, register_simple_panel
 
+from .score_semantics import (
+    ClipScoreCache,
+    format_score_headline,
+    format_score_value,
+    resolve_clip_score,
+)
 from .viewmodel import TimelineViewModel
 
 TIMELINE_PANEL_DESCRIPTOR = PanelDescriptor(
@@ -32,6 +37,8 @@ def _make_timeline_widget(ctx: Any, parent: Any = None) -> Any:
 
 def get_panel_descriptors(ctx: Any) -> list[Any]:
     """Return all workspace panel descriptors contributed by the timeline package."""
+    from wubaiji.ui.widgets.common_chrome import SimplePanelRegistration
+
     return [
         SimplePanelRegistration(
             TIMELINE_PANEL_DESCRIPTOR,
@@ -44,6 +51,8 @@ def get_panel_descriptors(ctx: Any) -> list[Any]:
 
 def register_panels(registry: Any, ctx: Any) -> str:
     """Register timeline panel descriptors into an injected workspace registry."""
+    from wubaiji.ui.widgets.common_chrome import register_simple_panel
+
     return register_simple_panel(
         registry,
         TIMELINE_PANEL_DESCRIPTOR,
@@ -55,7 +64,11 @@ def register_panels(registry: Any, ctx: Any) -> str:
 
 __all__ = [
     "TIMELINE_PANEL_DESCRIPTOR",
+    "ClipScoreCache",
     "TimelineViewModel",
+    "format_score_headline",
+    "format_score_value",
     "get_panel_descriptors",
     "register_panels",
+    "resolve_clip_score",
 ]

@@ -14,6 +14,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (
     QBrush,
     QColor,
+    QContextMenuEvent,
     QFont,
     QMouseEvent,
     QPainter,
@@ -24,12 +25,20 @@ from PySide6.QtGui import (
     QResizeEvent,
     QWheelEvent,
 )
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QMenu, QWidget
 
 from wubaiji.domain.enums import HoldMode, TrackKind
 from wubaiji.domain.timeline import Clip
 from wubaiji.ui.theme.painting import paint_canvas_bed, paint_floating_pill, qcolor
 
+from ._atmosphere_fx import paint_ambient_dot_lattice
+from .atmosphere_mode import TimelineAtmosphereController
+from .atmosphere_paint import (
+    AtmosphereCardHitZones,
+    AtmosphereCardRenderState,
+    format_score_tooltip,
+    paint_clip_with_atmosphere_blend,
+)
 from .viewmodel import TimelineViewModel, TrackLaneRow
 
 
@@ -42,10 +51,41 @@ class TimelineCanvasWidget(QWidget):
         self._pan_anchor: QPointF | None = None
         self._marquee_origin: QPointF | None = None
         self._marquee_current: QPointF | None = None
+        self._atmosphere: TimelineAtmosphereController | None = None
+        self._atmo_hit_zones: dict[str, AtmosphereCardHitZones] = {}
+        self._hover_clip_id: str | None = None
+        self._hover_u: float | None = None
+        self._cursor_pos: QPointF | None = None
         self.setObjectName("timelineCanvas")
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self._unsub = vm.subscribe(self.update)
+
+    @property
+    def atmosphere_controller(self) -> TimelineAtmosphereController | None:
+        return self._atmosphere
+
+    @property
+    def atmosphere_mode(self) -> bool:
+        return bool(self._atmosphere is not None and self._atmosphere.is_atmosphere())
+
+    def set_atmosphere_controller(self, controller: TimelineAtmosphereController | None) -> None:
+        self._atmosphere = controller
+        self.update()
+
+    def set_atmosphere_mode(self, enabled: bool, *, animate: bool = False) -> None:
+        """Enable or disable Atmosphere / Musical-Score Mode directly on this canvas."""
+        if self._atmosphere is None:
+            self._atmosphere = TimelineAtmosphereController(self._vm, self)
+        self._atmosphere.set_atmosphere_mode(enabled, animate=animate)
+        self.update()
+
+    def set_atmosphere_unit(self, unit: str) -> None:
+        """Switch Atmosphere numeric unit (`'percent'` or `'dmx'`)."""
+        if self._atmosphere is None:
+            self._atmosphere = TimelineAtmosphereController(self._vm, self)
+        self._atmosphere.set_unit(unit)
+        self.update()
 
     @override
     def closeEvent(self, event: object) -> None:
@@ -83,6 +123,10 @@ class TimelineCanvasWidget(QWidget):
 
         if event.button() != Qt.MouseButton.LeftButton:
             super().mousePressEvent(event)
+            return
+
+        if self._try_hit_atmosphere_pill(pos):
+            event.accept()
             return
 
         hit = self._vm.hit_test_clip(pos.x(), pos.y())
@@ -141,12 +185,92 @@ class TimelineCanvasWidget(QWidget):
             return
 
         hit = self._vm.hit_test_clip(pos.x(), pos.y())
+        self._update_atmosphere_hover(pos, hit)
         self.setCursor(
             Qt.CursorShape.SizeHorCursor
             if (hit is not None and hit[2] in ("left", "right"))
             else Qt.CursorShape.ArrowCursor
         )
         super().mouseMoveEvent(event)
+
+    @override
+    def leaveEvent(self, event: object) -> None:
+        if self._hover_clip_id is not None or self._hover_u is not None or self._cursor_pos is not None:
+            self._hover_clip_id = None
+            self._hover_u = None
+            self._cursor_pos = None
+            self.update()
+        super().leaveEvent(event)  # type: ignore[arg-type]
+
+    @override
+    def contextMenuEvent(self, event: QContextMenuEvent) -> None:
+        ctrl = self._atmosphere
+        if ctrl is None or not ctrl.is_atmosphere():
+            super().contextMenuEvent(event)
+            return
+        pos = event.pos()
+        hit = self._vm.hit_test_clip(float(pos.x()), float(pos.y()))
+        if hit is None:
+            super().contextMenuEvent(event)
+            return
+        track, clip, _zone = hit
+        score = ctrl.score_for_clip(clip, track)
+        menu = QMenu(self)
+        series = list(score.get("channel_series") or ())
+        if len(series) > 1:
+            ch_menu = menu.addMenu("查看通道曲线")
+            cur_k = ctrl.selected_channel_for(clip.id, series)
+            for s in series:
+                k = str(s["key"])
+                act = ch_menu.addAction(("● " if k == cur_k else "○ ") + str(s["label"]))
+                act.triggered.connect(lambda _c=False, cid=clip.id, ck=k: ctrl.set_clip_channel(cid, ck))
+            act_all = ch_menu.addAction(("● " if cur_k == "__all__" else "○ ") + "全部叠加总览")
+            act_all.triggered.connect(lambda _c=False, cid=clip.id: ctrl.set_clip_channel(cid, "__all__"))
+        unit_menu = menu.addMenu("数值单位")
+        cur_u = ctrl.display_unit()
+        for uid, ulbl in (("percent", "百分比 (0–100%)"), ("dmx", "DMX 数值 (0–255)")):
+            uact = unit_menu.addAction(("● " if cur_u == uid else "○ ") + ulbl)
+            uact.triggered.connect(lambda _c=False, u=uid: ctrl.set_unit(u))
+        menu.addSeparator()
+        sw_act = menu.addAction("切换到编程模式编辑后处理…")
+        sw_act.triggered.connect(lambda: ctrl.set_mode("programming", animate=True))
+        menu.exec(event.globalPos())
+
+    def _try_hit_atmosphere_pill(self, pos: QPointF) -> bool:
+        ctrl = self._atmosphere
+        if ctrl is None or ctrl.progress() < 0.5:
+            return False
+        for clip_id, zones in self._atmo_hit_zones.items():
+            for pill_rect, channel_key in zones.channel_pills:
+                if pill_rect.contains(pos):
+                    ctrl.set_clip_channel(clip_id, channel_key)
+                    self.update()
+                    return True
+        return False
+
+    def _update_atmosphere_hover(self, pos: QPointF, hit: tuple[object, Clip, str] | None) -> None:
+        ctrl = self._atmosphere
+        if ctrl is None or ctrl.progress() <= 0.02:
+            return
+        self._cursor_pos = pos
+        new_cid: str | None = None
+        new_u: float | None = None
+        if hit is not None:
+            track, clip, _zone = hit
+            new_cid = clip.id
+            zones = self._atmo_hit_zones.get(clip.id)
+            if zones is not None and zones.plot_rect is not None and zones.plot_rect.width() > 0.0:
+                in_fixture = zones.fixture_rect is not None and zones.fixture_rect.contains(pos)
+                if not in_fixture and zones.plot_rect.adjusted(-4.0, -10.0, 4.0, 10.0).contains(pos):
+                    new_u = max(0.0, min(1.0, (pos.x() - zones.plot_rect.left()) / zones.plot_rect.width()))
+            score = ctrl.score_for_clip(clip, track)  # type: ignore[arg-type]
+            self.setToolTip(format_score_tooltip(score, ctrl.display_unit()))
+        elif self.toolTip():
+            self.setToolTip("")
+        if new_cid != self._hover_clip_id or new_u != self._hover_u:
+            self._hover_clip_id = new_cid
+            self._hover_u = new_u
+            self.update()
 
     @override
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
@@ -174,6 +298,7 @@ class TimelineCanvasWidget(QWidget):
     def paintEvent(self, _event: QPaintEvent) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        self._atmo_hit_zones.clear()
         w = float(self.width())
         h = float(self.height())
         full_rect = QRectF(0.0, 0.0, w, h)
@@ -200,6 +325,15 @@ class TimelineCanvasWidget(QWidget):
 
         if self._vm.show_grid:
             self._paint_grid(painter, w, h, t_vis_0, t_vis_1)
+
+        if self._atmosphere is not None and self._atmosphere.progress() > 0.02:
+            paint_ambient_dot_lattice(
+                painter,
+                full_rect,
+                phase=self._atmosphere.phase(),
+                progress=self._atmosphere.progress(),
+                cursor=self._cursor_pos,
+            )
 
         selected_ids = set(self._vm.selected_clip_ids)
         for row in rows:
@@ -307,24 +441,55 @@ class TimelineCanvasWidget(QWidget):
     ) -> None:
         self._paint_dmx_hold_and_precharge(painter, clip, rect, next_start_s, canvas_w)
 
-        base = QColor(row.accent_color)
-        fill = qcolor("selected_strong", 235) if selected else QColor(base.lighter(168))
-        fill.setAlpha(235 if not row.track.muted else 110)
-        border_col = qcolor("accent") if selected else base.darker(115)
-        painter.setBrush(fill)
-        painter.setPen(QPen(border_col, 2.0 if selected else 1.1))
-        painter.drawRoundedRect(rect, 5.0, 5.0)
+        def _paint_compact_programming_clip() -> None:
+            base = QColor(row.accent_color)
+            fill = qcolor("selected_strong", 235) if selected else QColor(base.lighter(168))
+            fill.setAlpha(235 if not row.track.muted else 110)
+            border_col = qcolor("accent") if selected else base.darker(115)
+            painter.setBrush(fill)
+            painter.setPen(QPen(border_col, 2.0 if selected else 1.1))
+            painter.drawRoundedRect(rect, 5.0, 5.0)
 
-        # Frosted top inner 1px sheen
-        painter.setPen(QPen(qcolor("glass_top", 165), 1.0))
-        painter.drawLine(QPointF(rect.left() + 4.0, rect.top() + 1.0), QPointF(rect.right() - 4.0, rect.top() + 1.0))
+            painter.setPen(QPen(qcolor("glass_top", 165), 1.0))
+            painter.drawLine(
+                QPointF(rect.left() + 4.0, rect.top() + 1.0), QPointF(rect.right() - 4.0, rect.top() + 1.0)
+            )
 
-        if clip.frames and rect.width() >= 10.0:
-            self._paint_dmx_envelope(painter, clip, rect, base)
+            if clip.frames and rect.width() >= 10.0:
+                self._paint_dmx_envelope(painter, clip, rect, base)
 
-        self._paint_fade_wedges(painter, clip, rect)
-        self._paint_clip_label(painter, rect, clip.metadata.label or clip.effect.preset_name or clip.id)
-        self._paint_dmx_badges(painter, clip, rect)
+            self._paint_fade_wedges(painter, clip, rect)
+            self._paint_clip_label(painter, rect, clip.metadata.label or clip.effect.preset_name or clip.id)
+            self._paint_dmx_badges(painter, clip, rect)
+
+        ctrl = self._atmosphere
+        if ctrl is None or ctrl.progress() <= 0.01:
+            _paint_compact_programming_clip()
+            return
+
+        score = ctrl.score_for_clip(clip, row.track)
+        _, start_s, dur_s = self._vm.effective_clip_geometry(clip)
+        play_s = self._vm.playhead_s
+        play_u = (
+            max(0.0, min(1.0, (play_s - start_s) / dur_s))
+            if (dur_s > 1e-6 and start_s <= play_s <= start_s + dur_s)
+            else None
+        )
+        hover_u = self._hover_u if self._hover_clip_id == clip.id else None
+        series = list(score.get("channel_series") or ())
+        state = AtmosphereCardRenderState(
+            duration_s=dur_s,
+            selected=selected,
+            hovered=(self._hover_clip_id == clip.id),
+            unit=ctrl.display_unit(),
+            selected_channel=ctrl.selected_channel_for(clip.id, series),
+            phase=ctrl.phase(),
+            playhead_u=play_u,
+            hover_u=hover_u,
+        )
+        self._atmo_hit_zones[clip.id] = paint_clip_with_atmosphere_blend(
+            painter, rect, score, state, ctrl.progress(), _paint_compact_programming_clip
+        )
 
     def _paint_dmx_hold_and_precharge(
         self,

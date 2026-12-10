@@ -431,6 +431,73 @@ QToolButton[role="audio_segment"]:checked, QToolButton[role="audio_segment"][act
     border-color: {BRAND_ORANGE};
 }}
 
+/* ── Timeline Atmosphere Segmented Switch (`编程 | 氛围`, `% | DMX`) ─────── */
+QToolButton[role="score_segment"] {{
+    background-color: {surface_elevated};
+    color: {muted};
+    border: 1px solid {pill_border};
+    border-radius: 0px;
+    padding: 1px {tk.px(8)}px;
+    min-height: {tk.px(22)}px;
+    max-height: {tk.px(24)}px;
+    font-size: {font_sm_px}px;
+    font-weight: 600;
+}}
+
+QToolButton[role="score_segment"][segment="first"] {{
+    border-top-left-radius: {r_pill}px;
+    border-bottom-left-radius: {r_pill}px;
+    border-right: none;
+}}
+
+QToolButton[role="score_segment"][segment="last"] {{
+    border-top-right-radius: {r_pill}px;
+    border-bottom-right-radius: {r_pill}px;
+}}
+
+QToolButton[role="score_segment"]:hover {{
+    background-color: {surface_hover};
+    color: {ink};
+    border-color: {BRAND_ORANGE};
+}}
+
+QToolButton[role="score_segment"]:checked, QToolButton[role="score_segment"][active="true"] {{
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {active_top}, stop:1 {active_mid});
+    color: {active_ink};
+    border-color: {BRAND_ORANGE_INK};
+    font-weight: 700;
+}}
+
+/* ── Dispatch 4-Corner Scene Blend Pad Chrome ──────────────────────────── */
+QFrame[role="blend_pad"] {{
+    background-color: {panel_bg};
+    border: 1px solid {glass_hairline};
+    border-radius: {r_md}px;
+}}
+
+QPushButton[role="blend_corner"] {{
+    background-color: {surface_elevated};
+    color: {muted};
+    border: 1px solid {pill_border};
+    border-radius: {r_sm}px;
+    padding: 1px {tk.px(6)}px;
+    min-height: {tk.px(18)}px;
+    font-size: {font_xs_px}px;
+    font-weight: 600;
+}}
+
+QPushButton[role="blend_corner"]:hover {{
+    background-color: {surface_hover};
+    color: {ink};
+    border-color: {BRAND_ORANGE};
+}}
+
+QPushButton[role="blend_corner"][active="true"] {{
+    background-color: {hold_bg};
+    color: {BRAND_ORANGE_INK};
+    border-color: {BRAND_ORANGE};
+}}
+
 QToolButton[role="live_toggle"] {{
     background-color: {surface_elevated};
     color: {ink};

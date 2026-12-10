@@ -37,7 +37,7 @@ from wubaiji.ui.theme.painting import qcolor, ui_font
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 from wubaiji.ui.widgets import BadgeLabel
 
-from .viewmodel import TRIGGER_MODES, DispatchSceneItem
+from .viewmodel import CORNER_KEYS, CORNER_LABELS, TRIGGER_MODES, DispatchSceneItem
 
 SCENE_MIME_TYPE: str = "application/x-wubaiji-scene"
 _MIN_VISIBLE_SLOTS: int = 15
@@ -52,6 +52,7 @@ class _NumberedSceneSlotTile(QWidget):
     released = Signal(str)
     empty_clicked = Signal(int)
     delete_requested = Signal(str)
+    assign_blend_corner = Signal(str, str)  # slot, scene_id
 
     def __init__(
         self,
@@ -135,9 +136,14 @@ class _NumberedSceneSlotTile(QWidget):
         if self._item is None:
             return
         menu = QMenu(self)
+        blend_menu = menu.addMenu("放入 4角场景混合板")
+        corner_actions = {blend_menu.addAction(CORNER_LABELS[slot]): slot for slot in CORNER_KEYS}
+        menu.addSeparator()
         del_act = menu.addAction(f"删除场景「{self._item.name}」")
         chosen = menu.exec(event.globalPos())
-        if chosen == del_act:
+        if chosen in corner_actions:
+            self.assign_blend_corner.emit(corner_actions[chosen], self._item.scene_id)
+        elif chosen == del_act:
             self.delete_requested.emit(self._item.scene_id)
 
     @override
@@ -217,6 +223,7 @@ class SceneGridWidget(QWidget):
     scene_released = Signal(str)
     scene_deleted = Signal(str)
     release_all_requested = Signal()
+    assign_blend_corner = Signal(str, str)  # slot, scene_id
 
     def __init__(
         self,
@@ -311,19 +318,6 @@ class SceneGridWidget(QWidget):
         self._grid.setSpacing(6)
         self._scroll.setWidget(self._grid_host)
         root.addWidget(self._scroll, 1)
-
-        # Bottom v2 blend-pad strip
-        footer = QHBoxLayout()
-        footer.setSpacing(6)
-        blend_badge = BadgeLabel("4角场景混合板", parent=self)
-        footer.addWidget(blend_badge)
-        footer.addStretch(1)
-        capture_btn = QPushButton("捕获为新场景", self)
-        capture_btn.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
-        set_widget_semantic_props(capture_btn, role="pill", repolish=False)
-        capture_btn.clicked.connect(self._on_add)
-        footer.addWidget(capture_btn)
-        root.addLayout(footer)
 
     def _on_add(self) -> None:
         name = self._name_edit.text().strip()
@@ -432,5 +426,6 @@ class SceneGridWidget(QWidget):
             tile.released.connect(self.scene_released.emit)
             tile.empty_clicked.connect(self._on_empty_slot_clicked)
             tile.delete_requested.connect(self.scene_deleted.emit)
+            tile.assign_blend_corner.connect(self.assign_blend_corner.emit)
             self._grid.addWidget(tile, local_idx // cols, local_idx % cols)
         self._grid.setRowStretch((page_count + cols - 1) // cols, 1)
