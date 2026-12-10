@@ -191,6 +191,44 @@ class FakeRender3DHost:
         self.viewport: tuple[int, int, float, bool] = (1280, 720, 1.0, True)
         self.visual_mode: Visual3DMode = Visual3DMode.FANTASY_AAA
         self.soft_kuwahara: bool = False
+        self.environment_state: dict[str, Any] = {
+            "visual_mode": Visual3DMode.FANTASY_AAA,
+            "soft_kuwahara": False,
+            "hdr_preview": True,
+            "solar_hour": 10.5,
+            "cloud_cover": 0.45,
+            "clouds_enabled": True,
+            "atmosphere_enabled": True,
+            "water_enabled": True,
+            "reflection_enabled": True,
+            "water_y": -0.02,
+            "art": {
+                "sky": True,
+                "weather": True,
+                "ocean": True,
+                "cloud_coverage_bias": 0.0,
+                "cloud_altitude_km": 1.4,
+                "wave_scale": 1.0,
+                "aerial": True,
+                "aerial_distance_m": 4200.0,
+                "stars": True,
+                "aurora": False,
+                "moon": True,
+            },
+            "lighting_policy": {
+                "enabled": False,
+                "integrated_lamps": True,
+                "lamp_intensity": 10.0,
+                "range_m": 22.0,
+                "inner_degrees": 25.0,
+                "outer_degrees": 60.0,
+                "source_radius_m": 0.15,
+                "source_response": 0.18,
+                "volume_response": 1.0,
+                "night_lamp_only": False,
+            },
+        }
+        self.environment_updates: list[dict[str, Any]] = []
         self.pushed_dmx: list[tuple[str, tuple[DmxUniverseFrame, ...], dict[str, Any]]] = []
         self.published_clocks: list[tuple[str, str, int, int, bool]] = []
         self.pushed_poses: list[tuple[SpatialPoseOverride, ...]] = []
@@ -230,6 +268,67 @@ class FakeRender3DHost:
         _ = instant
         self.visual_mode = mode
         self.soft_kuwahara = soft_kuwahara
+        self.environment_state["visual_mode"] = mode
+        self.environment_state["soft_kuwahara"] = bool(soft_kuwahara)
+
+    @staticmethod
+    def _apply_lighting_source(lp_map: dict[str, Any], source: str) -> None:
+        src = source.strip().lower()
+        if src in ("legacy_compat", "legacy"):
+            lp_map["enabled"] = False
+            lp_map["night_lamp_only"] = False
+        elif src in ("physical_sky", "actual"):
+            lp_map["enabled"] = True
+            lp_map["integrated_lamps"] = True
+            lp_map["night_lamp_only"] = False
+        elif src == "night_stage":
+            lp_map["enabled"] = True
+            lp_map["integrated_lamps"] = True
+            lp_map["night_lamp_only"] = True
+
+    def set_environment_state(
+        self,
+        *,
+        instant: bool = False,
+        art: Mapping[str, Any] | None = None,
+        lighting_policy: Mapping[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> None:
+        _ = instant
+        art_map: dict[str, Any] = dict(self.environment_state["art"])
+        lp_map: dict[str, Any] = dict(self.environment_state["lighting_policy"])
+        for key, value in kwargs.items():
+            if value is None:
+                continue
+            if key == "water_reflection":
+                self.environment_state["reflection_enabled"] = bool(value)
+            elif key == "lighting_source":
+                self._apply_lighting_source(lp_map, str(value))
+            elif key in art_map:
+                art_map[key] = value
+            elif key in lp_map:
+                lp_map[key] = value
+            else:
+                self.environment_state[key] = value
+        if art is not None:
+            art_map.update({k: v for k, v in art.items() if v is not None})
+        if lighting_policy is not None:
+            lp_map.update({k: v for k, v in lighting_policy.items() if v is not None})
+        self.environment_state["art"] = art_map
+        self.environment_state["lighting_policy"] = lp_map
+        if kwargs.get("visual_mode") is not None:
+            self.visual_mode = Visual3DMode(int(kwargs["visual_mode"]))
+            self.environment_state["visual_mode"] = self.visual_mode
+        if kwargs.get("soft_kuwahara") is not None:
+            self.soft_kuwahara = bool(kwargs["soft_kuwahara"])
+            self.environment_state["soft_kuwahara"] = self.soft_kuwahara
+        self.environment_updates.append(
+            {
+                **self.environment_state,
+                "art": dict(art_map),
+                "lighting_policy": dict(lp_map),
+            }
+        )
 
     def push_dmx_universes(
         self,

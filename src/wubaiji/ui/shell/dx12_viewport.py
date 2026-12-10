@@ -17,6 +17,7 @@ Design invariants:
 from __future__ import annotations
 
 import logging
+from typing import Any
 
 from PySide6.QtCore import QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup, QHideEvent, QResizeEvent, QShowEvent
@@ -511,6 +512,29 @@ class Dx12ViewportWidget(QWidget):
                 _LOG.warning("Failed to apply Visual3DMode=%s on render host", coerced, exc_info=True)
         self._sync_backend_status()
         self.visual_mode_changed.emit(int(coerced), kuwahara)
+
+    def apply_environment_state(self, *, instant: bool = False, **kwargs: Any) -> None:
+        """Push 3D environment/Look v2/lighting updates to the host while preserving toolbar state."""
+        if "visual_mode" in kwargs or "soft_kuwahara" in kwargs:
+            mode = Visual3DMode(int(kwargs.get("visual_mode", self._visual_mode)))
+            kuw = bool(kwargs.get("soft_kuwahara", self._soft_kuwahara))
+            self._visual_mode = mode
+            self._soft_kuwahara = kuw
+            for m_enum, btn in self._mode_buttons.items():
+                is_sel = m_enum == mode
+                btn.blockSignals(True)
+                btn.setChecked(is_sel)
+                btn.blockSignals(False)
+                set_widget_semantic_props(btn, active=is_sel)
+            self._kuwahara_btn.blockSignals(True)
+            self._kuwahara_btn.setChecked(kuw)
+            self._kuwahara_btn.setEnabled(mode == Visual3DMode.ANIME_GENSHIN)
+            self._kuwahara_btn.blockSignals(False)
+        if self._host is not None and self._host.is_ready:
+            try:
+                self._host.set_environment_state(instant=instant, **kwargs)
+            except (RuntimeError, ValueError, OSError):
+                _LOG.warning("Failed to apply 3D environment state on render host", exc_info=True)
 
     def set_transition_suspended(self, suspended: bool) -> None:
         """Pause viewport resize churn during 380ms FLIP morph without destroying DX12 swapchain."""

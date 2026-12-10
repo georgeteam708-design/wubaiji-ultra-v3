@@ -61,6 +61,8 @@ from wubaiji.ports.services import (
 )
 
 from ._wb3d_wire import (
+    ENVIRONMENT_ART_KEYS,
+    LIGHTING_POLICY_KEYS,
     WB3D_FILE_IDENTIFIER,
     WB3D_SCHEMA_VERSION,
     CommandPayloadKind,
@@ -70,6 +72,10 @@ from ._wb3d_wire import (
     QueryReplyPayloadKind,
     Wb3dWireCodec,
     WirePayloadKind,
+    apply_lighting_source_preset,
+    default_environment_state,
+    normalize_environment_art,
+    normalize_lighting_policy,
 )
 
 logger = logging.getLogger(__name__)
@@ -177,6 +183,46 @@ def resolve_engine3d_dll_path(search_roots: Sequence[Path | str] = ()) -> str:
         if cand.is_file():
             return str(cand.resolve())
     return ""
+
+
+def resolve_engine3d_resource_root(search_roots: Sequence[Path | str] = ()) -> str:
+    """Locate the application root containing `resources/engine3d/atmosphere` (Takram sky & clouds)."""
+    env_override = os.environ.get("WUBAIJI_ENGINE3D_RESOURCE_ROOT", "").strip()
+    if env_override:
+        p = Path(env_override)
+        if p.is_dir():
+            return str(p.resolve())
+
+    candidates: list[Path] = [Path(root) for root in search_roots]
+    if getattr(sys, "frozen", False):
+        exe_dir = Path(sys.executable).resolve().parent
+        candidates.extend((exe_dir, exe_dir / "_internal"))
+    candidates.append(Path(__file__).resolve().parents[3])
+
+    for cand in candidates:
+        if (cand / "resources" / "engine3d" / "atmosphere").is_dir():
+            return str(cand.resolve())
+    for cand in candidates:
+        if (cand / "resources" / "engine3d").is_dir():
+            return str(cand.resolve())
+    return ""
+
+
+def _resolve_engine3d_runtime_dirs(
+    resource_root: str,
+    xess_dll_dir: str,
+    fsr_dll_dir: str,
+) -> tuple[str, str, str]:
+    res_root = str(resource_root).strip() or resolve_engine3d_resource_root()
+    xess_dir = str(xess_dll_dir).strip()
+    fsr_dir = str(fsr_dll_dir).strip()
+    if res_root:
+        engine_res = Path(res_root) / "resources" / "engine3d"
+        if not xess_dir and (engine_res / "xess3").is_dir():
+            xess_dir = str((engine_res / "xess3").resolve())
+        if not fsr_dir and (engine_res / "fsr3").is_dir():
+            fsr_dir = str((engine_res / "fsr3").resolve())
+    return res_root, xess_dir, fsr_dir
 
 
 # =============================================================================
@@ -353,14 +399,16 @@ class Dx12Render3DHost:
         self._closed: bool = False
         self._visual_mode: Visual3DMode = Visual3DMode.FANTASY_AAA
         self._soft_kuwahara: bool = False
+        self._env_state: dict[str, Any] = default_environment_state()
         self._command_seq: int = 0
         self._viewport: tuple[int, int, float, bool] = (width, height, dpi_scale, not headless)
         self._prefer_warp: bool = bool(prefer_warp)
         self._enable_debug_layer: bool = bool(enable_debug_layer)
         self._hdr_swapchain: bool = bool(hdr_swapchain)
-        self._resource_root: str = str(resource_root)
-        self._xess_dll_dir: str = str(xess_dll_dir)
-        self._fsr_dll_dir: str = str(fsr_dll_dir)
+        res_root, xess_dir, fsr_dir = _resolve_engine3d_runtime_dirs(resource_root, xess_dll_dir, fsr_dll_dir)
+        self._resource_root: str = res_root
+        self._xess_dll_dir: str = xess_dir
+        self._fsr_dll_dir: str = fsr_dir
 
         if self._bridge is None and self._dll_path and eager_bridge:
             self._open_bridge(
@@ -374,9 +422,9 @@ class Dx12Render3DHost:
                 enable_debug_layer=enable_debug_layer,
                 headless=headless,
                 hdr_swapchain=hdr_swapchain,
-                resource_root=resource_root,
-                xess_dll_dir=xess_dll_dir,
-                fsr_dll_dir=fsr_dll_dir,
+                resource_root=self._resource_root,
+                xess_dll_dir=self._xess_dll_dir,
+                fsr_dll_dir=self._fsr_dll_dir,
             )
 
         if self._bridge is not None:
@@ -408,7 +456,11 @@ class Dx12Render3DHost:
         bridge_cls = getattr(dx12_mod, "Dx12SessionBridge", None) if dx12_mod is not None else None
         if bridge_cls is None:
             return False
-        self._bridge = bridge_cls(
+        res_root, xess_dir, fsr_dir = _resolve_engine3d_runtime_dirs(resource_root, xess_dll_dir, fsr_dll_dir)
+        self._resource_root = res_root
+        self._xess_dll_dir = xess_dir
+        self._fsr_dll_dir = fsr_dir
+        bridge = bridge_cls(
             self._dll_path,
             hwnd=hwnd,
             notify_hwnd=notify_hwnd,
@@ -420,11 +472,14 @@ class Dx12Render3DHost:
             enable_debug_layer=enable_debug_layer,
             headless=headless,
             hdr_swapchain=hdr_swapchain,
-            resource_root=resource_root,
-            xess_dll_dir=xess_dll_dir,
-            fsr_dll_dir=fsr_dll_dir,
+            resource_root=res_root,
+            xess_dll_dir=xess_dir,
+            fsr_dll_dir=fsr_dir,
         )
+        self._bridge = bridge
         self._backend_kind = RenderBackendKind.DX12_WARP if prefer_warp else RenderBackendKind.DX12_HARDWARE
+        # Push v2-parity initial environment (`cloud_cover=0.45`, `clouds_enabled=True`) on frame 0
+        bridge.submit_command_fb(self._encode_env_locked(instant=True))
         return True
 
     def activate_native_bridge(
@@ -489,6 +544,52 @@ class Dx12Render3DHost:
         with self._lock:
             return self._soft_kuwahara
 
+    @property
+    def environment_state(self) -> dict[str, Any]:
+        with self._lock:
+            return {
+                **self._env_state,
+                "art": dict(self._env_state["art"]),
+                "lighting_policy": dict(self._env_state["lighting_policy"]),
+            }
+
+    def _encode_env_locked(self, *, instant: bool = False) -> bytes:
+        self._command_seq += 1
+        st = self._env_state
+        return Wb3dWireCodec.encode_cmd_set_environment(
+            visual_mode=st["visual_mode"],
+            soft_kuwahara=st["soft_kuwahara"],
+            hdr_preview=st["hdr_preview"],
+            solar_hour=st["solar_hour"],
+            day_length_seconds=st["day_length_seconds"],
+            azimuth_radians=st["azimuth_radians"],
+            sunlight_scale=st["sunlight_scale"],
+            water_body_color=st["water_body_color"],
+            cloud_cover=st["cloud_cover"],
+            fog_extinction=st["fog_extinction"],
+            rain_mm_h=st["rain_mm_h"],
+            wind_xz=st["wind_xz"],
+            snow_density=st["snow_density"],
+            wetness=st["wetness"],
+            gust_amplitude=st["gust_amplitude"],
+            gust_period_seconds=st["gust_period_seconds"],
+            atmosphere_enabled=st["atmosphere_enabled"],
+            rain_enabled=st["rain_enabled"],
+            water_y=st["water_y"],
+            contact_splash=st["contact_splash"],
+            wind_enabled=st["wind_enabled"],
+            water_enabled=st["water_enabled"],
+            reflection_enabled=st["reflection_enabled"],
+            rain_quality=st["rain_quality"],
+            clouds_enabled=st["clouds_enabled"],
+            device_overlay=st["device_overlay"],
+            art=st["art"],
+            lighting_policy=st["lighting_policy"],
+            instant=instant,
+            token=self._scene_token,
+            command_id=self._command_seq,
+        )
+
     def configure_viewport(
         self,
         physical_width: int,
@@ -517,16 +618,51 @@ class Dx12Render3DHost:
                 raise RuntimeError("Dx12Render3DHost is closed")
             self._visual_mode = mode
             self._soft_kuwahara = bool(soft_kuwahara)
-            self._command_seq += 1
-            cmd_id = self._command_seq
-            tok = self._scene_token
-        fb = Wb3dWireCodec.encode_cmd_set_environment(
-            visual_mode=mode,
-            soft_kuwahara=soft_kuwahara,
-            instant=instant,
-            token=tok,
-            command_id=cmd_id,
-        )
+            self._env_state["visual_mode"] = mode
+            self._env_state["soft_kuwahara"] = bool(soft_kuwahara)
+            fb = self._encode_env_locked(instant=instant)
+        self.submit_command_fb(fb)
+
+    def set_environment_state(
+        self,
+        *,
+        instant: bool = False,
+        art: Mapping[str, Any] | None = None,
+        lighting_policy: Mapping[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Update stored 3D environment / Look v2 / lighting state and push full `CmdSetEnvironment`."""
+        with self._lock:
+            if self._closed:
+                raise RuntimeError("Dx12Render3DHost is closed")
+            art_next = dict(self._env_state["art"])
+            lp_next = dict(self._env_state["lighting_policy"])
+            for key, value in kwargs.items():
+                if value is None:
+                    continue
+                if key == "visual_mode":
+                    self._visual_mode = Visual3DMode(int(value))
+                    self._env_state["visual_mode"] = self._visual_mode
+                elif key == "soft_kuwahara":
+                    self._soft_kuwahara = bool(value)
+                    self._env_state["soft_kuwahara"] = self._soft_kuwahara
+                elif key == "water_reflection":
+                    self._env_state["reflection_enabled"] = bool(value)
+                elif key == "lighting_source":
+                    apply_lighting_source_preset(lp_next, str(value))
+                elif key in ENVIRONMENT_ART_KEYS:
+                    art_next[key] = value
+                elif key in LIGHTING_POLICY_KEYS:
+                    lp_next[key] = value
+                elif key in self._env_state:
+                    self._env_state[key] = value
+            if art is not None:
+                art_next.update({k: v for k, v in art.items() if v is not None})
+            if lighting_policy is not None:
+                lp_next.update({k: v for k, v in lighting_policy.items() if v is not None})
+            self._env_state["art"] = normalize_environment_art(art_next)
+            self._env_state["lighting_policy"] = normalize_lighting_policy(lp_next)
+            fb = self._encode_env_locked(instant=instant)
         self.submit_command_fb(fb)
 
     def push_dmx_universes(
@@ -1258,4 +1394,5 @@ __all__ = [
     "create_native_runtime_adapters",
     "probe_native_core",
     "resolve_engine3d_dll_path",
+    "resolve_engine3d_resource_root",
 ]

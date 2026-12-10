@@ -53,8 +53,8 @@ class Environment3DDialog(QDialog):
         self._kuwahara_chk = QCheckBox("启用 Soft Kuwahara 笔触平滑", mode_box)
         mode_form.addRow(self._kuwahara_chk)
 
-        self._water_refl_chk = QCheckBox("启用实时水面反射 (默认关闭以保持稳定帧率)", mode_box)
-        self._water_refl_chk.setChecked(False)
+        self._water_refl_chk = QCheckBox("启用实时水面反射", mode_box)
+        self._water_refl_chk.setChecked(True)
         mode_form.addRow(self._water_refl_chk)
         root.addWidget(mode_box)
 
@@ -62,27 +62,31 @@ class Environment3DDialog(QDialog):
         look_form = QFormLayout(look_box)
 
         self._cloud_cov = QDoubleSpinBox(look_box)
-        self._cloud_cov.setRange(-0.5, 0.5)
+        self._cloud_cov.setRange(-0.3, 0.3)
         self._cloud_cov.setSingleStep(0.02)
         self._cloud_cov.setDecimals(3)
         look_form.addRow("云量偏移 (cloud_coverage_bias):", self._cloud_cov)
 
         self._cloud_alt = QDoubleSpinBox(look_box)
-        self._cloud_alt.setRange(0.5, 12.0)
-        self._cloud_alt.setSingleStep(0.2)
-        self._cloud_alt.setValue(2.0)
+        self._cloud_alt.setRange(0.6, 4.0)
+        self._cloud_alt.setSingleStep(0.1)
+        self._cloud_alt.setValue(1.4)
         look_form.addRow("云层高度 km (cloud_altitude_km):", self._cloud_alt)
 
         self._wave_scale = QDoubleSpinBox(look_box)
-        self._wave_scale.setRange(0.1, 4.0)
+        self._wave_scale.setRange(0.25, 3.0)
         self._wave_scale.setSingleStep(0.05)
         self._wave_scale.setValue(1.0)
         look_form.addRow("波纹幅度 (wave_scale):", self._wave_scale)
 
+        self._aerial_chk = QCheckBox("启用远景空气透视 (aerial)", look_box)
+        self._aerial_chk.setChecked(True)
+        look_form.addRow(self._aerial_chk)
+
         self._aerial_dist = QDoubleSpinBox(look_box)
-        self._aerial_dist.setRange(200.0, 30000.0)
+        self._aerial_dist.setRange(300.0, 20000.0)
         self._aerial_dist.setSingleStep(250.0)
-        self._aerial_dist.setValue(6000.0)
+        self._aerial_dist.setValue(4200.0)
         look_form.addRow("远景空气透视 m (aerial_distance_m):", self._aerial_dist)
 
         self._fog_source = QComboBox(look_box)
@@ -115,11 +119,12 @@ class Environment3DDialog(QDialog):
             self._mode_combo.setCurrentIndex(idx)
         self._kuwahara_chk.setChecked(env.soft_kuwahara)
         art = env.environment_art
-        self._water_refl_chk.setChecked(bool(art.get("water_reflection", False)))
+        self._water_refl_chk.setChecked(bool(art.get("water_reflection", True)))
         self._cloud_cov.setValue(float(art.get("cloud_coverage_bias", 0.0)))
-        self._cloud_alt.setValue(float(art.get("cloud_altitude_km", 2.0)))
+        self._cloud_alt.setValue(float(art.get("cloud_altitude_km", 1.4)))
         self._wave_scale.setValue(float(art.get("wave_scale", 1.0)))
-        self._aerial_dist.setValue(float(art.get("aerial_distance_m", 6000.0)))
+        self._aerial_chk.setChecked(bool(art.get("aerial", True)))
+        self._aerial_dist.setValue(float(art.get("aerial_distance_m", 4200.0)))
         self._fog_source.setCurrentText(str(art.get("fog_source", "atmosphere_auto")))
         self._fill_lights_spin.setValue(len(env.virtual_fill_points))
 
@@ -134,6 +139,7 @@ class Environment3DDialog(QDialog):
             "cloud_coverage_bias": self._cloud_cov.value(),
             "cloud_altitude_km": self._cloud_alt.value(),
             "wave_scale": self._wave_scale.value(),
+            "aerial": self._aerial_chk.isChecked(),
             "aerial_distance_m": self._aerial_dist.value(),
             "fog_source": self._fog_source.currentText(),
             "virtual_fill_lights": self._fill_lights_spin.value(),
@@ -143,8 +149,24 @@ class Environment3DDialog(QDialog):
         state = self.build_environment_state()
         mode: Visual3DMode = state["visual_mode"]
         soft_k = bool(state["soft_kuwahara"])
-        if self._render is not None and hasattr(self._render, "set_visual_mode"):
-            self._render.set_visual_mode(mode, soft_kuwahara=soft_k, instant=False)
+        if self._render is not None:
+            set_env = getattr(self._render, "set_environment_state", None)
+            if callable(set_env):
+                set_env(
+                    visual_mode=mode,
+                    soft_kuwahara=soft_k,
+                    reflection_enabled=bool(state["water_reflection"]),
+                    art={
+                        "cloud_coverage_bias": float(state["cloud_coverage_bias"]),
+                        "cloud_altitude_km": float(state["cloud_altitude_km"]),
+                        "wave_scale": float(state["wave_scale"]),
+                        "aerial": bool(state["aerial"]),
+                        "aerial_distance_m": float(state["aerial_distance_m"]),
+                    },
+                    instant=False,
+                )
+            elif hasattr(self._render, "set_visual_mode"):
+                self._render.set_visual_mode(mode, soft_kuwahara=soft_k, instant=False)
         if self._session is not None and hasattr(self._session, "document"):
             doc: ProjectDocument = self._session.document
             env = doc.substores.engine3d_state
@@ -155,6 +177,7 @@ class Environment3DDialog(QDialog):
                     "cloud_coverage_bias": state["cloud_coverage_bias"],
                     "cloud_altitude_km": state["cloud_altitude_km"],
                     "wave_scale": state["wave_scale"],
+                    "aerial": state["aerial"],
                     "aerial_distance_m": state["aerial_distance_m"],
                     "fog_source": state["fog_source"],
                 }

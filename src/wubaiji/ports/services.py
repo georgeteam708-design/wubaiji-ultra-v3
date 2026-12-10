@@ -312,6 +312,15 @@ class IRender3DHost(Protocol):
 
     def set_visual_mode(self, mode: Visual3DMode, *, soft_kuwahara: bool = False, instant: bool = False) -> None: ...
 
+    def set_environment_state(
+        self,
+        *,
+        instant: bool = False,
+        art: Mapping[str, Any] | None = None,
+        lighting_policy: Mapping[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> None: ...
+
     def push_dmx_universes(
         self,
         scene_token: str,

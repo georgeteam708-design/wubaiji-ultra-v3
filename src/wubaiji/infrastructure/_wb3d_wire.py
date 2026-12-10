@@ -5,6 +5,7 @@ Matches `native/schemas/engine3d.fbs` (`namespace wubaiji.engine3d.wire;`).
 
 from __future__ import annotations
 
+import math
 import struct
 from collections.abc import Mapping, Sequence
 from enum import IntEnum
@@ -16,6 +17,191 @@ from wubaiji.domain.enums import Visual3DMode
 
 WB3D_FILE_IDENTIFIER: Final[bytes] = b"WB3D"
 WB3D_SCHEMA_VERSION: Final[int] = 3
+
+ENVIRONMENT_ART_KEYS: Final[frozenset[str]] = frozenset(
+    {
+        "sky",
+        "weather",
+        "ocean",
+        "cloud_coverage_bias",
+        "cloud_altitude_km",
+        "wave_scale",
+        "aerial",
+        "aerial_distance_m",
+        "stars",
+        "aurora",
+        "moon",
+    }
+)
+
+LIGHTING_POLICY_KEYS: Final[frozenset[str]] = frozenset(
+    {
+        "enabled",
+        "integrated_lamps",
+        "lamp_intensity",
+        "range_m",
+        "inner_degrees",
+        "outer_degrees",
+        "source_radius_m",
+        "source_response",
+        "volume_response",
+        "night_lamp_only",
+    }
+)
+
+
+def _clamp_finite(value: Any, low: float, high: float, fallback: float) -> float:
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return fallback
+    if not math.isfinite(num):
+        return fallback
+    return max(low, min(high, num))
+
+
+def _clamp_nonneg(value: Any, fallback: float) -> float:
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return fallback
+    if not math.isfinite(num):
+        return fallback
+    return max(0.0, num)
+
+
+def default_environment_art() -> dict[str, Any]:
+    """Return a fresh v2-parity `EnvironmentArt` mapping inside C++ admission bounds."""
+    return {
+        "sky": True,
+        "weather": True,
+        "ocean": True,
+        "cloud_coverage_bias": 0.0,
+        "cloud_altitude_km": 1.4,
+        "wave_scale": 1.0,
+        "aerial": True,
+        "aerial_distance_m": 4200.0,
+        "stars": True,
+        "aurora": False,
+        "moon": True,
+    }
+
+
+def default_lighting_policy() -> dict[str, Any]:
+    """Return a fresh `LightingPolicy` mapping inside C++ admission bounds."""
+    return {
+        "enabled": False,
+        "integrated_lamps": True,
+        "lamp_intensity": 10.0,
+        "range_m": 22.0,
+        "inner_degrees": 25.0,
+        "outer_degrees": 60.0,
+        "source_radius_m": 0.15,
+        "source_response": 0.18,
+        "volume_response": 1.0,
+        "night_lamp_only": False,
+    }
+
+
+def default_environment_state() -> dict[str, Any]:
+    """Return a fresh v2-parity `EnvironmentConfig` state (`cloud_cover=0.45`, `clouds_enabled=True`)."""
+    return {
+        "visual_mode": Visual3DMode.FANTASY_AAA,
+        "soft_kuwahara": False,
+        "hdr_preview": True,
+        "solar_hour": 10.5,
+        "day_length_seconds": 0.0,
+        "azimuth_radians": 0.4,
+        "sunlight_scale": 1.0,
+        "water_body_color": (0.025, 0.24, 0.30),
+        "cloud_cover": 0.45,
+        "fog_extinction": 0.0,
+        "rain_mm_h": 0.0,
+        "wind_xz": (0.0, 0.0),
+        "snow_density": 0.0,
+        "wetness": 0.0,
+        "gust_amplitude": 0.0,
+        "gust_period_seconds": 8.0,
+        "atmosphere_enabled": True,
+        "rain_enabled": True,
+        "water_y": -0.02,
+        "contact_splash": True,
+        "wind_enabled": False,
+        "water_enabled": True,
+        "reflection_enabled": True,
+        "rain_quality": 1,
+        "clouds_enabled": True,
+        "device_overlay": True,
+        "art": default_environment_art(),
+        "lighting_policy": default_lighting_policy(),
+    }
+
+
+def normalize_environment_art(art: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Merge optional `EnvironmentArt` overrides onto v2 defaults within `cpu_admission.cpp` bounds."""
+    out = default_environment_art()
+    if art is None:
+        return out
+    for flag in ("sky", "weather", "ocean", "aerial", "stars", "aurora", "moon"):
+        if flag in art and art[flag] is not None:
+            out[flag] = bool(art[flag])
+    if "cloud_coverage_bias" in art and art["cloud_coverage_bias"] is not None:
+        out["cloud_coverage_bias"] = _clamp_finite(art["cloud_coverage_bias"], -0.3, 0.3, 0.0)
+    if "cloud_altitude_km" in art and art["cloud_altitude_km"] is not None:
+        out["cloud_altitude_km"] = _clamp_finite(art["cloud_altitude_km"], 0.6, 4.0, 1.4)
+    if "wave_scale" in art and art["wave_scale"] is not None:
+        out["wave_scale"] = _clamp_finite(art["wave_scale"], 0.25, 3.0, 1.0)
+    if "aerial_distance_m" in art and art["aerial_distance_m"] is not None:
+        out["aerial_distance_m"] = _clamp_finite(art["aerial_distance_m"], 300.0, 20000.0, 4200.0)
+    return out
+
+
+def apply_lighting_source_preset(policy: dict[str, Any], source: str) -> None:
+    """Translate UI `lighting_source` selector values into C++ `LightingPolicy` flags."""
+    key = str(source or "").strip().lower()
+    if key in ("legacy_compat", "legacy"):
+        policy["enabled"] = False
+        policy["night_lamp_only"] = False
+    elif key in ("physical_sky", "actual"):
+        policy["enabled"] = True
+        policy["integrated_lamps"] = True
+        policy["night_lamp_only"] = False
+    elif key == "night_stage":
+        policy["enabled"] = True
+        policy["integrated_lamps"] = True
+        policy["night_lamp_only"] = True
+
+
+def normalize_lighting_policy(policy: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Merge optional `LightingPolicy` overrides onto defaults within `cpu_admission.cpp` bounds."""
+    out = default_lighting_policy()
+    if policy is None:
+        return out
+    src = policy.get("source") or policy.get("lighting_source")
+    if isinstance(src, str) and src:
+        apply_lighting_source_preset(out, src)
+    for flag in ("enabled", "integrated_lamps", "night_lamp_only"):
+        if flag in policy and policy[flag] is not None:
+            out[flag] = bool(policy[flag])
+    if "lamp_intensity" in policy and policy["lamp_intensity"] is not None:
+        out["lamp_intensity"] = _clamp_finite(policy["lamp_intensity"], 0.0, 100.0, 10.0)
+    if "range_m" in policy and policy["range_m"] is not None:
+        out["range_m"] = _clamp_finite(policy["range_m"], 0.1, 50.0, 22.0)
+    if "inner_degrees" in policy and policy["inner_degrees"] is not None:
+        out["inner_degrees"] = _clamp_finite(policy["inner_degrees"], 0.0, 78.0, 25.0)
+    if "outer_degrees" in policy and policy["outer_degrees"] is not None:
+        out["outer_degrees"] = _clamp_finite(policy["outer_degrees"], 0.5, 79.5, 60.0)
+    if out["inner_degrees"] >= out["outer_degrees"]:
+        out["outer_degrees"] = min(79.5, out["inner_degrees"] + 1.0)
+        if out["inner_degrees"] >= out["outer_degrees"]:
+            out["inner_degrees"] = max(0.0, out["outer_degrees"] - 1.0)
+    if "source_radius_m" in policy and policy["source_radius_m"] is not None:
+        out["source_radius_m"] = _clamp_finite(policy["source_radius_m"], 0.001, 2.0, 0.15)
+    if "source_response" in policy and policy["source_response"] is not None:
+        out["source_response"] = _clamp_finite(policy["source_response"], 0.0, 1.0, 0.18)
+    if "volume_response" in policy and policy["volume_response"] is not None:
+        out["volume_response"] = _clamp_finite(policy["volume_response"], 0.0, 1.0, 1.0)
+    return out
 
 
 class WirePayloadKind(IntEnum):
@@ -379,6 +565,20 @@ class _FbTableView:
         pos = self.field_pos(slot)
         return float(struct.unpack_from("<f", self._buf, pos)[0]) if pos is not None else default
 
+    def vec2f(self, slot: int, default: tuple[float, float] = (0.0, 0.0)) -> tuple[float, float]:
+        pos = self.field_pos(slot)
+        if pos is None or pos + 8 > len(self._buf):
+            return default
+        x, y = struct.unpack_from("<ff", self._buf, pos)
+        return (float(x), float(y))
+
+    def vec3f(self, slot: int, default: tuple[float, float, float] = (0.0, 0.0, 0.0)) -> tuple[float, float, float]:
+        pos = self.field_pos(slot)
+        if pos is None or pos + 12 > len(self._buf):
+            return default
+        x, y, z = struct.unpack_from("<fff", self._buf, pos)
+        return (float(x), float(y), float(z))
+
     def string(self, slot: int, default: str = "") -> str:
         pos = self.field_pos(slot)
         if pos is None:
@@ -510,6 +710,39 @@ class Wb3dWireCodec:
 
     # ── Command Encoders (All 14 CommandPayload variants) ────────────────────
 
+    @staticmethod
+    def _build_environment_art(b: _FbBuilder, art: Mapping[str, Any] | None) -> int:
+        cfg = normalize_environment_art(art)
+        b.start_table(11)
+        b.add_bool(0, bool(cfg["sky"]), default=True, force=True)
+        b.add_bool(1, bool(cfg["weather"]), default=True, force=True)
+        b.add_bool(2, bool(cfg["ocean"]), default=True, force=True)
+        b.add_f32(3, float(cfg["cloud_coverage_bias"]), default=0.0, force=True)
+        b.add_f32(4, float(cfg["cloud_altitude_km"]), default=1.4, force=True)
+        b.add_f32(5, float(cfg["wave_scale"]), default=1.0, force=True)
+        b.add_bool(6, bool(cfg["aerial"]), default=False, force=True)
+        b.add_f32(7, float(cfg["aerial_distance_m"]), default=4200.0, force=True)
+        b.add_bool(8, bool(cfg["stars"]), default=True, force=True)
+        b.add_bool(9, bool(cfg["aurora"]), default=False, force=True)
+        b.add_bool(10, bool(cfg["moon"]), default=True, force=True)
+        return b.end_table()
+
+    @staticmethod
+    def _build_lighting_policy(b: _FbBuilder, lighting_policy: Mapping[str, Any] | None) -> int:
+        lp = normalize_lighting_policy(lighting_policy)
+        b.start_table(10)
+        b.add_bool(0, bool(lp["enabled"]), default=False, force=True)
+        b.add_bool(1, bool(lp["integrated_lamps"]), default=True, force=True)
+        b.add_f32(2, float(lp["lamp_intensity"]), default=10.0, force=True)
+        b.add_f32(3, float(lp["range_m"]), default=22.0, force=True)
+        b.add_f32(4, float(lp["inner_degrees"]), default=25.0, force=True)
+        b.add_f32(5, float(lp["outer_degrees"]), default=60.0, force=True)
+        b.add_f32(6, float(lp["source_radius_m"]), default=0.15, force=True)
+        b.add_f32(7, float(lp["source_response"]), default=0.18, force=True)
+        b.add_f32(8, float(lp["volume_response"]), default=1.0, force=True)
+        b.add_bool(9, bool(lp["night_lamp_only"]), default=False, force=True)
+        return b.end_table()
+
     @classmethod
     def encode_cmd_set_environment(
         cls,
@@ -517,16 +750,79 @@ class Wb3dWireCodec:
         visual_mode: Visual3DMode = Visual3DMode.FANTASY_AAA,
         soft_kuwahara: bool = False,
         hdr_preview: bool = True,
+        solar_hour: float = 10.5,
+        day_length_seconds: float = 0.0,
+        azimuth_radians: float = 0.4,
+        sunlight_scale: float = 1.0,
+        water_body_color: Sequence[float] = (0.025, 0.24, 0.30),
+        cloud_cover: float = 0.45,
+        fog_extinction: float = 0.0,
+        rain_mm_h: float = 0.0,
+        wind_xz: Sequence[float] = (0.0, 0.0),
+        snow_density: float = 0.0,
+        wetness: float = 0.0,
+        gust_amplitude: float = 0.0,
+        gust_period_seconds: float = 8.0,
+        atmosphere_enabled: bool = True,
+        rain_enabled: bool = True,
+        water_y: float = -0.02,
+        contact_splash: bool = True,
+        wind_enabled: bool = False,
+        water_enabled: bool = True,
+        reflection_enabled: bool = True,
+        rain_quality: int = 1,
+        clouds_enabled: bool = True,
+        device_overlay: bool = True,
+        art: Mapping[str, Any] | None = None,
+        lighting_policy: Mapping[str, Any] | None = None,
         instant: bool = False,
         mode_transition_override: float = -1.0,
         token: str = "",
         command_id: int = 0,
     ) -> bytes:
-        b = _FbBuilder()
-        b.start_table(3)
-        b.add_u8(0, int(visual_mode), default=0, force=True)
+        b = _FbBuilder(initial_size=512)
+        art_off = cls._build_environment_art(b, art)
+        lp_off = cls._build_lighting_policy(b, lighting_policy)
+
+        wb_rgb = (
+            _clamp_nonneg(water_body_color[0], 0.025) if len(water_body_color) >= 1 else 0.025,
+            _clamp_nonneg(water_body_color[1], 0.24) if len(water_body_color) >= 2 else 0.24,
+            _clamp_nonneg(water_body_color[2], 0.30) if len(water_body_color) >= 3 else 0.30,
+        )
+        wind_pair = (
+            _clamp_finite(wind_xz[0], -100.0, 100.0, 0.0) if len(wind_xz) >= 1 else 0.0,
+            _clamp_finite(wind_xz[1], -100.0, 100.0, 0.0) if len(wind_xz) >= 2 else 0.0,
+        )
+
+        b.start_table(28)
+        b.add_u8(0, max(0, min(2, int(visual_mode))), default=0, force=True)
         b.add_bool(1, bool(soft_kuwahara), default=False, force=True)
         b.add_bool(2, bool(hdr_preview), default=True, force=True)
+        b.add_f32(3, _clamp_finite(solar_hour, 0.0, 24.0, 10.5), default=10.5, force=True)
+        b.add_f32(4, _clamp_nonneg(day_length_seconds, 0.0), default=0.0, force=True)
+        b.add_f32(5, _clamp_finite(azimuth_radians, -100.0, 100.0, 0.4), default=0.4, force=True)
+        b.add_f32(6, _clamp_nonneg(sunlight_scale, 1.0), default=1.0, force=True)
+        b.add_struct_vec3f(7, wb_rgb)
+        b.add_f32(8, _clamp_finite(cloud_cover, 0.0, 1.0, 0.45), default=0.0, force=True)
+        b.add_f32(9, _clamp_nonneg(fog_extinction, 0.0), default=0.0, force=True)
+        b.add_f32(10, _clamp_nonneg(rain_mm_h, 0.0), default=0.0, force=True)
+        b.add_struct_vec2f(11, wind_pair)
+        b.add_f32(12, _clamp_nonneg(snow_density, 0.0), default=0.0, force=True)
+        b.add_f32(13, _clamp_finite(wetness, 0.0, 1.0, 0.0), default=0.0, force=True)
+        b.add_f32(14, _clamp_nonneg(gust_amplitude, 0.0), default=0.0, force=True)
+        b.add_f32(15, _clamp_finite(gust_period_seconds, 0.5, 3600.0, 8.0), default=8.0, force=True)
+        b.add_bool(16, bool(atmosphere_enabled), default=True, force=True)
+        b.add_bool(17, bool(rain_enabled), default=True, force=True)
+        b.add_f32(18, _clamp_finite(water_y, -100.0, 100.0, -0.02), default=-0.02, force=True)
+        b.add_bool(19, bool(contact_splash), default=True, force=True)
+        b.add_bool(20, bool(wind_enabled), default=False, force=True)
+        b.add_bool(21, bool(water_enabled), default=True, force=True)
+        b.add_bool(22, bool(reflection_enabled), default=True, force=True)
+        b.add_i32(23, max(0, min(2, int(rain_quality))), default=1, force=True)
+        b.add_bool(24, bool(clouds_enabled), default=True, force=True)
+        b.add_bool(25, bool(device_overlay), default=True, force=True)
+        b.add_offset(26, art_off)
+        b.add_offset(27, lp_off)
         env_off = b.end_table()
 
         b.start_table(3)
@@ -801,6 +1097,67 @@ class Wb3dWireCodec:
         pc_off = b.end_table()
         return cls._wrap_envelope(b, WirePayloadKind.PROGRAMME_CLOCK_UPDATE, pc_off)
 
+    @staticmethod
+    def _decode_environment_config(env_tbl: _FbTableView) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "visual_mode": env_tbl.u8(0, 0),
+            "soft_kuwahara": env_tbl.bool(1, False),
+            "hdr_preview": env_tbl.bool(2, True),
+            "solar_hour": env_tbl.f32(3, 10.5),
+            "day_length_seconds": env_tbl.f32(4, 0.0),
+            "azimuth_radians": env_tbl.f32(5, 0.4),
+            "sunlight_scale": env_tbl.f32(6, 1.0),
+            "water_body_color": env_tbl.vec3f(7, (0.025, 0.24, 0.30)),
+            "cloud_cover": env_tbl.f32(8, 0.0),
+            "fog_extinction": env_tbl.f32(9, 0.0),
+            "rain_mm_h": env_tbl.f32(10, 0.0),
+            "wind_xz": env_tbl.vec2f(11, (0.0, 0.0)),
+            "snow_density": env_tbl.f32(12, 0.0),
+            "wetness": env_tbl.f32(13, 0.0),
+            "gust_amplitude": env_tbl.f32(14, 0.0),
+            "gust_period_seconds": env_tbl.f32(15, 8.0),
+            "atmosphere_enabled": env_tbl.bool(16, True),
+            "rain_enabled": env_tbl.bool(17, True),
+            "water_y": env_tbl.f32(18, -0.02),
+            "contact_splash": env_tbl.bool(19, True),
+            "wind_enabled": env_tbl.bool(20, False),
+            "water_enabled": env_tbl.bool(21, True),
+            "reflection_enabled": env_tbl.bool(22, True),
+            "rain_quality": env_tbl.i32(23, 1),
+            "clouds_enabled": env_tbl.bool(24, True),
+            "device_overlay": env_tbl.bool(25, True),
+        }
+        art_tbl = env_tbl.table(26)
+        if art_tbl is not None:
+            out["art"] = {
+                "sky": art_tbl.bool(0, True),
+                "weather": art_tbl.bool(1, True),
+                "ocean": art_tbl.bool(2, True),
+                "cloud_coverage_bias": art_tbl.f32(3, 0.0),
+                "cloud_altitude_km": art_tbl.f32(4, 1.4),
+                "wave_scale": art_tbl.f32(5, 1.0),
+                "aerial": art_tbl.bool(6, False),
+                "aerial_distance_m": art_tbl.f32(7, 4200.0),
+                "stars": art_tbl.bool(8, True),
+                "aurora": art_tbl.bool(9, False),
+                "moon": art_tbl.bool(10, True),
+            }
+        lp_tbl = env_tbl.table(27)
+        if lp_tbl is not None:
+            out["lighting_policy"] = {
+                "enabled": lp_tbl.bool(0, False),
+                "integrated_lamps": lp_tbl.bool(1, True),
+                "lamp_intensity": lp_tbl.f32(2, 10.0),
+                "range_m": lp_tbl.f32(3, 22.0),
+                "inner_degrees": lp_tbl.f32(4, 25.0),
+                "outer_degrees": lp_tbl.f32(5, 60.0),
+                "source_radius_m": lp_tbl.f32(6, 0.15),
+                "source_response": lp_tbl.f32(7, 0.18),
+                "volume_response": lp_tbl.f32(8, 1.0),
+                "night_lamp_only": lp_tbl.bool(9, False),
+            }
+        return out
+
     @classmethod
     def decode_envelope(cls, payload: bytes) -> DecodedWb3dEnvelope:
         """Verify and decode a `"WB3D"` `WireEnvelope` binary payload."""
@@ -825,10 +1182,9 @@ class Wb3dWireCodec:
             if ckind == CommandPayloadKind.CMD_SET_ENVIRONMENT and body is not None:
                 env_tbl = body.table(0)
                 if env_tbl is not None:
-                    data["visual_mode"] = env_tbl.u8(0, 0)
-                    data["soft_kuwahara"] = env_tbl.bool(1, False)
-                    data["hdr_preview"] = env_tbl.bool(2, True)
+                    data.update(cls._decode_environment_config(env_tbl))
                 data["mode_transition_instant"] = body.bool(1, False)
+                data["mode_transition_override"] = body.f32(2, -1.0)
             elif ckind == CommandPayloadKind.CMD_SET_SELECTION and body is not None:
                 data["fixture_ids"] = body.string_vec(0)
             elif ckind == CommandPayloadKind.CMD_CONFIGURE_SCENE and body is not None:
@@ -914,6 +1270,8 @@ class Wb3dWireCodec:
 
 
 __all__ = [
+    "ENVIRONMENT_ART_KEYS",
+    "LIGHTING_POLICY_KEYS",
     "WB3D_FILE_IDENTIFIER",
     "WB3D_SCHEMA_VERSION",
     "CommandPayloadKind",
@@ -923,4 +1281,10 @@ __all__ = [
     "QueryReplyPayloadKind",
     "Wb3dWireCodec",
     "WirePayloadKind",
+    "apply_lighting_source_preset",
+    "default_environment_art",
+    "default_environment_state",
+    "default_lighting_policy",
+    "normalize_environment_art",
+    "normalize_lighting_policy",
 ]

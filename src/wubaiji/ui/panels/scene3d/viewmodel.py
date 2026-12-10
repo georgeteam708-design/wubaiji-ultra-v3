@@ -100,6 +100,14 @@ class Scene3DEnvironmentView:
     hdr_preview: bool = True
     visual_mode: Visual3DMode = Visual3DMode.FANTASY_AAA
     soft_kuwahara: bool = False
+    cloud_cover: float = 0.45
+    clouds_enabled: bool = True
+    cloud_coverage_bias: float = 0.0
+    cloud_altitude_km: float = 1.4
+    wave_scale: float = 1.0
+    aerial: bool = True
+    aerial_distance_m: float = 4200.0
+    reflection_enabled: bool = True
 
 
 class Scene3DViewModel:
@@ -638,7 +646,90 @@ class Scene3DViewModel:
             hdr_preview=bool(env.hdr_preview),
             visual_mode=env.visual_mode,
             soft_kuwahara=bool(env.soft_kuwahara),
+            cloud_cover=float(art.get("cloud_cover", 0.45)),
+            clouds_enabled=bool(art.get("clouds_enabled", True)),
+            cloud_coverage_bias=float(art.get("cloud_coverage_bias", 0.0)),
+            cloud_altitude_km=float(art.get("cloud_altitude_km", 1.4)),
+            wave_scale=float(art.get("wave_scale", 1.0)),
+            aerial=bool(art.get("aerial", True)),
+            aerial_distance_m=float(art.get("aerial_distance_m", 4200.0)),
+            reflection_enabled=bool(art.get("water_reflection", True)),
         )
+
+    def _push_environment_to_host(self, env: Any, *, instant: bool = False) -> None:
+        if self._render3d is None or not getattr(self._render3d, "is_ready", False):
+            return
+        set_env = getattr(self._render3d, "set_environment_state", None)
+        if not callable(set_env):
+            return
+        art = env.environment_art
+        lp = env.lighting_policy
+        art_payload: dict[str, Any] = {
+            "cloud_coverage_bias": float(art.get("cloud_coverage_bias", 0.0)),
+            "cloud_altitude_km": float(art.get("cloud_altitude_km", 1.4)),
+            "wave_scale": float(art.get("wave_scale", 1.0)),
+            "aerial": bool(art.get("aerial", True)),
+            "aerial_distance_m": float(art.get("aerial_distance_m", 4200.0)),
+        }
+        set_env(
+            visual_mode=env.visual_mode,
+            soft_kuwahara=bool(env.soft_kuwahara),
+            solar_hour=float(env.solar_hour),
+            water_y=float(env.water_y),
+            hdr_preview=bool(env.hdr_preview),
+            cloud_cover=float(art.get("cloud_cover", 0.45)),
+            clouds_enabled=bool(art.get("clouds_enabled", True)),
+            reflection_enabled=bool(art.get("water_reflection", True)),
+            lighting_source=str(lp.get("source", "legacy_compat")),
+            art=art_payload,
+            instant=instant,
+        )
+
+    def sync_environment_to_host(self, *, instant: bool = False) -> None:
+        """Push current document environment & Look v2 settings to the live 3D render host."""
+        self._push_environment_to_host(self._doc().substores.engine3d_state, instant=instant)
+
+    @staticmethod
+    def _merge_art_updates(
+        art: dict[str, Any],
+        *,
+        quality_preset: str | None,
+        max_width_px: int | None,
+        max_height_px: int | None,
+        refresh_hz: int | None,
+        cloud_cover: float | None,
+        clouds_enabled: bool | None,
+        cloud_coverage_bias: float | None,
+        cloud_altitude_km: float | None,
+        wave_scale: float | None,
+        aerial: bool | None,
+        aerial_distance_m: float | None,
+        reflection_enabled: bool | None,
+    ) -> None:
+        if quality_preset is not None:
+            art["quality_preset"] = str(quality_preset)
+        if max_width_px is not None:
+            art["max_width_px"] = max(640, min(8192, int(max_width_px)))
+        if max_height_px is not None:
+            art["max_height_px"] = max(360, min(8192, int(max_height_px)))
+        if refresh_hz is not None:
+            art["refresh_hz"] = max(24, min(240, int(refresh_hz)))
+        if cloud_cover is not None:
+            art["cloud_cover"] = max(0.0, min(1.0, float(cloud_cover)))
+        if clouds_enabled is not None:
+            art["clouds_enabled"] = bool(clouds_enabled)
+        if cloud_coverage_bias is not None:
+            art["cloud_coverage_bias"] = max(-0.3, min(0.3, float(cloud_coverage_bias)))
+        if cloud_altitude_km is not None:
+            art["cloud_altitude_km"] = max(0.6, min(4.0, float(cloud_altitude_km)))
+        if wave_scale is not None:
+            art["wave_scale"] = max(0.25, min(3.0, float(wave_scale)))
+        if aerial is not None:
+            art["aerial"] = bool(aerial)
+        if aerial_distance_m is not None:
+            art["aerial_distance_m"] = max(300.0, min(20000.0, float(aerial_distance_m)))
+        if reflection_enabled is not None:
+            art["water_reflection"] = bool(reflection_enabled)
 
     def update_environment_settings(
         self,
@@ -651,6 +742,14 @@ class Scene3DViewModel:
         solar_hour: float | None = None,
         water_y_m: float | None = None,
         hdr_preview: bool | None = None,
+        cloud_cover: float | None = None,
+        clouds_enabled: bool | None = None,
+        cloud_coverage_bias: float | None = None,
+        cloud_altitude_km: float | None = None,
+        wave_scale: float | None = None,
+        aerial: bool | None = None,
+        aerial_distance_m: float | None = None,
+        reflection_enabled: bool | None = None,
     ) -> None:
         doc = self._doc()
         env = doc.substores.engine3d_state
@@ -658,14 +757,21 @@ class Scene3DViewModel:
         art = dict(env.environment_art)
         if lighting_source is not None:
             lp["source"] = str(lighting_source)
-        if quality_preset is not None:
-            art["quality_preset"] = str(quality_preset)
-        if max_width_px is not None:
-            art["max_width_px"] = max(640, min(8192, int(max_width_px)))
-        if max_height_px is not None:
-            art["max_height_px"] = max(360, min(8192, int(max_height_px)))
-        if refresh_hz is not None:
-            art["refresh_hz"] = max(24, min(240, int(refresh_hz)))
+        self._merge_art_updates(
+            art,
+            quality_preset=quality_preset,
+            max_width_px=max_width_px,
+            max_height_px=max_height_px,
+            refresh_hz=refresh_hz,
+            cloud_cover=cloud_cover,
+            clouds_enabled=clouds_enabled,
+            cloud_coverage_bias=cloud_coverage_bias,
+            cloud_altitude_km=cloud_altitude_km,
+            wave_scale=wave_scale,
+            aerial=aerial,
+            aerial_distance_m=aerial_distance_m,
+            reflection_enabled=reflection_enabled,
+        )
         new_env = msgspec.structs.replace(
             env,
             lighting_policy=lp,
@@ -676,6 +782,7 @@ class Scene3DViewModel:
         )
         new_sub = msgspec.structs.replace(doc.substores, engine3d_state=new_env)
         self._replace_doc(msgspec.structs.replace(doc, substores=new_sub), label="更新三维场景与画质设置")
+        self._push_environment_to_host(new_env, instant=False)
 
     def visual_mode(self) -> tuple[Visual3DMode, bool]:
         env3d = self._doc().substores.engine3d_state
