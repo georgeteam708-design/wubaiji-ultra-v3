@@ -136,6 +136,9 @@ class Scene3DViewModel:
         self._unsubs.clear()
         self._listeners.clear()
 
+    def dispose(self) -> None:
+        self.close()
+
     def subscribe(self, fn: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(fn)
 
@@ -181,8 +184,8 @@ class Scene3DViewModel:
     def select_fixtures(self, fixture_ids: Sequence[str]) -> None:
         if fixture_ids:
             self._active_item_id = str(fixture_ids[0])
-        if self._selection is not None and hasattr(self._selection, "select_fixtures"):
-            self._selection.select_fixtures(tuple(fixture_ids))
+        if self._selection is not None and hasattr(self._selection, "set_fixtures"):
+            self._selection.set_fixtures(tuple(fixture_ids))
         else:
             self._notify()
 

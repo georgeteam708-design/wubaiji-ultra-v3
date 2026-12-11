@@ -11,6 +11,7 @@ from typing import Any, Literal
 
 import msgspec
 
+from wubaiji.application.commands import get_document_tracks, with_document_tracks
 from wubaiji.domain.dmx import (
     DMX_CHANNELS_PER_UNIVERSE,
     ZERO_UNIVERSE_BYTES,
@@ -172,6 +173,8 @@ class MatrixSlideshowViewModel:
         self._media_levels: list[float] = []
         self._rng = random.Random(42)
         self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._in_self_commit: bool = False
         self.rebuild_grid()
         self._load_state_from_doc()
         self._subscribe_ctx()
@@ -181,7 +184,22 @@ class MatrixSlideshowViewModel:
             return
         session = getattr(self._ctx, "session", None)
         if session is not None and hasattr(session, "subscribe_changes"):
-            session.subscribe_changes(lambda _doc: self.rebuild_grid())
+            unsub = session.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def _on_session_changed(self, _doc: ProjectDocument) -> None:
+        if self._in_self_commit:
+            return
+        self.rebuild_grid()
+        self._load_state_from_doc()
+        self._notify()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     def add_listener(self, fn: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(fn)
@@ -208,11 +226,15 @@ class MatrixSlideshowViewModel:
         self.fps = max(1.0, float(ms.fps or 40.0))
         if ms.slides:
             self.slides = [MatrixSlideStep.from_dict(row) for row in ms.slides]
+            self.active_slide_index = 0
             if ms.active_slide_id:
                 for idx, sl in enumerate(self.slides):
                     if sl.slide_id == ms.active_slide_id:
                         self.active_slide_index = idx
                         break
+        else:
+            self.slides = []
+            self.active_slide_index = 0
 
     # ── Grid Mapper (Fixture <-> (x, y)) ────────────────────────────────────
 
@@ -685,14 +707,17 @@ class MatrixSlideshowViewModel:
         self.playhead_s = saved_t
         self.live_output_enabled = was_live
 
+        existing_tracks = get_document_tracks(doc)
         target_track = (
-            doc.get_track(track_id) if track_id else next((t for t in doc.tracks if t.kind == TrackKind.DMX), None)
+            next((t for t in existing_tracks if t.id == track_id), None)
+            if track_id
+            else next((t for t in existing_tracks if t.kind == TrackKind.DMX), None)
         )
         if target_track is None:
             target_track = Track(id=f"trk_{uuid.uuid4().hex[:8]}", name="Matrix Track", kind=TrackKind.DMX)
-            tracks = (*doc.tracks, target_track)
+            tracks = (*existing_tracks, target_track)
         else:
-            tracks = doc.tracks
+            tracks = existing_tracks
 
         label = f"Matrix:{self.active_pixel_mode if self.source_mode == 'pixel' else self.active_slide_preset}"
         clip = Clip(
@@ -714,10 +739,14 @@ class MatrixSlideshowViewModel:
             fps=self.fps,
         )
         new_sub = msgspec.structs.replace(doc.substores, matrix_slideshow_state=ms_doc)
-        new_doc = msgspec.structs.replace(doc, tracks=new_tracks, substores=new_sub)
+        new_doc = msgspec.structs.replace(with_document_tracks(doc, new_tracks), substores=new_sub)
         session = getattr(self._ctx, "session", None) if self._ctx is not None else None
         if session is not None and hasattr(session, "replace_document"):
-            session.replace_document(new_doc, label=f"Bake {label}", record_undo=True)
+            self._in_self_commit = True
+            try:
+                session.replace_document(new_doc, label=f"Bake {label}", record_undo=True)
+            finally:
+                self._in_self_commit = False
         self._notify()
         return clip
 

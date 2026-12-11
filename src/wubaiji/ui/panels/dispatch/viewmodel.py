@@ -16,6 +16,7 @@ from typing import Any, Final
 
 import msgspec
 
+from wubaiji.application.commands import get_document_tracks, with_document_tracks
 from wubaiji.domain.dmx import (
     DMX_CHANNELS_PER_UNIVERSE,
     DmxMixRequest,
@@ -238,8 +239,30 @@ class DispatchViewModel:
         self._tap_timestamps: list[float] = []
         self._projection = EffectStateProjection()
         self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._in_self_commit: bool = False
 
         self._load_from_session()
+        self._bind_session()
+
+    def _bind_session(self) -> None:
+        sess = self._session()
+        if sess is not None and hasattr(sess, "subscribe_changes"):
+            unsub = sess.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def _on_session_changed(self, _doc: ProjectDocument) -> None:
+        if self._in_self_commit:
+            return
+        self._load_from_session()
+        self._notify()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(listener)
@@ -266,7 +289,11 @@ class DispatchViewModel:
     def _commit_document(self, doc: ProjectDocument, *, label: str) -> None:
         sess = self._session()
         if sess is not None and hasattr(sess, "replace_document"):
-            sess.replace_document(doc, label=label, record_undo=True)
+            self._in_self_commit = True
+            try:
+                sess.replace_document(doc, label=label, record_undo=True)
+            finally:
+                self._in_self_commit = False
 
     def _clock_s(self) -> float:
         clk = getattr(self._ctx, "clock", None)
@@ -746,7 +773,8 @@ class DispatchViewModel:
         if item is None:
             return None
         doc = self._document()
-        target_track_id = track_id or (doc.tracks[0].id if doc.tracks else f"trk_{uuid.uuid4().hex[:8]}")
+        existing_tracks = get_document_tracks(doc)
+        target_track_id = track_id or (existing_tracks[0].id if existing_tracks else f"trk_{uuid.uuid4().hex[:8]}")
         clip = Clip(
             id=f"clip_{uuid.uuid4().hex[:8]}",
             track_id=target_track_id,
@@ -757,7 +785,7 @@ class DispatchViewModel:
             ),
             metadata=ClipMetadata(label=item.name, scene_id=item.scene_id),
         )
-        tracks = list(doc.tracks)
+        tracks = list(existing_tracks)
         placed = False
         for i, trk in enumerate(tracks):
             if trk.id == target_track_id:
@@ -774,7 +802,7 @@ class DispatchViewModel:
                 )
             )
         self._commit_document(
-            msgspec.structs.replace(doc, tracks=tuple(tracks)),
+            with_document_tracks(doc, tracks),
             label=f"Drop Scene {item.name} to Timeline",
         )
         self._notify()

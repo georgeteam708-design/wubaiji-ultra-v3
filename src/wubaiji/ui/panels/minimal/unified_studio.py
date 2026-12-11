@@ -107,6 +107,7 @@ class UnifiedStudioPanel(QWidget):
         super().__init__(parent)
         self.setObjectName("minimalUnifiedStudio")
         set_widget_semantic_props(self, role="panel", repolish=False)
+        self._owns_vm = view_model is None
         self._vm = view_model if view_model is not None else UnifiedStudioViewModel(ctx)
         self._syncing = False
         self._macro_sliders: dict[str, QSlider] = {}
@@ -124,6 +125,8 @@ class UnifiedStudioPanel(QWidget):
 
     def closeEvent(self, event: object) -> None:  # noqa: N802
         self._unsub()
+        if self._owns_vm:
+            self._vm.dispose()
         super().closeEvent(event)  # type: ignore[arg-type]
 
     def _build_ui(self) -> None:

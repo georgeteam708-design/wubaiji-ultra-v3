@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import uuid
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final
@@ -137,7 +137,39 @@ class AIViewModel:
         self._messages: list[AIChatMessage] = []
         self._audits: list[ToolCallAuditEntry] = []
         self._sculpt = MicroSculptSession()
+        self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._in_self_commit: bool = False
         self.refresh_providers()
+        if self._session is not None and hasattr(self._session, "subscribe_changes"):
+            unsub = self._session.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
+        self._listeners.append(listener)
+
+        def _unsub() -> None:
+            if listener in self._listeners:
+                self._listeners.remove(listener)
+
+        return _unsub
+
+    def _notify(self) -> None:
+        for fn in list(self._listeners):
+            fn()
+
+    def _on_session_changed(self, _doc: ProjectDocument) -> None:
+        if self._in_self_commit:
+            return
+        self._sculpt = MicroSculptSession()
+        self._notify()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
         self.refresh_bundle_status()
 
     @property

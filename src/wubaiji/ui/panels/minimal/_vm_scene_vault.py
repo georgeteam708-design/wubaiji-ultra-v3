@@ -90,6 +90,27 @@ class SceneVaultViewModel:
         self._master_level: int = 100
         self._page_index: int = 0
         self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._bind_session()
+
+    def _bind_session(self) -> None:
+        session = getattr(self.ctx, "session", None)
+        if session is not None and hasattr(session, "subscribe_changes"):
+            unsub = session.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def _on_session_changed(self, _doc: Any) -> None:
+        self._pending_press = None
+        self._flashing_ids.clear()
+        self._active_scene_ids.clear()
+        self._notify()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(listener)

@@ -134,6 +134,8 @@ class MinimalTimelineViewModel:
         parameter_lanes: ParameterLanesViewModel | None = None,
     ) -> None:
         self.ctx = ctx
+        self._owns_scene_vault = scene_vault is None
+        self._owns_parameter_lanes = parameter_lanes is None
         self.scene_vault = scene_vault if scene_vault is not None else SceneVaultViewModel(ctx)
         self.parameter_lanes = parameter_lanes if parameter_lanes is not None else ParameterLanesViewModel(ctx)
         self.radial = RadialMenuStateMachine()
@@ -176,6 +178,10 @@ class MinimalTimelineViewModel:
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
+        if self._owns_scene_vault:
+            self.scene_vault.dispose()
+        if self._owns_parameter_lanes and hasattr(self.parameter_lanes, "dispose"):
+            self.parameter_lanes.dispose()
         self._listeners.clear()
 
     def _on_playback_telemetry(self, payload: Any) -> None:
@@ -377,7 +383,10 @@ class MinimalTimelineViewModel:
         if target is None:
             return None
         sel = getattr(self.ctx, "selection", None)
-        fixture_ids = tuple(str(f) for f in (getattr(sel, "selected_fixture_ids", ()) or ()))
+        raw_fids = getattr(sel, "fixture_ids", None) if sel is not None else None
+        if raw_fids is None and sel is not None:
+            raw_fids = getattr(sel, "selected_fixture_ids", ())
+        fixture_ids = tuple(str(f) for f in (raw_fids or ()))
         clip = Clip(
             id=f"clip_{uuid.uuid4().hex[:10]}",
             track_id=target.id,

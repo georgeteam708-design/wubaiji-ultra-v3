@@ -44,6 +44,7 @@ from ._main_window_chrome import (
     open_micro_sculpt_for_selection,
     show_mcp_status_dialog,
 )
+from ._runtime_driver import MainWindowRuntimeDriver
 from .dock_host import DEFAULT_CLASSIC_WORKSPACE, MINIMAL_WORKSPACE_ID, DockWorkspaceHost
 from .dx12_viewport import Dx12ViewportWidget
 from .flip_transition import FlipTransitionOrchestrator
@@ -156,6 +157,11 @@ class MainWindow(QMainWindow):
         self._sync_chrome_state(target_layout, target_mode)
         self._sync_title()
 
+        # Start 40Hz (25ms) show runtime driver (playback tick, hardware DMX flush, 3D scene/frame sync)
+        self._runtime_driver = MainWindowRuntimeDriver(ctx, parent=self)
+        if self._dx12_viewport is not None:
+            self._dx12_viewport.native_bridge_activated.connect(self._runtime_driver.sync_scene_now)
+
         # Start lightweight 10Hz UI-only status snapshot refresh (never drives DMX!)
         self._status_tick_token = self._tick_scheduler.register(10, self._refresh_status_snapshot)
 
@@ -184,6 +190,10 @@ class MainWindow(QMainWindow):
     @property
     def tick_scheduler(self) -> UiTickScheduler:
         return self._tick_scheduler
+
+    @property
+    def runtime_driver(self) -> MainWindowRuntimeDriver:
+        return self._runtime_driver
 
     @property
     def shortcut_manager(self) -> ShortcutManager:
@@ -242,6 +252,8 @@ class MainWindow(QMainWindow):
             parent=parent,
         )
         viewport.visual_mode_changed.connect(self._on_visual_mode_changed)
+        if hasattr(self, "_runtime_driver"):
+            viewport.native_bridge_activated.connect(self._runtime_driver.sync_scene_now)
         self._dx12_viewport = viewport
         self._flip.set_dx12_viewport(viewport)
         return viewport
@@ -440,9 +452,9 @@ class MainWindow(QMainWindow):
     def _action_select_all_fixtures(self) -> None:
         session = getattr(self._ctx, "session", None)
         selection = getattr(self._ctx, "selection", None)
-        if session is not None and selection is not None and hasattr(selection, "select_fixtures"):
+        if session is not None and selection is not None and hasattr(selection, "set_fixtures"):
             ids = tuple(fx.id for fx in session.document.fixtures)
-            selection.select_fixtures(ids)
+            selection.set_fixtures(ids)
             self._status_bar.set_status_text(f"已选中全部 {len(ids)} 台设备")
         else:
             self._emit_ui_action("edit.select_all")
@@ -626,11 +638,13 @@ class MainWindow(QMainWindow):
             playback.pause()
         else:
             playback.play()
+        self._runtime_driver.mark_clock_dirty()
 
     def _stop_playback(self) -> None:
         playback = getattr(self._ctx, "playback", None)
         if playback is not None:
             playback.stop()
+            self._runtime_driver.mark_clock_dirty()
         else:
             self._emit_ui_action("transport.stop")
 
@@ -638,6 +652,7 @@ class MainWindow(QMainWindow):
         playback = getattr(self._ctx, "playback", None)
         if playback is not None:
             playback.seek(0.0)
+            self._runtime_driver.mark_clock_dirty()
         else:
             self._emit_ui_action("transport.rewind")
 
@@ -755,6 +770,8 @@ class MainWindow(QMainWindow):
         if self._shutdown_done:
             return
         self._shutdown_done = True
+
+        self._runtime_driver.stop()
 
         if self._status_tick_token is not None:
             self._tick_scheduler.unregister(self._status_tick_token)

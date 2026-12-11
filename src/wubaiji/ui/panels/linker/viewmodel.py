@@ -8,7 +8,7 @@ to the canonical single-source `wubaiji.plugins.engines` package and persists cl
 from __future__ import annotations
 
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -67,6 +67,38 @@ class LinkerViewModel:
             session.document if session is not None and hasattr(session, "document") else ProjectDocument()
         )
         self._selfmap_engine = SelfMapEngine()
+        self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._in_self_commit: bool = False
+        if self._session is not None and hasattr(self._session, "subscribe_changes"):
+            unsub = self._session.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
+        self._listeners.append(listener)
+
+        def _unsub() -> None:
+            if listener in self._listeners:
+                self._listeners.remove(listener)
+
+        return _unsub
+
+    def _notify(self) -> None:
+        for fn in list(self._listeners):
+            fn()
+
+    def _on_session_changed(self, doc: ProjectDocument) -> None:
+        self._document = doc
+        if self._in_self_commit:
+            return
+        self._notify()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     @property
     def document(self) -> ProjectDocument:
@@ -133,7 +165,11 @@ class LinkerViewModel:
         new_sub = msgspec.structs.replace(doc.substores, processor_state=new_linker)
         new_doc = msgspec.structs.replace(doc, substores=new_sub)
         if self._session is not None and hasattr(self._session, "replace_document"):
-            self._document = self._session.replace_document(new_doc, label=label, record_undo=True)
+            self._in_self_commit = True
+            try:
+                self._document = self._session.replace_document(new_doc, label=label, record_undo=True)
+            finally:
+                self._in_self_commit = False
         else:
             self._document = new_doc.with_bumped_revision()
 

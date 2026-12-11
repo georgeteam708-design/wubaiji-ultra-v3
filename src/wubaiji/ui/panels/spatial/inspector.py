@@ -98,12 +98,12 @@ class SpatialInspector(QWidget):
 
         btn_apply = QPushButton("应用队形", self)
         set_widget_semantic_props(btn_apply, role="pill", variant="primary", repolish=False)
-        btn_apply.clicked.connect(self.vm.apply_formation)
+        btn_apply.clicked.connect(lambda _checked=False: self.vm.apply_formation())
         root.addWidget(btn_apply)
 
         btn_bake = QPushButton("烘焙到时间线", self)
         set_widget_semantic_props(btn_bake, role="pill", repolish=False)
-        btn_bake.clicked.connect(self.vm.bake_to_timeline)
+        btn_bake.clicked.connect(lambda _checked=False: self.vm.bake_to_timeline())
         root.addWidget(btn_bake)
         root.addStretch(1)
 

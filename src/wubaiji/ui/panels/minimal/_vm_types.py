@@ -88,10 +88,24 @@ DIRECTION_SECTORS: Final[tuple[RadialSector, ...]] = (
 # ── Shared Document Helpers (Zero Sibling Imports) ───────────────────────────
 
 
+@dataclass(frozen=True)
+class MinimalDocumentMutationCommand:
+    """Typed `Command` payload dispatched by Minimal Mode helpers through `CommandBus`."""
+
+    label: str
+    document: ProjectDocument
+    bump_patch_rev: bool = False
+
+    def apply(self, document: ProjectDocument) -> ProjectDocument:
+        """Return the updated immutable `ProjectDocument` for `CommandBus` execution."""
+        _ = document
+        return self.document
+
+
 def _commit_doc(ctx: Any, new_doc: ProjectDocument, *, label: str) -> ProjectDocument:
     commands = getattr(ctx, "commands", None)
     if commands is not None and hasattr(commands, "execute"):
-        result = commands.execute({"label": label, "document": new_doc})
+        result = commands.execute(MinimalDocumentMutationCommand(label=label, document=new_doc))
         if isinstance(result, ProjectDocument):
             return result
     session = getattr(ctx, "session", None)

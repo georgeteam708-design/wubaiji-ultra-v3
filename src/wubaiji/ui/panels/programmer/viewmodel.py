@@ -76,8 +76,49 @@ class ProgrammerViewModel:
         self._joystick_recording: bool = False
         self._joystick_samples: list[tuple[float, float, float]] = []
         self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._in_self_commit: bool = False
 
         self._load_from_session()
+        self._bind_session()
+
+    def _bind_session(self) -> None:
+        sess = self._session()
+        if sess is not None and hasattr(sess, "subscribe_changes"):
+            unsub = sess.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+        sel_store = getattr(self._ctx, "selection", None)
+        if sel_store is not None and hasattr(sel_store, "subscribe"):
+            unsub = sel_store.subscribe(self._on_selection_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def _on_session_changed(self, _doc: ProjectDocument) -> None:
+        if self._in_self_commit:
+            return
+        self._load_from_session()
+        self._notify()
+
+    def _on_selection_changed(self, _snap: Any) -> None:
+        sel_store = getattr(self._ctx, "selection", None)
+        if sel_store is None:
+            return
+        raw_ids: Any = getattr(sel_store, "fixture_ids", None)
+        if raw_ids is None:
+            raw_ids = getattr(sel_store, "selected_fixture_ids", None)
+        if isinstance(raw_ids, Sequence) and not isinstance(raw_ids, (str, bytes)):
+            nxt = tuple(str(x) for x in raw_ids)
+            if nxt != self._selected_ids:
+                self._selected_ids = nxt
+                self.rebuild_capability_groups()
+                self._notify()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     # ── Observer & Context Access ────────────────────────────────────────────
 
@@ -106,7 +147,11 @@ class ProgrammerViewModel:
     def _commit_document(self, doc: ProjectDocument, *, label: str) -> None:
         sess = self._session()
         if sess is not None and hasattr(sess, "replace_document"):
-            sess.replace_document(doc, label=label, record_undo=True)
+            self._in_self_commit = True
+            try:
+                sess.replace_document(doc, label=label, record_undo=True)
+            finally:
+                self._in_self_commit = False
 
     def _clock_s(self) -> float:
         clk = getattr(self._ctx, "clock", None)
@@ -119,7 +164,9 @@ class ProgrammerViewModel:
         # Selection
         sel_store = getattr(self._ctx, "selection", None)
         if sel_store is not None:
-            raw_ids: Any = getattr(sel_store, "selected_fixture_ids", None)
+            raw_ids: Any = getattr(sel_store, "fixture_ids", None)
+            if raw_ids is None:
+                raw_ids = getattr(sel_store, "selected_fixture_ids", None)
             if callable(raw_ids):
                 raw_ids = raw_ids()
             if isinstance(raw_ids, Sequence) and not isinstance(raw_ids, (str, bytes)):

@@ -380,7 +380,10 @@ class _MinimalCanvas(QWidget):
 
     def _paint_clips(self, painter: QPainter) -> None:
         sel = getattr(self._vm.ctx, "selection", None)
-        selected_ids = set(getattr(sel, "selected_clip_ids", ()) or ())
+        raw_cids = getattr(sel, "clip_ids", None) if sel is not None else None
+        if raw_cids is None and sel is not None:
+            raw_cids = getattr(sel, "selected_clip_ids", ())
+        selected_ids = set(raw_cids or ())
         painter.setFont(ui_font(8.5, bold=True))
 
         for idx, track in enumerate(self._vm.tracks):

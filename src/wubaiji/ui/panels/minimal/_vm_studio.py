@@ -138,6 +138,33 @@ class UnifiedStudioViewModel:
         self._active_starter: str = ""
         self._status_text: str = ""
         self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._in_self_commit: bool = False
+        self._bind_session()
+
+    def _bind_session(self) -> None:
+        session = getattr(self.ctx, "session", None)
+        if session is not None and hasattr(session, "subscribe_changes"):
+            unsub = session.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+        sel = getattr(self.ctx, "selection", None)
+        if sel is not None and hasattr(sel, "subscribe"):
+            unsub = sel.subscribe(lambda _s: self._notify())
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def _on_session_changed(self, _doc: ProjectDocument) -> None:
+        if self._in_self_commit:
+            return
+        self._micro_sculpt_preview = None
+        self._notify()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(listener)
@@ -200,12 +227,18 @@ class UnifiedStudioViewModel:
     @property
     def selected_fixture_ids(self) -> tuple[str, ...]:
         sel = getattr(self.ctx, "selection", None)
-        return tuple(str(f) for f in (getattr(sel, "selected_fixture_ids", ()) or ()))
+        raw = getattr(sel, "fixture_ids", None) if sel is not None else None
+        if raw is None and sel is not None:
+            raw = getattr(sel, "selected_fixture_ids", ())
+        return tuple(str(f) for f in (raw or ()))
 
     @property
     def selected_clip_ids(self) -> tuple[str, ...]:
         sel = getattr(self.ctx, "selection", None)
-        return tuple(str(c) for c in (getattr(sel, "selected_clip_ids", ()) or ()))
+        raw = getattr(sel, "clip_ids", None) if sel is not None else None
+        if raw is None and sel is not None:
+            raw = getattr(sel, "selected_clip_ids", ())
+        return tuple(str(c) for c in (raw or ()))
 
     @property
     def quick_params(self) -> Mapping[str, int]:
@@ -427,7 +460,11 @@ class UnifiedStudioViewModel:
         if preview is None:
             return False
         self._micro_sculpt_preview = None
-        _commit_doc(self.ctx, preview.preview_document, label=f"AI 微雕: {preview.instruction[:24]}")
+        self._in_self_commit = True
+        try:
+            _commit_doc(self.ctx, preview.preview_document, label=f"AI 微雕: {preview.instruction[:24]}")
+        finally:
+            self._in_self_commit = False
         self._status_text = f"已提交微雕（{len(preview.affected_clip_ids)} 片段）"
         events = getattr(self.ctx, "events", None)
         if events is not None and hasattr(events, "publish"):

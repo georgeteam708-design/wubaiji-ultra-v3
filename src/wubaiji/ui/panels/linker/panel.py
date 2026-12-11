@@ -30,6 +30,16 @@ class LinkerPanel(QWidget):
         tabs.addTab(self.track_linker, "通道关联 (40 预设)")
         tabs.addTab(self.self_map, "自映射处理 (12 预设)")
         lay.addWidget(tabs, 1)
+        self._unsub = self._vm.subscribe(self._refresh)
+
+    def _refresh(self) -> None:
+        self.track_linker.refresh()
+        self.self_map.refresh()
+
+    def closeEvent(self, event: Any) -> None:  # noqa: N802
+        self._unsub()
+        self._vm.dispose()
+        super().closeEvent(event)
 
 
 __all__ = ["LinkerPanel", "SelfMapPanel", "TrackLinkerPanel"]

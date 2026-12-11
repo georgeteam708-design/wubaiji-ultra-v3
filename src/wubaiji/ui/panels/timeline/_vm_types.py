@@ -327,6 +327,11 @@ class DocumentMutationCommand:
     document: ProjectDocument
     bump_patch_rev: bool = False
 
+    def apply(self, document: ProjectDocument) -> ProjectDocument:
+        """Return the precomputed immutable `ProjectDocument` for `CommandBus` execution."""
+        _ = document
+        return self.document
+
 
 # ── Default Expandable Sub-Lanes ─────────────────────────────────────────────
 

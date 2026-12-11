@@ -14,6 +14,7 @@ from typing import Any, Final
 
 import msgspec
 
+from wubaiji.application.commands import get_document_tracks, with_document_tracks
 from wubaiji.domain.effects import (
     VALID_POST_PARAM_KEYS,
     ClipPostProgram,
@@ -157,8 +158,30 @@ class ModifierStudioViewModel:
         self._selected_node_id: str = ""
         self._presets: dict[str, list[dict[str, Any]]] = {}
         self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._in_self_commit: bool = False
 
         self._load_from_session()
+        self._bind_session()
+
+    def _bind_session(self) -> None:
+        sess = self._session()
+        if sess is not None and hasattr(sess, "subscribe_changes"):
+            unsub = sess.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def _on_session_changed(self, _doc: ProjectDocument) -> None:
+        if self._in_self_commit:
+            return
+        self._load_from_session()
+        self._notify()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(listener)
@@ -185,7 +208,11 @@ class ModifierStudioViewModel:
     def _commit_document(self, doc: ProjectDocument, *, label: str) -> None:
         sess = self._session()
         if sess is not None and hasattr(sess, "replace_document"):
-            sess.replace_document(doc, label=label, record_undo=True)
+            self._in_self_commit = True
+            try:
+                sess.replace_document(doc, label=label, record_undo=True)
+            finally:
+                self._in_self_commit = False
 
     def _load_from_session(self) -> None:
         doc = self._document()
@@ -462,7 +489,9 @@ class ModifierStudioViewModel:
         sel = getattr(self._ctx, "selection", None)
         clip_ids: tuple[str, ...] = ()
         if sel is not None:
-            raw: Any = getattr(sel, "selected_clip_ids", None)
+            raw: Any = getattr(sel, "clip_ids", None)
+            if raw is None:
+                raw = getattr(sel, "selected_clip_ids", None)
             if callable(raw):
                 raw = raw()
             if isinstance(raw, Sequence) and not isinstance(raw, (str, bytes)):
@@ -474,7 +503,7 @@ class ModifierStudioViewModel:
         doc = self._document()
         changed = False
         new_tracks = []
-        for trk in doc.tracks:
+        for trk in get_document_tracks(doc):
             new_clips = []
             for clip in trk.clips:
                 if clip.id in clip_ids:
@@ -490,7 +519,7 @@ class ModifierStudioViewModel:
         if not changed:
             return False
         self._commit_document(
-            msgspec.structs.replace(doc, tracks=tuple(new_tracks)),
+            with_document_tracks(doc, new_tracks),
             label="Apply Modifier Chain to Clip",
         )
         self._notify()

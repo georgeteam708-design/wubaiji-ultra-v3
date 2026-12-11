@@ -16,6 +16,7 @@ from typing import Any
 
 import msgspec
 
+from wubaiji.application.commands import get_document_tracks, with_document_tracks
 from wubaiji.domain.ai import AIModeRequest, AIPlanProposal
 from wubaiji.domain.dmx import (
     DMX_CHANNELS_PER_UNIVERSE,
@@ -87,8 +88,48 @@ class EffectBrowserViewModel:
         self._last_ai_proposal: AIPlanProposal | None = None
         self._last_ai_error: str = ""
         self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._in_self_commit: bool = False
 
         self._load_from_session()
+        self._bind_session()
+
+    def _bind_session(self) -> None:
+        sess = self._session()
+        if sess is not None and hasattr(sess, "subscribe_changes"):
+            unsub = sess.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+        sel_store = getattr(self._ctx, "selection", None)
+        if sel_store is not None and hasattr(sel_store, "subscribe"):
+            unsub = sel_store.subscribe(self._on_selection_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def _on_session_changed(self, _doc: ProjectDocument) -> None:
+        if self._in_self_commit:
+            return
+        self._load_from_session()
+        self._notify()
+
+    def _on_selection_changed(self, _snap: Any) -> None:
+        sel_store = getattr(self._ctx, "selection", None)
+        if sel_store is None:
+            return
+        raw_ids: Any = getattr(sel_store, "fixture_ids", None)
+        if raw_ids is None:
+            raw_ids = getattr(sel_store, "selected_fixture_ids", None)
+        if isinstance(raw_ids, Sequence) and not isinstance(raw_ids, (str, bytes)):
+            nxt = tuple(str(x) for x in raw_ids)
+            if nxt != self._selected_fixture_ids:
+                self._selected_fixture_ids = nxt
+                self._notify()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     # ── Observer & Context Helpers ───────────────────────────────────────────
 
@@ -117,7 +158,11 @@ class EffectBrowserViewModel:
     def _commit_document(self, doc: ProjectDocument, *, label: str) -> None:
         sess = self._session()
         if sess is not None and hasattr(sess, "replace_document"):
-            sess.replace_document(doc, label=label, record_undo=True)
+            self._in_self_commit = True
+            try:
+                sess.replace_document(doc, label=label, record_undo=True)
+            finally:
+                self._in_self_commit = False
 
     def _effects_registry(self) -> Any:
         return getattr(self._ctx, "effects", None)
@@ -129,7 +174,9 @@ class EffectBrowserViewModel:
 
         sel_store = getattr(self._ctx, "selection", None)
         if sel_store is not None:
-            raw_ids: Any = getattr(sel_store, "selected_fixture_ids", None)
+            raw_ids: Any = getattr(sel_store, "fixture_ids", None)
+            if raw_ids is None:
+                raw_ids = getattr(sel_store, "selected_fixture_ids", None)
             if callable(raw_ids):
                 raw_ids = raw_ids()
             if isinstance(raw_ids, Sequence) and not isinstance(raw_ids, (str, bytes)):
@@ -404,7 +451,12 @@ class EffectBrowserViewModel:
         reg = self._effects_registry()
         eval_ctx = self._build_eval_context(time_s)
         if reg is not None and hasattr(reg, "get_preset") and reg.get_preset(self._selected_preset_id) is not None:
-            return reg.evaluate_preset(self._selected_preset_id, eval_ctx, fixtures)
+            if hasattr(reg, "get_plugin_for_preset"):
+                plugin = reg.get_plugin_for_preset(self._selected_preset_id)
+                if plugin is not None and hasattr(plugin, "evaluate"):
+                    return plugin.evaluate(self._selected_preset_id, eval_ctx, fixtures)
+            if hasattr(reg, "evaluate_preset"):
+                return reg.evaluate_preset(self._selected_preset_id, eval_ctx, fixtures)
         return {}
 
     def _encode_universes(self, fx_values: Mapping[str, Mapping[str, int]]) -> dict[int, tuple[bytes, bytes]]:
@@ -480,7 +532,8 @@ class EffectBrowserViewModel:
                 frames.append(DmxFrame(universe=uni, timestamp=t_rel, data=data))
 
         doc = self._document()
-        target_track_id = track_id or (doc.tracks[0].id if doc.tracks else f"trk_{uuid.uuid4().hex[:8]}")
+        existing_tracks = get_document_tracks(doc)
+        target_track_id = track_id or (existing_tracks[0].id if existing_tracks else f"trk_{uuid.uuid4().hex[:8]}")
         v3_name = self._active_program_v3.name if self._active_program_v3 else "Effect"
         clip_name = meta.name if meta is not None else v3_name
         clip = Clip(
@@ -503,7 +556,7 @@ class EffectBrowserViewModel:
             metadata=ClipMetadata(label=clip_name),
         )
 
-        tracks = list(doc.tracks)
+        tracks = list(existing_tracks)
         placed = False
         for i, trk in enumerate(tracks):
             if trk.id == target_track_id:
@@ -522,7 +575,7 @@ class EffectBrowserViewModel:
             )
 
         self._commit_document(
-            msgspec.structs.replace(doc, tracks=tuple(tracks)),
+            with_document_tracks(doc, tracks),
             label=f"Bake Effect {clip_name} to Timeline",
         )
         self._notify()

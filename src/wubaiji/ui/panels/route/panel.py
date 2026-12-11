@@ -32,6 +32,7 @@ class RouteAnimatorPanel(QWidget):
         self.setObjectName("workspace_route_animator")
         set_widget_semantic_props(self, role="panel", repolish=False)
         self.ctx = ctx
+        self._owns_vm = vm is None
         self.vm = vm or RouteAnimatorViewModel(ctx)
 
         root = QVBoxLayout(self)
@@ -93,6 +94,8 @@ class RouteAnimatorPanel(QWidget):
     def closeEvent(self, event: Any) -> None:
         self._timer.stop()
         self.vm.set_live_output(False)
+        if self._owns_vm:
+            self.vm.dispose()
         super().closeEvent(event)
 
 

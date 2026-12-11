@@ -164,6 +164,27 @@ class ParameterLanesViewModel:
         self._live_values: dict[str, float] = {}
         self._recording_samples: dict[str, list[tuple[float, float]]] | None = None
         self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        session = getattr(self.ctx, "session", None)
+        if session is not None and hasattr(session, "subscribe_changes"):
+            unsub = session.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def _on_session_changed(self, doc: Any) -> None:
+        if self._clip_id:
+            _, clip = find_clip_in_tracks(get_document_tracks(doc), self._clip_id)
+            if clip is None:
+                self._clip_id = ""
+                self._armed_keys.clear()
+                self._recording_samples = None
+        self._notify()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(listener)

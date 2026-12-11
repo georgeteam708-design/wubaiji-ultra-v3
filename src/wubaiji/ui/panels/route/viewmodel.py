@@ -10,6 +10,7 @@ from typing import Any, Final, Literal
 
 import msgspec
 
+from wubaiji.application.commands import get_document_tracks, with_document_tracks
 from wubaiji.domain.dmx import (
     DMX_CHANNELS_PER_UNIVERSE,
     ZERO_UNIVERSE_BYTES,
@@ -143,7 +144,95 @@ class RouteAnimatorViewModel:
         self.playing: bool = False
         self.sim_time_s: float = 0.0
         self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._in_self_commit: bool = False
+        self._load_from_session()
+        self._bind_session()
+
+    def _bind_session(self) -> None:
+        session = getattr(self._ctx, "session", None) if self._ctx is not None else None
+        if session is not None and hasattr(session, "subscribe_changes"):
+            unsub = session.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def _load_from_session(self) -> None:
+        doc = self._document()
+        ra = doc.substores.route_animator_state
+        if ra.programs:
+            active = next(
+                (p for p in ra.programs if str(p.get("id", "")) == ra.active_program_id),
+                ra.programs[0],
+            )
+            self._restore_program_dict(active)
+            self._notify()
+            return
+        self.trains.clear()
+        self.selected_node_id = ""
+        self.selected_train_id = ""
         self.auto_build_from_fixtures()
+
+    def _restore_program_dict(self, prog: Mapping[str, Any]) -> None:
+        self.nodes = {
+            str(n["node_id"]): RouteNode(
+                node_id=str(n["node_id"]),
+                x=float(n.get("x", 0.0)),
+                y=float(n.get("y", 0.0)),
+                name=str(n.get("name", "")),
+                fixture_id=str(n.get("fixture_id", "")),
+                is_switch=bool(n.get("is_switch", False)),
+                active_branch=int(n.get("active_branch", 0)),
+                auto_alternate=bool(n.get("auto_alternate", False)),
+            )
+            for n in (prog.get("nodes") or ())
+            if isinstance(n, Mapping) and n.get("node_id")
+        }
+        self.edges = {
+            str(e["edge_id"]): RouteEdge(
+                edge_id=str(e["edge_id"]),
+                src_id=str(e.get("src_id", "")),
+                dst_id=str(e.get("dst_id", "")),
+                bidirectional=bool(e.get("bidirectional", False)),
+                weight=float(e.get("weight", 1.0)),
+            )
+            for e in (prog.get("edges") or ())
+            if isinstance(e, Mapping) and e.get("edge_id")
+        }
+        self.trains = {
+            str(t["train_id"]): RouteTrain(
+                train_id=str(t["train_id"]),
+                name=str(t.get("name", "Train")),
+                head_edge_id=str(t.get("head_edge_id", "")),
+                head_t=float(t.get("head_t", 0.0)),
+                direction=int(t.get("direction", 1)),
+                speed=float(t.get("speed", 120.0)),
+                throttle=float(t.get("throttle", 1.0)),
+                car_count=int(t.get("car_count", 3)),
+                car_spacing=float(t.get("car_spacing", 0.22)),
+                run_mode=t.get("run_mode", "loop"),
+                easing=str(t.get("easing", "Linear")),
+                start_delay_s=float(t.get("start_delay_s", 0.0)),
+                active=bool(t.get("active", True)),
+                channel_type=str(t.get("channel_type", "dimmer")),
+                intensity=float(t.get("intensity", 1.0)),
+                coupled_with=tuple(str(c) for c in (t.get("coupled_with") or ())),
+            )
+            for t in (prog.get("trains") or ())
+            if isinstance(t, Mapping) and t.get("train_id")
+        }
+        self._refresh_switch_flags()
+        self._recompute_cars_and_coverage()
+
+    def _on_session_changed(self, _doc: ProjectDocument) -> None:
+        if self._in_self_commit:
+            return
+        self._load_from_session()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     def add_listener(self, fn: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(fn)
@@ -664,14 +753,17 @@ class RouteAnimatorViewModel:
             frames.append(DmxFrame(universe=primary_uni, timestamp=idx * dt, data=bytes(buf)))
         self.live_output_enabled = was_live
 
+        existing_tracks = get_document_tracks(doc)
         target_track = (
-            doc.get_track(track_id) if track_id else next((t for t in doc.tracks if t.kind == TrackKind.DMX), None)
+            next((t for t in existing_tracks if t.id == track_id), None)
+            if track_id
+            else next((t for t in existing_tracks if t.kind == TrackKind.DMX), None)
         )
         if target_track is None:
             target_track = Track(id=f"trk_{uuid.uuid4().hex[:8]}", name="Route Chase", kind=TrackKind.DMX)
-            tracks = (*doc.tracks, target_track)
+            tracks = (*existing_tracks, target_track)
         else:
-            tracks = doc.tracks
+            tracks = existing_tracks
 
         clip = Clip(
             id=f"clip_{uuid.uuid4().hex[:8]}",
@@ -696,10 +788,14 @@ class RouteAnimatorViewModel:
             active_program_id="route_main",
         )
         new_sub = msgspec.structs.replace(doc.substores, route_animator_state=ra_doc)
-        new_doc = msgspec.structs.replace(doc, tracks=new_tracks, substores=new_sub)
+        new_doc = msgspec.structs.replace(with_document_tracks(doc, new_tracks), substores=new_sub)
         session = getattr(self._ctx, "session", None) if self._ctx is not None else None
         if session is not None and hasattr(session, "replace_document"):
-            session.replace_document(new_doc, label="Bake Route Animator chase", record_undo=True)
+            self._in_self_commit = True
+            try:
+                session.replace_document(new_doc, label="Bake Route Animator chase", record_undo=True)
+            finally:
+                self._in_self_commit = False
         self._notify()
         return clip
 

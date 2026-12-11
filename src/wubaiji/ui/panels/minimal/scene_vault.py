@@ -264,6 +264,7 @@ class SceneVaultWidget(QWidget):
         super().__init__(parent)
         self.setObjectName("minimalSceneVault")
         set_widget_semantic_props(self, role="panel", repolish=False)
+        self._owns_vm = view_model is None
         self._vm = view_model if view_model is not None else SceneVaultViewModel(ctx)
         self._build_ui()
         self._unsub = self._vm.subscribe(self._sync_ui)
@@ -275,6 +276,8 @@ class SceneVaultWidget(QWidget):
 
     def closeEvent(self, event: object) -> None:  # noqa: N802
         self._unsub()
+        if self._owns_vm:
+            self._vm.dispose()
         super().closeEvent(event)  # type: ignore[arg-type]
 
     def _build_ui(self) -> None:

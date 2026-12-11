@@ -104,6 +104,13 @@ class _TimelineViewModelBase:
             if grid is not None:
                 self._beat_grid = grid
 
+        sel = getattr(self.ctx, "selection", None)
+        if sel is not None and hasattr(sel, "subscribe"):
+            unsub = sel.subscribe(self._on_selection_event)
+            if callable(unsub):
+                self._unsubscribers.append(unsub)
+
+        self._pull_selection_from_store()
         self._sync_playback_telemetry()
 
     def dispose(self) -> None:
@@ -676,10 +683,14 @@ class _TimelineViewModelBase:
         sel = getattr(self.ctx, "selection", None)
         if sel is None:
             return
-        clip_ids = getattr(sel, "selected_clip_ids", None)
+        clip_ids = getattr(sel, "clip_ids", None)
+        if clip_ids is None:
+            clip_ids = getattr(sel, "selected_clip_ids", None)
         if clip_ids is not None:
             self._selected_clip_ids = [str(cid) for cid in clip_ids]
-        track_ids = getattr(sel, "selected_track_ids", None)
+        track_ids = getattr(sel, "track_ids", None)
+        if track_ids is None:
+            track_ids = getattr(sel, "selected_track_ids", None)
         if track_ids is not None:
             self._selected_track_ids = [str(tid) for tid in track_ids]
 

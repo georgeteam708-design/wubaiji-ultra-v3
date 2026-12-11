@@ -55,6 +55,8 @@ class TopViewViewModel:
         self.point_layout_spec = PointLayoutSpec()
         self.point_layout_preview: list[tuple[float, float]] = []
         self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._in_self_commit: bool = False
         self._sync_from_document()
         self._sync_from_selection_store()
         self._subscribe_ctx()
@@ -66,10 +68,25 @@ class TopViewViewModel:
             return
         session = getattr(self._ctx, "session", None)
         if session is not None and hasattr(session, "subscribe_changes"):
-            session.subscribe_changes(lambda _doc: self._on_document_changed())
+            unsub = session.subscribe_changes(lambda _doc: self._on_document_changed())
+            if callable(unsub):
+                self._unsubs.append(unsub)
+        sel = getattr(self._ctx, "selection", None)
+        if sel is not None and hasattr(sel, "subscribe"):
+            unsub = sel.subscribe(lambda _s: self._sync_from_selection_store())
+            if callable(unsub):
+                self._unsubs.append(unsub)
         events = getattr(self._ctx, "events", None)
         if events is not None and hasattr(events, "subscribe"):
-            events.subscribe("selection.fixtures_changed", lambda _p: self._sync_from_selection_store())
+            unsub = events.subscribe("selection.fixtures_changed", lambda _p: self._sync_from_selection_store())
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     def add_listener(self, fn: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(fn)
@@ -93,13 +110,19 @@ class TopViewViewModel:
     def _commit_document(self, new_doc: ProjectDocument, *, label: str, bump_patch: bool = False) -> ProjectDocument:
         session = getattr(self._ctx, "session", None) if self._ctx is not None else None
         if session is not None and hasattr(session, "replace_document"):
-            committed = session.replace_document(new_doc, label=label, record_undo=True, bump_patch_rev=bump_patch)
+            self._in_self_commit = True
+            try:
+                committed = session.replace_document(new_doc, label=label, record_undo=True, bump_patch_rev=bump_patch)
+            finally:
+                self._in_self_commit = False
         else:
             committed = new_doc
         self._notify()
         return committed
 
     def _on_document_changed(self) -> None:
+        if self._in_self_commit:
+            return
         self._sync_from_document()
         self._notify()
 
@@ -108,13 +131,15 @@ class TopViewViewModel:
         fp_raw = doc.substores.topview_state.extra.get("floorplan")
         if isinstance(fp_raw, Mapping):
             self.floorplan = FloorplanOverlay.from_dict(fp_raw)
+        else:
+            self.floorplan = FloorplanOverlay()
 
     def _sync_from_selection_store(self) -> None:
         sel = getattr(self._ctx, "selection", None) if self._ctx is not None else None
         if sel is None:
             return
         ids: Any = None
-        for attr in ("selected_fixture_ids", "fixture_ids", "ordered_fixture_ids"):
+        for attr in ("fixture_ids", "selected_fixture_ids", "ordered_fixture_ids"):
             val = getattr(sel, attr, None)
             if val is not None:
                 ids = val() if callable(val) else val
@@ -131,7 +156,7 @@ class TopViewViewModel:
         sel = getattr(self._ctx, "selection", None)
         ordered = tuple(self.selected_ids)
         if sel is not None:
-            for method_name in ("set_fixture_selection", "set_selected_fixtures", "select_fixtures", "set_fixtures"):
+            for method_name in ("set_fixtures", "set_fixture_selection", "set_selected_fixtures"):
                 fn = getattr(sel, method_name, None)
                 if callable(fn):
                     fn(ordered)

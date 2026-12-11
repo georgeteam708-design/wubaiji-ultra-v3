@@ -384,6 +384,13 @@ class MonitorPanel(QWidget):
         self._timer = QTimer(self)
         self._timer.setInterval(50)  # 20Hz read-only UI snapshot refresh
         self._timer.timeout.connect(self.refresh)
+        self._unsub = self._vm.subscribe(self.refresh)
+
+    def closeEvent(self, event: Any) -> None:  # noqa: N802
+        self._timer.stop()
+        self._unsub()
+        self._vm.dispose()
+        super().closeEvent(event)
 
     def _make_pill_toggle(self, text: str, checked: bool = False) -> QToolButton:
         btn = QToolButton(self)

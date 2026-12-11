@@ -32,6 +32,7 @@ class SpatialChoreographyPanel(QWidget):
         self.setObjectName("workspace_oarsmen_stage")
         set_widget_semantic_props(self, role="panel", repolish=False)
         self.ctx = ctx
+        self._owns_vm = vm is None
         self.vm = vm or SpatialChoreographyViewModel(ctx)
 
         self.canvas = SpatialStageCanvas(self.vm, self)
@@ -127,6 +128,8 @@ class SpatialChoreographyPanel(QWidget):
     @override
     def closeEvent(self, event: Any) -> None:
         self._tick_timer.stop()
+        if self._owns_vm:
+            self.vm.dispose()
         super().closeEvent(event)
 
 

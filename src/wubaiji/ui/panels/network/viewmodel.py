@@ -5,7 +5,7 @@ STRICTLY ZERO PySide6 / Qt imports. Operates on L0 domain structs & L1 service p
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Final
@@ -226,7 +226,40 @@ class NetworkViewModel:
         self._pacing_hz: float = 40.0
         self._pacing_stats = PacingStatsSnapshot(target_hz=40.0)
         self._firewall_status: str = "未检测"
+        self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._in_self_commit: bool = False
         self.expand_routes_from_document()
+        if self._session is not None and hasattr(self._session, "subscribe_changes"):
+            unsub = self._session.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
+        self._listeners.append(listener)
+
+        def _unsub() -> None:
+            if listener in self._listeners:
+                self._listeners.remove(listener)
+
+        return _unsub
+
+    def _notify(self) -> None:
+        for fn in list(self._listeners):
+            fn()
+
+    def _on_session_changed(self, doc: ProjectDocument) -> None:
+        self._document = doc
+        if self._in_self_commit:
+            return
+        self.expand_routes_from_document()
+        self._notify()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     @property
     def document(self) -> ProjectDocument:
@@ -326,7 +359,11 @@ class NetworkViewModel:
         )
         new_doc = msgspec.structs.replace(doc, network_config=new_cfg)
         if self._session is not None and hasattr(self._session, "replace_document"):
-            self._document = self._session.replace_document(new_doc, label="更新网络输出配置", record_undo=True)
+            self._in_self_commit = True
+            try:
+                self._document = self._session.replace_document(new_doc, label="更新网络输出配置", record_undo=True)
+            finally:
+                self._in_self_commit = False
         else:
             self._document = new_doc
         self.expand_routes_from_document()
@@ -395,6 +432,38 @@ class MonitorViewModel:
         self._physical_values: bytes = ZERO_UNIVERSE_BYTES
         self._peak_values: bytearray = bytearray(DMX_CHANNELS_PER_UNIVERSE)
         self._owners: dict[int, tuple[str, str]] = {}
+        self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._in_self_commit: bool = False
+        if self._session is not None and hasattr(self._session, "subscribe_changes"):
+            unsub = self._session.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
+        self._listeners.append(listener)
+
+        def _unsub() -> None:
+            if listener in self._listeners:
+                self._listeners.remove(listener)
+
+        return _unsub
+
+    def _notify(self) -> None:
+        for fn in list(self._listeners):
+            fn()
+
+    def _on_session_changed(self, _doc: ProjectDocument) -> None:
+        if self._in_self_commit:
+            return
+        self._peak_values[:] = ZERO_UNIVERSE_BYTES
+        self._notify()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     @property
     def universe(self) -> int:
@@ -509,5 +578,9 @@ class MonitorViewModel:
                 if is_output
                 else msgspec.structs.replace(doc, input_filter=rule)
             )
-            self._session.replace_document(new_doc, label="更新通道过滤规则", record_undo=True)
+            self._in_self_commit = True
+            try:
+                self._session.replace_document(new_doc, label="更新通道过滤规则", record_undo=True)
+            finally:
+                self._in_self_commit = False
         return rule

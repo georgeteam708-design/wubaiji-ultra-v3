@@ -5,10 +5,11 @@ from __future__ import annotations
 import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 import msgspec
 
+from wubaiji.application.commands import get_document_tracks, with_document_tracks
 from wubaiji.domain.dmx import ZERO_UNIVERSE_BYTES, DmxFrame
 from wubaiji.domain.enums import TrackKind
 from wubaiji.domain.fixtures import FixtureInstance
@@ -101,15 +102,72 @@ class SpatialChoreographyViewModel:
         self.spring_r: float = aerial_cfg["r"]
         self.dynamics = SecondOrderDynamics.from_preset((), "aerial")
         self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._in_self_commit: bool = False
+        self._load_from_session()
         self._sync_selection_from_ctx()
         self._subscribe_ctx()
 
     def _subscribe_ctx(self) -> None:
         if self._ctx is None:
             return
+        session = getattr(self._ctx, "session", None)
+        if session is not None and hasattr(session, "subscribe_changes"):
+            unsub = session.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+        sel = getattr(self._ctx, "selection", None)
+        if sel is not None and hasattr(sel, "subscribe"):
+            unsub = sel.subscribe(lambda _s: self._sync_selection_from_ctx())
+            if callable(unsub):
+                self._unsubs.append(unsub)
         events = getattr(self._ctx, "events", None)
         if events is not None and hasattr(events, "subscribe"):
-            events.subscribe("selection.fixtures_changed", lambda _p: self._sync_selection_from_ctx())
+            unsub = events.subscribe("selection.fixtures_changed", lambda _p: self._sync_selection_from_ctx())
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def _load_from_session(self) -> None:
+        st = self._document().substores.spatial_layout_state
+        self.rails = [
+            MotionRail(
+                rail_id=str(r.get("rail_id") or f"rail_{uuid.uuid4().hex[:6]}"),
+                name=str(r.get("name") or "Motion Rail"),
+                points=tuple((float(p[0]), float(p[1]), float(p[2])) for p in (r.get("points") or ()) if len(p) >= 3),
+                closed=bool(r.get("closed", False)),
+                duration_s=max(0.2, float(r.get("duration_s", 8.0))),
+                loop=bool(r.get("loop", True)),
+            )
+            for r in st.motion_rails
+            if isinstance(r, dict)
+        ]
+        self.active_rail_id = self.rails[-1].rail_id if self.rails else ""
+        fk = st.extra.get("formation_kind")
+        self.formation_kind = (
+            cast("FormationKind", fk) if isinstance(fk, str) and fk in FORMATION_GENERATORS else "circle_formation"
+        )
+        inv = st.extra.get("inversion_mode")
+        self.inversion_mode = str(inv) if isinstance(inv, str) and inv in INVERSION_MODES else "rigid"
+        qp = st.extra.get("quality_preset")
+        self.quality_preset = str(qp) if isinstance(qp, str) and qp in QUALITY_PRESETS else "aerial"
+        ts = st.extra.get("transition_style")
+        self.transition_style = str(ts) if isinstance(ts, str) and ts in TRANSITION_STYLES else "arc"
+        self.ghost_targets = []
+        self.assignment_rays = []
+        self.live_poses = {}
+
+    def _on_session_changed(self, _doc: ProjectDocument) -> None:
+        if self._in_self_commit:
+            return
+        self._load_from_session()
+        self._sync_selection_from_ctx()
+        self._notify()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     def add_listener(self, fn: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(fn)
@@ -135,7 +193,7 @@ class SpatialChoreographyViewModel:
         if sel is None:
             return
         ids_obj: Any = None
-        for attr in ("selected_fixture_ids", "fixture_ids", "ordered_fixture_ids"):
+        for attr in ("fixture_ids", "selected_fixture_ids", "ordered_fixture_ids"):
             val = getattr(sel, attr, None)
             if val is not None:
                 ids_obj = val() if callable(val) else val
@@ -189,15 +247,19 @@ class SpatialChoreographyViewModel:
 
     def apply_formation(
         self,
-        kind: FormationKind | None = None,
+        kind: FormationKind | str | None = None,
         *,
         center: tuple[float, float] = (0.0, 0.0),
         radius_m: float | None = None,
         inversion: InversionMode | str | None = None,
         push_live: bool = True,
     ) -> list[SpatialPoseOverride]:
-        if kind is not None:
-            self.formation_kind = kind
+        if isinstance(kind, str):
+            if kind not in FORMATION_GENERATORS:
+                raise KeyError(f"Unknown formation generator: {kind!r}")
+            self.formation_kind = cast("FormationKind", kind)
+        elif kind is not None and not isinstance(kind, bool):
+            raise TypeError(f"Formation kind must be a string, got {type(kind).__name__}")
         if radius_m is not None:
             self.radius_m = max(0.2, float(radius_m))
         if inversion is not None:
@@ -349,14 +411,17 @@ class SpatialChoreographyViewModel:
             frames.append(DmxFrame(universe=fxs[0].universe, timestamp=t_local, data=bytes(buf)))
         self.playhead_s = saved_playhead
 
+        existing_tracks = get_document_tracks(doc)
         target_track = (
-            doc.get_track(track_id) if track_id else next((t for t in doc.tracks if t.kind == TrackKind.DMX), None)
+            next((t for t in existing_tracks if t.id == track_id), None)
+            if track_id
+            else next((t for t in existing_tracks if t.kind == TrackKind.DMX), None)
         )
         if target_track is None:
             target_track = Track(id=f"trk_{uuid.uuid4().hex[:8]}", name="Spatial Choreography", kind=TrackKind.DMX)
-            tracks = (*doc.tracks, target_track)
+            tracks = (*existing_tracks, target_track)
         else:
-            tracks = doc.tracks
+            tracks = existing_tracks
 
         clip = Clip(
             id=f"clip_{uuid.uuid4().hex[:8]}",
@@ -385,10 +450,14 @@ class SpatialChoreographyViewModel:
             },
         )
         new_sub = msgspec.structs.replace(doc.substores, spatial_layout_state=spatial_doc)
-        new_doc = msgspec.structs.replace(doc, tracks=new_tracks, substores=new_sub)
+        new_doc = msgspec.structs.replace(with_document_tracks(doc, new_tracks), substores=new_sub)
         session = getattr(self._ctx, "session", None) if self._ctx is not None else None
         if session is not None and hasattr(session, "replace_document"):
-            session.replace_document(new_doc, label=f"Bake Spatial {self.formation_kind}", record_undo=True)
+            self._in_self_commit = True
+            try:
+                session.replace_document(new_doc, label=f"Bake Spatial {self.formation_kind}", record_undo=True)
+            finally:
+                self._in_self_commit = False
         self._notify()
         return clip
 

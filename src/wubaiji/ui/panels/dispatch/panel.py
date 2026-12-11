@@ -286,6 +286,7 @@ class DispatchPanel(QWidget):
     def closeEvent(self, event: object) -> None:
         self._chase_timer.stop()
         self._unsub()
+        self._vm.dispose()
 
     def _on_gm_changed(self, value: int) -> None:
         self._gm_label.setText(f"{value}%")

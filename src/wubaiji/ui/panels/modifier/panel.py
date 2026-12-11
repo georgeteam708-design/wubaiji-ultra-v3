@@ -76,6 +76,7 @@ class ModifierStudioPanel(QWidget):
     @override
     def closeEvent(self, event: object) -> None:
         self._unsub()
+        self._vm.dispose()
 
     def _refresh(self) -> None:
         self._chain_view.set_state(

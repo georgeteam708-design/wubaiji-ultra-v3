@@ -37,7 +37,13 @@ class FixtureGroupPanel(QWidget):
         self.setWindowTitle("设备组")
         set_widget_semantic_props(self, role="panel", repolish=False)
         self._build_ui()
+        self._unsub = self._vm.subscribe(self.refresh)
         self.refresh()
+
+    def closeEvent(self, event: Any) -> None:  # noqa: N802
+        self._unsub()
+        self._vm.dispose()
+        super().closeEvent(event)
 
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)

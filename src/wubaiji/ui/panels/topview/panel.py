@@ -33,6 +33,7 @@ class TopViewPanel(QWidget):
         self.setObjectName("workspace_topview")
         set_widget_semantic_props(self, role="panel", repolish=False)
         self.ctx = ctx
+        self._owns_vm = vm is None
         self.vm = vm or TopViewViewModel(ctx)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -51,6 +52,8 @@ class TopViewPanel(QWidget):
     @override
     def closeEvent(self, event: Any) -> None:
         self._telemetry_timer.stop()
+        if self._owns_vm:
+            self.vm.dispose()
         super().closeEvent(event)
 
 

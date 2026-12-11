@@ -8,7 +8,7 @@ from __future__ import annotations
 import itertools
 import math
 import uuid
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
@@ -111,6 +111,42 @@ class AudioSourceViewModel:
         self._beat_grid: BeatGrid | None = None
         self._analyzing: bool = False
         self._status_text: str = "就绪"
+        self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        if self._session is not None and hasattr(self._session, "document"):
+            self._sync_bpm_from_doc(self._session.document)
+        if self._session is not None and hasattr(self._session, "subscribe_changes"):
+            unsub = self._session.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
+        self._listeners.append(listener)
+
+        def _unsub() -> None:
+            if listener in self._listeners:
+                self._listeners.remove(listener)
+
+        return _unsub
+
+    def _notify(self) -> None:
+        for fn in list(self._listeners):
+            fn()
+
+    def _sync_bpm_from_doc(self, doc: ProjectDocument) -> None:
+        doc_bpm = getattr(getattr(doc, "metadata", None), "bpm", None)
+        if isinstance(doc_bpm, (int, float)) and doc_bpm > 0.0:
+            self._bpm = float(doc_bpm)
+
+    def _on_session_changed(self, doc: ProjectDocument) -> None:
+        self._sync_bpm_from_doc(doc)
+        self._notify()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     @property
     def mode(self) -> AudioSourceMode:
@@ -249,7 +285,40 @@ class AudioBridgeViewModel:
         self._band_routes: list[FftBandRoute] = []
         self._onset_triggers: list[OnsetTriggerRule] = []
         self._mod_rules: list[AudioModulationRule] = []
+        self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._in_self_commit: bool = False
         self._load_from_document()
+        if self._session is not None and hasattr(self._session, "subscribe_changes"):
+            unsub = self._session.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
+        self._listeners.append(listener)
+
+        def _unsub() -> None:
+            if listener in self._listeners:
+                self._listeners.remove(listener)
+
+        return _unsub
+
+    def _notify(self) -> None:
+        for fn in list(self._listeners):
+            fn()
+
+    def _on_session_changed(self, doc: ProjectDocument) -> None:
+        self._document = doc
+        if self._in_self_commit:
+            return
+        self._load_from_document()
+        self._notify()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     @property
     def document(self) -> ProjectDocument:
@@ -367,7 +436,11 @@ class AudioBridgeViewModel:
         )
         new_doc = msgspec.structs.replace(doc, substores=new_sub)
         if self._session is not None and hasattr(self._session, "replace_document"):
-            self._document = self._session.replace_document(new_doc, label=label, record_undo=True)
+            self._in_self_commit = True
+            try:
+                self._document = self._session.replace_document(new_doc, label=label, record_undo=True)
+            finally:
+                self._in_self_commit = False
         else:
             self._document = new_doc.with_bumped_revision()
 
@@ -521,6 +594,58 @@ class AudioModDrawViewModel:
         self._redo_stack: list[tuple[CurveSamplePoint, ...]] = []
         self._active_stroke: list[CurveSamplePoint] = []
         self._dirty: bool = False
+        self._listeners: list[Callable[[], None]] = []
+        self._unsubs: list[Callable[[], Any]] = []
+        self._in_self_commit: bool = False
+        self._load_from_session()
+        if self._session is not None and hasattr(self._session, "subscribe_changes"):
+            unsub = self._session.subscribe_changes(self._on_session_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+
+    def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
+        self._listeners.append(listener)
+
+        def _unsub() -> None:
+            if listener in self._listeners:
+                self._listeners.remove(listener)
+
+        return _unsub
+
+    def _notify(self) -> None:
+        for fn in list(self._listeners):
+            fn()
+
+    def _load_from_session(self) -> None:
+        self._strokes.clear()
+        self._redo_stack.clear()
+        self._active_stroke.clear()
+        self._dirty = False
+        if self._session is None or not hasattr(self._session, "document"):
+            return
+        doc: ProjectDocument = self._session.document
+        key = f"{self._source_key}->{self._target_channel}"
+        raw_pts = doc.substores.audio_modulation_state.envelopes.get(key)
+        if isinstance(raw_pts, Sequence) and raw_pts:
+            pts = tuple(
+                CurveSamplePoint(max(0.0, min(1.0, float(p[0]))), max(0.0, min(1.0, float(p[1]))))
+                for p in raw_pts
+                if isinstance(p, Sequence) and len(p) >= 2
+            )
+            if pts:
+                self._strokes.append(pts)
+
+    def _on_session_changed(self, _doc: ProjectDocument) -> None:
+        if self._in_self_commit:
+            return
+        self._load_from_session()
+        self._notify()
+
+    def dispose(self) -> None:
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs.clear()
+        self._listeners.clear()
 
     @property
     def source_key(self) -> str:
@@ -627,6 +752,10 @@ class AudioModDrawViewModel:
         new_mod = msgspec.structs.replace(doc.substores.audio_modulation_state, enabled=True, envelopes=new_env)
         new_sub = msgspec.structs.replace(doc.substores, audio_modulation_state=new_mod)
         new_doc = msgspec.structs.replace(doc, substores=new_sub)
-        self._session.replace_document(new_doc, label="保存手绘音频调制曲线", record_undo=True)
+        self._in_self_commit = True
+        try:
+            self._session.replace_document(new_doc, label="保存手绘音频调制曲线", record_undo=True)
+        finally:
+            self._in_self_commit = False
         self._dirty = False
         return new_mod

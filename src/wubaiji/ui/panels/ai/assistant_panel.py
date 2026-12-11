@@ -43,6 +43,10 @@ class AIAssistantPanel(QWidget):
         set_widget_semantic_props(self, role="panel", repolish=False)
         self._build_ui()
 
+    def closeEvent(self, event: Any) -> None:  # noqa: N802
+        self._vm.dispose()
+        super().closeEvent(event)
+
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
         root.setContentsMargins(6, 6, 6, 6)

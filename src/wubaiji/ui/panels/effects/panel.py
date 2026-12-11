@@ -88,6 +88,7 @@ class EffectBrowserPanel(QWidget):
     @override
     def closeEvent(self, event: object) -> None:
         self._unsub()
+        self._vm.dispose()
 
     def _on_ai_generate(self, prompt: str) -> None:
         self._vm.generate_ai_effect_v3(prompt)

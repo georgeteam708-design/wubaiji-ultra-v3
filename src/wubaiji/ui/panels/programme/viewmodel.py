@@ -44,6 +44,9 @@ class ProgrammeViewModel:
             self._unsub_session = None
         self._listeners.clear()
 
+    def dispose(self) -> None:
+        self.close()
+
     def subscribe(self, fn: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(fn)
 
@@ -106,13 +109,26 @@ class ProgrammeViewModel:
         else:
             self._notify()
 
+    @staticmethod
+    def _flush_active_program_tracks(doc: ProjectDocument) -> tuple[TimelineProgram, ...]:
+        """Flush outgoing active program's tracks back into its `TimelineProgram` before switching."""
+        active = doc.active_program()
+        if active is None:
+            return doc.programs
+        effective_tracks = doc.tracks if (doc.tracks or not active.tracks) else active.tracks
+        if effective_tracks == active.tracks:
+            return doc.programs
+        updated_active = msgspec.structs.replace(active, tracks=effective_tracks)
+        return tuple(updated_active if p.id == active.id else p for p in doc.programs)
+
     def activate_program(self, program_id: str) -> bool:
         doc = self._doc()
-        target = doc.get_program(program_id)
+        flushed_programs = self._flush_active_program_tracks(doc)
+        target = next((p for p in flushed_programs if p.id == program_id), None)
         if target is None:
             return False
         new_meta = msgspec.structs.replace(doc.metadata, current_program_id=target.id)
-        new_doc = msgspec.structs.replace(doc, metadata=new_meta, tracks=target.tracks)
+        new_doc = msgspec.structs.replace(doc, metadata=new_meta, programs=flushed_programs, tracks=target.tracks)
         self._commit(new_doc, f"切换节目: {target.name}")
         if self._selection is not None and hasattr(self._selection, "set_active_programme"):
             self._selection.set_active_programme(target.id)
@@ -120,11 +136,12 @@ class ProgrammeViewModel:
 
     def create_program(self, name: str = "") -> ProgrammeItemView:
         doc = self._doc()
+        flushed_programs = self._flush_active_program_tracks(doc)
         prog_id = f"prog_{uuid.uuid4().hex[:8]}"
-        title = name.strip() or f"节目 {len(doc.programs) + 1}"
+        title = name.strip() or f"节目 {len(flushed_programs) + 1}"
         prog = TimelineProgram(id=prog_id, name=title)
         new_meta = msgspec.structs.replace(doc.metadata, current_program_id=prog.id)
-        new_doc = msgspec.structs.replace(doc, metadata=new_meta, programs=(*doc.programs, prog), tracks=())
+        new_doc = msgspec.structs.replace(doc, metadata=new_meta, programs=(*flushed_programs, prog), tracks=())
         self._commit(new_doc, f"新建节目: {title}")
         if self._selection is not None and hasattr(self._selection, "set_active_programme"):
             self._selection.set_active_programme(prog.id)
@@ -132,12 +149,13 @@ class ProgrammeViewModel:
 
     def duplicate_program(self, program_id: str) -> ProgrammeItemView | None:
         doc = self._doc()
-        src = doc.get_program(program_id)
+        flushed_programs = self._flush_active_program_tracks(doc)
+        src = next((p for p in flushed_programs if p.id == program_id), None)
         if src is None:
             return None
         dup_id = f"prog_{uuid.uuid4().hex[:8]}"
         dup = msgspec.structs.replace(src, id=dup_id, name=f"{src.name} 副本")
-        new_doc = msgspec.structs.replace(doc, programs=(*doc.programs, dup))
+        new_doc = msgspec.structs.replace(doc, programs=(*flushed_programs, dup))
         self._commit(new_doc, f"复制节目: {src.name}")
         return ProgrammeItemView(
             dup.id,

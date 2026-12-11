@@ -70,6 +70,12 @@ class UpdateClipSubstructCommand:
     section: str
     label: str
     document: ProjectDocument
+    bump_patch_rev: bool = False
+
+    def apply(self, document: ProjectDocument) -> ProjectDocument:
+        """Return the updated immutable `ProjectDocument` for `CommandBus` execution."""
+        _ = document
+        return self.document
 
 
 class ClipStudioViewModel:
@@ -86,6 +92,11 @@ class ClipStudioViewModel:
         session = getattr(self.ctx, "session", None)
         if session is not None and hasattr(session, "subscribe_changes"):
             unsub = session.subscribe_changes(lambda _doc: self._notify())
+            if callable(unsub):
+                self._unsubscribers.append(unsub)
+        sel = getattr(self.ctx, "selection", None)
+        if sel is not None and hasattr(sel, "subscribe"):
+            unsub = sel.subscribe(lambda _snap: self._notify())
             if callable(unsub):
                 self._unsubscribers.append(unsub)
         events = getattr(self.ctx, "events", None)
@@ -132,7 +143,10 @@ class ClipStudioViewModel:
         if self._explicit_clip_id:
             return self._explicit_clip_id
         sel = getattr(self.ctx, "selection", None)
-        ids = getattr(sel, "selected_clip_ids", ()) or ()
+        raw = getattr(sel, "clip_ids", None) if sel is not None else None
+        if raw is None and sel is not None:
+            raw = getattr(sel, "selected_clip_ids", ())
+        ids = raw or ()
         return str(ids[0]) if ids else ""
 
     @property

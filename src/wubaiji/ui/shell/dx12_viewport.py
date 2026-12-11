@@ -75,6 +75,7 @@ class Dx12ViewportWidget(QWidget):
     transform_space_changed = Signal(str)  # "world" | "local"
     overlays_changed = Signal(dict)
     category_visibility_changed = Signal(dict)
+    native_bridge_activated = Signal()
 
     _COMPACT_WIDTH_PX = 990
     _ULTRA_COMPACT_WIDTH_PX = 700
@@ -466,6 +467,8 @@ class Dx12ViewportWidget(QWidget):
         self._sync_backend_status()
         self._push_viewport_config()
         self.set_visual_mode(self._visual_mode, soft_kuwahara=self._soft_kuwahara, instant=True)
+        if host is not None and host.is_ready:
+            self.native_bridge_activated.emit()
 
     def set_visual_mode(
         self,
@@ -690,6 +693,7 @@ class Dx12ViewportWidget(QWidget):
             self._sync_backend_status()
             self._push_viewport_config()
             self.set_visual_mode(self._visual_mode, soft_kuwahara=self._soft_kuwahara, instant=True)
+            self.native_bridge_activated.emit()
 
     def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802
         super().resizeEvent(event)
