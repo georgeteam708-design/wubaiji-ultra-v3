@@ -17,6 +17,7 @@ Design invariants:
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from typing import Any
 
 from PySide6.QtCore import QPoint, QSize, Qt, Signal
@@ -41,6 +42,7 @@ from wubaiji.ui.theme.tokens import EDITOR_IVORY
 
 from ._dx12_viewport_helpers import (
     _VISUAL_MODE_PILL_SPECS,
+    CAMERA_PRESET_WIRE_MAP,
     CAMERA_STAGE_PRESETS,
     CATEGORY_VISIBILITY_SPECS,
     GIZMO_TOOL_SPECS,
@@ -57,6 +59,10 @@ from ._dx12_viewport_helpers import (
     ViewportInputPacket,
     _NativeHwndSurface,
     _ResponsiveToolbarBar,
+    compute_category_visibility_mask,
+    compute_overlays_mask,
+    encode_cmd_set_camera_bookmark,
+    encode_cmd_set_viewport_tools,
 )
 
 _LOG = logging.getLogger(__name__)
@@ -107,6 +113,10 @@ class Dx12ViewportWidget(QWidget):
         self._gizmo_mode: str = "select"
         self._axis_lock: str = ""
         self._transform_space: str = "world"
+        self._snap_grid_m: float = 0.0
+        self._snap_angle_deg: float = 0.0
+        self._command_seq: int = 0
+        self._bookmark_keys: list[str] = []
         self._overlay_state: dict[str, bool] = {"grid": True, "frustums": True, "hud": True}
         self._category_state: dict[str, bool] = {k: True for k, _ in CATEGORY_VISIBILITY_SPECS}
         self._mode_buttons: dict[Visual3DMode, QPushButton] = {}
@@ -169,6 +179,7 @@ class Dx12ViewportWidget(QWidget):
         self._camera_combo.setObjectName("Viewport_Active_Camera")
         self._camera_combo.setToolTip("选择当前 3D 视口机位")
         self._camera_combo.addItem(load_tabler_icon("eye", size=14, color=ink), "自由编辑视角", "")
+        self._camera_combo.activated.connect(self._on_camera_combo_activated)
         lay.addWidget(self._camera_combo)
 
         # Stage presets & bookmarks 1-8
@@ -303,7 +314,7 @@ class Dx12ViewportWidget(QWidget):
         preset_sub = menu.addMenu("视角预设")
         for label, key in CAMERA_STAGE_PRESETS:
             act = preset_sub.addAction(label)
-            act.triggered.connect(lambda _c=False, k=key: self.camera_preset_requested.emit(k))
+            act.triggered.connect(lambda _c=False, k=key: self._activate_camera_preset(k))
 
         snap_sub = menu.addMenu("网格吸附")
         snap_grp = QActionGroup(snap_sub)
@@ -441,6 +452,46 @@ class Dx12ViewportWidget(QWidget):
         return self._transform_space
 
     @property
+    def snap_settings(self) -> tuple[float, float]:
+        return (self._snap_grid_m, self._snap_angle_deg)
+
+    @property
+    def overlay_state(self) -> dict[str, bool]:
+        return dict(self._overlay_state)
+
+    @property
+    def category_visibility_state(self) -> dict[str, bool]:
+        return dict(self._category_state)
+
+    def set_camera_bookmarks(self, bookmarks: Mapping[str, Any] | None) -> None:
+        """Populate `Viewport_Active_Camera` from persisted `camera_rig.bookmarks` without emitting."""
+        cur_data = str(self._camera_combo.currentData() or "")
+        self._camera_combo.blockSignals(True)
+        try:
+            while self._camera_combo.count() > 1:
+                self._camera_combo.removeItem(1)
+            self._bookmark_keys.clear()
+            if bookmarks:
+                ink = EDITOR_IVORY["ink"]
+                for raw_key in sorted(bookmarks.keys(), key=lambda x: (len(str(x)), str(x))):
+                    key = str(raw_key).strip()
+                    if not key:
+                        continue
+                    entry = bookmarks.get(raw_key)
+                    label = (
+                        str(entry.get("name") or entry.get("label") or "").strip() if isinstance(entry, Mapping) else ""
+                    )
+                    if not label:
+                        label = f"书签 {key}"
+                    item_data = f"bookmark:{key}"
+                    self._camera_combo.addItem(load_tabler_icon("camera", size=14, color=ink), label, item_data)
+                    self._bookmark_keys.append(key)
+            restored = self._camera_combo.findData(cur_data)
+            self._camera_combo.setCurrentIndex(restored if restored >= 0 else 0)
+        finally:
+            self._camera_combo.blockSignals(False)
+
+    @property
     def session_generation(self) -> int:
         return self._session_generation
 
@@ -553,10 +604,31 @@ class Dx12ViewportWidget(QWidget):
 
     # ── Internal Slots ───────────────────────────────────────────────────────
 
+    def _submit_wire(self, payload: bytes) -> None:
+        if self._host is None or not self._host.is_ready:
+            return
+        submit_fn = getattr(self._host, "submit_command_fb", None)
+        if callable(submit_fn):
+            try:
+                submit_fn(payload)
+            except (RuntimeError, ValueError, OSError):
+                _LOG.warning("Failed to submit 3D viewport wire command", exc_info=True)
+
+    def _next_command_id(self) -> int:
+        self._command_seq += 1
+        return self._command_seq
+
     def _set_gizmo_mode(self, mode: str) -> None:
         self._gizmo_mode = mode
         for key, btn in self._gizmo_buttons.items():
             set_widget_semantic_props(btn, active=(key == mode))
+        self._submit_wire(
+            encode_cmd_set_viewport_tools(
+                tool=mode,
+                transform_space=self._transform_space,
+                command_id=self._next_command_id(),
+            )
+        )
         self.gizmo_mode_changed.emit(mode)
 
     def _on_axis_chip_toggled(self, axis: str, checked: bool) -> None:
@@ -569,35 +641,114 @@ class Dx12ViewportWidget(QWidget):
             self._axis_lock = axis
         elif self._axis_lock == axis:
             self._axis_lock = ""
+        self._submit_wire(
+            encode_cmd_set_viewport_tools(
+                tool=self._gizmo_mode,
+                transform_space=self._transform_space,
+                command_id=self._next_command_id(),
+            )
+        )
         self.axis_lock_changed.emit(self._axis_lock)
+
+    def _activate_camera_preset(self, key: str) -> None:
+        if key.startswith("bookmark:"):
+            slot = key.split(":", 1)[1].strip()
+            self._submit_wire(
+                encode_cmd_set_camera_bookmark(
+                    recall_key=slot,
+                    command_id=self._next_command_id(),
+                )
+            )
+            idx = self._camera_combo.findData(key)
+            if idx >= 0:
+                self._camera_combo.blockSignals(True)
+                self._camera_combo.setCurrentIndex(idx)
+                self._camera_combo.blockSignals(False)
+        else:
+            preset, frame_all, frame_sel = CAMERA_PRESET_WIRE_MAP.get(key, (0, False, False))
+            self._submit_wire(
+                encode_cmd_set_camera_bookmark(
+                    preset=preset,
+                    frame_all=frame_all,
+                    frame_selection=frame_sel,
+                    command_id=self._next_command_id(),
+                )
+            )
+            self._camera_combo.blockSignals(True)
+            self._camera_combo.setCurrentIndex(0)
+            self._camera_combo.blockSignals(False)
+        self.camera_preset_requested.emit(key)
+
+    def _on_camera_combo_activated(self, index: int) -> None:
+        data = str(self._camera_combo.itemData(index) or "").strip()
+        self._activate_camera_preset(data or "perspective")
 
     def _on_preset_activated(self, index: int) -> None:
         key = self._preset_combo.itemData(index)
         if isinstance(key, str) and key:
-            self.camera_preset_requested.emit(key)
+            self._activate_camera_preset(key)
 
     def _on_save_bookmark(self) -> None:
         idx = self._preset_combo.currentIndex()
         data = str(self._preset_combo.itemData(idx) or "")
         slot = int(data.split(":", 1)[1]) if data.startswith("bookmark:") else 1
+        key_str = str(slot)
+        self._submit_wire(
+            encode_cmd_set_camera_bookmark(
+                store_key=key_str,
+                command_id=self._next_command_id(),
+            )
+        )
+        if key_str not in self._bookmark_keys:
+            existing = {k: {"label": f"书签 {k}"} for k in self._bookmark_keys}
+            existing[key_str] = {"label": f"书签 {key_str}"}
+            self.set_camera_bookmarks(existing)
         self.camera_bookmark_saved.emit(slot)
 
     def _on_snap_changed(self, index: int) -> None:
         pair = self._snap_combo.itemData(index)
         if isinstance(pair, tuple) and len(pair) == 2:
-            self.snap_changed.emit(float(pair[0]), float(pair[1]))
+            grid_m = float(pair[0])
+            ang_deg = float(pair[1])
+            self._snap_grid_m = grid_m
+            self._snap_angle_deg = ang_deg
+            self._submit_wire(
+                encode_cmd_set_viewport_tools(
+                    cad_precision_m=grid_m,
+                    command_id=self._next_command_id(),
+                )
+            )
+            self.snap_changed.emit(grid_m, ang_deg)
 
     def _on_space_toggled(self, is_local: bool) -> None:
         self._transform_space = "local" if is_local else "world"
         self._space_btn.setText("局部" if is_local else "世界")
+        self._submit_wire(
+            encode_cmd_set_viewport_tools(
+                transform_space=self._transform_space,
+                command_id=self._next_command_id(),
+            )
+        )
         self.transform_space_changed.emit(self._transform_space)
 
     def _on_overlay_toggled(self, key: str, checked: bool) -> None:
         self._overlay_state[key] = bool(checked)
+        self._submit_wire(
+            encode_cmd_set_viewport_tools(
+                overlays_mask=compute_overlays_mask(self._overlay_state),
+                command_id=self._next_command_id(),
+            )
+        )
         self.overlays_changed.emit(dict(self._overlay_state))
 
     def _on_category_toggled(self, key: str, checked: bool) -> None:
         self._category_state[key] = bool(checked)
+        self._submit_wire(
+            encode_cmd_set_viewport_tools(
+                category_visibility_mask=compute_category_visibility_mask(self._category_state),
+                command_id=self._next_command_id(),
+            )
+        )
         self.category_visibility_changed.emit(dict(self._category_state))
 
     def _on_kuwahara_toggled(self, checked: bool) -> None:

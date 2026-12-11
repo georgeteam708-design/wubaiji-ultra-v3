@@ -21,6 +21,11 @@ from wubaiji.ui.theme.fonts import build_editor_ivory_palette, install_brand_fon
 from wubaiji.ui.theme.icons import load_app_icon
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 
+from ._main_window_actions import (
+    dispatch_timeline_action,
+    handle_point_layout_requested,
+    open_command_palette,
+)
 from .dock_host import MINIMAL_WORKSPACE_ID
 from .shortcuts import SHORTCUT_SPECS
 from .win32_chrome import install_standard_translations, set_windows_app_id
@@ -58,18 +63,18 @@ def build_main_window_action_map(window: Any) -> dict[str, Callable[[], Any]]:
         # Edit
         "edit.undo": window._trigger_undo,
         "edit.redo": window._trigger_redo,
-        "edit.select_all": window._action_select_all_fixtures,
-        "edit.delete": lambda: window._emit_ui_action("edit.delete"),
-        "edit.duplicate_clip": lambda: window._emit_ui_action("edit.duplicate_clip"),
+        "edit.select_all": lambda: dispatch_timeline_action(window, "edit.select_all"),
+        "edit.delete": lambda: dispatch_timeline_action(window, "edit.delete"),
+        "edit.duplicate_clip": lambda: dispatch_timeline_action(window, "edit.duplicate_clip"),
         "edit.find_program": lambda: dock_host.focus_panel("programme"),
         "edit.clip_precision": lambda: dock_host.focus_panel("clip_studio"),
         "edit.fixture_profile": lambda: window.open_fixture_profile_dialog(exec_modal=True),
         # View
-        "view.zoom_in": lambda: window._emit_ui_action("view.zoom_in"),
-        "view.zoom_out": lambda: window._emit_ui_action("view.zoom_out"),
-        "view.zoom_fit": lambda: window._emit_ui_action("view.zoom_fit"),
-        "view.command_palette": lambda: window._emit_ui_action("view.command_palette"),
-        "view.point_layout": lambda: dock_host.focus_panel("topview"),
+        "view.zoom_in": lambda: dispatch_timeline_action(window, "view.zoom_in"),
+        "view.zoom_out": lambda: dispatch_timeline_action(window, "view.zoom_out"),
+        "view.zoom_fit": lambda: dispatch_timeline_action(window, "view.zoom_fit"),
+        "view.command_palette": lambda: open_command_palette(window, handlers),
+        "view.point_layout": lambda: handle_point_layout_requested(window),
         "view.toggle_panel_toolbar": window._toggle_panel_toolbar,
         "view.environment_3d": lambda: window.open_environment_3d_dialog(exec_modal=True),
         # 3D Render Visual Modes
@@ -109,10 +114,14 @@ def build_main_window_action_map(window: Any) -> dict[str, Callable[[], Any]]:
         "transport.stop": window._stop_playback,
         "transport.rewind": window._rewind_playback,
         "transport.record": window._toggle_record,
-        "transport.split_clip": lambda: window._emit_ui_action("transport.split_clip"),
+        "transport.split_clip": lambda: dispatch_timeline_action(window, "transport.split_clip"),
         # Timeline shortcuts
-        "timeline.clipboard_ops": lambda: window._emit_ui_action("timeline.clipboard_ops"),
-        "timeline.place_mode": lambda: window._emit_ui_action("timeline.place_mode"),
+        "timeline.copy": lambda: dispatch_timeline_action(window, "timeline.copy"),
+        "timeline.cut": lambda: dispatch_timeline_action(window, "timeline.cut"),
+        "timeline.paste": lambda: dispatch_timeline_action(window, "timeline.paste"),
+        "timeline.clipboard_ops": lambda: dispatch_timeline_action(window, "timeline.clipboard_ops"),
+        "timeline.place_mode": lambda: dispatch_timeline_action(window, "timeline.place_mode"),
+        "timeline.track_add": lambda: dispatch_timeline_action(window, "timeline.track_add"),
         # Import / Export -> real CodecImportDialog / CodecExportDialog / VideoExportDialog
         "import.depence_project": lambda: window.open_codec_import_dialog("depence", exec_modal=True),
         "import.depence_sequences": lambda: window.open_codec_import_dialog("depence", exec_modal=True),

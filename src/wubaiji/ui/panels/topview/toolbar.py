@@ -122,6 +122,15 @@ class TopViewToolbar(QWidget):
     def _set_tool(self, tool_id: SelectionTool) -> None:
         self.vm.tool = tool_id
 
+    def set_active_tool(self, tool_id: SelectionTool) -> None:
+        """Select `tool_id` on both toolbar buttons and `TopViewViewModel`."""
+        self.vm.tool = tool_id
+        btn = self._tool_buttons.get(tool_id)
+        if btn is not None and not btn.isChecked():
+            btn.blockSignals(True)
+            btn.setChecked(True)
+            btn.blockSignals(False)
+
     def _align(self, mode: AlignMode) -> None:
         self.vm.align_fixtures(mode)
 

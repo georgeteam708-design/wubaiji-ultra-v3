@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -56,7 +58,7 @@ class SettingsDialog(QDialog):
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
             self,
         )
-        buttons.accepted.connect(self._save_and_accept)
+        buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         root.addWidget(buttons)
 
@@ -106,13 +108,21 @@ class SettingsDialog(QDialog):
     def _build_shortcuts_tab(self, parent: QWidget) -> QWidget:
         page = QWidget(parent)
         lay = QVBoxLayout(page)
-        self._shortcut_table = QTableWidget(len(DEFAULT_SHORTCUTS), 2, page)
+        self._shortcut_table = QTableWidget(0, 2, page)
         self._shortcut_table.setHorizontalHeaderLabels(["动作", "快捷键"])
-        for row, (action, key) in enumerate(DEFAULT_SHORTCUTS.items()):
-            self._shortcut_table.setItem(row, 0, QTableWidgetItem(action))
-            self._shortcut_table.setItem(row, 1, QTableWidgetItem(key))
+        self._populate_shortcut_table(DEFAULT_SHORTCUTS)
         lay.addWidget(self._shortcut_table, 1)
         return page
+
+    def _populate_shortcut_table(self, shortcuts_map: Mapping[str, str]) -> None:
+        rows = list(shortcuts_map.items())
+        self._shortcut_table.setRowCount(len(rows))
+        for row, (action, key) in enumerate(rows):
+            act_item = QTableWidgetItem(str(action))
+            act_item.setFlags(act_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+            key_item = QTableWidgetItem(str(key))
+            self._shortcut_table.setItem(row, 0, act_item)
+            self._shortcut_table.setItem(row, 1, key_item)
 
     def _build_backup_tab(self, parent: QWidget) -> QWidget:
         page = QWidget(parent)
@@ -169,6 +179,15 @@ class SettingsDialog(QDialog):
         self._autosave_chk.setChecked(bool(self._get("backup_policy.autosave_enabled", False)))
         self._autosave_min.setValue(int(self._get("backup_policy.autosave_interval_min", 5) or 5))
 
+        merged_sc = dict(DEFAULT_SHORTCUTS)
+        raw_sc = self._get("shortcuts", {})
+        if isinstance(raw_sc, Mapping):
+            for key, val in raw_sc.items():
+                k = str(key).strip()
+                if k and isinstance(val, str) and val.strip():
+                    merged_sc[k] = val.strip()
+        self._populate_shortcut_table(merged_sc)
+
     def _import_legacy_qsettings(self) -> None:
         if isinstance(self._store, AppSettingsStore):
             report = migrate_into_store(self._store, force=True)
@@ -182,7 +201,7 @@ class SettingsDialog(QDialog):
         self._mig_status.setText(f"完成 ({len(report.migrated_keys)} 项 · 来源: {report.source_kind})")
         self._load_values()
 
-    def _save_and_accept(self) -> None:
+    def _persist_to_store(self) -> None:
         if self._store is not None and hasattr(self._store, "set"):
             self._store.set("ui_mode", str(self._ui_mode.currentData() or UiMode.CLASSIC.value))
             self._store.set("theme", self._theme.currentText())
@@ -196,6 +215,23 @@ class SettingsDialog(QDialog):
             self._store.set("backup_policy.max_backups", self._max_backups.value())
             self._store.set("backup_policy.autosave_enabled", self._autosave_chk.isChecked())
             self._store.set("backup_policy.autosave_interval_min", self._autosave_min.value())
+            shortcuts_out: dict[str, str] = {}
+            for row in range(self._shortcut_table.rowCount()):
+                act_item = self._shortcut_table.item(row, 0)
+                key_item = self._shortcut_table.item(row, 1)
+                if act_item is None or key_item is None:
+                    continue
+                act_name = act_item.text().strip()
+                key_text = key_item.text().strip()
+                if act_name and key_text:
+                    shortcuts_out[act_name] = key_text
+            self._store.set("shortcuts", shortcuts_out)
             if hasattr(self._store, "flush"):
                 self._store.flush()
+
+    def accept(self) -> None:
+        self._persist_to_store()
+        super().accept()
+
+    def _save_and_accept(self) -> None:
         self.accept()

@@ -46,6 +46,9 @@ class CodecSummaryDialog(QDialog):
         root.addWidget(buttons)
 
 
+_MERGE_ONLY_CODEC_IDS: frozenset[str] = frozenset({"dfix", "patch-csv", "ofl", "gdtf", "ddsf", "qfpyro"})
+
+
 class CodecImportDialog(QDialog):
     """Thin codec-picker dialog delegating decoding to `ctx.codecs` in a background thread."""
 
@@ -62,6 +65,7 @@ class CodecImportDialog(QDialog):
         self._session = getattr(ctx, "session", None)
         self._initial_codec_id = initial_codec_id.strip().lower()
         self._last_result: CodecImportResult | None = None
+        self._last_codec_id: str = ""
         self._progress_dlg: TaskProgressDialog | None = None
         self.setObjectName("codec_import_dialog")
         self.setWindowTitle("导入工程 / 设备 / 时间线 (.dmxt/.depence/.dfix/CSV/OFL/MVR/OTIO/DDSF/QFPYRO)")
@@ -120,10 +124,9 @@ class CodecImportDialog(QDialog):
         if path:
             self._path_edit.setText(path)
 
-    def _resolve_codec(self, file_path: Path, raw_bytes: bytes) -> IFormatCodec | None:
+    def _resolve_codec(self, file_path: Path, raw_bytes: bytes, *, explicit_id: str = "") -> IFormatCodec | None:
         if self._codecs is None:
             return None
-        explicit_id = str(self._codec_combo.currentData() or "")
         if explicit_id and hasattr(self._codecs, "get"):
             return self._codecs.get(explicit_id)
         if hasattr(self._codecs, "find_for_bytes"):
@@ -141,29 +144,56 @@ class CodecImportDialog(QDialog):
         if not path_str:
             return
         file_path = Path(path_str)
+        # Snapshot Qt combo selection on GUI thread before spawning QThread worker.
+        selected_codec_id = str(self._codec_combo.currentData() or "").strip().lower()
 
-        def _worker(task_ctx: TaskContext) -> CodecImportResult:
+        def _worker(task_ctx: TaskContext) -> tuple[CodecImportResult, str]:
             task_ctx.report(0.15, f"正在读取 {file_path.name}…")
             raw = file_path.read_bytes()
-            codec = self._resolve_codec(file_path, raw)
+            codec = self._resolve_codec(file_path, raw, explicit_id=selected_codec_id)
             if codec is None:
                 raise ValueError(f"未找到匹配的解码器: {file_path.name}")
+            resolved_id = codec.descriptor.codec_id.strip().lower()
             task_ctx.report(0.55, f"正在通过 {codec.descriptor.display_name} 解析…")
             res = codec.decode(raw, options={"filename": file_path.name})
             task_ctx.report(1.0, "解析完成")
-            return res
+            return (res, resolved_id)
 
         dlg = TaskProgressDialog("导入工程资源", f"准备导入 {file_path.name}…", parent=self)
         self._progress_dlg = dlg
-        dlg.task_succeeded.connect(self._on_imported)
+        dlg.task_succeeded.connect(self._on_import_payload)
         dlg.start_task(_worker)
 
-    def _on_imported(self, result: object) -> None:
+    def _on_import_payload(self, payload: object) -> None:
+        if isinstance(payload, tuple) and len(payload) == 2 and isinstance(payload[0], CodecImportResult):
+            self._on_imported(payload[0], codec_id=str(payload[1] or "").strip().lower())
+        elif isinstance(payload, CodecImportResult):
+            self._on_imported(payload)
+
+    def _should_merge_import(self, result: CodecImportResult, codec_id: str) -> bool:
+        cid = codec_id or str(result.metadata.get("codec_id", "")).strip().lower()
+        if cid in _MERGE_ONLY_CODEC_IDS:
+            return True
+        if self._session is None or not hasattr(self._session, "document"):
+            return False
+        has_open_tracks = bool(self._session.document.tracks)
+        return not cid and has_open_tracks and result.imported_tracks == 0 and result.imported_fixtures > 0
+
+    def _on_imported(self, result: object, *, codec_id: str = "") -> None:
         if not isinstance(result, CodecImportResult):
             return
         self._last_result = result
-        if self._session is not None and hasattr(self._session, "replace_document"):
-            self._session.replace_document(result.document, label="导入工程数据", record_undo=True, bump_patch_rev=True)
+        self._last_codec_id = codec_id
+        if self._session is not None:
+            if self._should_merge_import(result, codec_id) and hasattr(self._session, "merge_document"):
+                self._session.merge_document(result.document, label="合并导入资源")
+            elif hasattr(self._session, "replace_document"):
+                self._session.replace_document(
+                    result.document,
+                    label="导入工程数据",
+                    record_undo=True,
+                    bump_patch_rev=True,
+                )
         CodecSummaryDialog(
             "导入完成",
             f"已导入 {result.imported_fixtures} 台设备, {result.imported_tracks} 条轨道。",

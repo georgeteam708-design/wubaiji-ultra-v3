@@ -28,11 +28,18 @@ from wubaiji.domain.substores import Environment3DDoc
 class Environment3DDialog(QDialog):
     """3D Environment, Look v2, fog source, virtual fill lights, and water reflection control."""
 
-    def __init__(self, ctx: Any = None, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        ctx: Any = None,
+        parent: QWidget | None = None,
+        *,
+        viewport: Any = None,
+    ) -> None:
         super().__init__(parent)
         self._ctx = ctx
         self._render = getattr(ctx, "render3d", None) or getattr(ctx, "render_3d", None)
         self._session = getattr(ctx, "session", None)
+        self._viewport = viewport if viewport is not None else getattr(parent, "dx12_viewport", None)
         self.setObjectName("environment_3d_dialog")
         self.setWindowTitle("三维环境与画面 Look v2")
         self.setMinimumSize(460, 440)
@@ -149,20 +156,32 @@ class Environment3DDialog(QDialog):
         state = self.build_environment_state()
         mode: Visual3DMode = state["visual_mode"]
         soft_k = bool(state["soft_kuwahara"])
-        if self._render is not None:
+        art_live = {
+            "cloud_coverage_bias": float(state["cloud_coverage_bias"]),
+            "cloud_altitude_km": float(state["cloud_altitude_km"]),
+            "wave_scale": float(state["wave_scale"]),
+            "aerial": bool(state["aerial"]),
+            "aerial_distance_m": float(state["aerial_distance_m"]),
+        }
+        vp = self._viewport
+        if vp is not None and hasattr(vp, "apply_environment_state"):
+            vp.apply_environment_state(
+                visual_mode=mode,
+                soft_kuwahara=soft_k,
+                reflection_enabled=bool(state["water_reflection"]),
+                art=art_live,
+                fog_source=str(state["fog_source"]),
+                instant=False,
+            )
+        elif self._render is not None:
             set_env = getattr(self._render, "set_environment_state", None)
             if callable(set_env):
                 set_env(
                     visual_mode=mode,
                     soft_kuwahara=soft_k,
                     reflection_enabled=bool(state["water_reflection"]),
-                    art={
-                        "cloud_coverage_bias": float(state["cloud_coverage_bias"]),
-                        "cloud_altitude_km": float(state["cloud_altitude_km"]),
-                        "wave_scale": float(state["wave_scale"]),
-                        "aerial": bool(state["aerial"]),
-                        "aerial_distance_m": float(state["aerial_distance_m"]),
-                    },
+                    art=art_live,
+                    fog_source=str(state["fog_source"]),
                     instant=False,
                 )
             elif hasattr(self._render, "set_visual_mode"):
@@ -182,7 +201,15 @@ class Environment3DDialog(QDialog):
                     "fog_source": state["fog_source"],
                 }
             )
-            fills = tuple({"index": i, "enabled": True} for i in range(int(state["virtual_fill_lights"])))
+            target_fills = max(0, int(state["virtual_fill_lights"]))
+            existing_fills = [dict(pt) for pt in env.virtual_fill_points]
+            if target_fills <= len(existing_fills):
+                fills = tuple(existing_fills[:target_fills])
+            else:
+                extra = [
+                    {"id": f"fill_{i}", "index": i, "enabled": True} for i in range(len(existing_fills), target_fills)
+                ]
+                fills = (*existing_fills, *extra)
             new_env = msgspec.structs.replace(
                 env,
                 visual_mode=mode,

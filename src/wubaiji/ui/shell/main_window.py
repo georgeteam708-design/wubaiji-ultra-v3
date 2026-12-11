@@ -22,7 +22,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QCloseEvent, QShowEvent
 from PySide6.QtWidgets import QDialog, QFileDialog, QMainWindow, QWidget
 
-from wubaiji.domain.enums import InterlockState, PlaybackState, UiMode, Visual3DMode
+from wubaiji.domain.enums import InterlockState, PlaybackState, RecordState, UiMode, Visual3DMode
 from wubaiji.ui.dialogs import (
     AboutLicensesDialog,
     CodecExportDialog,
@@ -36,6 +36,15 @@ from wubaiji.ui.dialogs import (
 )
 from wubaiji.ui.qt_bridge import QtEventBridge, UiTickScheduler
 
+from ._main_window_actions import (
+    handle_audio_source_changed,
+    handle_light_output_toggled,
+    handle_linker_toggled,
+    handle_point_layout_requested,
+    handle_quick_toolbar_action,
+    open_command_palette,
+    persist_camera_bookmark,
+)
 from ._main_window_chrome import (
     bootstrap_main_window_theme,
     build_main_window_action_map,
@@ -116,8 +125,8 @@ class MainWindow(QMainWindow):
         self._workspace_bar.ui_mode_toggle_requested.connect(self.toggle_ui_mode)
         self._workspace_bar.audio_source_changed.connect(self._on_audio_source_changed)
         self._workspace_bar.clear_all_requested.connect(self._clear_all_live_outputs)
-        self._workspace_bar.point_layout_requested.connect(lambda: self._emit_ui_action("view.point_layout"))
-        self._workspace_bar.command_palette_requested.connect(lambda: self._emit_ui_action("view.command_palette"))
+        self._workspace_bar.point_layout_requested.connect(lambda: handle_point_layout_requested(self))
+        self._workspace_bar.command_palette_requested.connect(lambda: open_command_palette(self, self._action_handlers))
         self._workspace_bar.light_output_toggled.connect(self._on_light_output_toggled)
         self._workspace_bar.linker_toggled.connect(self._on_linker_toggled)
         self._workspace_bar.linker_open_requested.connect(lambda: self._dock_host.focus_panel("processor"))
@@ -136,6 +145,7 @@ class MainWindow(QMainWindow):
         self._status_bar.ui_mode_toggle_requested.connect(self.toggle_ui_mode)
 
         action_map = self._build_action_handlers()
+        self._action_handlers = action_map
         self._menu_builder = MenuBarBuilder(self, self._registry, action_map)
         self._menu_builder.build()
 
@@ -252,11 +262,28 @@ class MainWindow(QMainWindow):
             parent=parent,
         )
         viewport.visual_mode_changed.connect(self._on_visual_mode_changed)
+        viewport.camera_bookmark_saved.connect(lambda slot: persist_camera_bookmark(self, slot))
+        viewport.camera_preset_requested.connect(lambda key: self.show_status_message(f"3D 视角切换: {key}"))
+        viewport.gizmo_mode_changed.connect(lambda mode: self.show_status_message(f"3D 变换工具: {mode}"))
+        viewport.axis_lock_changed.connect(lambda ax: self.show_status_message(f"3D 轴向锁定: {ax.upper() or '无'}"))
+        viewport.snap_changed.connect(lambda g, a: self.show_status_message(f"3D 网格吸附: {g:g}m / {a:g}°"))
+        viewport.transform_space_changed.connect(
+            lambda sp: self.show_status_message(f"3D 坐标系: {'局部' if sp == 'local' else '世界'}")
+        )
         if hasattr(self, "_runtime_driver"):
             viewport.native_bridge_activated.connect(self._runtime_driver.sync_scene_now)
         self._dx12_viewport = viewport
         self._flip.set_dx12_viewport(viewport)
+        self._sync_viewport_bookmarks()
         return viewport
+
+    def _sync_viewport_bookmarks(self) -> None:
+        if self._dx12_viewport is None:
+            return
+        session = getattr(self._ctx, "session", None)
+        if session is not None and hasattr(session, "document"):
+            bookmarks = session.document.substores.engine3d_state.camera_rig.bookmarks
+            self._dx12_viewport.set_camera_bookmarks(bookmarks)
 
     def _resolve_initial_layout(
         self,
@@ -285,8 +312,15 @@ class MainWindow(QMainWindow):
         return UiMode.CLASSIC, layout_id
 
     def _subscribe_events(self) -> None:
-        for topic in ("session.changed", "project.changed", "project.opened", "project.saved", "project.dirty_changed"):
-            self._event_unsubs.append(self._event_bridge.subscribe(topic, lambda _payload: self._sync_title()))
+        for topic in (
+            "session.changed",
+            "project.changed",
+            "project.opened",
+            "project.saved",
+            "project.merged",
+            "project.dirty_changed",
+        ):
+            self._event_unsubs.append(self._event_bridge.subscribe(topic, self._on_session_bus_changed))
         self._event_unsubs.append(
             self._event_bridge.subscribe("ui.status_message", lambda msg: self._status_bar.set_status_text(str(msg)))
         )
@@ -294,6 +328,26 @@ class MainWindow(QMainWindow):
         self._event_unsubs.append(
             self._event_bridge.subscribe("ui.action.file.open_path", self._on_open_project_path_event)
         )
+
+    def _on_session_bus_changed(self, _payload: Any) -> None:
+        self._sync_title()
+        self._sync_viewport_bookmarks()
+
+    def show_status_message(self, message: str) -> None:
+        self._status_bar.set_status_text(str(message))
+
+    def publish_event(self, topic: str, payload: Any = None) -> None:
+        self._event_bridge.publish(topic, payload)
+
+    def select_all_fixtures(self) -> None:
+        self._action_select_all_fixtures()
+
+    def apply_live_settings(self) -> None:
+        """Apply updated shortcuts and audio-transition preferences live from `ctx.settings`."""
+        self._shortcut_manager.bind_all(self._action_handlers)
+        if self._settings is not None:
+            self._sound_player.set_enabled(bool(self._settings.get("ui_mode_transition_sound", False)))
+        self._status_bar.set_status_text("已应用偏好与快捷键设置")
 
     def _on_bus_mode_request(self, payload: Any) -> None:
         try:
@@ -461,14 +515,20 @@ class MainWindow(QMainWindow):
 
     def _toggle_record(self) -> None:
         recorder = getattr(self._ctx, "recorder", None)
-        if recorder is not None and hasattr(recorder, "is_recording"):
+        if recorder is not None and hasattr(recorder, "state"):
+            if recorder.state != RecordState.IDLE:
+                recorder.stop()
+                self._status_bar.set_status_text("已停止录制")
+            elif hasattr(recorder, "start"):
+                recorder.start()
+                self._status_bar.set_status_text("正在实时录制 (即时录制)")
+        elif recorder is not None and hasattr(recorder, "is_recording"):
             if recorder.is_recording:
                 recorder.stop()
                 self._status_bar.set_status_text("已停止录制")
             elif hasattr(recorder, "start"):
                 recorder.start()
                 self._status_bar.set_status_text("正在实时录制 (即时录制)")
-        self._emit_ui_action("transport.record")
 
     def _action_start_network(self) -> None:
         mixer = getattr(self._ctx, "mixer", None)
@@ -476,8 +536,9 @@ class MainWindow(QMainWindow):
         if mixer is not None and callable(arm_fn):
             arm_fn()
             self._status_bar.set_interlock_state(mixer.interlock_state)
+            if hasattr(mixer, "flush_to_hardware"):
+                mixer.flush_to_hardware()
         self._status_bar.set_status_text("网络 DMX 输出已启动 (Armed)")
-        self._emit_ui_action("output.start_network")
 
     def _action_stop_network(self) -> None:
         mixer = getattr(self._ctx, "mixer", None)
@@ -487,7 +548,6 @@ class MainWindow(QMainWindow):
             self._status_bar.set_interlock_state(mixer.interlock_state)
         self._clear_all_live_outputs()
         self._status_bar.set_status_text("网络 DMX 输出已停止 (Disarmed)")
-        self._emit_ui_action("output.stop_network")
 
     def _open_help_manual(self) -> None:
         if not self._help_viewer.open_user_manual(embedded=False):
@@ -495,6 +555,7 @@ class MainWindow(QMainWindow):
 
     def open_settings_dialog(self, *, exec_modal: bool = False) -> SettingsDialog:
         dlg = SettingsDialog(self._ctx, parent=self)
+        dlg.accepted.connect(self.apply_live_settings)
         if exec_modal:
             dlg.exec()
         return dlg
@@ -528,7 +589,7 @@ class MainWindow(QMainWindow):
         return dlg
 
     def open_environment_3d_dialog(self, *, exec_modal: bool = False) -> Environment3DDialog:
-        dlg = Environment3DDialog(self._ctx, parent=self)
+        dlg = Environment3DDialog(self._ctx, parent=self, viewport=self._dx12_viewport)
         if exec_modal:
             dlg.exec()
         return dlg
@@ -540,7 +601,7 @@ class MainWindow(QMainWindow):
         return dlg
 
     def open_hydraulic_dialog(self, *, exec_modal: bool = False) -> HydraulicNetworkDialog:
-        dlg = HydraulicNetworkDialog(parent=self)
+        dlg = HydraulicNetworkDialog(parent=self, ctx=self._ctx)
         if exec_modal:
             dlg.exec()
         return dlg
@@ -563,28 +624,10 @@ class MainWindow(QMainWindow):
         show_mcp_status_dialog(self._ctx, self)
 
     def _on_quick_toolbar_action(self, key: str) -> None:
-        dispatch = {
-            "track_add": "timeline.track_add",
-            "track_delete": "edit.delete",
-            "zoom_in": "view.zoom_in",
-            "zoom_out": "view.zoom_out",
-            "play": "transport.play_pause",
-            "stop": "transport.stop",
-            "record": "transport.record",
-            "network_start": "output.start_network",
-            "network_stop": "output.stop_network",
-        }
-        action_id = dispatch.get(key, key)
-        if action_id == "transport.play_pause":
-            self._toggle_play_pause()
-        elif action_id == "transport.stop":
-            self._stop_playback()
-        else:
-            self._emit_ui_action(action_id)
+        handle_quick_toolbar_action(self, key, self._action_handlers)
 
     def _on_audio_source_changed(self, source_id: str) -> None:
-        self._event_bridge.publish("audio.source_selected", source_id)
-        self._status_bar.set_status_text(f"音频输入源切换: {source_id}")
+        handle_audio_source_changed(self, source_id)
 
     def _toggle_panel_toolbar(self) -> None:
         visible = not self._panel_bar.isVisible()
@@ -596,12 +639,10 @@ class MainWindow(QMainWindow):
             act.blockSignals(False)
 
     def _on_light_output_toggled(self, enabled: bool) -> None:
-        self._event_bridge.publish("output.light_enabled", bool(enabled))
-        self._status_bar.set_status_text("灯光输出已开启" if enabled else "灯光输出已关闭")
+        handle_light_output_toggled(self, enabled)
 
     def _on_linker_toggled(self, enabled: bool) -> None:
-        self._event_bridge.publish("linker.enabled", bool(enabled))
-        self._status_bar.set_status_text("通道关联器已开启" if enabled else "通道关联器已关闭")
+        handle_linker_toggled(self, enabled)
 
     def _toggle_transition_sound(self) -> None:
         nxt = not self._sound_player.enabled

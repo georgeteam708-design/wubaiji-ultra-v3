@@ -20,6 +20,7 @@ from PySide6.QtGui import (
     QDragLeaveEvent,
     QDragMoveEvent,
     QDropEvent,
+    QHideEvent,
     QKeyEvent,
     QMouseEvent,
     QPainter,
@@ -93,6 +94,15 @@ class _MinimalCanvas(QWidget):
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self._unsub = vm.subscribe(self.update)
+
+    def hideEvent(self, event: QHideEvent) -> None:  # noqa: N802
+        self._hold_timer.stop()
+        self._right_clip = None
+        self._right_origin = None
+        self._brush_track_id = None
+        self._vm.radial.close()
+        self._wheel.close_overlay()
+        super().hideEvent(event)
 
     def closeEvent(self, event: object) -> None:  # noqa: N802
         self._hold_timer.stop()

@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from typing import Any, override
 
 from PySide6.QtCore import QTimer
+from PySide6.QtGui import QHideEvent, QShowEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QMenu, QPushButton, QToolButton, QWidget
 
 from wubaiji.domain.enums import UiMode
@@ -80,6 +81,7 @@ class SpatialChoreographyPanel(QWidget):
         self._tick_timer = QTimer(self)
         self._tick_timer.setInterval(16)
         self._tick_timer.timeout.connect(self._on_tick)
+        self.canvas.play_toggle_requested.connect(self._btn_play.toggle)
 
     def _pick_formation(self, kind: str) -> None:
         typed: FormationKind = kind  # type: ignore[assignment]
@@ -124,6 +126,17 @@ class SpatialChoreographyPanel(QWidget):
     def _on_tick(self) -> None:
         if self.vm.playing:
             self.vm.step(0.016)
+
+    @override
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        if self.vm.playing and not self._tick_timer.isActive():
+            self._tick_timer.start()
+
+    @override
+    def hideEvent(self, event: QHideEvent) -> None:
+        self._tick_timer.stop()
+        super().hideEvent(event)
 
     @override
     def closeEvent(self, event: Any) -> None:

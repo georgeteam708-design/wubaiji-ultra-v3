@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from typing import Any, override
 
 from PySide6.QtCore import QTimer
+from PySide6.QtGui import QHideEvent, QShowEvent
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 from wubaiji.domain.enums import UiMode
@@ -47,11 +48,27 @@ class TopViewPanel(QWidget):
         self._telemetry_timer = QTimer(self)
         self._telemetry_timer.setInterval(50)
         self._telemetry_timer.timeout.connect(self.vm.refresh_telemetry)
-        self._telemetry_timer.start()
+
+    def activate_point_layout_tool(self) -> None:
+        """Switch TopView into 2D point-layout placement tool and refresh preview."""
+        self.toolbar.set_active_tool("point_layout")
+        self.vm.update_point_layout_preview(self.vm.point_layout_spec)
+
+    @override
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        if not self._telemetry_timer.isActive():
+            self._telemetry_timer.start()
+
+    @override
+    def hideEvent(self, event: QHideEvent) -> None:
+        self._telemetry_timer.stop()
+        super().hideEvent(event)
 
     @override
     def closeEvent(self, event: Any) -> None:
         self._telemetry_timer.stop()
+        self.canvas.close()
         if self._owns_vm:
             self.vm.dispose()
         super().closeEvent(event)

@@ -287,6 +287,7 @@ class ProgrammerPanel(QWidget):
     def closeEvent(self, event: object) -> None:
         self._unsub()
         self._vm.dispose()
+        super().closeEvent(event)  # type: ignore[arg-type]
 
     def _refresh(self) -> None:
         sel = self._vm.selected_fixture_ids()
@@ -374,6 +375,7 @@ class JoystickPanel(QWidget):
     def closeEvent(self, event: object) -> None:
         self._unsub()
         self._vm.dispose()
+        super().closeEvent(event)  # type: ignore[arg-type]
 
     def _refresh(self) -> None:
         sel = self._vm.selected_fixture_ids()

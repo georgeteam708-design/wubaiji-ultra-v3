@@ -234,10 +234,11 @@ class Scene3DPropertiesPanel(QWidget):
             self._vm.set_visual_mode(mode, soft_kuwahara=self._kuw_chk.isChecked())
 
     def _open_env_dialog(self) -> None:
-        Environment3DDialog(self._ctx, parent=self).exec()
+        vp = getattr(self.window(), "dx12_viewport", None)
+        Environment3DDialog(self._ctx, parent=self, viewport=vp).exec()
 
     def _open_hydraulic_dialog(self) -> None:
-        HydraulicNetworkDialog(parent=self).exec()
+        HydraulicNetworkDialog(parent=self, ctx=self._ctx).exec()
 
     def _refresh(self) -> None:
         self._syncing = True
@@ -279,6 +280,7 @@ class Scene3DPropertiesPanel(QWidget):
     def closeEvent(self, event: object) -> None:
         self._unsub()
         self._vm.close()
+        super().closeEvent(event)  # type: ignore[arg-type]
 
 
 __all__ = ["Scene3DPropertiesPanel"]

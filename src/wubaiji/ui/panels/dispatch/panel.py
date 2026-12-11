@@ -215,7 +215,9 @@ class DispatchPanel(QWidget):
         rv.setSpacing(6)
 
         self._scene_grid = SceneGridWidget(self._vm.build_drag_payload, right)
-        self._scene_grid.add_scene_requested.connect(lambda name, mode: self._vm.add_scene(name, trigger_mode=mode))
+        self._scene_grid.add_scene_requested.connect(
+            lambda name, mode: self._vm.add_scene(name, trigger_mode=mode, capture_live=True)
+        )
         self._scene_grid.scene_pressed.connect(self._vm.press_scene)
         self._scene_grid.scene_released.connect(self._vm.release_scene)
         self._scene_grid.scene_deleted.connect(self._vm.delete_scene)
@@ -267,7 +269,10 @@ class DispatchPanel(QWidget):
         self._blend_pad.set_expanded(expanded)
 
     def _on_blend_pad_expanded(self, expanded: bool) -> None:
-        if expanded and not self._blend_pad.corners():
+        if not expanded:
+            self._vm.clear_blend_preview()
+            return
+        if not self._blend_pad.corners():
             scenes = self._vm.scenes()
             if scenes:
                 self._blend_pad.assign_scenes_auto(scenes[:4])
@@ -287,6 +292,7 @@ class DispatchPanel(QWidget):
         self._chase_timer.stop()
         self._unsub()
         self._vm.dispose()
+        super().closeEvent(event)  # type: ignore[arg-type]
 
     def _on_gm_changed(self, value: int) -> None:
         self._gm_label.setText(f"{value}%")
@@ -304,6 +310,9 @@ class DispatchPanel(QWidget):
     def _refresh(self) -> None:
         proj = self._vm.projection()
         scenes = self._vm.scenes()
+        pruned = self._blend_pad.prune_deleted_scenes({s.scene_id for s in scenes})
+        if pruned and (not self._blend_pad.corners() or not self._blend_pad.is_expanded()):
+            self._vm.clear_blend_preview()
         active_scenes = sum(1 for s in scenes if s.active)
         self._summary_top.setText(f"{len(scenes)} 个效果 · {active_scenes} 活跃")
         self._mon_header.setText(
@@ -317,7 +326,10 @@ class DispatchPanel(QWidget):
         )
         chase = self._vm.chase()
         self._chase_panel.sync_state(chase)
-        if chase.running and self._chase_timer.isActive():
+        if not chase.running or not scenes:
+            if self._chase_timer.isActive():
+                self._chase_timer.stop()
+        elif self._chase_timer.isActive():
             want_ms = max(50, round((60.0 / max(20.0, chase.bpm)) * 1000.0))
             if self._chase_timer.interval() != want_ms:
                 self._chase_timer.setInterval(want_ms)

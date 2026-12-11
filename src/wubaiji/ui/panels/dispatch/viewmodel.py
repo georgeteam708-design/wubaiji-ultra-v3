@@ -338,6 +338,36 @@ class DispatchViewModel:
     def get_scene(self, scene_id: str) -> DispatchSceneItem | None:
         return self._scenes.get(scene_id)
 
+    def _capture_live_channels(self) -> tuple[tuple[str, ...], dict[str, int]]:
+        mixer = getattr(self._ctx, "mixer", None)
+        doc = self._document()
+        if mixer is None or not hasattr(mixer, "mix_universe") or not doc.fixtures:
+            return ((), {})
+        sel = getattr(self._ctx, "selection", None)
+        raw_fids = getattr(sel, "fixture_ids", None) if sel is not None else None
+        if raw_fids is None and sel is not None and hasattr(sel, "snapshot"):
+            snap = sel.snapshot()
+            raw_fids = getattr(snap, "fixture_ids", ())
+        fixtures = {fx.id: fx for fx in doc.fixtures}
+        profiles = {fp.id: fp for fp in doc.fixture_profiles}
+        target_fids = tuple(str(fid) for fid in (raw_fids or ()) if str(fid) in fixtures) or tuple(fixtures.keys())
+        uni_frames: dict[int, bytes] = {}
+        captured: dict[str, int] = {}
+        for fid in target_fids:
+            fx = fixtures.get(fid)
+            prof = profiles.get(fx.def_id) if fx is not None else None
+            if fx is None or prof is None:
+                continue
+            channels = uni_frames.get(fx.universe)
+            if channels is None:
+                channels = mixer.mix_universe(fx.universe).channels
+                uni_frames[fx.universe] = channels
+            for cd in prof.build_channel_defs():
+                idx = (fx.start_channel - 1) + cd.offset
+                if 0 <= idx < len(channels) and channels[idx] > 0:
+                    captured[cd.channel_code] = max(captured.get(cd.channel_code, 0), int(channels[idx]))
+        return (target_fids if captured else (), captured)
+
     def add_scene(
         self,
         name: str,
@@ -348,16 +378,24 @@ class DispatchViewModel:
         fixture_ids: tuple[str, ...] = (),
         channel_values: Mapping[str, int] | None = None,
         duration_s: float = 4.0,
+        capture_live: bool = False,
     ) -> DispatchSceneItem:
         mode = trigger_mode if trigger_mode in TRIGGER_MODES else "latch"
+        fids = fixture_ids
+        ch_vals = channel_values
+        if ch_vals is None and capture_live:
+            live_fids, live_chs = self._capture_live_channels()
+            ch_vals = live_chs
+            if not fids:
+                fids = live_fids
         item = DispatchSceneItem(
             scene_id=f"scene_{uuid.uuid4().hex[:8]}",
             name=name.strip() or f"Scene {len(self._scenes) + 1}",
             color=color,
             trigger_mode=mode,
             solo_group=solo_group or "default",
-            fixture_ids=fixture_ids,
-            channel_values={str(k): max(0, min(255, int(v))) for k, v in (channel_values or {}).items()},
+            fixture_ids=fids,
+            channel_values={str(k): max(0, min(255, int(v))) for k, v in (ch_vals or {}).items()},
             duration_s=max(0.25, float(duration_s)),
         )
         self._scenes[item.scene_id] = item
@@ -381,7 +419,12 @@ class DispatchViewModel:
         if removed is None:
             return False
         if scene_id in self._chase.steps:
-            self._chase.steps = tuple(s for s in self._chase.steps if s != scene_id)
+            self._chase.steps = tuple(s for s in self._chase.steps if s != scene_id and s in self._scenes)
+        if self._chase.active_scene_id == scene_id:
+            self._chase.active_scene_id = ""
+        if not self._scenes or not self._chase.steps:
+            self._chase.running = False
+            self._chase.active_scene_id = ""
         self._push_active_scenes_dmx()
         self._persist_dispatch(label=f"Delete Dispatch Scene {removed.name}")
         self.refresh_projection()
@@ -649,9 +692,14 @@ class DispatchViewModel:
         self._notify()
 
     def advance_chase_step(self) -> str | None:
-        steps = self._chase.steps
+        steps = tuple(s for s in self._chase.steps if s in self._scenes)
         if not steps:
+            self._chase.steps = ()
+            self._chase.running = False
+            self._chase.active_scene_id = ""
+            self._notify()
             return None
+        self._chase.steps = steps
         n = len(steps)
         if n == 1:
             idx = 0

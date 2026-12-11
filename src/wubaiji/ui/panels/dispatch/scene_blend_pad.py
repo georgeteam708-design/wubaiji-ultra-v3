@@ -9,7 +9,7 @@ and 1-click capture as a new persisted Scene Card.
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any, Final, override
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
@@ -397,6 +397,33 @@ class SceneLookBlendPad(QFrame):
         self._sync_corner_chrome()
         nx, ny = self.canvas.puck_position
         self._recompute_blend(nx, ny)
+
+    def prune_deleted_scenes(self, valid_scene_ids: Iterable[str]) -> bool:
+        """Drop any assigned corner whose scene_id no longer exists; return True if modified."""
+        valid = {str(sid) for sid in valid_scene_ids if sid}
+        removed = False
+        for slot, scene in list(self._corners.items()):
+            sid = (
+                str(scene.get("scene_id") or scene.get("id") or "")
+                if isinstance(scene, Mapping)
+                else str(getattr(scene, "scene_id", "") or getattr(scene, "id", ""))
+            )
+            if sid and sid not in valid:
+                self._corners.pop(slot, None)
+                removed = True
+        if not removed:
+            return False
+        self._sync_corner_chrome()
+        if not self._corners:
+            self._last_blend = {}
+            self._summary.setText("未放入场景卡（拖入或点击上方角标分配）")
+        elif self.is_expanded():
+            nx, ny = self.canvas.puck_position
+            self._recompute_blend(nx, ny)
+        else:
+            nx, ny = self.canvas.puck_position
+            self._last_blend = blend_scene_corners(self._corners, nx, ny)
+        return True
 
     def corners(self) -> dict[str, Any]:
         return dict(self._corners)

@@ -108,6 +108,55 @@ def resolve_shortcut_sequence(
     return spec.shortcut
 
 
+CLIPBOARD_SPLIT_ACTION_IDS: Final[tuple[str, ...]] = (
+    "timeline.copy",
+    "timeline.cut",
+    "timeline.paste",
+)
+
+
+def _is_editable_focus_widget(widget: Any) -> bool:
+    from PySide6.QtWidgets import (
+        QAbstractSpinBox,
+        QComboBox,
+        QKeySequenceEdit,
+        QLineEdit,
+        QPlainTextEdit,
+        QTextEdit,
+    )
+
+    cur = widget
+    while cur is not None:
+        if isinstance(cur, (QLineEdit, QTextEdit, QPlainTextEdit, QAbstractSpinBox, QKeySequenceEdit)):
+            is_ro = getattr(cur, "isReadOnly", None)
+            return not (callable(is_ro) and bool(is_ro()))
+        if isinstance(cur, QComboBox) and cur.isEditable():
+            return True
+        cur = cur.parentWidget() if hasattr(cur, "parentWidget") else None
+    return False
+
+
+def _should_override_shortcut_for_editable(event: Any) -> bool:
+    from PySide6.QtCore import Qt
+
+    mods = event.modifiers()
+    if mods & Qt.KeyboardModifier.AltModifier:
+        return False
+    key = event.key()
+    ctrl = bool(mods & Qt.KeyboardModifier.ControlModifier)
+    shift = bool(mods & Qt.KeyboardModifier.ShiftModifier)
+    if ctrl and not shift:
+        return key in {
+            Qt.Key.Key_A,
+            Qt.Key.Key_C,
+            Qt.Key.Key_V,
+            Qt.Key.Key_X,
+            Qt.Key.Key_Z,
+            Qt.Key.Key_Y,
+        }
+    return not ctrl
+
+
 class ShortcutManager:
     """PySide6 shortcut binder managing all 41 workbench shortcuts cleanly."""
 
@@ -120,7 +169,9 @@ class ShortcutManager:
         self._owner = owner
         self._settings = settings
         self._shortcuts: dict[str, list[Any]] = {}
+        self._sub_shortcuts: dict[str, list[Any]] = {}
         self._handlers: dict[str, Callable[[], Any]] = {}
+        self._override_filter: Any = None
 
     def _load_overrides(self) -> Mapping[str, str]:
         if self._settings is None:
@@ -128,43 +179,140 @@ class ShortcutManager:
         raw = self._settings.get("shortcuts", {})
         return raw if isinstance(raw, Mapping) else {}
 
-    def bind_all(self, handlers: Mapping[str, Callable[[], Any]]) -> int:
-        """Bind all 41 canonical shortcuts to `handlers[action_id]`; return created `QShortcut` count."""
+    def _install_override_filter(self) -> None:
+        from PySide6.QtCore import QEvent, QObject
+        from PySide6.QtGui import QKeyEvent
+        from PySide6.QtWidgets import QApplication
+
+        app = QApplication.instance()
+        if app is None:
+            return
+        owner = self._owner
+
+        class _Filter(QObject):
+            def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802
+                if event.type() == QEvent.Type.ShortcutOverride and isinstance(event, QKeyEvent):
+                    focus = QApplication.focusWidget()
+                    if (
+                        focus is not None
+                        and (focus is owner or owner.isAncestorOf(focus))
+                        and _is_editable_focus_widget(focus)
+                        and _should_override_shortcut_for_editable(event)
+                    ):
+                        event.accept()
+                        return False
+                return False
+
+        filt = _Filter(owner)
+        app.installEventFilter(filt)
+        self._override_filter = filt
+
+    def _make_guarded_slot(self, action_id: str, handler: Callable[[], Any] | None) -> Callable[[], None] | None:
+        if handler is None:
+            return None
+
+        def _invoke() -> None:
+            from PySide6.QtWidgets import QApplication
+
+            focus = QApplication.focusWidget()
+            if (
+                focus is not None
+                and _is_editable_focus_widget(focus)
+                and action_id not in ("file.save", "file.open", "file.new", "file.quit", "help.shortcuts")
+            ):
+                return
+            handler()
+
+        return _invoke
+
+    def _create_shortcut(
+        self,
+        action_id: str,
+        single_seq: str,
+        fallback_action_id: str,
+        *,
+        object_name: str,
+    ) -> Any:
         from PySide6.QtCore import Qt
         from PySide6.QtGui import QKeySequence, QShortcut
 
+        sc = QShortcut(QKeySequence(single_seq), self._owner)
+        sc.setContext(Qt.ShortcutContext.WindowShortcut)
+        sc.setObjectName(object_name)
+        handler = self._handlers.get(action_id) or self._handlers.get(fallback_action_id)
+        slot = self._make_guarded_slot(action_id, handler)
+        if slot is not None:
+            sc.activated.connect(slot)
+        return sc
+
+    def bind_all(self, handlers: Mapping[str, Callable[[], Any]]) -> int:
+        """Bind all 41 canonical shortcuts to `handlers[action_id]`; return created `QShortcut` count."""
         self.clear()
         self._handlers = dict(handlers)
         overrides = self._load_overrides()
+        self._install_override_filter()
         created = 0
 
         for spec in SHORTCUT_SPECS:
             seq_text = resolve_shortcut_sequence(spec, overrides)
             sequences = tuple(part.strip() for part in seq_text.split("/") if part.strip())
             bucket: list[Any] = []
-            for idx, single_seq in enumerate(sequences):
-                sc = QShortcut(QKeySequence(single_seq), self._owner)
-                sc.setContext(Qt.ShortcutContext.WindowShortcut)
-                sc.setObjectName(f"shortcut_{spec.action_id.replace('.', '_')}_{idx}")
-                handler = self._handlers.get(spec.action_id)
-                if handler is not None:
-                    sc.activated.connect(handler)
-                bucket.append(sc)
-                created += 1
+            if spec.action_id == "timeline.clipboard_ops":
+                for idx, sub_id in enumerate(CLIPBOARD_SPLIT_ACTION_IDS):
+                    custom = overrides.get(sub_id, "").strip()
+                    seq = custom or (sequences[idx] if idx < len(sequences) else "")
+                    if not seq:
+                        continue
+                    sc = self._create_shortcut(
+                        sub_id,
+                        seq,
+                        spec.action_id,
+                        object_name=f"shortcut_{sub_id.replace('.', '_')}_{idx}",
+                    )
+                    bucket.append(sc)
+                    self._sub_shortcuts[sub_id] = [sc]
+                    created += 1
+            else:
+                for idx, single_seq in enumerate(sequences):
+                    sc = self._create_shortcut(
+                        spec.action_id,
+                        single_seq,
+                        spec.action_id,
+                        object_name=f"shortcut_{spec.action_id.replace('.', '_')}_{idx}",
+                    )
+                    bucket.append(sc)
+                    created += 1
             self._shortcuts[spec.action_id] = bucket
         return created
 
     def set_handler(self, action_id: str, handler: Callable[[], Any]) -> None:
         """Attach or replace the handler for an existing bound shortcut."""
         self._handlers[action_id] = handler
-        for sc in self._shortcuts.get(action_id, ()):
-            sc.activated.connect(handler)
+        targets = self._sub_shortcuts.get(action_id) or self._shortcuts.get(action_id, ())
+        slot = self._make_guarded_slot(action_id, handler)
+        if slot is not None:
+            for sc in targets:
+                sc.activated.connect(slot)
 
     def bound_action_ids(self) -> tuple[str, ...]:
         return tuple(self._shortcuts.keys())
 
+    def shortcut_sequences(self, action_id: str) -> tuple[str, ...]:
+        """Return currently bound key sequences for `action_id` or split sub-action."""
+        targets = self._sub_shortcuts.get(action_id) or self._shortcuts.get(action_id, ())
+        return tuple(sc.key().toString() for sc in targets)
+
     def clear(self) -> None:
         import shiboken6
+        from PySide6.QtWidgets import QApplication
+
+        if self._override_filter is not None:
+            app = QApplication.instance()
+            if app is not None and shiboken6.isValid(self._override_filter):
+                app.removeEventFilter(self._override_filter)
+            if shiboken6.isValid(self._override_filter):
+                self._override_filter.deleteLater()
+            self._override_filter = None
 
         for bucket in self._shortcuts.values():
             for sc in bucket:
@@ -172,9 +320,11 @@ class ShortcutManager:
                     sc.setEnabled(False)
                     sc.deleteLater()
         self._shortcuts.clear()
+        self._sub_shortcuts.clear()
 
 
 __all__ = [
+    "CLIPBOARD_SPLIT_ACTION_IDS",
     "SHORTCUT_SPECS",
     "SHORTCUT_SPECS_BY_ID",
     "ShortcutManager",

@@ -398,6 +398,48 @@ class TimelineViewModel(_TimelineViewModelBase):
         self._clipboard = tuple(copied)
         return len(self._clipboard)
 
+    def cut_selected(self) -> int:
+        """Copy selected clips into clipboard and delete them cleanly."""
+        count = self.copy_selected()
+        if count > 0:
+            self.delete_selected()
+        return count
+
+    def split_selected_or_playhead(self) -> tuple[Clip, Clip] | None:
+        """Split the first selected clip intersecting playhead (or clip under playhead)."""
+        cut_s = self._playhead_s
+        selected_set = set(self._selected_clip_ids)
+        candidates: list[Clip] = []
+        for tr in self.tracks:
+            for cl in tr.clips:
+                if cl.start_time + MIN_CLIP_DURATION_S <= cut_s <= cl.end_time - MIN_CLIP_DURATION_S:
+                    if cl.id in selected_set:
+                        candidates.insert(0, cl)
+                    elif not selected_set:
+                        candidates.append(cl)
+        for clip in candidates:
+            res = self.split_clip(clip.id, cut_s)
+            if res is not None:
+                return res
+        return None
+
+    def paste_at_playhead(self, track_id: str = "") -> tuple[Clip, ...]:
+        """Paste clipboard clips at the current playhead onto `track_id` or active track."""
+        target = track_id.strip()
+        if not target and self._selected_track_ids:
+            target = next((tid for tid in self._selected_track_ids if not self.is_track_locked(tid)), "")
+        if not target and self._selected_clip_ids:
+            selected_set = set(self._selected_clip_ids)
+            for tr in self.tracks:
+                if not self.is_track_locked(tr.id) and any(c.id in selected_set for c in tr.clips):
+                    target = tr.id
+                    break
+        if not target:
+            target = next((tr.id for tr in self.tracks if not self.is_track_locked(tr.id)), "")
+        if not target:
+            return ()
+        return self.paste_at(target, self._playhead_s)
+
     def paste_at(self, track_id: str, start_time_s: float) -> tuple[Clip, ...]:
         if not self._clipboard or self.is_track_locked(track_id):
             return ()

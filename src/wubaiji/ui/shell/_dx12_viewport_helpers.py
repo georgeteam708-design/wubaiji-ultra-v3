@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import struct
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Final
 
@@ -73,6 +75,205 @@ GIZMO_TOOL_SPECS: Final[tuple[tuple[str, str, str], ...]] = (
     ("rotate", "rotate-clockwise", "旋转变换 (R)"),
     ("scale", "arrows-diagonal", "缩放变换 (S)"),
 )
+
+TOOL_MODE_WIRE_IDS: Final[dict[str, int]] = {
+    "select": 0,
+    "move": 1,
+    "rotate": 2,
+    "scale": 3,
+    "place": 4,
+    "cad": 5,
+}
+
+# Maps UI preset keys in `CAMERA_STAGE_PRESETS` -> `(wire CameraPreset int, frame_all, frame_selection)`
+CAMERA_PRESET_WIRE_MAP: Final[dict[str, tuple[int | None, bool, bool]]] = {
+    "perspective": (0, False, False),
+    "top": (1, False, False),
+    "front": (2, False, False),
+    "right": (3, False, False),
+    "back": (4, False, False),
+    "left": (5, False, False),
+    "bottom": (6, False, False),
+    "iso": (7, False, False),
+    "overview": (8, True, False),
+    "closeup": (None, False, True),
+}
+
+
+class _CompactWb3dWriter:
+    """Data-driven little-endian FlatBuffers encoder for `"WB3D"` viewport commands."""
+
+    def __init__(self) -> None:
+        self._buf = bytearray(256)
+        self._head = len(self._buf)
+        self._align = 1
+
+    def _offset(self) -> int:
+        return len(self._buf) - self._head
+
+    def _prepend(self, raw: bytes) -> None:
+        n = len(raw)
+        if self._head < n:
+            old_len = len(self._buf)
+            new_len = max(old_len * 2, old_len + n + 64)
+            grown = bytearray(new_len)
+            tail = old_len - self._head
+            new_head = new_len - tail
+            grown[new_head:] = self._buf[self._head :]
+            self._buf = grown
+            self._head = new_head
+        self._head -= n
+        self._buf[self._head : self._head + n] = raw
+
+    def _align_for(self, size: int, extra: int = 0) -> None:
+        if size > self._align:
+            self._align = size
+        pad = (-(self._offset() + extra)) & (size - 1)
+        if pad:
+            self._prepend(b"\x00" * pad)
+
+    def write_string(self, text: str) -> int:
+        raw = text.encode("utf-8")
+        self._align_for(1)
+        self._prepend(b"\x00")
+        self._align_for(4, len(raw))
+        self._prepend(raw)
+        self._align_for(4)
+        self._prepend(struct.pack("<I", len(raw)))
+        return self._offset()
+
+    def write_table(self, fields: tuple[tuple[int, str, Any], ...]) -> int:
+        prepared: list[tuple[int, str, Any]] = [
+            (slot, "off", self.write_string(str(val))) if kind == "str" else (slot, kind, val)
+            for slot, kind, val in fields
+        ]
+        end_off = self._offset()
+        slot_pos: dict[int, int] = {}
+        fmt_map = {"bool": ("<B", 1), "u8": ("<B", 1), "u32": ("<I", 4), "u64": ("<Q", 8), "f32": ("<f", 4)}
+        for slot, kind, val in prepared:
+            if kind == "off":
+                if val:
+                    self._align_for(4)
+                    self._prepend(struct.pack("<I", self._offset() - int(val) + 4))
+                    slot_pos[slot] = self._offset()
+            else:
+                fmt, align = fmt_map[kind]
+                self._align_for(align)
+                raw_val = (1 if val else 0) if kind == "bool" else val
+                self._prepend(struct.pack(fmt, raw_val))
+                slot_pos[slot] = self._offset()
+
+        self._align_for(4)
+        self._prepend(b"\x00\x00\x00\x00")
+        table_off = self._offset()
+        n_slots = max(slot_pos.keys(), default=-1) + 1
+        self._align_for(2, 4 + 2 * n_slots)
+        for idx in range(n_slots - 1, -1, -1):
+            rel = (table_off - slot_pos[idx]) if idx in slot_pos else 0
+            self._prepend(struct.pack("<H", rel))
+        self._prepend(struct.pack("<HH", 4 + 2 * n_slots, table_off - end_off))
+        vt_off = self._offset()
+        tbl_idx = len(self._buf) - table_off
+        struct.pack_into("<i", self._buf, tbl_idx, vt_off - table_off)
+        return table_off
+
+    def finish_command(self, kind_id: int, payload_off: int, *, token: str = "main", command_id: int = 1) -> bytes:
+        tok_off = self.write_string(token) if token else 0
+        cmd_off = self.write_table(
+            ((0, "u64", command_id), (1, "off", tok_off), (2, "u8", kind_id), (3, "off", payload_off))
+        )
+        env_off = self.write_table(((0, "u32", 3), (1, "u8", 1), (2, "off", cmd_off)))
+        self._align_for(self._align, 8)
+        self._prepend(b"WB3D")
+        self._prepend(struct.pack("<I", self._offset() - env_off + 4))
+        return bytes(self._buf[self._head :])
+
+
+def encode_cmd_set_camera_bookmark(
+    *,
+    store_key: str = "",
+    recall_key: str = "",
+    preset: int | None = None,
+    frame_all: bool = False,
+    frame_selection: bool = False,
+    token: str = "main",
+    command_id: int = 1,
+) -> bytes:
+    """Encode `"WB3D"` `CmdSetCamera` covering presets, framing, and store/recall bookmarks."""
+    writer = _CompactWb3dWriter()
+    fields: list[tuple[int, str, Any]] = []
+    if preset is not None:
+        fields.append((1, "bool", True))
+        fields.append((2, "u8", int(preset)))
+    if frame_all:
+        fields.append((3, "bool", True))
+    if frame_selection:
+        fields.append((4, "bool", True))
+    if store_key:
+        fields.append((7, "str", store_key))
+    if recall_key:
+        fields.append((8, "str", recall_key))
+    payload_off = writer.write_table(tuple(fields))
+    return writer.finish_command(6, payload_off, token=token, command_id=command_id)
+
+
+def compute_overlays_mask(overlays: Mapping[str, bool]) -> int:
+    """Encode `{grid, frustums, hud}` toggles into the C++ `CmdSetViewportTools.overlays_mask` bitmask."""
+    grid = bool(overlays.get("grid", True))
+    frustums = bool(overlays.get("frustums", True))
+    hud = bool(overlays.get("hud", True))
+    mask = 4 | 16 | 32  # showGizmos | showAxisGizmo | showSelectionOutline
+    if grid or frustums or hud:
+        mask |= 1  # showOverlays
+    if grid:
+        mask |= 2  # showGrid
+    if hud:
+        mask |= 8 | 128  # showGuides | showFrameTiming
+    if frustums:
+        mask |= 64  # showFrustums
+    return mask
+
+
+def compute_category_visibility_mask(categories: Mapping[str, bool]) -> int:
+    """Encode `{lights, lasers, drones, fireworks, projectors, models}` into C++ 6-bit mask."""
+    order = ("lights", "lasers", "drones", "fireworks", "projectors", "models")
+    mask = 0
+    for bit, key in enumerate(order):
+        if bool(categories.get(key, True)):
+            mask |= 1 << bit
+    return mask
+
+
+def encode_cmd_set_viewport_tools(
+    *,
+    tool: str | None = None,
+    transform_space: str | None = None,
+    cad_precision_m: float | None = None,
+    overlays_mask: int | None = None,
+    category_visibility_mask: int | None = None,
+    token: str = "main",
+    command_id: int = 1,
+) -> bytes:
+    """Encode `"WB3D"` `CmdSetViewportTools` matching `wire_bridge.cpp` field indices."""
+    writer = _CompactWb3dWriter()
+    fields: list[tuple[int, str, Any]] = []
+    if tool is not None:
+        fields.append((0, "bool", True))
+        fields.append((1, "u8", TOOL_MODE_WIRE_IDS.get(tool, 0)))
+    if transform_space is not None:
+        fields.append((3, "bool", True))
+        fields.append((4, "u8", 1 if transform_space == "local" else 0))
+    if cad_precision_m is not None:
+        fields.append((7, "bool", True))
+        fields.append((8, "f32", max(0.0, float(cad_precision_m))))
+    if overlays_mask is not None:
+        fields.append((9, "bool", True))
+        fields.append((10, "u32", int(overlays_mask) & 0xFFFFFFFF))
+    if category_visibility_mask is not None:
+        fields.append((11, "bool", True))
+        fields.append((12, "u32", int(category_visibility_mask) & 0xFFFFFFFF))
+    payload_off = writer.write_table(tuple(fields))
+    return writer.finish_command(9, payload_off, token=token, command_id=command_id)
 
 
 @dataclass(frozen=True, slots=True)

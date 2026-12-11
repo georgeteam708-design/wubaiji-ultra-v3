@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any, override
 
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QKeyEvent, QMouseEvent, QPainter, QPainterPath, QPen, QWheelEvent
 from PySide6.QtWidgets import QWidget
 
@@ -18,6 +18,8 @@ from .viewmodel import SpatialChoreographyViewModel, Vec3
 
 class SpatialStageCanvas(PanZoomCanvasWidget):
     """Warm-Ivory HiDPI QPainter stage canvas occupying >=92% of the Boat Oarsmen viewport."""
+
+    play_toggle_requested = Signal()
 
     def __init__(self, vm: SpatialChoreographyViewModel, parent: QWidget | None = None) -> None:
         super().__init__(
@@ -210,7 +212,8 @@ class SpatialStageCanvas(PanZoomCanvasWidget):
     @override
     def keyPressEvent(self, event: QKeyEvent) -> None:
         if event.key() == Qt.Key.Key_Space:
-            self.vm.playing = not self.vm.playing
+            self.play_toggle_requested.emit()
+            event.accept()
             self.update()
         else:
             super().keyPressEvent(event)

@@ -177,6 +177,7 @@ class Scene3DObjectsPanel(QWidget):
     def closeEvent(self, event: object) -> None:
         self._unsub()
         self._vm.close()
+        super().closeEvent(event)  # type: ignore[arg-type]
 
 
 __all__ = ["Scene3DObjectsPanel"]

@@ -511,14 +511,32 @@ class MonitorViewModel:
         if self._mixer is not None and hasattr(self._mixer, "mix_universe"):
             frame = self._mixer.mix_universe(self._universe)
             self._virtual_values = frame.channels
-        if self._mixer is not None and hasattr(self._mixer, "snapshot_universe"):
+
+        phys_channels: bytes | None = None
+        if self._mixer is not None and hasattr(self._mixer, "physical_snapshot"):
+            phys_snap = self._mixer.physical_snapshot(self._universe)
+            if phys_snap is not None:
+                phys_channels = phys_snap.channels
+        elif self._mixer is not None and hasattr(self._mixer, "snapshot_universe"):
             snap = self._mixer.snapshot_universe(self._universe)
             if snap is not None:
-                self._physical_values = snap.channels
+                phys_channels = snap.channels
+        if phys_channels is None:
+            if self._mixer is not None and getattr(self._mixer, "interlock_state", None) == InterlockState.BLACKOUT:
+                phys_channels = ZERO_UNIVERSE_BYTES
             else:
-                self._physical_values = bytes(apply_grand_master_byte(b, gm) for b in self._virtual_values)
-        else:
-            self._physical_values = bytes(apply_grand_master_byte(b, gm) for b in self._virtual_values)
+                phys_channels = bytes(apply_grand_master_byte(b, gm) for b in self._virtual_values)
+        self._physical_values = phys_channels
+
+        if self._mixer is not None and hasattr(self._mixer, "channel_owners"):
+            raw_owners = self._mixer.channel_owners(self._universe)
+            synced: dict[int, tuple[str, str]] = {}
+            for idx, layers in enumerate(raw_owners):
+                if idx >= DMX_CHANNELS_PER_UNIVERSE or not layers:
+                    continue
+                names = [getattr(lid, "name", str(lid)).lower() for lid in layers]
+                synced[idx + 1] = (names[0], ", ".join(names))
+            self._owners = synced
 
         active = self.active_values()
         if self._peak_hold_enabled:

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import QGridLayout, QLabel, QScrollBar, QVBoxLayout, QWidget
 
@@ -132,35 +132,66 @@ class TimelinePanel(QWidget):
         self._vscroll.setValue(int(vp.scroll_y_px))
         self._vscroll.blockSignals(False)
 
+    def _dispatch_key(self, key: int, mods: Qt.KeyboardModifier) -> bool:
+        ctrl = bool(mods & Qt.KeyboardModifier.ControlModifier)
+        if not ctrl:
+            plain_map: dict[int, Any] = {
+                int(Qt.Key.Key_Space): self._vm.toggle_play_pause,
+                int(Qt.Key.Key_Delete): self._vm.delete_selected,
+                int(Qt.Key.Key_Equal): self._vm.zoom_in,
+                int(Qt.Key.Key_Minus): self._vm.zoom_out,
+                int(Qt.Key.Key_F): self._vm.zoom_fit,
+                int(Qt.Key.Key_S): self._vm.split_selected_or_playhead,
+                int(Qt.Key.Key_V): self._vm.cycle_snap_mode,
+            }
+            fn = plain_map.get(int(key))
+            if fn is not None:
+                fn()
+                return True
+            return False
+        ctrl_map: dict[int, Any] = {
+            int(Qt.Key.Key_D): self._vm.duplicate_selected,
+            int(Qt.Key.Key_A): self._vm.select_all_clips,
+            int(Qt.Key.Key_C): self._vm.copy_selected,
+            int(Qt.Key.Key_X): self._vm.cut_selected,
+            int(Qt.Key.Key_V): self._vm.paste_at_playhead,
+        }
+        fn = ctrl_map.get(int(key))
+        if fn is not None:
+            fn()
+            return True
+        return False
+
+    def event(self, event: QEvent) -> bool:
+        if event.type() == QEvent.Type.ShortcutOverride and isinstance(event, QKeyEvent):
+            key = event.key()
+            mods = event.modifiers()
+            ctrl = bool(mods & Qt.KeyboardModifier.ControlModifier)
+            has_alt = bool(mods & Qt.KeyboardModifier.AltModifier)
+            has_shift = bool(mods & Qt.KeyboardModifier.ShiftModifier)
+            plain_keys = {
+                Qt.Key.Key_Space,
+                Qt.Key.Key_Delete,
+                Qt.Key.Key_Equal,
+                Qt.Key.Key_Minus,
+                Qt.Key.Key_F,
+                Qt.Key.Key_S,
+                Qt.Key.Key_V,
+            }
+            ctrl_keys = {
+                Qt.Key.Key_D,
+                Qt.Key.Key_A,
+                Qt.Key.Key_C,
+                Qt.Key.Key_X,
+                Qt.Key.Key_V,
+            }
+            if not has_alt and not has_shift and ((not ctrl and key in plain_keys) or (ctrl and key in ctrl_keys)):
+                event.accept()
+                return True
+        return super().event(event)
+
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
-        key = event.key()
-        mods = event.modifiers()
-        if key == Qt.Key.Key_Space:
-            self._vm.toggle_play_pause()
-            event.accept()
-            return
-        if key == Qt.Key.Key_Delete:
-            self._vm.delete_selected()
-            event.accept()
-            return
-        if key == Qt.Key.Key_Equal:
-            self._vm.zoom_in()
-            event.accept()
-            return
-        if key == Qt.Key.Key_Minus:
-            self._vm.zoom_out()
-            event.accept()
-            return
-        if key == Qt.Key.Key_F:
-            self._vm.zoom_fit()
-            event.accept()
-            return
-        if key == Qt.Key.Key_D and (mods & Qt.KeyboardModifier.ControlModifier):
-            self._vm.duplicate_selected()
-            event.accept()
-            return
-        if key == Qt.Key.Key_A and (mods & Qt.KeyboardModifier.ControlModifier):
-            self._vm.select_all_clips()
+        if self._dispatch_key(event.key(), event.modifiers()):
             event.accept()
             return
         super().keyPressEvent(event)
