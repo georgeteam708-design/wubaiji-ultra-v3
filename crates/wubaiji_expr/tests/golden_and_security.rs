@@ -330,3 +330,177 @@ fn strict_limits_allowlist_and_helpers() {
     let g = sample_glyph("glyph_i", &[0.5], &[0.5]).unwrap();
     assert_eq!(g, vec![1.0]);
 }
+
+#[test]
+fn r2_expr_parity_v2_v3_post_and_signal_chain_nan_guards() {
+    use wubaiji_expr::{SignalChainStep, run_chain};
+
+    // 1. BUG-PLUG-07: POST_CONTEXT_NAMES includes `duration` (default 1.0 when omitted) + NaN guard in run_chain
+    let post_json = serde_json::json!({
+        "name": "dur_test",
+        "outputs": { "dimmer": "clip(255.0 * (t / duration) + low * 10.0 + x, 0, 255)" },
+        "signal_chain": [
+            { "kind": "wire_gain", "params": { "gain": 0.5 } },
+            { "kind": "clip_smooth", "params": { "mix": 1.0 } }
+        ]
+    });
+    let compiled_post =
+        CompiledClipPost::compile(&serde_json::to_vec(&post_json).unwrap()).unwrap();
+    let mut post_ctx = HashMap::new();
+    post_ctx.insert("t".to_owned(), ContextValue::Scalar(0.5));
+    let out_default_dur = compiled_post.evaluate_f64(2, &post_ctx).unwrap();
+    post_ctx.insert("duration".to_owned(), ContextValue::Scalar(2.0));
+    let out_custom_dur = compiled_post.evaluate_f64(2, &post_ctx).unwrap();
+    assert!(out_default_dur["dimmer"][0] > out_custom_dur["dimmer"][0]);
+
+    // Direct run_chain NaN parameter/sample guard never leaks NaN.
+    let chained = run_chain(
+        &[f64::NAN, 0.5],
+        &[
+            SignalChainStep::ClipSmooth { mix: f64::NAN },
+            SignalChainStep::WireGain { gain: f64::NAN },
+            SignalChainStep::SignalLimit {
+                lower: 0.8,
+                upper: 0.2,
+            },
+        ],
+        "dimmer",
+        &HashMap::new(),
+    );
+    assert!(chained.iter().all(|v| v.is_finite()));
+
+    // 2. BUG-PLUG-09: bpm defaults to 120.0 in V3/V2, boolean default: true/false accepted
+    let v3_json = serde_json::json!({
+        "kind": "qascade.effect_program",
+        "version": 3,
+        "name": "bool_and_bpm_v3",
+        "macros": [
+            { "key": "macro_1", "type": "bool", "default": true, "min_val": 0.0, "max_val": 1.0 },
+            { "key": "macro_2", "type": "bool", "default": false, "min_val": 0.0, "max_val": 1.0 },
+            { "key": "macro_3", "type": "float", "default": 1.0, "min_val": 0.0, "max_val": 1.0 }
+        ],
+        "outputs": {
+            "dimmer": "clip(bpm * macro_1 + macro_2 * 100.0, 0, 255)",
+            "pump": "clip(where(u > 0, 100.0 / u, 0.0), 0, 255)"
+        }
+    });
+    let compiled_v3 = CompiledEffectV3::compile(&serde_json::to_vec(&v3_json).unwrap()).unwrap();
+    let mut ctx_v3 = HashMap::new();
+    ctx_v3.insert("u".to_owned(), ContextValue::Vector(vec![0.0, 0.5, 1.0]));
+    let res_v3 = compiled_v3.evaluate(3, &ctx_v3).unwrap();
+    assert_eq!(res_v3["dimmer"], vec![120, 120, 120]);
+    assert_eq!(res_v3["pump"], vec![0, 200, 100]);
+
+    // 3. BUG-PLUG-09: V2 exposes k/sim_t/frame_t, enforces scalar state, t-taint, dt/max_steps/states bounds
+    let v2_ok = serde_json::json!({
+        "kind": "qascade.effect_program",
+        "version": 2,
+        "name": "iter_env_v2",
+        "params": [
+            { "key": "flag", "type": "bool", "default": true, "min_val": 0.0, "max_val": 1.0 }
+        ],
+        "variables": [
+            { "name": "frozen_v", "expr": "10.0 * flag" }
+        ],
+        "iteration": {
+            "dt": 0.5,
+            "steps": "2",
+            "max_steps": 4,
+            "overflow": "hold",
+            "states": [
+                { "name": "acc", "shape": "scalar", "init": "frame_t * 2.0" },
+                { "name": "pix", "shape": "fixture", "init": "frozen_v" }
+            ],
+            "variables": [
+                { "name": "step_bonus", "expr": "k + sim_t" }
+            ],
+            "update": {
+                "acc": "acc + step_bonus",
+                "pix": "pix + acc"
+            }
+        },
+        "outputs": {
+            "dimmer": "clip(pix + bpm - 120.0, 0, 255)"
+        }
+    });
+    let compiled_v2 = CompiledEffectV2::compile(&serde_json::to_vec(&v2_ok).unwrap()).unwrap();
+    let mut ctx_v2 = HashMap::new();
+    ctx_v2.insert("t".to_owned(), ContextValue::Scalar(1.0));
+    // k=0: acc=2, sim_t=0 -> acc'=2, pix'=12; k=1: acc=2, sim_t=0.5 -> acc'=3.5, pix'=14
+    let res_v2 = compiled_v2.evaluate(2, &ctx_v2).unwrap();
+    assert_eq!(res_v2["dimmer"], vec![14, 14]);
+
+    // Scalar state receiving a vector must fail at runtime
+    let v2_bad_scalar = serde_json::json!({
+        "kind": "qascade.effect_program",
+        "version": 2,
+        "name": "bad_scalar_state",
+        "iteration": {
+            "dt": 0.1,
+            "steps": "1",
+            "max_steps": 2,
+            "overflow": "hold",
+            "states": [{ "name": "s", "shape": "scalar", "init": "0.0" }],
+            "update": { "s": "u" }
+        },
+        "outputs": { "dimmer": "s" }
+    });
+    let compiled_bad_scalar =
+        CompiledEffectV2::compile(&serde_json::to_vec(&v2_bad_scalar).unwrap()).unwrap();
+    let mut ctx_vec = HashMap::new();
+    ctx_vec.insert("u".to_owned(), ContextValue::Vector(vec![0.0, 1.0]));
+    assert!(compiled_bad_scalar.evaluate(2, &ctx_vec).is_err());
+
+    // Compile-time rejections: t-taint, dt out of range, max_steps == 0, states empty
+    let v2_t_tainted = serde_json::json!({
+        "kind": "qascade.effect_program",
+        "version": 2,
+        "name": "t_tainted",
+        "variables": [{ "name": "tv", "expr": "t + 1.0" }],
+        "iteration": {
+            "dt": 0.1,
+            "steps": "1",
+            "max_steps": 2,
+            "overflow": "hold",
+            "states": [{ "name": "s", "shape": "scalar", "init": "tv" }],
+            "update": { "s": "s" }
+        },
+        "outputs": { "dimmer": "s" }
+    });
+    assert!(CompiledEffectV2::compile(&serde_json::to_vec(&v2_t_tainted).unwrap()).is_err());
+
+    for (dt, max_steps, states) in [
+        (
+            0.0005,
+            2usize,
+            serde_json::json!([{"name": "s", "shape": "scalar", "init": "0"}]),
+        ),
+        (
+            11.0,
+            2usize,
+            serde_json::json!([{"name": "s", "shape": "scalar", "init": "0"}]),
+        ),
+        (
+            0.1,
+            0usize,
+            serde_json::json!([{"name": "s", "shape": "scalar", "init": "0"}]),
+        ),
+        (0.1, 2usize, serde_json::json!([])),
+    ] {
+        let bad = serde_json::json!({
+            "kind": "qascade.effect_program",
+            "version": 2,
+            "name": "bad_bounds",
+            "iteration": {
+                "dt": dt,
+                "steps": "0",
+                "max_steps": max_steps,
+                "overflow": "hold",
+                "states": states,
+                "update": if states.as_array().unwrap().is_empty() { serde_json::json!({}) } else { serde_json::json!({"s": "s"}) }
+            },
+            "outputs": { "dimmer": "0" }
+        });
+        assert!(CompiledEffectV2::compile(&serde_json::to_vec(&bad).unwrap()).is_err());
+    }
+}

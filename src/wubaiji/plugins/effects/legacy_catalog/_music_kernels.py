@@ -361,9 +361,10 @@ def _dual_clock(frame: MusicFrame, pos: float, index: int) -> float:
 
 def _accent_cycle(frame: MusicFrame, pos: float, index: int) -> float:
     p = frame.params
-    steps = int(p["steps"])
+    steps = max(1, int(p["steps"]))
     step = int(frame.t * float(p["rate"])) % steps
-    level = float(p["accent_level"]) if step % int(p["accent_every"]) == 0 else float(p["weak_level"])
+    accent_every = max(1, int(p["accent_every"]))
+    level = float(p["accent_level"]) if step % accent_every == 0 else float(p["weak_level"])
     gate = (frame.t * float(p["rate"])) % 1.0 < float(p["duty"])
     return level if gate and index % steps == step else 0.0
 

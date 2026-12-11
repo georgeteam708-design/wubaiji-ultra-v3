@@ -725,6 +725,7 @@ class EffectEngine:
                 m = int(mask[oi]) if 0 <= oi < len(mask) else 255
             else:
                 m = 255
+            m = max(0, min(255, int(m)))
             if m >= 255:
                 continue
             row = ef.values[oi]
@@ -801,6 +802,7 @@ class EffectEngine:
         prepared = self._prepare_params(preset_id, raw_params, positions, sorted_fixtures)
         if getattr(fn, "__qascade_program__", False):
             prepared["_prog_positions"] = dict(positions) if isinstance(positions, Mapping) else {}
+        fps = max(1e-3, float(fps))
         n_frames = max(1, int(duration * fps))
         for frame_idx in range(n_frames):
             elapsed = frame_idx / fps
@@ -827,6 +829,7 @@ class EffectEngine:
         if fn is None:
             return None
         raw_params = dict(params or {})
+        fps = max(1e-3, float(fps))
         sorted_fixtures = self._ordered_fixtures(
             fixtures, positions, sort_mode=sort_mode, base_order_ids=base_order_ids, params=raw_params
         )

@@ -54,6 +54,16 @@ from wubaiji.domain.effects import (
 )
 from wubaiji.domain.enums import PROGRAM_CHANNEL_CODES
 
+from ._clip_post_eval import (
+    _CLIP_POST_EXTRA_CONTEXT,
+    _apply_signal_step,
+    _coerce_post_ctx_value,
+    _try_eval_native_clip_post,
+)
+from ._clip_post_eval import (
+    _clip_post_chain_compatible as _clip_post_chain_compatible,
+)
+
 # -----------------------------------------------------------------------------
 # Program Budget Constants & Glyph Bitmaps
 # -----------------------------------------------------------------------------
@@ -156,10 +166,14 @@ def _strict_vec(v: Any, what: str) -> np.ndarray:
 
 
 def _strict_shift(s: Any, m: int) -> int:
+    if isinstance(s, np.ndarray) and s.ndim == 0:
+        if s.dtype.kind == "b":
+            raise StrictEvalError(f"roll shift must be an integer, got {type(s).__name__}")
+        s = s.item()
     if isinstance(s, bool) or not isinstance(s, (int, float, np.integer, np.floating)):
         raise StrictEvalError(f"roll shift must be an integer, got {type(s).__name__}")
     f = float(s)
-    if not math.isfinite(f) or not float(f).is_integer():
+    if not math.isfinite(f) or not float(f).is_integer() or abs(f) > 1e15:
         raise StrictEvalError(f"roll shift must be an integer, got {s!r}")
     return int(f) % m
 
@@ -186,7 +200,7 @@ def _make_reduction(name: str, fn: Callable[[np.ndarray], Any]) -> Callable[[Any
     return _red
 
 
-def strict_noise(v: Any) -> np.ndarray:
+def strict_noise(v: Any) -> float | np.ndarray:
     """Deterministic splitmix64 pseudo-random [0, 1) matching legacy `strict_noise` bit-for-bit."""
     a = np.asarray(v, dtype=np.float64)
     if not bool(np.all(np.isfinite(a))):
@@ -199,7 +213,18 @@ def strict_noise(v: Any) -> np.ndarray:
         u = (u ^ (u >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
         u = (u ^ (u >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
         u = u ^ (u >> np.uint64(31))
-    return (u & np.uint64(0xFFFFFFFF)).astype(np.float64) / 4294967296.0
+    out = (u & np.uint64(0xFFFFFFFF)).astype(np.float64) / 4294967296.0
+    return float(out.item()) if a.ndim == 0 else out
+
+
+def _strict_where(cond: Any, a: Any, b: Any) -> Any:
+    cond_arr = np.asarray(cond, dtype=np.float64)
+    if not bool(np.all(np.isfinite(cond_arr))):
+        raise StrictEvalError("where condition must be finite")
+    res = np.where(cond, a, b)
+    if isinstance(res, np.ndarray) and res.ndim == 0:
+        return float(res.item())
+    return res
 
 
 _STRICT_CONSTANTS: Final[dict[str, float]] = {"pi": math.pi, "tau": math.tau, "e": math.e}
@@ -216,7 +241,7 @@ _STRICT_FUNCTION_TABLE: Final[dict[str, Callable[..., Any]]] = {
     "floor": np.floor,
     "ceil": np.ceil,
     "sign": np.sign,
-    "where": np.where,
+    "where": _strict_where,
     "minimum": np.minimum,
     "maximum": np.maximum,
     "clip": np.clip,
@@ -291,6 +316,14 @@ def _eval_strict_name(node: ast.Name, env: Mapping[str, Any]) -> Any:
     return env[node.id]
 
 
+def _strict_scalar_truthy(val: Any) -> bool:
+    if isinstance(val, np.ndarray):
+        raise StrictEvalError("truth value of a vector is ambiguous; use where()")
+    if isinstance(val, (float, np.floating)) and not math.isfinite(float(val)):
+        raise StrictEvalError("truth value of non-finite value is not allowed")
+    return bool(val)
+
+
 def _eval_strict_unary(node: ast.UnaryOp, env: Mapping[str, Any]) -> Any:
     val = _eval_strict_node(node.operand, env)
     if isinstance(node.op, ast.USub):
@@ -298,7 +331,7 @@ def _eval_strict_unary(node: ast.UnaryOp, env: Mapping[str, Any]) -> Any:
     if isinstance(node.op, ast.UAdd):
         return +val
     if isinstance(node.op, ast.Not):
-        return not val
+        return not _strict_scalar_truthy(val)
     raise StrictExpressionError(f"Unsupported unary operator: {type(node.op).__name__}")
 
 
@@ -321,7 +354,8 @@ def _eval_strict_boolop(node: ast.BoolOp, env: Mapping[str, Any]) -> Any:
     val: Any = bool(is_and)
     for item in node.values:
         val = _eval_strict_node(item, env)
-        if (not val) if is_and else bool(val):
+        truthy = _strict_scalar_truthy(val)
+        if (not truthy) if is_and else truthy:
             return val
     return val
 
@@ -336,14 +370,14 @@ def _eval_strict_compare(node: ast.Compare, env: Mapping[str, Any]) -> Any:
         res = fn(left, right)
         if len(node.ops) == 1:
             return res
-        if not res:
+        if not _strict_scalar_truthy(res):
             return False
         left = right
     return True
 
 
 def _eval_strict_ifexp(node: ast.IfExp, env: Mapping[str, Any]) -> Any:
-    branch = node.body if _eval_strict_node(node.test, env) else node.orelse
+    branch = node.body if _strict_scalar_truthy(_eval_strict_node(node.test, env)) else node.orelse
     return _eval_strict_node(branch, env)
 
 
@@ -1176,96 +1210,6 @@ def evaluate_effect_program(
 # -----------------------------------------------------------------------------
 
 
-def _apply_signal_step(arr: np.ndarray, kind: str, params: Mapping[str, Any]) -> np.ndarray:
-    """Evaluate a bounded Modifier Studio DSP step matching `modifier_graph_signal.py` parity."""
-    norm = np.clip(arr / 255.0, 0.0, 1.0)
-    wet = float(params.get("mix", 1.0))
-    if not wet:
-        return arr
-    if kind in {"signal_gain", "clip_motor_force", "wire_gain"}:
-        gain = float(params.get("gain", 1.0))
-        offset = float(params.get("offset", 0.0))
-        mapped = norm * gain + offset
-    elif kind == "signal_limit":
-        lo = float(params.get("lower", 0.0))
-        hi = float(params.get("upper", 1.0))
-        mapped = np.clip(norm, lo, hi)
-    elif kind == "signal_quantize":
-        levels = max(2, int(params.get("levels", params.get("steps", 8)))) - 1
-        mapped = np.rint(norm * levels) / levels
-    elif kind == "signal_invert":
-        mapped = 1.0 - norm
-    elif kind == "signal_gamma":
-        gamma = max(0.05, float(params.get("gamma", 1.0)))
-        mapped = np.power(norm, gamma)
-    elif kind == "signal_threshold":
-        thresh = float(params.get("threshold", 0.5))
-        mapped = np.where(norm >= thresh, 1.0, 0.0)
-    else:
-        raise ValueError(f"Unsupported signal_chain step kind: {kind!r}")
-    clipped = np.clip(mapped, 0.0, 1.0)
-    blended = clipped if wet == 1.0 else norm + (clipped - norm) * wet
-    return blended * 255.0
-
-
-def _clip_post_chain_compatible(program: ClipPostProgram) -> bool:
-    for step in program.signal_chain:
-        if "steps" in step.params:
-            return False
-        if "mix" in step.params and step.kind in {"signal_gain", "clip_motor_force", "wire_gain", "signal_limit"}:
-            return False
-    return True
-
-
-def _try_eval_native_clip_post(
-    program: ClipPostProgram,
-    *,
-    n: int,
-    t: float,
-    channel_arrays: Mapping[str, Sequence[float]],
-    ref_channel_arrays: Mapping[str, Sequence[float]] | None,
-) -> dict[str, list[float]] | None:
-    if n <= 0 or not _clip_post_chain_compatible(program):
-        return None
-    try:
-        payload = msgspec.json.encode(program.to_legacy_dict())
-    except (TypeError, msgspec.EncodeError):
-        return None
-    native = _compile_native_clip_post(payload)
-    if native is None or n * int(native.work_units) > 262_144:
-        return None
-    idx = np.arange(n, dtype=np.float64)
-    rust_ctx: dict[str, Any] = {
-        "t": float(t),
-        "n": float(n),
-        "i": memoryview(idx),
-        "u": memoryview(idx / float(max(n - 1, 1))),
-    }
-    zeros: np.ndarray | None = None
-    for field in native.referenced_fields:
-        if field in ("t", "n", "i", "u") or field.startswith("param_"):
-            continue
-        if field.startswith("ref_"):
-            src = ref_channel_arrays.get(field[4:]) if ref_channel_arrays is not None else None
-        else:
-            src = channel_arrays.get(field)
-        if src is None:
-            if zeros is None:
-                zeros = np.zeros(n, dtype=np.float64)
-            rust_ctx[field] = memoryview(zeros)
-        else:
-            arr = np.asarray(src, dtype=np.float64)
-            if arr.ndim != 1 or arr.shape[0] != n or not bool(np.all(np.isfinite(arr))):
-                return None
-            if not arr.flags.c_contiguous:
-                arr = np.ascontiguousarray(arr, dtype=np.float64)
-            rust_ctx[field] = memoryview(arr)
-    try:
-        return cast("dict[str, list[float]]", native.evaluate_f64(n, rust_ctx))
-    except ValueError:
-        return None
-
-
 def evaluate_clip_post_program(
     program: ClipPostProgram,
     *,
@@ -1273,10 +1217,13 @@ def evaluate_clip_post_program(
     ref_channel_arrays: Mapping[str, Sequence[float]] | None = None,
     t: float = 0.0,
     duration: float = 1.0,
+    context: Mapping[str, Any] | None = None,
 ) -> dict[str, list[float]]:
     """Evaluate a ClipPostProgram (strict AST + optional signal_chain) over per-fixture arrays."""
     if not program.enabled:
         return {}
+    t_val = _coerce_post_ctx_value(t, 0, "t", for_rust=False, scalar_only=True)
+    dur_val = _coerce_post_ctx_value(duration, 0, "duration", for_rust=False, scalar_only=True)
     first_arr = next(iter(channel_arrays.values()), ())
     n = len(first_arr)
     if n > MAX_PROGRAM_V3_N:
@@ -1287,21 +1234,26 @@ def evaluate_clip_post_program(
     native_res = _try_eval_native_clip_post(
         program,
         n=n,
-        t=t,
+        t=float(t_val),
+        duration=float(dur_val),
         channel_arrays=channel_arrays,
         ref_channel_arrays=ref_channel_arrays,
+        context=context,
+        compile_native_fn=_compile_native_clip_post,
     )
     if native_res is not None:
         return native_res
 
     idx = np.arange(n, dtype=np.float64)
     env: dict[str, Any] = {
-        "t": float(t),
-        "duration": float(duration),
+        "t": float(t_val),
+        "duration": float(dur_val),
         "n": float(n),
         "i": idx,
         "u": idx / float(max(n - 1, 1)),
     }
+    for key in _CLIP_POST_EXTRA_CONTEXT:
+        env[key] = _coerce_post_ctx_value(context[key], n, key, for_rust=False) if context and key in context else 0.0
     for key in ("param_1", "param_2", "param_3", "param_4", "param_5"):
         env[key] = float(program.parameters.get(key, 0.0))
     for ch in PROGRAM_CHANNEL_CODES:
@@ -1323,7 +1275,7 @@ def evaluate_clip_post_program(
         if arr.ndim != 1 or arr.shape[0] != n or not bool(np.all(np.isfinite(arr))):
             raise ValueError("后处理表达式结果无效")
         for step in program.signal_chain:
-            arr = _apply_signal_step(arr, step.kind, step.params)
+            arr = _apply_signal_step(arr, step.kind, step.params, env=env, channel=ch)
         arr = np.clip(arr, 0.0, 255.0)
         results[ch] = [float(v) for v in arr.tolist()]
     return results

@@ -210,11 +210,12 @@ pub fn context_fields(steps: &[SignalChainStep], channel: &str) -> BTreeSet<Stri
 }
 
 fn sample_ctx_at(env: &HashMap<String, Value>, key: &str, idx: usize) -> f64 {
-    match env.get(key) {
+    let raw = match env.get(key) {
         Some(Value::Scalar(s)) => *s,
         Some(Value::Vec(v)) => v.get(idx).copied().unwrap_or(0.0),
         None => 0.0,
-    }
+    };
+    if raw.is_finite() { raw } else { 0.0 }
 }
 
 /// Execute normalized `signal_chain` steps over normalized `[0.0, 1.0]` fixture samples.
@@ -224,10 +225,19 @@ pub fn run_chain(
     channel: &str,
     env: &HashMap<String, Value>,
 ) -> Vec<f64> {
-    let mut value = samples.to_vec();
+    let mut value: Vec<f64> = samples
+        .iter()
+        .map(|&v| {
+            if v.is_finite() {
+                v.clamp(0.0, 1.0)
+            } else {
+                0.0
+            }
+        })
+        .collect();
     let ref_key = format!("ref_{channel}");
     for step in steps {
-        let wet = match *step {
+        let raw_wet = match *step {
             SignalChainStep::ClipSmooth { mix }
             | SignalChainStep::AudioEnvelope { mix, .. }
             | SignalChainStep::AudioBandSplit { mix, .. }
@@ -241,49 +251,84 @@ pub fn run_chain(
             | SignalChainStep::SignalLimit { .. }
             | SignalChainStep::WireGain { .. } => 1.0,
         };
-        if wet == 0.0 {
+        if !raw_wet.is_finite() || raw_wet <= 0.0 {
             continue;
         }
+        let wet = raw_wet.clamp(0.0, 1.0);
         for (idx, slot) in value.iter_mut().enumerate() {
-            let v = *slot;
+            let v = if slot.is_finite() {
+                slot.clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
             let mapped = match *step {
                 SignalChainStep::ClipMotorForce { gain, offset }
                 | SignalChainStep::SignalGain { gain, offset } => v * gain + offset,
-                SignalChainStep::WireGain { gain } => v * gain,
-                SignalChainStep::ClipSmooth { .. } => v * v * (3.0 - 2.0 * v),
-                SignalChainStep::ModularCurve { gain } => v.powf(1.0 / gain),
-                SignalChainStep::SignalInvert { .. } => 1.0 - v,
-                SignalChainStep::SignalLimit { lower, upper } => v.clamp(lower, upper),
-                SignalChainStep::SignalQuantize { levels, .. } => {
-                    let denom = f64::from(levels - 1);
-                    (v * denom).round_ties_even() / denom
-                }
-                SignalChainStep::LinkerMap { gain, .. } => {
-                    sample_ctx_at(env, &ref_key, idx) * gain / 255.0
-                }
-                SignalChainStep::AudioEnvelope { band, gain, .. } => {
-                    sample_ctx_at(env, BANDS[band], idx) * gain
-                }
-                SignalChainStep::AudioBandSplit {
-                    band, threshold, ..
-                } => {
-                    if sample_ctx_at(env, BANDS[band], idx) >= threshold {
-                        v
+                SignalChainStep::WireGain { gain } => {
+                    if gain.is_finite() {
+                        v * gain
                     } else {
                         0.0
                     }
                 }
+                SignalChainStep::ClipSmooth { .. } => v * v * (3.0 - 2.0 * v),
+                SignalChainStep::ModularCurve { gain } => {
+                    if gain.is_finite() && gain > 0.0 {
+                        v.powf(1.0 / gain)
+                    } else {
+                        0.0
+                    }
+                }
+                SignalChainStep::SignalInvert { .. } => 1.0 - v,
+                SignalChainStep::SignalLimit { lower, upper } => {
+                    if lower.is_finite() && upper.is_finite() && lower <= upper {
+                        v.clamp(lower, upper)
+                    } else {
+                        v
+                    }
+                }
+                SignalChainStep::SignalQuantize { levels, .. } => {
+                    if levels <= 1 {
+                        v
+                    } else {
+                        let denom = f64::from(levels - 1);
+                        (v * denom).round_ties_even() / denom
+                    }
+                }
+                SignalChainStep::LinkerMap { gain, .. } => {
+                    sample_ctx_at(env, &ref_key, idx) * gain / 255.0
+                }
+                SignalChainStep::AudioEnvelope { band, gain, .. } => BANDS
+                    .get(band)
+                    .map_or(0.0, |name| sample_ctx_at(env, name, idx) * gain),
+                SignalChainStep::AudioBandSplit {
+                    band, threshold, ..
+                } => {
+                    let level = BANDS
+                        .get(band)
+                        .map_or(0.0, |name| sample_ctx_at(env, name, idx));
+                    if level >= threshold { v } else { 0.0 }
+                }
                 SignalChainStep::ClipPumpPrecharge { .. } => v,
             };
-            let clamped = if mapped.is_nan() {
-                0.0
-            } else {
+            let clamped = if mapped.is_finite() {
                 mapped.clamp(0.0, 1.0)
+            } else if mapped.is_nan() {
+                0.0
+            } else if mapped.is_sign_positive() {
+                1.0
+            } else {
+                0.0
             };
-            *slot = if wet == 1.0 {
+            let blended = if wet == 1.0 {
                 clamped
             } else {
                 v + (clamped - v) * wet
+            };
+            *slot = if blended.is_finite() {
+                blended.clamp(0.0, 1.0)
+            } else {
+                0.0
             };
         }
     }

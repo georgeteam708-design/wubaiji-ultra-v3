@@ -551,7 +551,7 @@ def _light_bounce_chase(
 ) -> None:
     del fdefs, fps
     speed = float(params.get("speed", 1.5))
-    width = float(params.get("width", 0.15))
+    width = max(1e-6, float(params.get("width", 0.15)))
     ch = str(params.get("ch_type", "dimmer"))
     lo, hi = int(params.get("lo", 0)), int(params.get("hi", 255))
     n = len(sorted_fx)
@@ -574,8 +574,8 @@ def _light_accel_chase(
 ) -> None:
     del fdefs, fps
     speed = float(params.get("speed", 1.0))
-    accel = float(params.get("accel", 2.0))
-    width = float(params.get("width", 0.12))
+    accel = max(1e-6, float(params.get("accel", 2.0)))
+    width = max(1e-6, float(params.get("width", 0.12)))
     ch = str(params.get("ch_type", "dimmer"))
     lo, hi = int(params.get("lo", 0)), int(params.get("hi", 255))
     n = len(sorted_fx)
@@ -596,7 +596,7 @@ def _light_dual_chase(
 ) -> None:
     del fdefs, fps
     speed = float(params.get("speed", 2.0))
-    width = float(params.get("width", 0.12))
+    width = max(1e-6, float(params.get("width", 0.12)))
     ch = str(params.get("ch_type", "dimmer"))
     lo, hi = int(params.get("lo", 0)), int(params.get("hi", 255))
     n = len(sorted_fx)
@@ -620,7 +620,7 @@ def _light_triple_chase(
 ) -> None:
     del fdefs, fps
     speed = float(params.get("speed", 2.0))
-    width = float(params.get("width", 0.1))
+    width = max(1e-6, float(params.get("width", 0.1)))
     ch = str(params.get("ch_type", "dimmer"))
     lo, hi = int(params.get("lo", 0)), int(params.get("hi", 255))
     n = len(sorted_fx)
@@ -664,7 +664,7 @@ def _light_comet_chase(
 ) -> None:
     del fdefs, fps
     speed = float(params.get("speed", 2.0))
-    tail = float(params.get("tail", 0.3))
+    tail = max(1e-6, float(params.get("tail", 0.3)))
     ch = str(params.get("ch_type", "dimmer"))
     lo, hi = int(params.get("lo", 0)), int(params.get("hi", 255))
     n = len(sorted_fx)
@@ -685,7 +685,7 @@ def _light_dual_comet(
 ) -> None:
     del fdefs, fps
     speed = float(params.get("speed", 2.0))
-    tail = float(params.get("tail", 0.25))
+    tail = max(1e-6, float(params.get("tail", 0.25)))
     ch = str(params.get("ch_type", "dimmer"))
     lo, hi = int(params.get("lo", 0)), int(params.get("hi", 255))
     n = len(sorted_fx)
@@ -743,7 +743,7 @@ def _light_asymm_breath(
 ) -> None:
     del fdefs, fps
     speed = float(params.get("speed", 1.0))
-    rise_ratio = float(params.get("rise_ratio", 0.2))
+    rise_ratio = max(1e-6, min(1.0 - 1e-6, float(params.get("rise_ratio", 0.2))))
     ch = str(params.get("ch_type", "dimmer"))
     lo, hi = int(params.get("lo", 0)), int(params.get("hi", 255))
     phase = (t * speed) % 1.0
@@ -878,7 +878,7 @@ def _light_strobe_sequence(
 ) -> None:
     del fdefs, fps
     f_lo, f_hi = float(params.get("freq_lo", 2.0)), float(params.get("freq_hi", 10.0))
-    cycle = float(params.get("cycle", 4.0))
+    cycle = max(1e-6, float(params.get("cycle", 4.0)))
     ch = str(params.get("ch_type", "dimmer"))
     lo, hi = int(params.get("lo", 0)), int(params.get("hi", 255))
     freq = f_lo + (f_hi - f_lo) * ((t / cycle) % 1.0)

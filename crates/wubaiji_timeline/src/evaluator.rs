@@ -310,9 +310,8 @@ impl TimelineEvaluator {
             doc.programs.first()
         };
 
-        let tracks: &[TrackDoc] = active_prog
-            .filter(|p| !p.tracks.is_empty())
-            .map_or(doc.tracks.as_slice(), |p| p.tracks.as_slice());
+        let tracks: &[TrackDoc] =
+            active_prog.map_or(doc.tracks.as_slice(), |p| p.tracks.as_slice());
 
         let light_suppressed = active_prog
             .and_then(|p| p.light_enabled)

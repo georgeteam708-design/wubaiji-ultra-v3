@@ -348,10 +348,11 @@ def _adv_cached_sample(kind: str, cache: Any, pos: float, seq_i: int, t: float, 
         return float(cache[int(t * speed * 6) % len(cache)][seq_i])
     if kind in ("ca90", "ca110", "ca30", "ca184"):
         return float(cache[int(t * speed * 4) % len(cache)][seq_i])
+    safe_scale = max(1e-6, float(scale))
     acc = 0.0
     for p0, v in cache:
         d = min(abs(pos - (p0 + v * t * speed * 0.3) % 1.0), 1.0 - abs(pos - (p0 + v * t * speed * 0.3) % 1.0))
-        acc += math.exp(-(d * d) / (2.0 * (0.04 * scale) ** 2))
+        acc += math.exp(-(d * d) / (2.0 * (0.04 * safe_scale) ** 2))
     return min(1.0, acc)
 
 

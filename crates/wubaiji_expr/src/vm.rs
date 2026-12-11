@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer, de};
 
 use crate::error::ExprError;
 use crate::parser::{
@@ -79,6 +79,7 @@ const V3_BASE_NAMES: &[&str] = &[
 
 const POST_CONTEXT_NAMES: &[&str] = &[
     "t",
+    "duration",
     "i",
     "n",
     "u",
@@ -92,6 +93,21 @@ const POST_CONTEXT_NAMES: &[&str] = &[
     "bpm",
     "beat_phase",
 ];
+
+const AUDIO_CONTEXT_KEYS: [&str; 7] = ["bpm", "beat", "energy", "bass", "mid", "treble", "onset"];
+
+const V2_RESERVED_NAMES: [&str; 8] = [
+    "k",
+    "sim_t",
+    "frame_t",
+    "dt",
+    "ch_type",
+    "ch",
+    "channel",
+    "target_channel",
+];
+
+const MAX_STATE_MAGNITUDE: f64 = 1.0e30;
 
 /// 5x7 bitmap glyph table matching `src/core/effect_v3_glyphs.py::_ROWS`.
 const GLYPH_ROWS: &[(&str, [u8; 7])] = &[
@@ -254,11 +270,34 @@ impl Value {
 
     fn as_truthy_scalar(&self) -> Result<bool, ExprError> {
         match self {
-            Self::Scalar(v) => Ok(*v != 0.0),
+            Self::Scalar(v) => {
+                if !v.is_finite() {
+                    return Err(ExprError::NonFinite(
+                        "truth value of non-finite scalar is not allowed".to_owned(),
+                    ));
+                }
+                Ok(*v != 0.0)
+            }
             Self::Vec(_) => Err(ExprError::EvalContract(
                 "truth value of a vector is ambiguous; use where()".to_owned(),
             )),
         }
+    }
+
+    fn ensure_all_finite(&self) -> Result<(), ExprError> {
+        match self {
+            Self::Scalar(v) => {
+                if !v.is_finite() {
+                    return Err(ExprError::NonFinite("non-finite scalar result".to_owned()));
+                }
+            }
+            Self::Vec(vec) => {
+                if !vec.iter().all(|v| v.is_finite()) {
+                    return Err(ExprError::NonFinite("non-finite vector result".to_owned()));
+                }
+            }
+        }
+        Ok(())
     }
 }
 
@@ -436,17 +475,19 @@ fn require_nonempty_vec<'a>(val: &'a Value, what: &str) -> Result<&'a [f64], Exp
 
 fn eval_builtin(func: BuiltinFn, mut args: Vec<Value>) -> Result<Value, ExprError> {
     match func {
-        BuiltinFn::Sin => map_unary(args.remove(0), |x| ensure_finite(x.sin(), "sin")),
-        BuiltinFn::Cos => map_unary(args.remove(0), |x| ensure_finite(x.cos(), "cos")),
-        BuiltinFn::Tan => map_unary(args.remove(0), |x| ensure_finite(x.tan(), "tan")),
-        BuiltinFn::Sqrt => map_unary(args.remove(0), |x| ensure_finite(x.sqrt(), "sqrt")),
-        BuiltinFn::Exp => map_unary(args.remove(0), |x| ensure_finite(x.exp(), "exp")),
-        BuiltinFn::Log => map_unary(args.remove(0), |x| ensure_finite(x.ln(), "log")),
-        BuiltinFn::Abs => map_unary(args.remove(0), |x| ensure_finite(x.abs(), "abs")),
-        BuiltinFn::Floor => map_unary(args.remove(0), |x| ensure_finite(x.floor(), "floor")),
-        BuiltinFn::Ceil => map_unary(args.remove(0), |x| ensure_finite(x.ceil(), "ceil")),
+        BuiltinFn::Sin => map_unary(args.remove(0), |x| Ok(x.sin())),
+        BuiltinFn::Cos => map_unary(args.remove(0), |x| Ok(x.cos())),
+        BuiltinFn::Tan => map_unary(args.remove(0), |x| Ok(x.tan())),
+        BuiltinFn::Sqrt => map_unary(args.remove(0), |x| Ok(x.sqrt())),
+        BuiltinFn::Exp => map_unary(args.remove(0), |x| Ok(x.exp())),
+        BuiltinFn::Log => map_unary(args.remove(0), |x| Ok(x.ln())),
+        BuiltinFn::Abs => map_unary(args.remove(0), |x| Ok(x.abs())),
+        BuiltinFn::Floor => map_unary(args.remove(0), |x| Ok(x.floor())),
+        BuiltinFn::Ceil => map_unary(args.remove(0), |x| Ok(x.ceil())),
         BuiltinFn::Sign => map_unary(args.remove(0), |x| {
-            if x > 0.0 {
+            if x.is_nan() {
+                Ok(f64::NAN)
+            } else if x > 0.0 {
                 Ok(1.0)
             } else if x < 0.0 {
                 Ok(-1.0)
@@ -458,23 +499,40 @@ fn eval_builtin(func: BuiltinFn, mut args: Vec<Value>) -> Result<Value, ExprErro
         BuiltinFn::Atan2 => {
             let rhs = args.remove(1);
             let lhs = args.remove(0);
-            map_binary(lhs, rhs, |y, x| ensure_finite(y.atan2(x), "atan2"))
+            map_binary(lhs, rhs, |y, x| Ok(y.atan2(x)))
         }
         BuiltinFn::Minimum => {
             let rhs = args.remove(1);
             let lhs = args.remove(0);
-            map_binary(lhs, rhs, |a, b| Ok(a.min(b)))
+            map_binary(lhs, rhs, |a, b| {
+                Ok(if a.is_nan() || b.is_nan() {
+                    f64::NAN
+                } else {
+                    a.min(b)
+                })
+            })
         }
         BuiltinFn::Maximum => {
             let rhs = args.remove(1);
             let lhs = args.remove(0);
-            map_binary(lhs, rhs, |a, b| Ok(a.max(b)))
+            map_binary(lhs, rhs, |a, b| {
+                Ok(if a.is_nan() || b.is_nan() {
+                    f64::NAN
+                } else {
+                    a.max(b)
+                })
+            })
         }
         BuiltinFn::Where => {
             let c = args.remove(2);
             let b = args.remove(1);
             let cond = args.remove(0);
             map_ternary(cond, b, c, |flag, t_val, f_val| {
+                if !flag.is_finite() {
+                    return Err(ExprError::NonFinite(
+                        "where condition must be finite".to_owned(),
+                    ));
+                }
                 Ok(if flag != 0.0 { t_val } else { f_val })
             })
         }
@@ -482,7 +540,13 @@ fn eval_builtin(func: BuiltinFn, mut args: Vec<Value>) -> Result<Value, ExprErro
             let hi = args.remove(2);
             let lo = args.remove(1);
             let val = args.remove(0);
-            map_ternary(val, lo, hi, |v, l, h| Ok(v.max(l).min(h)))
+            map_ternary(val, lo, hi, |v, l, h| {
+                Ok(if v.is_nan() || l.is_nan() || h.is_nan() {
+                    f64::NAN
+                } else {
+                    v.max(l).min(h)
+                })
+            })
         }
         BuiltinFn::Roll => {
             let shift_val = args.remove(1);
@@ -565,7 +629,7 @@ fn eval_node(expr: &Expr, env: &HashMap<String, Value>) -> Result<Value, ExprErr
             let val = eval_node(operand, env)?;
             match op {
                 UnaryOp::Pos => Ok(val),
-                UnaryOp::Neg => map_unary(val, |x| ensure_finite(-x, "negation")),
+                UnaryOp::Neg => map_unary(val, |x| Ok(-x)),
                 UnaryOp::Not => Ok(Value::Scalar(if val.as_truthy_scalar()? {
                     0.0
                 } else {
@@ -576,26 +640,60 @@ fn eval_node(expr: &Expr, env: &HashMap<String, Value>) -> Result<Value, ExprErr
         Expr::Binary { op, left, right } => {
             let l = eval_node(left, env)?;
             let r = eval_node(right, env)?;
+            let both_scalar = matches!((&l, &r), (Value::Scalar(_), Value::Scalar(_)));
             match op {
-                BinaryOp::Add => map_binary(l, r, |a, b| ensure_finite(a + b, "addition")),
-                BinaryOp::Sub => map_binary(l, r, |a, b| ensure_finite(a - b, "subtraction")),
-                BinaryOp::Mul => map_binary(l, r, |a, b| ensure_finite(a * b, "multiplication")),
-                BinaryOp::Div => map_binary(l, r, python_div),
-                BinaryOp::FloorDiv => map_binary(l, r, python_floor_div),
-                BinaryOp::Mod => map_binary(l, r, python_mod),
+                BinaryOp::Add => map_binary(l, r, |a, b| Ok(a + b)),
+                BinaryOp::Sub => map_binary(l, r, |a, b| Ok(a - b)),
+                BinaryOp::Mul => map_binary(l, r, |a, b| Ok(a * b)),
+                BinaryOp::Div => {
+                    if both_scalar {
+                        map_binary(l, r, python_div)
+                    } else {
+                        map_binary(l, r, |a, b| Ok(a / b))
+                    }
+                }
+                BinaryOp::FloorDiv => {
+                    if both_scalar {
+                        map_binary(l, r, python_floor_div)
+                    } else {
+                        map_binary(l, r, |a, b| Ok((a / b).floor()))
+                    }
+                }
+                BinaryOp::Mod => {
+                    if both_scalar {
+                        map_binary(l, r, python_mod)
+                    } else {
+                        map_binary(l, r, |a, b| {
+                            if b == 0.0 {
+                                Ok(f64::NAN)
+                            } else {
+                                let rem = a % b;
+                                Ok(if rem != 0.0 && (rem < 0.0) != (b < 0.0) {
+                                    rem + b
+                                } else {
+                                    rem
+                                })
+                            }
+                        })
+                    }
+                }
             }
         }
         Expr::Pow { base, exp } => {
             let b = eval_node(base, env)?;
             let e = *exp;
-            map_unary(b, |x| {
-                if x == 0.0 && e < 0 {
-                    return Err(ExprError::NonFinite(
-                        "0.0 raised to a negative power".to_owned(),
-                    ));
-                }
-                ensure_finite(x.powi(e), "power")
-            })
+            if matches!(&b, Value::Scalar(_)) {
+                map_unary(b, |x| {
+                    if x == 0.0 && e < 0 {
+                        return Err(ExprError::NonFinite(
+                            "0.0 raised to a negative power".to_owned(),
+                        ));
+                    }
+                    ensure_finite(x.powi(e), "power")
+                })
+            } else {
+                map_unary(b, |x| Ok(x.powi(e)))
+            }
         }
         Expr::BoolOp { op, values } => {
             let is_and = *op == BoolOp::And;
@@ -662,7 +760,9 @@ pub fn eval_strict_expression(
             )));
         }
     }
-    eval_node(expr.root(), env)
+    let out = eval_node(expr.root(), env)?;
+    out.ensure_all_finite()?;
+    Ok(out)
 }
 
 fn check_context_keys(context: &HashMap<String, ContextValue>) -> Result<(), ExprError> {
@@ -714,12 +814,107 @@ fn v3_base_name_set() -> HashSet<String> {
 #[derive(Debug, Clone, Deserialize)]
 struct RawMacroSpec {
     key: String,
+    #[serde(rename = "type", default)]
+    param_type: Option<String>,
     #[serde(alias = "min", alias = "min_value", default = "default_zero")]
     min_val: f64,
     #[serde(alias = "max", alias = "max_value", default = "default_one")]
     max_val: f64,
-    #[serde(alias = "default_value", default = "default_half")]
-    default: f64,
+    #[serde(
+        alias = "default_value",
+        default,
+        deserialize_with = "deserialize_opt_f64_or_bool"
+    )]
+    default: Option<f64>,
+}
+
+fn deserialize_opt_f64_or_bool<'de, D>(deserializer: D) -> Result<Option<f64>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    struct OptNumOrBoolVisitor;
+
+    impl<'de> de::Visitor<'de> for OptNumOrBoolVisitor {
+        type Value = Option<f64>;
+
+        fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            formatter.write_str("a number, boolean, or null")
+        }
+
+        fn visit_none<E: de::Error>(self) -> Result<Self::Value, E> {
+            Ok(None)
+        }
+
+        fn visit_unit<E: de::Error>(self) -> Result<Self::Value, E> {
+            Ok(None)
+        }
+
+        fn visit_bool<E: de::Error>(self, v: bool) -> Result<Self::Value, E> {
+            Ok(Some(if v { 1.0 } else { 0.0 }))
+        }
+
+        fn visit_i64<E: de::Error>(self, v: i64) -> Result<Self::Value, E> {
+            Ok(Some(v as f64))
+        }
+
+        fn visit_u64<E: de::Error>(self, v: u64) -> Result<Self::Value, E> {
+            Ok(Some(v as f64))
+        }
+
+        fn visit_f64<E: de::Error>(self, v: f64) -> Result<Self::Value, E> {
+            Ok(Some(v))
+        }
+    }
+
+    deserializer.deserialize_any(OptNumOrBoolVisitor)
+}
+
+fn validate_compiled_macro(m: RawMacroSpec, kind_label: &str) -> Result<CompiledMacro, ExprError> {
+    let default_val = m.default.unwrap_or(m.min_val);
+    if !m.min_val.is_finite()
+        || !m.max_val.is_finite()
+        || !default_val.is_finite()
+        || m.max_val < m.min_val
+        || default_val < m.min_val
+        || default_val > m.max_val
+    {
+        return Err(ExprError::InvalidProgram(format!(
+            "invalid {kind_label} range/default for '{}'",
+            m.key
+        )));
+    }
+    if let Some(ref ptype) = m.param_type {
+        match ptype.as_str() {
+            "float" => {}
+            "int" => {
+                if default_val.fract() != 0.0 {
+                    return Err(ExprError::InvalidProgram(format!(
+                        "{kind_label} '{}' int default must be integral",
+                        m.key
+                    )));
+                }
+            }
+            "bool" => {
+                if default_val != 0.0 && default_val != 1.0 {
+                    return Err(ExprError::InvalidProgram(format!(
+                        "{kind_label} '{}' bool default must be 0 or 1",
+                        m.key
+                    )));
+                }
+            }
+            other => {
+                return Err(ExprError::InvalidProgram(format!(
+                    "unsupported param type: {other}"
+                )));
+            }
+        }
+    }
+    Ok(CompiledMacro {
+        key: m.key,
+        min_val: m.min_val,
+        max_val: m.max_val,
+        default: default_val,
+    })
 }
 
 const fn default_zero() -> f64 {
@@ -727,9 +922,6 @@ const fn default_zero() -> f64 {
 }
 const fn default_one() -> f64 {
     1.0
-}
-const fn default_half() -> f64 {
-    0.5
 }
 const fn default_true() -> bool {
     true
@@ -801,25 +993,9 @@ impl CompiledEffectV3 {
                         .to_owned(),
                 ));
             }
-            if !m.min_val.is_finite()
-                || !m.max_val.is_finite()
-                || !m.default.is_finite()
-                || m.max_val < m.min_val
-                || m.default < m.min_val
-                || m.default > m.max_val
-            {
-                return Err(ExprError::InvalidProgram(format!(
-                    "invalid macro range/default for {}",
-                    m.key
-                )));
-            }
-            allowed.insert(m.key.clone());
-            macros.push(CompiledMacro {
-                key: m.key,
-                min_val: m.min_val,
-                max_val: m.max_val,
-                default: m.default,
-            });
+            let compiled_macro = validate_compiled_macro(m, "macro")?;
+            allowed.insert(compiled_macro.key.clone());
+            macros.push(compiled_macro);
         }
         if raw.variables.len() > MAX_VARIABLES {
             return Err(ExprError::InvalidProgram(format!(
@@ -920,7 +1096,8 @@ impl CompiledEffectV3 {
 
         let mut env = HashMap::with_capacity(self.referenced_fields.len() + self.macros.len() + 4);
         for field in &self.referenced_fields {
-            env.insert(field.clone(), Value::Scalar(0.0));
+            let default_val = if field == "bpm" { 120.0 } else { 0.0 };
+            env.insert(field.clone(), Value::Scalar(default_val));
         }
         env.insert("n".to_owned(), Value::Scalar(fixture_count as f64));
         env.insert("fps".to_owned(), Value::Scalar(40.0));
@@ -996,9 +1173,42 @@ struct CompiledIteration {
     steps: StrictExpression,
     max_steps: usize,
     overflow: OverflowMode,
+    tainted_lets: HashSet<String>,
     states: Vec<(String, bool, StrictExpression)>,
     variables: Vec<(String, StrictExpression)>,
     updates: Vec<(String, StrictExpression)>,
+}
+
+fn checked_state_value(
+    name: &str,
+    is_fixture: bool,
+    val: Value,
+    fixture_count: usize,
+) -> Result<Value, ExprError> {
+    if is_fixture {
+        let vec = val.broadcast(fixture_count)?;
+        if vec
+            .iter()
+            .any(|&x| !x.is_finite() || x.abs() > MAX_STATE_MAGNITUDE)
+        {
+            return Err(ExprError::NonFinite(format!(
+                "state '{name}': values out of supported domain"
+            )));
+        }
+        Ok(Value::Vec(vec))
+    } else {
+        let Value::Scalar(v) = val else {
+            return Err(ExprError::EvalContract(format!(
+                "state '{name}': scalar state must remain scalar"
+            )));
+        };
+        if !v.is_finite() || v.abs() > MAX_STATE_MAGNITUDE {
+            return Err(ExprError::NonFinite(format!(
+                "state '{name}': value out of supported domain"
+            )));
+        }
+        Ok(Value::Scalar(v))
+    }
 }
 
 /// Compiled `qascade.effect_program/v2` program supporting optional bounded synchronous iteration.
@@ -1028,37 +1238,58 @@ impl CompiledEffectV2 {
                 "expected {EFFECT_PROGRAM_KIND}/v{EFFECT_PROGRAM_VERSION_V2}"
             )));
         }
+        if raw.params.len() > 16 {
+            return Err(ExprError::InvalidProgram(
+                "v2 program exceeds 16 parameters".to_owned(),
+            ));
+        }
+        let v2_reserved: HashSet<&str> = V2_RESERVED_NAMES.into_iter().collect();
         let mut allowed: HashSet<String> = [
             "n", "i", "u", "x", "y", "z", "nx", "ny", "nz", "t", "fps", "energy", "bass", "mid",
-            "treble", "onset", "beat", "bpm",
+            "treble", "onset", "beat", "bpm", "frame_t",
         ]
         .into_iter()
         .map(str::to_owned)
         .collect();
         let mut params = Vec::with_capacity(raw.params.len());
         for p in raw.params {
-            if !is_valid_public_ident(&p.key) || !p.default.is_finite() || p.max_val < p.min_val {
+            if !is_valid_public_ident(&p.key)
+                || v2_reserved.contains(p.key.as_str())
+                || allowed.contains(&p.key)
+                || is_strict_function(&p.key)
+                || is_strict_constant(&p.key)
+            {
                 return Err(ExprError::InvalidProgram(format!(
-                    "invalid v2 param '{}'",
+                    "invalid or reserved v2 param '{}'",
                     p.key
                 )));
             }
-            allowed.insert(p.key.clone());
-            params.push(CompiledMacro {
-                key: p.key,
-                min_val: p.min_val,
-                max_val: p.max_val,
-                default: p.default,
-            });
+            let compiled_param = validate_compiled_macro(p, "v2 param")?;
+            allowed.insert(compiled_param.key.clone());
+            params.push(compiled_param);
         }
         if raw.variables.len() > MAX_VARIABLES {
             return Err(ExprError::InvalidProgram("too many variables".to_owned()));
         }
+        let audio_keys: HashSet<&str> = AUDIO_CONTEXT_KEYS.into_iter().collect();
+        let mut tainted: HashSet<String> = AUDIO_CONTEXT_KEYS
+            .iter()
+            .map(|s| (*s).to_owned())
+            .chain(std::iter::once("t".to_owned()))
+            .collect();
+        let mut frozen_lets = HashSet::new();
+        let mut tainted_lets = HashSet::new();
+        let mut let_names = HashSet::new();
         let mut variables = Vec::new();
         let mut referenced = BTreeSet::new();
         let mut work_units = 0usize;
         for v in raw.variables {
-            if !is_valid_public_ident(&v.name) || allowed.contains(&v.name) {
+            if !is_valid_public_ident(&v.name)
+                || v2_reserved.contains(v.name.as_str())
+                || allowed.contains(&v.name)
+                || is_strict_function(&v.name)
+                || is_strict_constant(&v.name)
+            {
                 return Err(ExprError::InvalidName(format!(
                     "invalid variable '{}'",
                     v.name
@@ -1067,14 +1298,34 @@ impl CompiledEffectV2 {
             let c = compile_strict_expression(&v.expr, &allowed)?;
             work_units = work_units.saturating_add(c.node_count());
             referenced.extend(c.referenced_names().iter().cloned());
+            if c.referenced_names().iter().any(|r| tainted.contains(r)) {
+                tainted.insert(v.name.clone());
+                tainted_lets.insert(v.name.clone());
+            } else {
+                frozen_lets.insert(v.name.clone());
+            }
+            let_names.insert(v.name.clone());
             allowed.insert(v.name.clone());
             variables.push((v.name, c));
         }
 
         let iteration = if let Some(iter_raw) = raw.iteration {
-            if !iter_raw.dt.is_finite() || iter_raw.dt <= 0.0 || iter_raw.max_steps > 256 {
+            if !iter_raw.dt.is_finite()
+                || !(0.001..=10.0).contains(&iter_raw.dt)
+                || !(1..=256).contains(&iter_raw.max_steps)
+            {
                 return Err(ExprError::InvalidProgram(
                     "invalid iteration dt or max_steps".to_owned(),
+                ));
+            }
+            if !(1..=8).contains(&iter_raw.states.len()) {
+                return Err(ExprError::InvalidProgram(
+                    "iteration states must have 1..=8 entries".to_owned(),
+                ));
+            }
+            if iter_raw.variables.len() > 32 {
+                return Err(ExprError::InvalidProgram(
+                    "iteration variables must have at most 32 entries".to_owned(),
                 ));
             }
             let overflow = match iter_raw.overflow.as_str() {
@@ -1086,31 +1337,78 @@ impl CompiledEffectV2 {
                     )));
                 }
             };
-            let mut step_allowed = allowed.clone();
-            step_allowed.insert("dt".to_owned());
+            let mut frozen_ctx: HashSet<String> = allowed
+                .iter()
+                .filter(|name| !let_names.contains(name.as_str()))
+                .cloned()
+                .collect();
+            frozen_ctx.extend(frozen_lets.iter().cloned());
+            frozen_ctx.insert("dt".to_owned());
+
+            let mut step_allowed: HashSet<String> = frozen_ctx
+                .iter()
+                .filter(|name| !audio_keys.contains(name.as_str()))
+                .cloned()
+                .collect();
+            step_allowed.insert("t".to_owned());
             let steps = compile_strict_expression(&iter_raw.steps, &step_allowed)?;
             work_units = work_units.saturating_add(steps.node_count());
             referenced.extend(steps.referenced_names().iter().cloned());
 
+            let init_allowed: HashSet<String> = frozen_ctx
+                .iter()
+                .filter(|name| !audio_keys.contains(name.as_str()) && name.as_str() != "t")
+                .cloned()
+                .collect();
             let mut states = Vec::with_capacity(iter_raw.states.len());
-            let mut loop_allowed = step_allowed;
+            let mut state_names = HashSet::with_capacity(iter_raw.states.len());
             for st in iter_raw.states {
-                if !is_valid_public_ident(&st.name) || loop_allowed.contains(&st.name) {
+                if !is_valid_public_ident(&st.name)
+                    || v2_reserved.contains(st.name.as_str())
+                    || allowed.contains(&st.name)
+                    || state_names.contains(&st.name)
+                    || is_strict_function(&st.name)
+                    || is_strict_constant(&st.name)
+                {
                     return Err(ExprError::InvalidName(format!(
                         "invalid iteration state '{}'",
                         st.name
                     )));
                 }
-                let init_expr = compile_strict_expression(&st.init, &allowed)?;
+                let is_fixture = match st.shape.as_str() {
+                    "scalar" => false,
+                    "fixture" => true,
+                    other => {
+                        return Err(ExprError::InvalidProgram(format!(
+                            "unsupported iteration state shape: {other}"
+                        )));
+                    }
+                };
+                let init_expr = compile_strict_expression(&st.init, &init_allowed)?;
                 work_units = work_units.saturating_add(init_expr.node_count());
                 referenced.extend(init_expr.referenced_names().iter().cloned());
-                let is_fixture = st.shape != "scalar";
-                loop_allowed.insert(st.name.clone());
+                state_names.insert(st.name.clone());
                 states.push((st.name, is_fixture, init_expr));
             }
+            if iter_raw.update.len() != states.len() {
+                return Err(ExprError::InvalidProgram(
+                    "iteration update keys must exactly match declared states".to_owned(),
+                ));
+            }
+
+            let mut loop_allowed = init_allowed;
+            loop_allowed.extend(state_names.iter().cloned());
+            loop_allowed.insert("k".to_owned());
+            loop_allowed.insert("sim_t".to_owned());
             let mut iter_vars = Vec::with_capacity(iter_raw.variables.len());
             for iv in iter_raw.variables {
-                if !is_valid_public_ident(&iv.name) || loop_allowed.contains(&iv.name) {
+                if !is_valid_public_ident(&iv.name)
+                    || v2_reserved.contains(iv.name.as_str())
+                    || allowed.contains(&iv.name)
+                    || loop_allowed.contains(&iv.name)
+                    || is_strict_function(&iv.name)
+                    || is_strict_constant(&iv.name)
+                {
                     return Err(ExprError::InvalidName(format!(
                         "invalid iteration variable '{}'",
                         iv.name
@@ -1138,6 +1436,7 @@ impl CompiledEffectV2 {
                 steps,
                 max_steps: iter_raw.max_steps,
                 overflow,
+                tainted_lets,
                 states,
                 variables: iter_vars,
                 updates,
@@ -1199,7 +1498,8 @@ impl CompiledEffectV2 {
 
         let mut env = HashMap::new();
         for field in &self.referenced_fields {
-            env.insert(field.clone(), Value::Scalar(0.0));
+            let default_val = if field == "bpm" { 120.0 } else { 0.0 };
+            env.insert(field.clone(), Value::Scalar(default_val));
         }
         env.insert("n".to_owned(), Value::Scalar(fixture_count as f64));
         env.insert("fps".to_owned(), Value::Scalar(40.0));
@@ -1209,14 +1509,34 @@ impl CompiledEffectV2 {
         for (k, v) in context {
             env.insert(k.clone(), v.to_checked_value(k, fixture_count)?);
         }
+        let frame_t = match env.get("t") {
+            Some(Value::Scalar(v)) => *v,
+            _ => 0.0,
+        };
+        env.insert("frame_t".to_owned(), Value::Scalar(frame_t));
+
         for (name, expr) in &self.variables {
             let val = eval_node(expr.root(), &env)?;
             let _ = val.broadcast(fixture_count)?;
             env.insert(name.clone(), val);
         }
         if let Some(iter) = &self.iteration {
-            env.insert("dt".to_owned(), Value::Scalar(iter.dt));
-            let Value::Scalar(raw_steps) = eval_node(iter.steps.root(), &env)? else {
+            let audio_keys: HashSet<&str> = AUDIO_CONTEXT_KEYS.into_iter().collect();
+            let mut iter_env: HashMap<String, Value> = env
+                .iter()
+                .filter(|(k, _)| {
+                    k.as_str() != "t"
+                        && !audio_keys.contains(k.as_str())
+                        && !iter.tainted_lets.contains(k.as_str())
+                })
+                .map(|(k, v)| (k.clone(), v.clone()))
+                .collect();
+            iter_env.insert("dt".to_owned(), Value::Scalar(iter.dt));
+            iter_env.insert("frame_t".to_owned(), Value::Scalar(frame_t));
+
+            let mut steps_env = iter_env.clone();
+            steps_env.insert("t".to_owned(), Value::Scalar(frame_t));
+            let Value::Scalar(raw_steps) = eval_node(iter.steps.root(), &steps_env)? else {
                 return Err(ExprError::EvalContract(
                     "iteration steps must evaluate to a scalar".to_owned(),
                 ));
@@ -1226,48 +1546,48 @@ impl CompiledEffectV2 {
                     "iteration steps must be finite and non-negative".to_owned(),
                 ));
             }
-            let requested = raw_steps as usize;
-            let count = if requested > iter.max_steps {
+            let floored = raw_steps.floor();
+            let count = if floored > (iter.max_steps as f64) {
                 match iter.overflow {
                     OverflowMode::Hold => iter.max_steps,
                     OverflowMode::Error => {
                         return Err(ExprError::BudgetExceeded(format!(
-                            "iteration steps {requested} exceeds max_steps {} (overflow=error)",
-                            iter.max_steps
+                            "iteration steps {} exceeds max_steps {} (overflow=error)",
+                            floored as u64, iter.max_steps
                         )));
                     }
                 }
             } else {
-                requested
+                floored as usize
             };
+            let mut states_map: HashMap<String, Value> = HashMap::with_capacity(iter.states.len());
             for (name, is_fixture, init_expr) in &iter.states {
-                let init_val = eval_node(init_expr.root(), &env)?;
-                let bound = if *is_fixture {
-                    Value::Vec(init_val.broadcast(fixture_count)?)
-                } else {
-                    init_val
-                };
-                env.insert(name.clone(), bound);
+                let init_val = eval_node(init_expr.root(), &iter_env)?;
+                let bound = checked_state_value(name, *is_fixture, init_val, fixture_count)?;
+                iter_env.insert(name.clone(), bound.clone());
+                states_map.insert(name.clone(), bound);
             }
-            for _ in 0..count {
+            for k in 0..count {
+                iter_env.insert("k".to_owned(), Value::Scalar(k as f64));
+                iter_env.insert("sim_t".to_owned(), Value::Scalar((k as f64) * iter.dt));
                 for (vname, vexpr) in &iter.variables {
-                    let val = eval_node(vexpr.root(), &env)?;
+                    let val = eval_node(vexpr.root(), &iter_env)?;
                     let _ = val.broadcast(fixture_count)?;
-                    env.insert(vname.clone(), val);
+                    iter_env.insert(vname.clone(), val);
                 }
                 let mut next_states = Vec::with_capacity(iter.updates.len());
                 for (idx, (sname, uexpr)) in iter.updates.iter().enumerate() {
-                    let val = eval_node(uexpr.root(), &env)?;
-                    let bound = if iter.states[idx].1 {
-                        Value::Vec(val.broadcast(fixture_count)?)
-                    } else {
-                        val
-                    };
+                    let val = eval_node(uexpr.root(), &iter_env)?;
+                    let bound = checked_state_value(sname, iter.states[idx].1, val, fixture_count)?;
                     next_states.push((sname.clone(), bound));
                 }
                 for (sname, val) in next_states {
-                    env.insert(sname, val);
+                    iter_env.insert(sname.clone(), val.clone());
+                    states_map.insert(sname, val);
                 }
+            }
+            for (sname, val) in states_map {
+                env.insert(sname, val);
             }
         }
 
@@ -1487,7 +1807,8 @@ impl CompiledClipPost {
         let mut env =
             HashMap::with_capacity(self.referenced_fields.len() + self.parameters.len() + 2);
         for field in &self.referenced_fields {
-            env.insert(field.clone(), Value::Scalar(0.0));
+            let default_val = if field == "duration" { 1.0 } else { 0.0 };
+            env.insert(field.clone(), Value::Scalar(default_val));
         }
         for (k, &v) in &self.parameters {
             env.insert(k.clone(), Value::Scalar(v));

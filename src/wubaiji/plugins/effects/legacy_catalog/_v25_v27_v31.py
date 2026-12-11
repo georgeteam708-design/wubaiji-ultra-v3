@@ -93,7 +93,7 @@ def _motor_sine_wave(
 ) -> None:
     del fdefs, fps
     speed = float(params.get("speed", 1.0))
-    wavelength = float(params.get("wavelength", 4.0))
+    wavelength = max(1e-6, float(params.get("wavelength", 4.0)))
     amplitude = float(params.get("amplitude", 1.0))
     ch = str(params.get("ch_type", "motor_x"))
     n = len(sorted_fx)
@@ -112,7 +112,7 @@ def _motor_triangle_wave(
 ) -> None:
     del fdefs, fps
     speed = float(params.get("speed", 1.0))
-    wavelength = float(params.get("wavelength", 4.0))
+    wavelength = max(1e-6, float(params.get("wavelength", 4.0)))
     ch = str(params.get("ch_type", "motor_x"))
     n = len(sorted_fx)
     for seq_i, (orig_i, _fi) in enumerate(sorted_fx):
@@ -130,7 +130,7 @@ def _motor_sawtooth_wave(
 ) -> None:
     del fdefs, fps
     speed = float(params.get("speed", 1.0))
-    wavelength = float(params.get("wavelength", 4.0))
+    wavelength = max(1e-6, float(params.get("wavelength", 4.0)))
     ch = str(params.get("ch_type", "motor_x"))
     n = len(sorted_fx)
     for seq_i, (orig_i, _fi) in enumerate(sorted_fx):
@@ -643,7 +643,7 @@ def _pump_matrix_diamond(
 ) -> None:
     del fdefs, fps
     speed = float(params.get("speed", 0.8))
-    scale = float(params.get("scale", 3.0))
+    scale = max(1e-6, float(params.get("scale", 3.0)))
     cols = max(1, int(params.get("cols", 4)))
     for seq_i, (orig_i, _fi) in enumerate(sorted_fx):
         row, col = seq_i // cols, seq_i % cols
@@ -705,7 +705,7 @@ def _motor_serpentine(
 ) -> None:
     del fdefs, fps
     speed = float(params.get("speed", 1.0))
-    wavelength = float(params.get("wavelength", 4.0))
+    wavelength = max(1e-6, float(params.get("wavelength", 4.0)))
     amplitude = float(params.get("amplitude", 1.0))
     ch = str(params.get("ch_type", "motor_x"))
     for seq_i, (orig_i, _fi) in enumerate(sorted_fx):
@@ -832,7 +832,7 @@ def _pump_matrix_scan_line(
 ) -> None:
     del fdefs, fps
     speed = float(params.get("speed", 1.0))
-    width = float(params.get("width", 1.5))
+    width = max(1e-6, float(params.get("width", 1.5)))
     direction = str(params.get("direction", "horizontal"))
     lo = int(params.get("lo", 0))
     hi = int(params.get("hi", 255))
@@ -892,7 +892,7 @@ def _pump_matrix_rotate_scan(
 ) -> None:
     del fdefs, fps
     speed = float(params.get("speed", 0.5))
-    width = float(params.get("width", 0.3))
+    width = max(1e-6, float(params.get("width", 0.3)))
     lo = int(params.get("lo", 0))
     hi = int(params.get("hi", 255))
     cols = max(1, int(params.get("cols", 4)))

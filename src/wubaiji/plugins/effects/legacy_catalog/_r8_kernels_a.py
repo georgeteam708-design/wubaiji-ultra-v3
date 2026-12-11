@@ -414,7 +414,11 @@ def _fx_crown(
     params: dict[str, Any],
     fps: float,
 ) -> None:
-    speed, count, width = float(params.get("speed", 0.5)), int(params.get("count", 7)), float(params.get("width", 0.3))
+    speed, count, width = (
+        float(params.get("speed", 0.5)),
+        max(1, int(params.get("count", 7))),
+        float(params.get("width", 0.3)),
+    )
     lo, hi = int(params.get("lo", 0)), int(params.get("hi", 255))
     n = max(1, len(sorted_fx))
     for seq_i, (orig_i, _fi) in enumerate(sorted_fx):
@@ -441,7 +445,7 @@ def _fx_comet(
     ch, speed, decay = (
         str(params.get("ch_type", "dimmer")),
         float(params.get("speed", 0.6)),
-        float(params.get("decay", 0.15)),
+        max(1e-6, float(params.get("decay", 0.15))),
     )
     lo, hi = int(params.get("lo", 0)), int(params.get("hi", 255))
     n = max(1, len(sorted_fx))
@@ -565,7 +569,7 @@ def _fx_snake(
     ch, speed, decay = (
         str(params.get("ch_type", "dimmer")),
         float(params.get("speed", 0.5)),
-        float(params.get("decay", 0.25)),
+        max(1e-6, float(params.get("decay", 0.25))),
     )
     lo, hi = int(params.get("lo", 0)), int(params.get("hi", 255))
     n = max(1, len(sorted_fx))
@@ -590,7 +594,7 @@ def _fx_relay(
     ch, speed, count = (
         str(params.get("ch_type", "dimmer")),
         float(params.get("speed", 0.6)),
-        int(params.get("count", 4)),
+        max(1, int(params.get("count", 4))),
     )
     lo, hi = int(params.get("lo", 0)), int(params.get("hi", 255))
     n = max(1, len(sorted_fx))

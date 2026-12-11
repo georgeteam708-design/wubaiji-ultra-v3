@@ -50,7 +50,7 @@ def _dynamic_crescendo(
     fps: float,
 ) -> None:
     del fdefs, fps
-    period = float(params.get("period", 8.0))
+    period = max(1e-6, float(params.get("period", 8.0)))
     lo = int(params.get("lo", 0))
     hi = int(params.get("hi", 255))
     ch = str(params.get("ch_type", "dimmer"))
@@ -78,9 +78,9 @@ def _dynamic_velocity(
     fps: float,
 ) -> None:
     del fdefs, fps
-    bpm = float(params.get("bpm", 120.0))
-    attack = float(params.get("attack", 0.05))
-    decay = float(params.get("decay", 0.3))
+    bpm = max(1e-6, float(params.get("bpm", 120.0)))
+    attack = max(1e-6, float(params.get("attack", 0.05)))
+    decay = max(1e-6, float(params.get("decay", 0.3)))
     velocity = int(params.get("velocity", 255))
     base = int(params.get("base", 20))
     ch = str(params.get("ch_type", "dimmer"))
@@ -91,7 +91,7 @@ def _dynamic_velocity(
     elif beat_phase < attack + decay:
         env = 1.0 - (beat_phase - attack) / decay * 0.7
     else:
-        env = 0.3 * (1.0 - (beat_phase - attack - decay) / (1.0 - attack - decay))
+        env = 0.3 * (1.0 - (beat_phase - attack - decay) / max(1e-6, 1.0 - attack - decay))
     env = max(0.0, min(1.0, env))
     val = _clamp_i(base + env * (velocity - base))
     for orig_i, _fi in sorted_fx:
@@ -107,8 +107,8 @@ def _dynamic_bpm_divider(
     fps: float,
 ) -> None:
     del fdefs, fps
-    bpm = float(params.get("bpm", 120.0))
-    divider = int(params.get("divider", 2))
+    bpm = max(1e-6, float(params.get("bpm", 120.0)))
+    divider = max(1, int(params.get("divider", 2)))
     hi = int(params.get("hi", 255))
     lo = int(params.get("lo", 0))
     ch = str(params.get("ch_type", "dimmer"))
@@ -203,7 +203,7 @@ def _heartbeat(
     fps: float,
 ) -> None:
     del fdefs, fps
-    bpm = float(params.get("bpm", 72.0))
+    bpm = max(1e-6, float(params.get("bpm", 72.0)))
     hi = int(params.get("hi", 255))
     lo = int(params.get("lo", 0))
     ch = str(params.get("ch_type", "dimmer"))
@@ -297,7 +297,7 @@ def _color_sunrise(
     fps: float,
 ) -> None:
     del fdefs, fps
-    period = float(params.get("period", 10.0))
+    period = max(1e-6, float(params.get("period", 10.0)))
     phase = (t % period) / period
     p = phase * 2.0 if phase < 0.5 else (1.0 - phase) * 2.0
     p = _ease_in_out(p)
@@ -433,7 +433,7 @@ def _strobe_ramp(
     del fdefs, fps
     freq_lo = float(params.get("freq_lo", 2.0))
     freq_hi = float(params.get("freq_hi", 20.0))
-    period = float(params.get("period", 4.0))
+    period = max(1e-6, float(params.get("period", 4.0)))
     hi = int(params.get("hi", 255))
     lo = int(params.get("lo", 0))
     ch = str(params.get("ch_type", "dimmer"))
@@ -454,7 +454,7 @@ def _staircase(
     fps: float,
 ) -> None:
     del fdefs, fps
-    steps = int(params.get("steps", 8))
+    steps = max(1, int(params.get("steps", 8)))
     speed = float(params.get("speed", 1.0))
     hi = int(params.get("hi", 255))
     lo = int(params.get("lo", 0))

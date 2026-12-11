@@ -511,6 +511,8 @@ def _px_audio_energy(inp: PixelModeInput, mid: str) -> np.ndarray:
 )
 def _px_audio_spatial(inp: PixelModeInput, mid: str) -> np.ndarray:
     bands = np.clip(inp.audio_bands * float(inp.audio_amplitude), 0.0, 1.0)
+    if bands.size == 0:
+        bands = np.zeros(1, dtype=np.float32)
     bass = float(np.mean(bands[:2])) if bands.size >= 2 else float(inp.audio_rms)
     high = float(np.mean(bands[-2:])) if bands.size >= 2 else float(inp.audio_rms)
     dx, dy = inp.norm_x - 0.5, inp.norm_y - 0.5

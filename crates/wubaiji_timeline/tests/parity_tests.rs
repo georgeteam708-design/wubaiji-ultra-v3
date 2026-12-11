@@ -8,12 +8,13 @@ use wubaiji_timeline::{
     FixtureProfileDoc, GroupOverride, GroupSpec, HoldMode, HydraulicEdge, HydraulicNode,
     HydraulicNodeKind, HydraulicPipeSolver, HydraulicTopology, JetTelemetry, LightTargetSpec,
     LinkPresetKind, LinkRuleSpec, LiveAlcEvaluator, MatrixBlendMode, MatrixSampleChannel,
-    PrechargeScheduler, ProjectDocumentDoc, TimelineEvaluator, TrackDoc, blend_matrix_rgba,
-    catmull_rom_2d, catmull_rom_vec3, eval_linker_rule_batch, evaluate_curve_batch,
-    evaluate_curve_batch_bytes, evaluate_curve_scalar, group_indices_for_spec, group_members,
-    mirror_positions, mix_clips_kernel, motor_force_profile, motor_slew_clamp,
-    normalize_move_in_dry_lead_sec, overrides_map_for_clip, parallel_wing_fit, rdp_reduce_vertical,
-    rdp_simplify, resample_matrix_rgb_to_luma, trapezoid_position,
+    PrechargeScheduler, ProjectDocumentDoc, ProjectMetadataDoc, TimelineEvaluator,
+    TimelineProgramDoc, TrackDoc, blend_matrix_rgba, catmull_rom_2d, catmull_rom_vec3,
+    eval_linker_rule_batch, evaluate_curve_batch, evaluate_curve_batch_bytes,
+    evaluate_curve_scalar, group_indices_for_spec, group_members, mirror_positions,
+    mix_clips_kernel, motor_force_profile, motor_slew_clamp, normalize_move_in_dry_lead_sec,
+    overrides_map_for_clip, parallel_wing_fit, rdp_reduce_vertical, rdp_simplify,
+    resample_matrix_rgb_to_luma, trapezoid_position,
 };
 
 #[test]
@@ -778,4 +779,63 @@ fn evaluate_at_with_mask_returns_sparse_masks_and_omits_inactive_universes() {
     // At t=5.0: all clips ended -> empty map!
     let at5 = ev.evaluate_at_with_mask(5.0).unwrap();
     assert!(at5.is_empty());
+}
+
+#[test]
+fn bug_core_11_empty_active_program_does_not_fall_back_to_root_tracks() {
+    let mut frame_data = vec![0u8; 512];
+    frame_data[0] = 222;
+    let root_track = TrackDoc {
+        id: "tr_root".to_owned(),
+        clips: vec![ClipDoc {
+            id: "c_root".to_owned(),
+            frames: vec![DmxFrameDoc {
+                universe: 1,
+                timestamp: 0.0,
+                data: frame_data,
+            }],
+            clip_universes: vec![1],
+            active_channels_by_universe: HashMap::from([(1, vec![1])]),
+            timing: ClipTimingDoc {
+                start_time: 0.0,
+                duration: 4.0,
+                ..ClipTimingDoc::default()
+            },
+            ..ClipDoc::default()
+        }],
+        ..TrackDoc::default()
+    };
+
+    // When active program exists with empty tracks, must NOT fall back to root doc.tracks!
+    let empty_prog_doc = ProjectDocumentDoc {
+        metadata: ProjectMetadataDoc {
+            current_program_id: "prog_empty".to_owned(),
+            ..ProjectMetadataDoc::default()
+        },
+        tracks: vec![root_track.clone()],
+        programs: vec![TimelineProgramDoc {
+            id: "prog_empty".to_owned(),
+            name: "Empty Program".to_owned(),
+            light_enabled: Some(true),
+            tracks: vec![],
+        }],
+        ..ProjectDocumentDoc::default()
+    };
+    let mut ev = TimelineEvaluator::new();
+    ev.load_document(empty_prog_doc).unwrap();
+    let active = ev.evaluate_at_with_mask(1.0).unwrap();
+    assert!(
+        active.is_empty(),
+        "empty active program must not inherit root doc.tracks"
+    );
+
+    // Legacy document with NO programs still uses root doc.tracks.
+    let legacy_doc = ProjectDocumentDoc {
+        tracks: vec![root_track],
+        programs: vec![],
+        ..ProjectDocumentDoc::default()
+    };
+    ev.load_document(legacy_doc).unwrap();
+    let legacy_out = ev.evaluate_at(1.0).unwrap();
+    assert_eq!(legacy_out[&1][0], 222);
 }

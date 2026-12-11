@@ -681,6 +681,24 @@ def _normalize_2d_points(
     return [(float(p[0]) + center[0], float(p[1]) + center[1], float(z)) for p in norm]
 
 
+def _parse_svg_floats(tokens: list[str], idx: int, count: int) -> list[float] | None:
+    if idx + count > len(tokens):
+        return None
+    vals: list[float] = []
+    for k in range(count):
+        tok = tokens[idx + k]
+        if tok.isalpha():
+            return None
+        try:
+            v = float(tok)
+        except ValueError:
+            return None
+        if not math.isfinite(v):
+            return None
+        vals.append(v)
+    return vals
+
+
 def sample_svg_path(
     d_string: str,
     count: int,
@@ -706,23 +724,32 @@ def sample_svg_path(
                 cur = list(start)
             continue
         rel, up = cmd.islower(), cmd.upper()
-        if up in {"M", "L"} and idx + 1 < len(tokens):
-            nx, ny = float(tokens[idx]), float(tokens[idx + 1])
-            cur[0] = (cur[0] + nx) if rel else nx
-            cur[1] = (cur[1] + ny) if rel else ny
+        if up in {"M", "L"}:
+            vals = _parse_svg_floats(tokens, idx, 2)
+            if vals is None:
+                idx += 1
+                continue
+            cur[0] = (cur[0] + vals[0]) if rel else vals[0]
+            cur[1] = (cur[1] + vals[1]) if rel else vals[1]
             if up == "M":
                 start = list(cur)
             poly.append((cur[0], cur[1]))
             idx += 2
             cmd = "l" if cmd == "m" else ("L" if cmd == "M" else cmd)
         elif up in {"H", "V"}:
+            vals = _parse_svg_floats(tokens, idx, 1)
+            if vals is None:
+                idx += 1
+                continue
             axis = 0 if up == "H" else 1
-            val = float(tokens[idx])
-            cur[axis] = (cur[axis] + val) if rel else val
+            cur[axis] = (cur[axis] + vals[0]) if rel else vals[0]
             poly.append((cur[0], cur[1]))
             idx += 1
-        elif up == "C" and idx + 5 < len(tokens):
-            vals = [float(tokens[idx + k]) for k in range(6)]
+        elif up == "C":
+            vals = _parse_svg_floats(tokens, idx, 6)
+            if vals is None:
+                idx += 1
+                continue
             x0, y0 = cur
             x1, y1 = (x0 + vals[0], y0 + vals[1]) if rel else (vals[0], vals[1])
             x2, y2 = (x0 + vals[2], y0 + vals[3]) if rel else (vals[2], vals[3])
@@ -738,8 +765,11 @@ def sample_svg_path(
                 )
             cur[0], cur[1] = x3, y3
             idx += 6
-        elif up == "Q" and idx + 3 < len(tokens):
-            vals = [float(tokens[idx + k]) for k in range(4)]
+        elif up == "Q":
+            vals = _parse_svg_floats(tokens, idx, 4)
+            if vals is None:
+                idx += 1
+                continue
             x0, y0 = cur
             x1, y1 = (x0 + vals[0], y0 + vals[1]) if rel else (vals[0], vals[1])
             x2, y2 = (x0 + vals[2], y0 + vals[3]) if rel else (vals[2], vals[3])

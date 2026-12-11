@@ -677,7 +677,7 @@ def _dimmer_keyframe(
     params: dict[str, Any],
     fps: float,
 ) -> None:
-    duration = float(params.get("duration", 8.0))
+    duration = max(1e-6, float(params.get("duration", 8.0)))
     v0, v1, v2, v3 = (
         int(params.get("v0", 0)),
         int(params.get("v1", 255)),
@@ -685,7 +685,7 @@ def _dimmer_keyframe(
         int(params.get("v3", 0)),
     )
     tt = (t % duration) if bool(params.get("loop", True)) else min(t, duration)
-    p = tt / max(1e-6, duration)
+    p = tt / duration
     if p < 0.33:
         val = int(v0 + (v1 - v0) * (p / 0.33))
     elif p < 0.66:
