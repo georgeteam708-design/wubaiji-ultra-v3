@@ -241,6 +241,9 @@ struct HoldRegistryEntry {
     folder_chain: Vec<String>,
 }
 
+/// Per-universe DMX output paired with its 512-byte active channel mask (`0` = inactive, `1` = active).
+pub type MaskedUniverseFrames = HashMap<u16, ([u8; DMX_CHANNELS], [u8; DMX_CHANNELS])>;
+
 /// Deterministic timeline evaluator ingesting serialized `ProjectDocument` msgpack/JSON and
 /// precompiling clip tables for low-latency live ticks and `rayon`-parallel baking.
 #[derive(Debug, Clone)]
@@ -576,6 +579,18 @@ impl TimelineEvaluator {
         self.evaluate_internal(position_s, PlaybackLayer::ClipPreview, &mut scratch)
     }
 
+    /// Preview evaluation returning per-channel active masks (`{universe: (channels_512b, active_mask_512b)}`),
+    /// omitting universes with zero active channels.
+    pub fn render_at_with_mask(
+        &self,
+        position_s: f64,
+    ) -> Result<MaskedUniverseFrames, TimelineError> {
+        let mut scratch = EvalState::default();
+        let (_full, masked) =
+            self.evaluate_internal_full(position_s, PlaybackLayer::ClipPreview, &mut scratch)?;
+        Ok(masked)
+    }
+
     /// Live transport playback evaluation (`clip_playback` layer) maintaining hold/takeover
     /// consumption across forward ticks and automatically resetting consumption on seek/rewind.
     pub fn render_playback_at(
@@ -588,12 +603,35 @@ impl TimelineEvaluator {
         res
     }
 
+    /// Live transport playback evaluation returning per-channel active masks
+    /// (`{universe: (channels_512b, active_mask_512b)}`), omitting universes with zero active channels.
+    pub fn render_playback_at_with_mask(
+        &mut self,
+        position_s: f64,
+    ) -> Result<MaskedUniverseFrames, TimelineError> {
+        let mut state = std::mem::take(&mut self.playback_state);
+        let res = self
+            .evaluate_internal_full(position_s, PlaybackLayer::ClipPlayback, &mut state)
+            .map(|(_full, masked)| masked);
+        self.playback_state = state;
+        res
+    }
+
     /// Spec-aligned deterministic evaluation at `position_s` returning `{universe: 512B}`.
     pub fn evaluate_at(
         &mut self,
         position_s: f64,
     ) -> Result<HashMap<u16, [u8; DMX_CHANNELS]>, TimelineError> {
         self.render_playback_at(position_s)
+    }
+
+    /// Spec-aligned deterministic evaluation returning `{universe: (channels_512b, active_mask_512b)}`,
+    /// omitting universes with zero active channels (matches `PurePythonTimelineBackend.evaluate_at`).
+    pub fn evaluate_at_with_mask(
+        &mut self,
+        position_s: f64,
+    ) -> Result<MaskedUniverseFrames, TimelineError> {
+        self.render_playback_at_with_mask(position_s)
     }
 
     /// Deterministic timeline baking over `[start_s, end_s]` at `sample_rate_hz`,
@@ -674,6 +712,16 @@ impl TimelineEvaluator {
         layer: PlaybackLayer,
         state: &mut EvalState,
     ) -> Result<HashMap<u16, [u8; DMX_CHANNELS]>, TimelineError> {
+        self.evaluate_internal_full(position_s, layer, state)
+            .map(|(full, _masked)| full)
+    }
+
+    fn evaluate_internal_full(
+        &self,
+        position_s: f64,
+        layer: PlaybackLayer,
+        state: &mut EvalState,
+    ) -> Result<(HashMap<u16, [u8; DMX_CHANNELS]>, MaskedUniverseFrames), TimelineError> {
         let now = if position_s.is_finite() {
             position_s.max(0.0)
         } else {
@@ -1327,6 +1375,25 @@ impl TimelineEvaluator {
             apply_trajectory_overlay(&active_clip_refs, now, &fixtures_by_id, &mut outputs);
         }
 
+        // Per-channel active masks omitting universes with zero active channels.
+        let mut masked_out: HashMap<u16, ([u8; DMX_CHANNELS], [u8; DMX_CHANNELS])> =
+            HashMap::with_capacity(outputs.len());
+        for (&u, (vals, act)) in &outputs {
+            let mut frame = [0u8; DMX_CHANNELS];
+            let mut mask = [0u8; DMX_CHANNELS];
+            let mut any_active = false;
+            for ch in 0..DMX_CHANNELS {
+                if act[ch] {
+                    frame[ch] = vals[ch];
+                    mask[ch] = 1;
+                    any_active = true;
+                }
+            }
+            if any_active {
+                masked_out.insert(u, (frame, mask));
+            }
+        }
+
         // Final universe map with idle defaults filled on inactive channels for known universes.
         let mut final_out = HashMap::with_capacity(self.all_universes.len().max(outputs.len()));
         for &u in &self.all_universes {
@@ -1351,7 +1418,7 @@ impl TimelineEvaluator {
         if layer == PlaybackLayer::ClipPlayback {
             state.last_output_by_uni.clone_from(&final_out);
         }
-        Ok(final_out)
+        Ok((final_out, masked_out))
     }
 
     fn sample_clip_universe(

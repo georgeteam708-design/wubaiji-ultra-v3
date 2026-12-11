@@ -5,7 +5,7 @@ use std::collections::{BTreeSet, HashMap};
 use std::str::FromStr;
 
 use crate::error::DmxError;
-use crate::safety::SafetyInterlockEngine;
+use crate::safety::{InterlockState, SafetyInterlockEngine};
 use crate::xy_reference::{
     XyReferenceSpec, apply_xy_reference_to_physical, build_xy_reference_map_from_project_json,
 };
@@ -331,6 +331,12 @@ struct MaskFrame {
     values: [u8; DMX_CHANNELS],
     active: [bool; DMX_CHANNELS],
     any_active: bool,
+}
+
+enum SafetyPass<'a> {
+    None,
+    Mutate(&'a mut SafetyInterlockEngine),
+    Preview(&'a SafetyInterlockEngine),
 }
 
 impl MaskFrame {
@@ -727,18 +733,29 @@ impl DmxMixerEngine {
     }
 
     /// Mix `universe` and return `(virtual_pre_gm_512b, physical_post_gm_filter_512b)`.
+    /// Does not clear `dirty_universes`.
     pub fn mix_universe(&mut self, universe: u32) -> ([u8; DMX_CHANNELS], [u8; DMX_CHANNELS]) {
-        self.mix_universe_inner(universe, None)
+        self.mix_universe_inner(universe, SafetyPass::None)
     }
 
     /// Mix `universe`, running `Grand Master -> SafetyInterlock -> Output Filter` in strict order,
-    /// and return `(virtual_pre_gm_512b, physical_512b)`.
+    /// and return `(virtual_pre_gm_512b, physical_512b)`. Does not clear `dirty_universes`.
     pub fn mix_universe_with_interlock(
         &mut self,
         universe: u32,
         safety: &mut SafetyInterlockEngine,
     ) -> ([u8; DMX_CHANNELS], [u8; DMX_CHANNELS]) {
-        self.mix_universe_inner(universe, Some(safety))
+        self.mix_universe_inner(universe, SafetyPass::Mutate(safety))
+    }
+
+    /// Mix `universe` through `Grand Master -> SafetyInterlock::preview -> Output Filter` without
+    /// mutating stateful interlock violation counters or clearing `dirty_universes`.
+    pub fn preview_universe_with_interlock(
+        &mut self,
+        universe: u32,
+        safety: &SafetyInterlockEngine,
+    ) -> ([u8; DMX_CHANNELS], [u8; DMX_CHANNELS]) {
+        self.mix_universe_inner(universe, SafetyPass::Preview(safety))
     }
 
     /// Drain all dirty universes in ascending order, returning `(universe, physical_512b, changed_since_last_send)`.
@@ -753,6 +770,25 @@ impl DmxMixerEngine {
         safety: &mut SafetyInterlockEngine,
     ) -> Vec<(u32, [u8; DMX_CHANNELS], bool)> {
         self.mix_dirty_batch_inner(Some(safety))
+    }
+
+    /// Mix an explicit set of `universes` through `Grand Master -> SafetyInterlock -> Output Filter`,
+    /// consuming dirty flags only for those universes and updating sent baselines.
+    pub fn mix_universes_with_interlock(
+        &mut self,
+        universes: &[u32],
+        safety: &mut SafetyInterlockEngine,
+    ) -> Vec<(u32, [u8; DMX_CHANNELS], bool)> {
+        let targets: Vec<u32> = universes
+            .iter()
+            .copied()
+            .collect::<BTreeSet<u32>>()
+            .into_iter()
+            .collect();
+        for &u in &targets {
+            self.dirty_universes.remove(&u);
+        }
+        self.mix_targets_with_interlock(targets, Some(safety))
     }
 
     /// Return, for each channel `0..512`, the list of layers with `active[ch] == true`
@@ -789,15 +825,27 @@ impl DmxMixerEngine {
 
     fn mix_dirty_batch_inner(
         &mut self,
-        mut safety: Option<&mut SafetyInterlockEngine>,
+        safety: Option<&mut SafetyInterlockEngine>,
     ) -> Vec<(u32, [u8; DMX_CHANNELS], bool)> {
         let dirty: Vec<u32> = std::mem::take(&mut self.dirty_universes)
             .into_iter()
             .collect();
-        let mut results = Vec::with_capacity(dirty.len());
-        for universe in dirty {
-            let (_virtual_frame, physical) =
-                self.mix_universe_inner(universe, safety.as_deref_mut());
+        self.mix_targets_with_interlock(dirty, safety)
+    }
+
+    fn mix_targets_with_interlock(
+        &mut self,
+        targets: Vec<u32>,
+        mut safety: Option<&mut SafetyInterlockEngine>,
+    ) -> Vec<(u32, [u8; DMX_CHANNELS], bool)> {
+        let prev_state = safety.as_deref().map(SafetyInterlockEngine::state);
+        let mut results = Vec::with_capacity(targets.len());
+        for universe in targets {
+            let pass = match safety.as_deref_mut() {
+                Some(eng) => SafetyPass::Mutate(eng),
+                None => SafetyPass::None,
+            };
+            let (_virtual_frame, physical) = self.mix_universe_inner(universe, pass);
             let changed = self
                 .last_sent_snapshots
                 .get(&universe)
@@ -807,19 +855,47 @@ impl DmxMixerEngine {
             }
             results.push((universe, physical, changed));
         }
+
+        // If SafetyInterlock transitioned into latched BLACKOUT during this batch,
+        // immediately black out all known universes (including earlier universes in this
+        // batch and universes that were not dirty yet).
+        if let Some(interlock) = safety
+            && interlock.state() == InterlockState::Blackout
+            && prev_state != Some(InterlockState::Blackout)
+        {
+            let known = self.known_universes();
+            for universe in known {
+                self.dirty_universes.remove(&universe);
+                let (_virtual_frame, physical) =
+                    self.mix_universe_inner(universe, SafetyPass::Mutate(interlock));
+                let changed = self
+                    .last_sent_snapshots
+                    .get(&universe)
+                    .is_none_or(|prev| prev != &physical);
+                if changed {
+                    self.last_sent_snapshots.insert(universe, physical);
+                }
+                if let Some(existing) = results.iter_mut().find(|(u, _, _)| *u == universe) {
+                    existing.1 = physical;
+                    existing.2 = existing.2 || changed;
+                } else {
+                    results.push((universe, physical, changed));
+                }
+            }
+            results.sort_by_key(|(u, _, _)| *u);
+        }
         results
     }
 
     fn mix_universe_inner(
         &mut self,
         universe: u32,
-        safety: Option<&mut SafetyInterlockEngine>,
+        safety: SafetyPass<'_>,
     ) -> ([u8; DMX_CHANNELS], [u8; DMX_CHANNELS]) {
         let (virtual_frame, clip_win) = self.compute_virtual_mix(universe);
         let physical = self.apply_physical_pipeline(universe, &virtual_frame, &clip_win, safety);
         self.virtual_snapshots.insert(universe, virtual_frame);
         self.physical_snapshots.insert(universe, physical);
-        self.dirty_universes.remove(&universe);
         (virtual_frame, physical)
     }
 
@@ -828,7 +904,7 @@ impl DmxMixerEngine {
         universe: u32,
         virtual_frame: &[u8; DMX_CHANNELS],
         clip_win: &[bool; DMX_CHANNELS],
-        safety: Option<&mut SafetyInterlockEngine>,
+        safety: SafetyPass<'_>,
     ) -> [u8; DMX_CHANNELS] {
         let mut frame = *virtual_frame;
         if let Some(specs) = self.xy_reference_specs.get(&universe)
@@ -864,8 +940,14 @@ impl DmxMixerEngine {
         }
         // Strict spec order: Grand Master -> SafetyInterlock -> Output Filter.
         frame = apply_grand_master_512(&frame, self.grand_master);
-        if let Some(interlock) = safety {
-            frame = interlock.process(universe, &frame);
+        match safety {
+            SafetyPass::None => {}
+            SafetyPass::Mutate(interlock) => {
+                frame = interlock.process(universe, &frame);
+            }
+            SafetyPass::Preview(interlock) => {
+                frame = interlock.preview(universe, &frame);
+            }
         }
         if let Some(allow) = self.output_filters.get(&universe) {
             for i in 0..DMX_CHANNELS {

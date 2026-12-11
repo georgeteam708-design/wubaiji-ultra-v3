@@ -702,3 +702,80 @@ fn msgpack_ingestion_effect_v3_and_post_filters_end_to_end() {
     assert_eq!(f0_again[0], f0[0]);
     assert_eq!(f0_again[1], f0[1]);
 }
+
+#[test]
+fn evaluate_at_with_mask_returns_sparse_masks_and_omits_inactive_universes() {
+    let mut f1 = vec![0u8; 512];
+    f1[0] = 180;
+    let mut f2 = vec![0u8; 512];
+    f2[5] = 210;
+
+    let doc = ProjectDocumentDoc {
+        tracks: vec![TrackDoc {
+            id: "tr_multi".to_owned(),
+            clips: vec![
+                ClipDoc {
+                    id: "c_u1".to_owned(),
+                    frames: vec![DmxFrameDoc {
+                        universe: 1,
+                        timestamp: 0.0,
+                        data: f1,
+                    }],
+                    clip_universes: vec![1],
+                    active_channels_by_universe: HashMap::from([(1, vec![1])]),
+                    timing: ClipTimingDoc {
+                        start_time: 0.0,
+                        duration: 4.0,
+                        ..ClipTimingDoc::default()
+                    },
+                    ..ClipDoc::default()
+                },
+                ClipDoc {
+                    id: "c_u2".to_owned(),
+                    frames: vec![DmxFrameDoc {
+                        universe: 2,
+                        timestamp: 0.0,
+                        data: f2,
+                    }],
+                    clip_universes: vec![2],
+                    active_channels_by_universe: HashMap::from([(2, vec![6])]),
+                    timing: ClipTimingDoc {
+                        start_time: 0.0,
+                        duration: 2.0,
+                        ..ClipTimingDoc::default()
+                    },
+                    ..ClipDoc::default()
+                },
+            ],
+            ..TrackDoc::default()
+        }],
+        ..ProjectDocumentDoc::default()
+    };
+
+    let mut ev = TimelineEvaluator::new();
+    ev.load_document(doc).unwrap();
+
+    // At t=1.0: both U1 (ch1 only) and U2 (ch6 only) are active with sparse masks.
+    let at1 = ev.evaluate_at_with_mask(1.0).unwrap();
+    assert_eq!(at1.len(), 2);
+    let (u1_vals, u1_mask) = at1[&1];
+    assert_eq!(u1_vals[0], 180);
+    assert_eq!(u1_mask[0], 1);
+    assert_eq!(u1_mask[1], 0);
+    assert_eq!(u1_mask.iter().filter(|&&b| b != 0).count(), 1);
+    let (u2_vals, u2_mask) = at1[&2];
+    assert_eq!(u2_vals[5], 210);
+    assert_eq!(u2_mask[5], 1);
+    assert_eq!(u2_mask[0], 0);
+    assert_eq!(u2_mask.iter().filter(|&&b| b != 0).count(), 1);
+
+    // At t=3.0: U2 clip has ended -> U2 MUST be omitted so PlaybackService clears U2!
+    let at3 = ev.evaluate_at_with_mask(3.0).unwrap();
+    assert_eq!(at3.len(), 1);
+    assert!(at3.contains_key(&1));
+    assert!(!at3.contains_key(&2));
+
+    // At t=5.0: all clips ended -> empty map!
+    let at5 = ev.evaluate_at_with_mask(5.0).unwrap();
+    assert!(at5.is_empty());
+}

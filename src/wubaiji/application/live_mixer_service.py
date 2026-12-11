@@ -155,7 +155,7 @@ class SafetyInterlockProcessor:
         armed = self._global_state >= InterlockState.ARMED
         slots: list[_RuleSlot] = []
         by_uni: dict[int, list[int]] = {}
-        effective_ratio = self._blackout_device_ratio
+        effective_ratio = 0.5
         saw_custom = False
         for idx, rule in enumerate(rules):
             if abs(rule.blackout_device_ratio - 0.5) > 1e-6:
@@ -172,8 +172,7 @@ class SafetyInterlockProcessor:
             )
         self._slots = slots
         self._by_universe = by_uni
-        if saw_custom:
-            self._blackout_device_ratio = max(0.1, min(1.0, float(effective_ratio)))
+        self._blackout_device_ratio = max(0.1, min(1.0, float(effective_ratio)))
         if self._global_state not in (InterlockState.DISARMED, InterlockState.BLACKOUT):
             self._global_state = InterlockState.ARMED
 
@@ -287,6 +286,40 @@ class SafetyInterlockProcessor:
                 self._global_state = InterlockState.BLACKOUT
                 return ZERO_UNIVERSE_BYTES
 
+        return bytes(out)
+
+    @classmethod
+    def _preview_slot(cls, slot: _RuleSlot, out: bytearray) -> None:
+        rule = slot.rule
+        start = rule.start_channel
+        if slot.state in (InterlockState.HARD_STOP, InterlockState.BLACKOUT):
+            for i in range(rule.num_channels):
+                out[start + i] = _round_clamp_u8(rule.safe_default[i])
+            return
+        should_clamp = slot.state in (InterlockState.WARNING, InterlockState.SOFT_LIMIT) or (
+            slot.state == InterlockState.ARMED and slot.warning_threshold <= 1 and cls._slot_has_violation(slot, out)
+        )
+        if should_clamp:
+            for i in range(rule.num_channels):
+                clamped = max(rule.min_values[i], min(rule.max_values[i], float(out[start + i])))
+                out[start + i] = _round_clamp_u8(clamped)
+
+    def preview(self, universe: int, frame: bytes) -> bytes:
+        """Read-only interlock preview without mutating violation counters, states, or `last_values`."""
+        if len(frame) != DMX_CHANNELS_PER_UNIVERSE:
+            raise ValueError(f"Expected {DMX_CHANNELS_PER_UNIVERSE} bytes, got {len(frame)}")
+        if self._global_state == InterlockState.DISARMED:
+            return frame
+        if self._global_state == InterlockState.BLACKOUT:
+            return ZERO_UNIVERSE_BYTES
+        indices = self._by_universe.get(universe)
+        if not indices:
+            return frame
+        out = bytearray(frame)
+        for idx in indices:
+            slot = self._slots[idx]
+            if slot.state != InterlockState.DISARMED:
+                self._preview_slot(slot, out)
         return bytes(out)
 
 
@@ -748,6 +781,8 @@ class PurePythonMixerBackend:
         universe: int,
         virtual_frame: bytes,
         clip_win: list[bool],
+        *,
+        mutate_interlock: bool = True,
     ) -> bytes:
         frame = virtual_frame
         xy = self._xy_reference.get(universe)
@@ -763,7 +798,9 @@ class PurePythonMixerBackend:
 
         # Strict pipeline order: Grand Master -> SafetyInterlock -> Output Channel Filter
         frame = apply_grand_master_bytes(frame, self._grand_master)
-        frame = self._interlock.process(universe, frame)
+        frame = (
+            self._interlock.process(universe, frame) if mutate_interlock else self._interlock.preview(universe, frame)
+        )
         allow = self._output_filters.get(universe)
         if allow is not None:
             buf = bytearray(frame)
@@ -773,25 +810,51 @@ class PurePythonMixerBackend:
             frame = bytes(buf)
         return frame
 
-    def mix_universe(self, universe: int) -> tuple[bytes, bytes]:
+    def _mix_one(self, universe: int, *, mutate_interlock: bool) -> tuple[bytes, bytes]:
         virtual_frame, clip_win = self._compute_virtual(universe)
-        physical = self._apply_physical_pipeline(universe, virtual_frame, clip_win)
+        physical = self._apply_physical_pipeline(
+            universe,
+            virtual_frame,
+            clip_win,
+            mutate_interlock=mutate_interlock,
+        )
         self._virtual_snapshots[universe] = virtual_frame
         self._physical_snapshots[universe] = physical
-        self._dirty_universes.discard(universe)
         return virtual_frame, physical
 
+    def mix_universe(self, universe: int) -> tuple[bytes, bytes]:
+        return self._mix_one(universe, mutate_interlock=False)
+
     def mix_dirty_batch(self, universes: Sequence[int] | None = None) -> list[tuple[int, bytes, bool]]:
+        prev_state = self._interlock.state
         targets = sorted({int(u) for u in universes}) if universes is not None else sorted(self._dirty_universes)
         self._dirty_universes.difference_update(targets)
 
         results: list[tuple[int, bytes, bool]] = []
+        idx_by_uni: dict[int, int] = {}
         for uni in targets:
-            _virtual, physical = self.mix_universe(uni)
+            _virtual, physical = self._mix_one(uni, mutate_interlock=True)
             changed = self._last_sent_snapshots.get(uni) != physical
             if changed:
                 self._last_sent_snapshots[uni] = physical
+            idx_by_uni[uni] = len(results)
             results.append((uni, physical, changed))
+
+        if self._interlock.state == InterlockState.BLACKOUT and prev_state != InterlockState.BLACKOUT:
+            for uni in self.known_universes():
+                self._dirty_universes.discard(uni)
+                _virtual, physical = self._mix_one(uni, mutate_interlock=True)
+                changed = self._last_sent_snapshots.get(uni) != physical
+                if changed:
+                    self._last_sent_snapshots[uni] = physical
+                existing_idx = idx_by_uni.get(uni)
+                if existing_idx is not None:
+                    prev_changed = results[existing_idx][2]
+                    results[existing_idx] = (uni, physical, prev_changed or changed)
+                else:
+                    idx_by_uni[uni] = len(results)
+                    results.append((uni, physical, changed))
+            results.sort(key=lambda item: item[0])
         return results
 
     def _rebuild_editor_ltp(self, universe: int) -> None:

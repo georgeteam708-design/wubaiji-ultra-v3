@@ -76,40 +76,41 @@ class SetProjectMetadataCommand:
 
 @dataclass(frozen=True, slots=True)
 class UpsertTrackCommand:
-    """Insert or replace a `Track` on root `document.tracks`."""
+    """Insert or replace a `Track` on the active program (or root) tracks."""
 
     track: Track
     label: str = "Upsert track"
     bump_patch_rev: bool = False
 
     def apply(self, document: ProjectDocument) -> ProjectDocument:
-        tracks = list(document.tracks)
+        tracks = list(get_document_tracks(document))
         for idx, existing in enumerate(tracks):
             if existing.id == self.track.id:
                 tracks[idx] = self.track
-                return msgspec.structs.replace(document, tracks=tuple(tracks))
+                return with_document_tracks(document, tracks)
         tracks.append(self.track)
-        return msgspec.structs.replace(document, tracks=tuple(tracks))
+        return with_document_tracks(document, tracks)
 
 
 @dataclass(frozen=True, slots=True)
 class DeleteTrackCommand:
-    """Delete a `Track` by ID from root `document.tracks`."""
+    """Delete a `Track` by ID from the active program (or root) tracks."""
 
     track_id: str
     label: str = "Delete track"
     bump_patch_rev: bool = False
 
     def apply(self, document: ProjectDocument) -> ProjectDocument:
-        remaining = tuple(tr for tr in document.tracks if tr.id != self.track_id)
-        if len(remaining) == len(document.tracks):
+        current_tracks = get_document_tracks(document)
+        remaining = tuple(tr for tr in current_tracks if tr.id != self.track_id)
+        if len(remaining) == len(current_tracks):
             return document
-        return msgspec.structs.replace(document, tracks=remaining)
+        return with_document_tracks(document, remaining)
 
 
 @dataclass(frozen=True, slots=True)
 class UpsertClipCommand:
-    """Insert or replace a `Clip` on `track_id`."""
+    """Insert or replace a `Clip` on `track_id` in the active program (or root) tracks."""
 
     track_id: str
     clip: Clip
@@ -119,7 +120,7 @@ class UpsertClipCommand:
     def apply(self, document: ProjectDocument) -> ProjectDocument:
         updated_tracks: list[Track] = []
         found_track = False
-        for tr in document.tracks:
+        for tr in get_document_tracks(document):
             if tr.id != self.track_id:
                 updated_tracks.append(tr)
                 continue
@@ -138,12 +139,12 @@ class UpsertClipCommand:
             updated_tracks.append(msgspec.structs.replace(tr, clips=tuple(clips)))
         if not found_track:
             raise KeyError(f"Track not found: {self.track_id!r}")
-        return msgspec.structs.replace(document, tracks=tuple(updated_tracks))
+        return with_document_tracks(document, updated_tracks)
 
 
 @dataclass(frozen=True, slots=True)
 class DeleteClipCommand:
-    """Remove `clip_id` from `track_id`."""
+    """Remove `clip_id` from `track_id` in the active program (or root) tracks."""
 
     track_id: str
     clip_id: str
@@ -153,7 +154,7 @@ class DeleteClipCommand:
     def apply(self, document: ProjectDocument) -> ProjectDocument:
         updated_tracks: list[Track] = []
         changed = False
-        for tr in document.tracks:
+        for tr in get_document_tracks(document):
             if tr.id != self.track_id:
                 updated_tracks.append(tr)
                 continue
@@ -163,7 +164,7 @@ class DeleteClipCommand:
             updated_tracks.append(msgspec.structs.replace(tr, clips=remaining))
         if not changed:
             return document
-        return msgspec.structs.replace(document, tracks=tuple(updated_tracks))
+        return with_document_tracks(document, updated_tracks)
 
 
 @dataclass(frozen=True, slots=True)

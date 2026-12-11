@@ -8,6 +8,7 @@ resolution (`WUBAIJI_AI_EFFECT_HOME` -> `ai-effect-lab.json` -> legacy fallback)
 from __future__ import annotations
 
 import json
+import logging
 import os
 import sys
 import tempfile
@@ -16,10 +17,12 @@ from pathlib import Path
 from typing import Any, Final
 
 import platformdirs
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from wubaiji.domain.enums import DmxProtocol, UiMode, Visual3DMode
+
+logger = logging.getLogger(__name__)
 
 APP_DIR_NAME: Final[str] = "WubaijiUltra"
 AI_EFFECT_HOME_ENV: Final[str] = "WUBAIJI_AI_EFFECT_HOME"
@@ -269,6 +272,40 @@ class AppSettings(BaseSettings):
 _MISSING: Final[object] = object()
 
 
+def _salvage_backup_policy(raw_policy: Mapping[str, Any]) -> dict[str, Any]:
+    """Salvage valid subfields of `BackupPolicySettings` while replacing invalid ones with defaults."""
+    salvaged = BackupPolicySettings().model_dump(mode="python")
+    for sub_key in BackupPolicySettings.model_fields:
+        if sub_key not in raw_policy:
+            continue
+        try:
+            BackupPolicySettings.model_validate({sub_key: raw_policy[sub_key]})
+        except (ValidationError, ValueError, TypeError):
+            continue
+        salvaged[sub_key] = raw_policy[sub_key]
+    return salvaged
+
+
+def _salvage_app_settings(data: Mapping[str, Any]) -> AppSettings:
+    """Validate `data` field-by-field so corrupt fields fall back to defaults without losing valid preferences."""
+    salvaged = AppSettings().model_dump(mode="python")
+    for field_name in AppSettings.model_fields:
+        if field_name not in data:
+            continue
+        raw_val = data[field_name]
+        try:
+            AppSettings.model_validate({field_name: raw_val})
+        except (ValidationError, ValueError, TypeError):
+            if field_name == "backup_policy" and isinstance(raw_val, Mapping):
+                salvaged[field_name] = _salvage_backup_policy(raw_val)
+            continue
+        salvaged[field_name] = raw_val
+    try:
+        return AppSettings.model_validate(salvaged)
+    except (ValidationError, ValueError, TypeError):
+        return AppSettings()
+
+
 class AppSettingsStore:
     """Persistent `ISettingsStore` implementation backed by `AppSettings` and atomic JSON IO."""
 
@@ -296,11 +333,21 @@ class AppSettingsStore:
         try:
             raw = self._path.read_text(encoding="utf-8")
             data = json.loads(raw)
-        except (OSError, ValueError, UnicodeError):
+        except (OSError, ValueError, UnicodeError) as exc:
+            logger.warning("Failed to read settings file %s (%s); using defaults.", self._path, exc)
             return AppSettings()
         if not isinstance(data, dict):
+            logger.warning("Settings file %s did not contain a JSON object; using defaults.", self._path)
             return AppSettings()
-        return AppSettings.model_validate(data)
+        try:
+            return AppSettings.model_validate(data)
+        except (ValidationError, ValueError, TypeError) as exc:
+            logger.warning(
+                "Invalid fields in settings file %s (%s); salvaging valid fields and using defaults.",
+                self._path,
+                exc,
+            )
+            return _salvage_app_settings(data)
 
     def reload(self) -> AppSettings:
         self._settings = self._load_from_disk()

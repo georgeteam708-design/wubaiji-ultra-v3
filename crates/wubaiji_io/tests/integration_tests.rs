@@ -720,3 +720,47 @@ fn wasapi_enumeration_smoke_and_lock_free_ring() {
         assert_eq!(v, idx as f32);
     }
 }
+
+#[test]
+fn undo_store_radix_diff_reports_exact_indices_past_radix_width() {
+    let mut store = PersistentUndoStore::new(16);
+
+    // 2-level radix tree (len = 120, shift = 4): index 20 (chunk 1, slot 4) and index 99 (chunk 6, slot 3).
+    let base_120 = build_synthetic_project_doc(120, None, 1);
+    let edit_20 = build_synthetic_project_doc(120, Some(20), 77);
+    let edit_99 = build_synthetic_project_doc(120, Some(99), 88);
+    let id_base = store.capture_msgpack(&base_120, "base120").unwrap();
+    let id_20 = store.capture_msgpack(&edit_20, "edit20").unwrap();
+    let id_99 = store.capture_msgpack(&edit_99, "edit99").unwrap();
+
+    let diff_20 = store.diff_snapshots(&id_base, &id_20).unwrap();
+    assert!(
+        diff_20
+            .modified
+            .contains(&"fixtures[20].universe".to_owned()),
+        "expected fixtures[20].universe, got {:?}",
+        diff_20.modified
+    );
+    let diff_99 = store.diff_snapshots(&id_base, &id_99).unwrap();
+    assert!(
+        diff_99
+            .modified
+            .contains(&"fixtures[99].universe".to_owned()),
+        "expected fixtures[99].universe, got {:?}",
+        diff_99.modified
+    );
+
+    // 3-level radix tree (len = 300, shift = 8): index 275 (1*256 + 1*16 + 3).
+    let base_300 = build_synthetic_project_doc(300, None, 1);
+    let edit_275 = build_synthetic_project_doc(300, Some(275), 99);
+    let id_base3 = store.capture_msgpack(&base_300, "base300").unwrap();
+    let id_275 = store.capture_msgpack(&edit_275, "edit275").unwrap();
+    let diff_275 = store.diff_snapshots(&id_base3, &id_275).unwrap();
+    assert!(
+        diff_275
+            .modified
+            .contains(&"fixtures[275].universe".to_owned()),
+        "expected fixtures[275].universe, got {:?}",
+        diff_275.modified
+    );
+}

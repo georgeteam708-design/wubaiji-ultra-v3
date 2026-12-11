@@ -167,6 +167,22 @@ impl PyTimelineEvaluator {
         Ok(out)
     }
 
+    fn evaluate_at_with_mask<'py>(
+        &self,
+        py: Python<'py>,
+        position_s: f64,
+    ) -> PyResult<Bound<'py, PyDict>> {
+        let inner = Arc::clone(&self.inner);
+        let frames = py
+            .detach(|| lock_unpoison(&inner).evaluate_at_with_mask(position_s))
+            .map_err(map_timeline_err)?;
+        let out = PyDict::new(py);
+        for (u, (buf, mask)) in frames {
+            out.set_item(u, (PyBytes::new(py, &buf), PyBytes::new(py, &mask)))?;
+        }
+        Ok(out)
+    }
+
     fn render_at<'py>(&self, py: Python<'py>, position_s: f64) -> PyResult<Bound<'py, PyDict>> {
         let inner = Arc::clone(&self.inner);
         let frames = py
@@ -175,6 +191,22 @@ impl PyTimelineEvaluator {
         let out = PyDict::new(py);
         for (u, buf) in frames {
             out.set_item(u, PyBytes::new(py, &buf))?;
+        }
+        Ok(out)
+    }
+
+    fn render_at_with_mask<'py>(
+        &self,
+        py: Python<'py>,
+        position_s: f64,
+    ) -> PyResult<Bound<'py, PyDict>> {
+        let inner = Arc::clone(&self.inner);
+        let frames = py
+            .detach(|| lock_unpoison(&inner).render_at_with_mask(position_s))
+            .map_err(map_timeline_err)?;
+        let out = PyDict::new(py);
+        for (u, (buf, mask)) in frames {
+            out.set_item(u, (PyBytes::new(py, &buf), PyBytes::new(py, &mask)))?;
         }
         Ok(out)
     }
@@ -191,6 +223,22 @@ impl PyTimelineEvaluator {
         let out = PyDict::new(py);
         for (u, buf) in frames {
             out.set_item(u, PyBytes::new(py, &buf))?;
+        }
+        Ok(out)
+    }
+
+    fn render_playback_at_with_mask<'py>(
+        &self,
+        py: Python<'py>,
+        position_s: f64,
+    ) -> PyResult<Bound<'py, PyDict>> {
+        let inner = Arc::clone(&self.inner);
+        let frames = py
+            .detach(|| lock_unpoison(&inner).render_playback_at_with_mask(position_s))
+            .map_err(map_timeline_err)?;
+        let out = PyDict::new(py);
+        for (u, (buf, mask)) in frames {
+            out.set_item(u, (PyBytes::new(py, &buf), PyBytes::new(py, &mask)))?;
         }
         Ok(out)
     }

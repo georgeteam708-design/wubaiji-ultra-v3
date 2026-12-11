@@ -359,7 +359,7 @@ impl Dx12SessionBridge {
         dpi_scale: f32,
         visible: bool,
     ) -> Result<(), Dx12Error> {
-        validate_viewport_args(physical_width, physical_height, dpi_scale, false)?;
+        validate_viewport_args(physical_width, physical_height, dpi_scale, true)?;
         let guard = self.lock_session();
         let ptr = require_session(&guard)?;
         // SAFETY: `ptr` is live while `guard` is held.
@@ -925,4 +925,24 @@ fn validate_viewport_args(
         )));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn validate_viewport_allows_minimized_zero_size_and_rejects_bad_dpi() {
+        assert!(validate_viewport_args(0, 0, 1.0, true).is_ok());
+        assert!(validate_viewport_args(1280, 0, 1.5, true).is_ok());
+        assert!(validate_viewport_args(0, 720, 2.0, true).is_ok());
+        assert!(matches!(
+            validate_viewport_args(0, 0, 0.0, true),
+            Err(Dx12Error::InvalidArgument(_))
+        ));
+        assert!(matches!(
+            validate_viewport_args(0, 0, f32::NAN, true),
+            Err(Dx12Error::InvalidArgument(_))
+        ));
+    }
 }

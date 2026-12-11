@@ -274,6 +274,7 @@ pub struct SafetyInterlockEngine {
     soft_limit_threshold: u32,
     hard_stop_threshold: u32,
     blackout_device_ratio: f32,
+    revision: u64,
 }
 
 impl Default for SafetyInterlockEngine {
@@ -294,7 +295,14 @@ impl SafetyInterlockEngine {
             soft_limit_threshold: DEFAULT_SOFT_LIMIT_THRESHOLD,
             hard_stop_threshold: DEFAULT_HARD_STOP_THRESHOLD,
             blackout_device_ratio: DEFAULT_BLACKOUT_DEVICE_RATIO,
+            revision: 0,
         }
+    }
+
+    /// Monotonic configuration/state revision incremented on every control mutation or blackout latch.
+    #[must_use]
+    pub const fn revision(&self) -> u64 {
+        self.revision
     }
 
     /// Replace all registered constraint rules from a validated slice.
@@ -308,7 +316,7 @@ impl SafetyInterlockEngine {
         let armed = self.global_state >= InterlockState::Armed;
         let mut slots = Vec::with_capacity(rules.len());
         let mut by_universe: HashMap<u32, Vec<usize>> = HashMap::new();
-        let mut effective_ratio = self.blackout_device_ratio;
+        let mut effective_ratio = DEFAULT_BLACKOUT_DEVICE_RATIO;
         let mut saw_custom_ratio = false;
 
         for (idx, rule) in rules.into_iter().enumerate() {
@@ -326,14 +334,13 @@ impl SafetyInterlockEngine {
 
         self.slots = slots;
         self.by_universe = by_universe;
-        if saw_custom_ratio {
-            self.blackout_device_ratio = effective_ratio.clamp(0.1, 1.0);
-        }
+        self.blackout_device_ratio = effective_ratio.clamp(0.1, 1.0);
         if self.global_state != InterlockState::Disarmed
             && self.global_state != InterlockState::Blackout
         {
             self.global_state = InterlockState::Armed;
         }
+        self.revision = self.revision.wrapping_add(1);
         Ok(())
     }
 
@@ -350,6 +357,7 @@ impl SafetyInterlockEngine {
         let idx = self.slots.len();
         self.by_universe.entry(rule.universe).or_default().push(idx);
         self.slots.push(RuleSlot::new(rule, armed));
+        self.revision = self.revision.wrapping_add(1);
         Ok(idx)
     }
 
@@ -386,6 +394,7 @@ impl SafetyInterlockEngine {
             slot.soft_limit_threshold = s;
             slot.hard_stop_threshold = h;
         }
+        self.revision = self.revision.wrapping_add(1);
         Ok(())
     }
 
@@ -408,6 +417,7 @@ impl SafetyInterlockEngine {
                 slot.state = InterlockState::Armed;
             }
         }
+        self.revision = self.revision.wrapping_add(1);
     }
 
     /// Disarm the interlock engine and clear transient monitoring state.
@@ -421,11 +431,13 @@ impl SafetyInterlockEngine {
         for slot in &mut self.slots {
             slot.reset(false);
         }
+        self.revision = self.revision.wrapping_add(1);
     }
 
     /// Force an immediate latched global blackout (all output frames forced to 0).
     pub fn trigger_blackout(&mut self) {
         self.global_state = InterlockState::Blackout;
+        self.revision = self.revision.wrapping_add(1);
     }
 
     /// Explicitly release a latched blackout and reset all violation counters/states to `Armed`.
@@ -439,6 +451,7 @@ impl SafetyInterlockEngine {
         for slot in &mut self.slots {
             slot.reset(true);
         }
+        self.revision = self.revision.wrapping_add(1);
     }
 
     /// Current global interlock state (`0..=5`).
@@ -598,10 +611,87 @@ impl SafetyInterlockEngine {
             let ratio = (hard_stop_count as f32) / (self.slots.len() as f32);
             if ratio >= self.blackout_device_ratio {
                 self.global_state = InterlockState::Blackout;
+                self.revision = self.revision.wrapping_add(1);
                 return [0u8; DMX_CHANNELS];
             }
         }
 
+        out
+    }
+
+    /// Read-only interlock preview without advancing violation counters, states, or `last_values`.
+    ///
+    /// Used by non-hardware inspection paths (`mix_universe`) so UI monitors never trip
+    /// stateful interlock counters while still accurately reflecting blackout, hard-stop,
+    /// and clamping constraints.
+    #[must_use]
+    pub fn preview(&self, universe: u32, frame: &[u8; DMX_CHANNELS]) -> [u8; DMX_CHANNELS] {
+        match self.global_state {
+            InterlockState::Disarmed => return *frame,
+            InterlockState::Blackout => return [0u8; DMX_CHANNELS],
+            InterlockState::Armed
+            | InterlockState::Warning
+            | InterlockState::SoftLimit
+            | InterlockState::HardStop => {}
+        }
+
+        let Some(indices) = self.by_universe.get(&universe) else {
+            return *frame;
+        };
+        if indices.is_empty() {
+            return *frame;
+        }
+
+        let mut out = *frame;
+        for &idx in indices {
+            let slot = &self.slots[idx];
+            if slot.state == InterlockState::Disarmed {
+                continue;
+            }
+            let start = slot.rule.start_channel;
+            let len = slot.rule.num_channels;
+            let slice = &mut out[start..start + len];
+            match slot.state {
+                InterlockState::HardStop | InterlockState::Blackout => {
+                    for i in 0..len {
+                        slice[i] = round_clamp_u8(slot.rule.safe_default[i]);
+                    }
+                }
+                InterlockState::Warning | InterlockState::SoftLimit => {
+                    for i in 0..len {
+                        let clamped = f32::from(slice[i])
+                            .clamp(slot.rule.min_values[i], slot.rule.max_values[i]);
+                        slice[i] = round_clamp_u8(clamped);
+                    }
+                }
+                InterlockState::Armed => {
+                    if slot.warning_threshold <= 1 {
+                        let mut has_violation = false;
+                        for i in 0..len {
+                            let v = f32::from(slice[i]);
+                            if v < slot.rule.min_values[i] || v > slot.rule.max_values[i] {
+                                has_violation = true;
+                                break;
+                            }
+                            if slot.has_last
+                                && (v - slot.last_values[i]).abs() > slot.rule.max_change_rate[i]
+                            {
+                                has_violation = true;
+                                break;
+                            }
+                        }
+                        if has_violation {
+                            for i in 0..len {
+                                let clamped = f32::from(slice[i])
+                                    .clamp(slot.rule.min_values[i], slot.rule.max_values[i]);
+                                slice[i] = round_clamp_u8(clamped);
+                            }
+                        }
+                    }
+                }
+                InterlockState::Disarmed => {}
+            }
+        }
         out
     }
 

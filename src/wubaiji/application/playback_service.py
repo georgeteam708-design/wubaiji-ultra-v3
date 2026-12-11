@@ -465,6 +465,8 @@ class PlaybackService:
         self._sntc_enabled: bool = False
         self._sntc_sender_id: bytes = SNTC_DEFAULT_SENDER_ID
         self._last_sntc_packet: bytes | None = None
+        self._active_preview_unis: set[int] = set()
+        self._active_playback_unis: set[int] = set()
 
     @property
     def sntc_enabled(self) -> bool:
@@ -595,6 +597,11 @@ class PlaybackService:
             ts = self._now_us()
             mixer = self._mixer
             playing = self._state == PlaybackState.PLAYING
+            cur_unis = set(raw.keys())
+            stale_preview_unis = sorted(self._active_preview_unis - cur_unis)
+            self._active_preview_unis = cur_unis
+            if not playing:
+                self._active_playback_unis.clear()
 
         frames: dict[int, DmxUniverseFrame] = {}
         if mixer is not None:
@@ -602,6 +609,9 @@ class PlaybackService:
                 mixer.clear_layer(DmxLayerId.CLIP_PLAYBACK, None)
             if not raw:
                 mixer.clear_layer(DmxLayerId.CLIP_PREVIEW, None)
+            else:
+                for stale_uni in stale_preview_unis:
+                    mixer.clear_layer(DmxLayerId.CLIP_PREVIEW, stale_uni)
             for uni, (channels, mask) in raw.items():
                 mixer.notify_clip_takeover(uni, mask)
                 mixer.submit_layer(
@@ -646,12 +656,19 @@ class PlaybackService:
             seq = self._sequence
             ts = self._now_us()
             mixer = self._mixer
+            cur_unis = set(raw.keys())
+            stale_playback_unis = sorted(self._active_playback_unis - cur_unis)
+            self._active_playback_unis = cur_unis
+            self._active_preview_unis.clear()
 
         frames: dict[int, DmxUniverseFrame] = {}
         if mixer is not None:
             mixer.clear_layer(DmxLayerId.CLIP_PREVIEW, None)
             if not raw:
                 mixer.clear_layer(DmxLayerId.CLIP_PLAYBACK, None)
+            else:
+                for stale_uni in stale_playback_unis:
+                    mixer.clear_layer(DmxLayerId.CLIP_PLAYBACK, stale_uni)
             for uni, (channels, mask) in raw.items():
                 if take_over:
                     mixer.notify_clip_takeover(uni, mask)
@@ -810,6 +827,8 @@ class PlaybackService:
             self._pending_takeover = False
             self._pending_is_cut = True
             self._backend.reset_consumption()
+            self._active_preview_unis.clear()
+            self._active_playback_unis.clear()
             mixer = self._mixer
             audio = self._audio
             bus = self._event_bus

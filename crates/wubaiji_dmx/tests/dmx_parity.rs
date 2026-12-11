@@ -1033,3 +1033,189 @@ fn output_pacer_sacn_and_sntc_loopback_with_keepalive() {
     assert!(stats.keepalives_sent >= 1);
     assert_eq!(stats.send_errors, 0);
 }
+
+#[test]
+fn output_pacer_emergency_blackout_zeros_live_route_and_never_resends_stale_keepalive() {
+    let rx = UdpSocket::bind("127.0.0.1:0").unwrap();
+    let rx_port = rx.local_addr().unwrap().port();
+    rx.set_read_timeout(Some(Duration::from_millis(200)))
+        .unwrap();
+
+    let mixer = Arc::new(Mutex::new(DmxMixerEngine::new()));
+    let safety = Arc::new(Mutex::new(SafetyInterlockEngine::new()));
+    {
+        let mut m = mixer.lock().unwrap();
+        let (d, mask) = sparse_frame(&[(0, 222), (1, 188)]);
+        m.submit_layer(DmxLayerId::Programmer, 1, &d, &mask, 1.0, None)
+            .unwrap();
+    }
+
+    let routes = vec![OutputUniverseRoute {
+        protocol: RouteProtocol::ArtNet,
+        universe: 1,
+        target_ip: "127.0.0.1".to_owned(),
+        port: rx_port,
+        output_mode: "unicast".to_owned(),
+        sacn_priority: 100,
+        enabled: true,
+        keepalive_interval_s: 0.04,
+    }];
+
+    let mut pacer = OutputPacer::new(40.0).unwrap();
+    pacer
+        .start(Arc::clone(&mixer), Arc::clone(&safety), routes)
+        .unwrap();
+
+    // Wait for initial live non-zero packet.
+    let mut buf = [0u8; 1024];
+    let mut got_live = false;
+    let deadline = Instant::now() + Duration::from_secs(1);
+    while !got_live && Instant::now() < deadline {
+        if let Ok((n, _)) = rx.recv_from(&mut buf)
+            && let Some((1, _seq, slots)) = parse_artnet_dmx(&buf[..n])
+            && slots[0] == 222
+            && slots[1] == 188
+        {
+            got_live = true;
+        }
+    }
+    assert!(got_live, "expected live Art-Net frame before blackout");
+
+    // Trigger blackout ONLY on SafetyInterlockEngine (without touching mixer!).
+    safety.lock().unwrap().trigger_blackout();
+
+    // Must receive an all-zero blackout packet promptly, and subsequent keepalives must stay zero!
+    let mut zero_count = 0usize;
+    let blackout_deadline = Instant::now() + Duration::from_secs(1);
+    while zero_count < 2 && Instant::now() < blackout_deadline {
+        if let Ok((n, _)) = rx.recv_from(&mut buf)
+            && let Some((1, _seq, slots)) = parse_artnet_dmx(&buf[..n])
+        {
+            if slots == [0u8; DMX_CHANNELS] {
+                zero_count += 1;
+            } else if zero_count > 0 {
+                panic!(
+                    "received stale non-zero frame after blackout zero: ch0={}",
+                    slots[0]
+                );
+            }
+        }
+    }
+    assert!(
+        zero_count >= 2,
+        "expected blackout zero frame + zero keepalive, got {zero_count}"
+    );
+
+    // Explicit reset must restore live output cleanly without resubmitting mixer layers.
+    safety.lock().unwrap().reset();
+    let mut recovered = false;
+    let recover_deadline = Instant::now() + Duration::from_secs(1);
+    while !recovered && Instant::now() < recover_deadline {
+        if let Ok((n, _)) = rx.recv_from(&mut buf)
+            && let Some((1, _seq, slots)) = parse_artnet_dmx(&buf[..n])
+            && slots[0] == 222
+            && slots[1] == 188
+        {
+            recovered = true;
+        }
+    }
+    pacer.stop();
+    assert!(
+        recovered,
+        "expected live frame recovery after interlock reset"
+    );
+}
+
+#[test]
+fn mixer_mix_universe_preserves_dirty_batch_and_preview_does_not_trip_interlock() {
+    let mut mixer = DmxMixerEngine::new();
+    let mut safety = SafetyInterlockEngine::new();
+    safety
+        .add_rule(
+            SafetyInterlockRule::uniform("r1", "dev1", 1, 0, 1, 0.0, 100.0, 255.0, 10.0).unwrap(),
+        )
+        .unwrap();
+    safety.arm();
+
+    let (d, m) = sparse_frame(&[(0, 200)]);
+    mixer
+        .submit_layer(DmxLayerId::Programmer, 1, &d, &m, 1.0, None)
+        .unwrap();
+
+    // Calling mix_universe or preview_universe_with_interlock must NOT clear dirty_universes
+    // and preview must NOT advance stateful interlock violation counters.
+    for _ in 0..12 {
+        let (virt, phys) = mixer.preview_universe_with_interlock(1, &safety);
+        assert_eq!(virt[0], 200);
+        assert_eq!(phys[0], 100);
+        let (virt2, _) = mixer.mix_universe(1);
+        assert_eq!(virt2[0], 200);
+    }
+    assert_eq!(safety.state(), InterlockState::Armed);
+    assert_eq!(safety.device_state(0), Some(InterlockState::Armed));
+
+    // Pending hardware batch must still be present and emit universe 1!
+    let batch = mixer.mix_dirty_batch_with_interlock(&mut safety);
+    assert_eq!(batch.len(), 1);
+    assert_eq!(batch[0].0, 1);
+    assert!(batch[0].2);
+    assert_eq!(batch[0].1[0], 100);
+    assert_eq!(safety.device_state(0), Some(InterlockState::Warning));
+}
+
+#[test]
+fn safety_interlock_set_rules_resets_blackout_device_ratio_to_default() {
+    let mut engine = SafetyInterlockEngine::new();
+    // First configure 3 rules with custom ratio = 1.0 (requires 3/3 hard stops to blackout).
+    let mut custom_rules = Vec::new();
+    for i in 0..3 {
+        let mut r = SafetyInterlockRule::uniform(
+            format!("c{i}"),
+            format!("c{i}"),
+            1,
+            i,
+            1,
+            0.0,
+            100.0,
+            255.0,
+            0.0,
+        )
+        .unwrap();
+        r.blackout_device_ratio = 1.0;
+        custom_rules.push(r);
+    }
+    engine.set_rules(custom_rules).unwrap();
+
+    // Now replace with 3 rules using the default ratio 0.5 -> must reset internal ratio back to 0.5!
+    let mut default_rules = Vec::new();
+    for i in 0..3 {
+        let r = SafetyInterlockRule::uniform(
+            format!("d{i}"),
+            format!("d{i}"),
+            1,
+            i,
+            1,
+            0.0,
+            100.0,
+            255.0,
+            0.0,
+        )
+        .unwrap();
+        default_rules.push(r);
+    }
+    engine.set_rules(default_rules).unwrap();
+    engine.arm();
+
+    // Violate 2 of 3 devices (2/3 = 0.67 >= 0.5, < 1.0) for 9 steps -> MUST latch BLACKOUT!
+    let mut viol = [0u8; DMX_CHANNELS];
+    viol[0] = 200;
+    viol[1] = 200;
+    for _ in 0..9 {
+        let _ = engine.process(1, &viol);
+    }
+    assert_eq!(
+        engine.state(),
+        InterlockState::Blackout,
+        "set_rules with default ratio 0.5 must reset stale custom ratio 1.0"
+    );
+}

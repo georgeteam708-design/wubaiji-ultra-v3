@@ -207,7 +207,14 @@ fn live_dll_abi_v3_headless_warp_smoke_if_present() {
         })
     ));
 
-    // Exercise live zero-copy hot-path calls.
+    // Exercise live zero-copy hot-path calls (including minimized 0x0 viewport!).
+    bridge.configure_viewport(0, 0, 1.0, false).unwrap();
+    bridge.configure_viewport(320, 0, 1.0, false).unwrap();
+    bridge.configure_viewport(0, 180, 1.0, false).unwrap();
+    assert!(matches!(
+        bridge.configure_viewport(0, 0, 0.0, false),
+        Err(Dx12Error::InvalidArgument(_))
+    ));
     bridge.configure_viewport(320, 180, 1.0, false).unwrap();
     let meta = WubaijiDmxFrameMeta {
         tick: 1,

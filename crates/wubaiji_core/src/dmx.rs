@@ -383,6 +383,14 @@ impl PyDmxMixerEngine {
         lock_unpoison(&self.inner).known_universes()
     }
 
+    fn mark_dirty(&self, universe: u32) {
+        lock_unpoison(&self.inner).mark_dirty(universe);
+    }
+
+    fn mark_all_known_dirty(&self) {
+        lock_unpoison(&self.inner).mark_all_known_dirty();
+    }
+
     fn virtual_snapshot<'py>(&self, py: Python<'py>, universe: u32) -> Option<Bound<'py, PyBytes>> {
         lock_unpoison(&self.inner)
             .virtual_snapshot(universe)
@@ -409,9 +417,56 @@ impl PyDmxMixerEngine {
         (PyBytes::new(py, &virt), PyBytes::new(py, &phys))
     }
 
+    #[pyo3(signature = (universe, safety, mutate_interlock = true))]
+    fn mix_universe_with_interlock<'py>(
+        &self,
+        py: Python<'py>,
+        universe: u32,
+        safety: &PySafetyInterlockEngine,
+        mutate_interlock: bool,
+    ) -> (Bound<'py, PyBytes>, Bound<'py, PyBytes>) {
+        let mixer_arc = Arc::clone(&self.inner);
+        let safety_arc = safety.shared_arc();
+        // Lock ordering matches OutputPacer: mixer FIRST, safety SECOND.
+        let (virt, phys) = py.detach(|| {
+            let mut mixer = lock_unpoison(&mixer_arc);
+            let mut interlock = lock_unpoison(&safety_arc);
+            if mutate_interlock {
+                mixer.mix_universe_with_interlock(universe, &mut interlock)
+            } else {
+                mixer.preview_universe_with_interlock(universe, &interlock)
+            }
+        });
+        (PyBytes::new(py, &virt), PyBytes::new(py, &phys))
+    }
+
     fn mix_dirty_batch<'py>(&self, py: Python<'py>) -> Vec<(u32, Bound<'py, PyBytes>, bool)> {
         let inner = Arc::clone(&self.inner);
         let batch = py.detach(|| lock_unpoison(&inner).mix_dirty_batch());
+        batch
+            .into_iter()
+            .map(|(u, phys, changed)| (u, PyBytes::new(py, &phys), changed))
+            .collect()
+    }
+
+    #[pyo3(signature = (safety, universes = None))]
+    fn mix_dirty_batch_with_interlock<'py>(
+        &self,
+        py: Python<'py>,
+        safety: &PySafetyInterlockEngine,
+        universes: Option<Vec<u32>>,
+    ) -> Vec<(u32, Bound<'py, PyBytes>, bool)> {
+        let mixer_arc = Arc::clone(&self.inner);
+        let safety_arc = safety.shared_arc();
+        // Lock ordering matches OutputPacer: mixer FIRST, safety SECOND.
+        let batch = py.detach(|| {
+            let mut mixer = lock_unpoison(&mixer_arc);
+            let mut interlock = lock_unpoison(&safety_arc);
+            match universes {
+                Some(unis) => mixer.mix_universes_with_interlock(&unis, &mut interlock),
+                None => mixer.mix_dirty_batch_with_interlock(&mut interlock),
+            }
+        });
         batch
             .into_iter()
             .map(|(u, phys, changed)| (u, PyBytes::new(py, &phys), changed))

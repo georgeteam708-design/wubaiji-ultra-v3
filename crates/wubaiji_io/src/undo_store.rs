@@ -743,7 +743,7 @@ fn diff_nodes(a: &Arc<SnapshotNode>, b: &Arc<SnapshotNode>, path: &str, diff: &m
         }
         (SnapshotKind::Array(ra), SnapshotKind::Array(rb)) => {
             if ra.root.is_some() && rb.root.is_some() && ra.shift == rb.shift {
-                let stride = RADIX_WIDTH.pow((ra.shift / RADIX_BITS) as u32);
+                let stride = RADIX_WIDTH.pow((ra.shift / RADIX_BITS) as u32 + 1);
                 diff_radix_nodes(ra.root.as_ref(), rb.root.as_ref(), 0, stride, path, diff);
             } else {
                 let mut a_leaves = Vec::new();

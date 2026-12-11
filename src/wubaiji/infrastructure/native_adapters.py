@@ -984,62 +984,60 @@ class NativeUndoService:
         if self._store is None:
             return self._fallback.undo(current)
         with self._lock:
-            if self._cursor > 0:
-                target_ref = self._refs[self._cursor - 1]
-                cached = self._doc_cache.get(target_ref.snapshot_id)
-                if cached is not None:
-                    self._cursor -= 1
-                    return cached, target_ref
             step = self._store.undo()
             if step is None:
                 return None
             snap_id, payload = step
             snap_key = str(snap_id)
+            if self._cursor > 0:
+                self._cursor -= 1
+                ref = self._refs[self._cursor]
+                cached = self._doc_cache.get(ref.snapshot_id) or self._doc_cache.get(snap_key)
+                if cached is not None:
+                    return cached, ref
+                doc = msgspec.msgpack.decode(bytes(payload), type=ProjectDocument)
+                self._doc_cache[snap_key] = doc
+                return doc, ref
             doc = self._doc_cache.get(snap_key)
             if doc is None:
                 doc = msgspec.msgpack.decode(bytes(payload), type=ProjectDocument)
                 self._doc_cache[snap_key] = doc
-            if self._cursor > 0:
-                self._cursor -= 1
-                ref = self._refs[self._cursor]
-            else:
-                ref = DocumentSnapshotRef(
-                    snapshot_id=snap_key,
-                    revision=doc.revision,
-                    timestamp_us=self._now_us(),
-                    patch_rev=doc.patch_rev,
-                )
+            ref = DocumentSnapshotRef(
+                snapshot_id=snap_key,
+                revision=doc.revision,
+                timestamp_us=self._now_us(),
+                patch_rev=doc.patch_rev,
+            )
             return doc, ref
 
     def redo(self, current: ProjectDocument) -> tuple[ProjectDocument, DocumentSnapshotRef] | None:
         if self._store is None:
             return self._fallback.redo(current)
         with self._lock:
-            if 0 <= self._cursor < len(self._refs) - 1:
-                target_ref = self._refs[self._cursor + 1]
-                cached = self._doc_cache.get(target_ref.snapshot_id)
-                if cached is not None:
-                    self._cursor += 1
-                    return cached, target_ref
             step = self._store.redo()
             if step is None:
                 return None
             snap_id, payload = step
             snap_key = str(snap_id)
+            if 0 <= self._cursor < len(self._refs) - 1:
+                self._cursor += 1
+                ref = self._refs[self._cursor]
+                cached = self._doc_cache.get(ref.snapshot_id) or self._doc_cache.get(snap_key)
+                if cached is not None:
+                    return cached, ref
+                doc = msgspec.msgpack.decode(bytes(payload), type=ProjectDocument)
+                self._doc_cache[snap_key] = doc
+                return doc, ref
             doc = self._doc_cache.get(snap_key)
             if doc is None:
                 doc = msgspec.msgpack.decode(bytes(payload), type=ProjectDocument)
                 self._doc_cache[snap_key] = doc
-            if 0 <= self._cursor < len(self._refs) - 1:
-                self._cursor += 1
-                ref = self._refs[self._cursor]
-            else:
-                ref = DocumentSnapshotRef(
-                    snapshot_id=snap_key,
-                    revision=doc.revision,
-                    timestamp_us=self._now_us(),
-                    patch_rev=doc.patch_rev,
-                )
+            ref = DocumentSnapshotRef(
+                snapshot_id=snap_key,
+                revision=doc.revision,
+                timestamp_us=self._now_us(),
+                patch_rev=doc.patch_rev,
+            )
             return doc, ref
 
     def history(self) -> tuple[DocumentSnapshotRef, ...]:
@@ -1162,33 +1160,47 @@ class NativeMixerBackend:
         else:
             self._fallback.release_all()
 
+    def _mark_native_dirty(self) -> None:
+        if self._native_mixer is None:
+            return
+        if hasattr(self._native_mixer, "mark_all_known_dirty"):
+            self._native_mixer.mark_all_known_dirty()
+        if hasattr(self._native_mixer, "mark_dirty"):
+            for uni in self._known_unis:
+                self._native_mixer.mark_dirty(int(uni))
+
     def set_interlock_rules(self, rules: Sequence[SafetyInterlockRule]) -> None:
         if self._native_mixer is not None and self._native_safety is not None:
             self._native_safety.set_rules(msgspec.json.encode(list(rules)))
+            self._mark_native_dirty()
         else:
             self._fallback.set_interlock_rules(rules)
 
     def arm_interlock(self) -> None:
         if self._native_mixer is not None and self._native_safety is not None:
             self._native_safety.arm()
+            self._mark_native_dirty()
         else:
             self._fallback.arm_interlock()
 
     def disarm_interlock(self) -> None:
         if self._native_mixer is not None and self._native_safety is not None:
             self._native_safety.disarm()
+            self._mark_native_dirty()
         else:
             self._fallback.disarm_interlock()
 
     def trigger_blackout(self) -> None:
         if self._native_mixer is not None and self._native_safety is not None:
             self._native_safety.trigger_blackout()
+            self._mark_native_dirty()
         else:
             self._fallback.trigger_blackout()
 
     def reset_interlock(self) -> None:
         if self._native_mixer is not None and self._native_safety is not None:
             self._native_safety.reset()
+            self._mark_native_dirty()
         else:
             self._fallback.reset_interlock()
 
@@ -1200,39 +1212,86 @@ class NativeMixerBackend:
     def mix_universe(self, universe: int) -> tuple[bytes, bytes]:
         if self._native_mixer is None or self._native_safety is None:
             return self._fallback.mix_universe(universe)
-        virtual_b, physical_b = self._native_mixer.mix_universe(universe)
-        safe_b = bytes(self._native_safety.process(universe, bytes(physical_b)))
-        vb = bytes(virtual_b)
+        self._known_unis.add(universe)
+        if hasattr(self._native_mixer, "mix_universe_with_interlock"):
+            virtual_b, physical_b = self._native_mixer.mix_universe_with_interlock(
+                universe,
+                self._native_safety,
+                False,
+            )
+            vb, pb = bytes(virtual_b), bytes(physical_b)
+        else:
+            virtual_b, physical_b = self._native_mixer.mix_universe(universe)
+            vb = bytes(virtual_b)
+            pb = bytes(self._native_safety.process(universe, bytes(physical_b)))
         self._virtual_cache[universe] = vb
-        self._physical_cache[universe] = safe_b
-        return vb, safe_b
+        self._physical_cache[universe] = pb
+        return vb, pb
 
     def mix_dirty_batch(self, universes: Sequence[int] | None = None) -> list[tuple[int, bytes, bool]]:
         if self._native_mixer is None or self._native_safety is None:
             return self._fallback.mix_dirty_batch(universes)
-        if universes is not None:
+        uni_list = sorted({int(u) for u in universes}) if universes is not None else None
+        if hasattr(self._native_mixer, "mix_dirty_batch_with_interlock"):
+            raw_batch = self._native_mixer.mix_dirty_batch_with_interlock(self._native_safety, uni_list)
             out: list[tuple[int, bytes, bool]] = []
-            for uni in sorted({int(u) for u in universes}):
-                _v, phys = self.mix_universe(uni)
-                out.append((uni, phys, True))
+            for uni_raw, phys_b, changed in raw_batch:
+                uni = int(uni_raw)
+                pb = bytes(phys_b)
+                self._known_unis.add(uni)
+                self._physical_cache[uni] = pb
+                v_snap = (
+                    self._native_mixer.virtual_snapshot(uni)
+                    if hasattr(self._native_mixer, "virtual_snapshot")
+                    else None
+                )
+                if v_snap is not None:
+                    self._virtual_cache[uni] = bytes(v_snap)
+                out.append((uni, pb, bool(changed)))
             return out
+        if uni_list is not None:
+            return [(uni, self.mix_universe(uni)[1], True) for uni in uni_list]
         raw_batch = self._native_mixer.mix_dirty_batch()
         out = []
-        for uni, phys_b, changed in raw_batch:
-            safe_b = bytes(self._native_safety.process(int(uni), bytes(phys_b)))
-            self._physical_cache[int(uni)] = safe_b
-            out.append((int(uni), safe_b, bool(changed)))
+        for uni_raw, phys_b, changed in raw_batch:
+            uni = int(uni_raw)
+            safe_b = bytes(self._native_safety.process(uni, bytes(phys_b)))
+            self._physical_cache[uni] = safe_b
+            v_snap = (
+                self._native_mixer.virtual_snapshot(uni) if hasattr(self._native_mixer, "virtual_snapshot") else None
+            )
+            if v_snap is not None:
+                self._virtual_cache[uni] = bytes(v_snap)
+            out.append((uni, safe_b, bool(changed)))
         return out
 
     def virtual_snapshot(self, universe: int) -> bytes | None:
         if self._native_mixer is None or self._native_safety is None:
             return self._fallback.virtual_snapshot(universe)
-        return self._virtual_cache.get(universe)
+        cached = self._virtual_cache.get(universe)
+        if cached is not None:
+            return cached
+        if hasattr(self._native_mixer, "virtual_snapshot"):
+            raw = self._native_mixer.virtual_snapshot(universe)
+            if raw is not None:
+                vb = bytes(raw)
+                self._virtual_cache[universe] = vb
+                return vb
+        return None
 
     def physical_snapshot(self, universe: int) -> bytes | None:
         if self._native_mixer is None or self._native_safety is None:
             return self._fallback.physical_snapshot(universe)
-        return self._physical_cache.get(universe)
+        cached = self._physical_cache.get(universe)
+        if cached is not None:
+            return cached
+        if hasattr(self._native_mixer, "physical_snapshot"):
+            raw = self._native_mixer.physical_snapshot(universe)
+            if raw is not None:
+                pb = bytes(raw)
+                self._physical_cache[universe] = pb
+                return pb
+        return None
 
     def channel_owners(self, universe: int) -> list[list[DmxLayerId]]:
         if self._native_mixer is None or self._native_safety is None:
@@ -1241,9 +1300,12 @@ class NativeMixerBackend:
         return [[DmxLayerId(name) for name in ch] for ch in raw]
 
     def known_universes(self) -> tuple[int, ...]:
-        if not self.uses_native_backend:
+        if self._native_mixer is None or self._native_safety is None:
             return self._fallback.known_universes()
-        return tuple(sorted(self._known_unis))
+        unis = set(self._known_unis)
+        if hasattr(self._native_mixer, "known_universes"):
+            unis.update(int(u) for u in self._native_mixer.known_universes())
+        return tuple(sorted(unis))
 
 
 class NativeTimelineBackend:
@@ -1296,6 +1358,11 @@ class NativeTimelineBackend:
     def evaluate_at(self, position_s: float) -> dict[int, tuple[bytes, bytes]]:
         if self._evaluator is None:
             return self._fallback.evaluate_at(position_s)
+        if hasattr(self._evaluator, "evaluate_at_with_mask"):
+            raw_masked = cast(
+                "dict[int, tuple[bytes, bytes]]", self._evaluator.evaluate_at_with_mask(float(position_s))
+            )
+            return {int(uni): (bytes(buf), bytes(mask)) for uni, (buf, mask) in raw_masked.items()}
         raw = cast("dict[int, bytes]", self._evaluator.evaluate_at(float(position_s)))
         full_mask = bytes([1]) * DMX_CHANNELS_PER_UNIVERSE
         return {int(uni): (bytes(buf), full_mask) for uni, buf in raw.items()}

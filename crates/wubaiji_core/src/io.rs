@@ -284,21 +284,27 @@ impl PyWasapiCaptureSession {
         })
     }
 
-    fn read_samples(&self, py: Python<'_>) -> Vec<f32> {
+    #[pyo3(signature = (max_samples = None))]
+    fn read_samples(&self, py: Python<'_>, max_samples: Option<usize>) -> Vec<f32> {
         let inner = Arc::clone(&self.inner);
         py.detach(|| {
             lock_unpoison(&inner)
                 .as_ref()
-                .map_or_else(Vec::new, RustWasapiCaptureSession::read_samples)
+                .map_or_else(Vec::new, |s| s.read_samples_max(max_samples))
         })
     }
 
-    fn read_samples_bytes<'py>(&self, py: Python<'py>) -> Bound<'py, PyBytes> {
+    #[pyo3(signature = (max_samples = None))]
+    fn read_samples_bytes<'py>(
+        &self,
+        py: Python<'py>,
+        max_samples: Option<usize>,
+    ) -> Bound<'py, PyBytes> {
         let inner = Arc::clone(&self.inner);
         let raw = py.detach(|| {
             let samples = lock_unpoison(&inner)
                 .as_ref()
-                .map_or_else(Vec::new, RustWasapiCaptureSession::read_samples);
+                .map_or_else(Vec::new, |s| s.read_samples_max(max_samples));
             let mut bytes = Vec::with_capacity(samples.len() * 4);
             for s in samples {
                 bytes.extend_from_slice(&s.to_le_bytes());

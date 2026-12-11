@@ -22,7 +22,7 @@ use socket2::{Domain, Protocol, SockAddr, Socket, Type};
 use crate::DMX_CHANNELS;
 use crate::error::DmxError;
 use crate::mixer::DmxMixerEngine;
-use crate::safety::SafetyInterlockEngine;
+use crate::safety::{InterlockState, SafetyInterlockEngine};
 use crate::wire::{
     ARTNET_DMX_PACKET_LEN, ARTNET_MAX_UNIVERSE_1BASED, ARTNET_PORT, SACN_DEFAULT_PRIORITY,
     SACN_DEFAULT_SOURCE_NAME, SACN_DMX_PACKET_LEN, SACN_MAX_UNIVERSE, SACN_MIN_UNIVERSE,
@@ -516,6 +516,24 @@ fn run_pacer_loop(mut ctx: WorkerContext) {
     let mut skipped_unchanged: u64 = 0;
     let mut send_errors: u64 = 0;
 
+    let (mut last_safety_state, mut last_safety_rev) = {
+        let safety = ctx
+            .safety
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        (safety.state(), safety.revision())
+    };
+    if last_safety_state == InterlockState::Blackout {
+        let mut mixer = ctx
+            .mixer
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        mixer.mark_all_known_dirty();
+        for &uni in route_index_by_uni.keys() {
+            mixer.mark_dirty(uni);
+        }
+    }
+
     let mut deadline_ns = platform::monotonic_now_ns();
 
     while !ctx.stop_flag.load(Ordering::Acquire) {
@@ -542,7 +560,7 @@ fn run_pacer_loop(mut ctx: WorkerContext) {
         }
         deadline_ns = deadline_ns.saturating_add(ctx.period_ns);
 
-        let batch = {
+        let (batch, blackout_active) = {
             let mut mixer = ctx
                 .mixer
                 .lock()
@@ -551,7 +569,45 @@ fn run_pacer_loop(mut ctx: WorkerContext) {
                 .safety
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner);
-            mixer.mix_dirty_batch_with_interlock(&mut safety)
+            let cur_state = safety.state();
+            let cur_rev = safety.revision();
+            if cur_state != last_safety_state || cur_rev != last_safety_rev {
+                mixer.mark_all_known_dirty();
+                for &uni in route_index_by_uni.keys() {
+                    mixer.mark_dirty(uni);
+                }
+                last_safety_state = cur_state;
+            }
+            if cur_state == InterlockState::Blackout {
+                for route in &ctx.routes {
+                    if route.protocol != RouteProtocol::BeyondSntc
+                        && route
+                            .last_frame
+                            .is_some_and(|prev| prev != [0u8; DMX_CHANNELS])
+                    {
+                        mixer.mark_dirty(route.universe_u32);
+                    }
+                }
+            }
+            let mut res = mixer.mix_dirty_batch_with_interlock(&mut safety);
+            let post_state = safety.state();
+            let post_rev = safety.revision();
+            if post_state == InterlockState::Blackout && post_state != last_safety_state {
+                let mut missing_routes: Vec<u32> = Vec::new();
+                for &uni in route_index_by_uni.keys() {
+                    if !res.iter().any(|(u, _, _)| *u == uni) {
+                        missing_routes.push(uni);
+                    }
+                }
+                if !missing_routes.is_empty() {
+                    let extra = mixer.mix_universes_with_interlock(&missing_routes, &mut safety);
+                    res.extend(extra);
+                    res.sort_by_key(|(u, _, _)| *u);
+                }
+            }
+            last_safety_state = post_state;
+            last_safety_rev = post_rev;
+            (res, post_state == InterlockState::Blackout)
         };
 
         sent_this_tick.fill(false);
@@ -563,9 +619,15 @@ fn run_pacer_loop(mut ctx: WorkerContext) {
             let Some(indices) = route_index_by_uni.get(&universe) else {
                 continue;
             };
+            let out_frame = if blackout_active {
+                [0u8; DMX_CHANNELS]
+            } else {
+                physical
+            };
             for &r_idx in indices {
                 let route = &mut ctx.routes[r_idx];
-                if !changed && route.last_frame.is_some() {
+                let route_differs = route.last_frame.is_none_or(|prev| prev != out_frame);
+                if !changed && !route_differs {
                     skipped_unchanged = skipped_unchanged.saturating_add(1);
                     continue;
                 }
@@ -580,7 +642,7 @@ fn run_pacer_loop(mut ctx: WorkerContext) {
                 match transmit_dmx_route(
                     &ctx.port,
                     route,
-                    &physical,
+                    &out_frame,
                     &ctx.cid,
                     &ctx.source_name,
                     &mut artnet_buf,
@@ -594,7 +656,7 @@ fn run_pacer_loop(mut ctx: WorkerContext) {
                         send_errors = send_errors.saturating_add(1);
                     }
                 }
-                route.last_frame = Some(physical);
+                route.last_frame = Some(out_frame);
                 route.last_send_ns = now_ns;
                 sent_this_tick[r_idx] = true;
                 burst_emitted += 1;
@@ -632,10 +694,15 @@ fn run_pacer_loop(mut ctx: WorkerContext) {
             if let Some(frame) = route.last_frame
                 && now_ns.saturating_sub(route.last_send_ns) >= route.keepalive_ns
             {
+                let keepalive_frame = if blackout_active {
+                    [0u8; DMX_CHANNELS]
+                } else {
+                    frame
+                };
                 match transmit_dmx_route(
                     &ctx.port,
                     route,
-                    &frame,
+                    &keepalive_frame,
                     &ctx.cid,
                     &ctx.source_name,
                     &mut artnet_buf,
@@ -649,6 +716,9 @@ fn run_pacer_loop(mut ctx: WorkerContext) {
                     Err(_) => {
                         send_errors = send_errors.saturating_add(1);
                     }
+                }
+                if blackout_active {
+                    route.last_frame = Some([0u8; DMX_CHANNELS]);
                 }
                 route.last_send_ns = now_ns;
             }

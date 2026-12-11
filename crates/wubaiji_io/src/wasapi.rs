@@ -151,6 +151,11 @@ impl WasapiCaptureSession {
         self.ring.pop_all(None)
     }
 
+    /// Lock-free read of up to `max_samples` (or all available when `None`) mono `f32` samples.
+    pub fn read_samples_max(&self, max_samples: Option<usize>) -> Vec<f32> {
+        self.ring.pop_all(max_samples)
+    }
+
     /// Lock-free read of up to `max_samples` into caller-supplied buffer.
     pub fn read_samples_into(&self, out: &mut Vec<f32>, max_samples: usize) -> usize {
         self.ring.pop_into(out, max_samples)
