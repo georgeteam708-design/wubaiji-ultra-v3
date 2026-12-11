@@ -488,6 +488,30 @@ STRICT_FUNCTION_NAMES: Final[frozenset[str]] = frozenset(
         "vmax",
     }
 )
+STRICT_FUNCTION_ARITY: Final[dict[str, int]] = {
+    "sin": 1,
+    "cos": 1,
+    "tan": 1,
+    "sqrt": 1,
+    "exp": 1,
+    "log": 1,
+    "abs": 1,
+    "floor": 1,
+    "ceil": 1,
+    "sign": 1,
+    "noise": 1,
+    "vsum": 1,
+    "vmean": 1,
+    "vmin": 1,
+    "vmax": 1,
+    "atan2": 2,
+    "minimum": 2,
+    "maximum": 2,
+    "roll": 2,
+    "gather": 2,
+    "where": 3,
+    "clip": 3,
+}
 GLYPH_NAMES: Final[frozenset[str]] = frozenset(
     {
         *(f"glyph_{chr(c)}" for c in range(ord("a"), ord("z") + 1)),
@@ -590,6 +614,7 @@ class _StrictAstValidator(ast.NodeVisitor):
     def __init__(self, allowed_names: frozenset[str], *, error_cls: type[Exception] = StrictExpressionError) -> None:
         self._names = allowed_names
         self._err = error_cls
+        self._call_func_nodes: set[int] = set()
         self.nodes = 0
         self.literals = 0
         self.calls = 0
@@ -622,7 +647,9 @@ class _StrictAstValidator(ast.NodeVisitor):
 
     def visit_Name(self, node: ast.Name) -> None:
         self.generic_visit(node)
-        if node.id.startswith("_") or node.id not in self._names:
+        if id(node) in self._call_func_nodes:
+            return
+        if node.id.startswith("_") or node.id in STRICT_FUNCTION_NAMES or node.id not in self._names:
             raise self._err(f"Name is not allowed: {node.id}")
 
     def visit_Call(self, node: ast.Call) -> None:
@@ -633,7 +660,14 @@ class _StrictAstValidator(ast.NodeVisitor):
             raise self._err("keyword arguments are not allowed")
         if not isinstance(node.func, ast.Name) or node.func.id not in STRICT_FUNCTION_NAMES:
             raise self._err("only whitelisted vector functions are callable")
-        self.generic_visit(node)
+        expected_arity = STRICT_FUNCTION_ARITY[node.func.id]
+        if len(node.args) != expected_arity:
+            raise self._err(f"function '{node.func.id}' expects {expected_arity} argument(s), got {len(node.args)}")
+        self._call_func_nodes.add(id(node.func))
+        try:
+            self.generic_visit(node)
+        finally:
+            self._call_func_nodes.discard(id(node.func))
 
     def visit_BinOp(self, node: ast.BinOp) -> None:
         if isinstance(node.op, ast.Pow) and not (
@@ -667,7 +701,7 @@ def validate_strict_ast(
         raise error_cls(f"invalid expression syntax: {exc.msg}") from None
     except (RecursionError, MemoryError):
         raise error_cls("expression nesting exceeds safe parser depth") from None
-    allowed = frozenset(allowed_names) | STRICT_FUNCTION_NAMES | STRICT_CONSTANT_NAMES
+    allowed = (frozenset(allowed_names) - STRICT_FUNCTION_NAMES) | STRICT_CONSTANT_NAMES
     validator = _StrictAstValidator(allowed, error_cls=error_cls)
     validator.visit(tree)
     return src, tree, validator.nodes
@@ -687,6 +721,7 @@ __all__ = [
     "SCALAR_CONTEXT_NAMES",
     "STRICT_ALLOWED_NODES",
     "STRICT_CONSTANT_NAMES",
+    "STRICT_FUNCTION_ARITY",
     "STRICT_FUNCTION_NAMES",
     "STRICT_MAX_CALLS",
     "STRICT_MAX_DEPTH",

@@ -198,11 +198,17 @@ class OneEuroFilter:
 
     def filter(self, value: Sequence[float] | np.ndarray, dt: float) -> np.ndarray:
         x = np.asarray(value, dtype=np.float64)
+        if not bool(np.all(np.isfinite(x))):
+            if self._x_prev is not None and self._x_prev.shape == x.shape:
+                return self._x_prev.copy()
+            return np.zeros_like(x)
         if self._x_prev is None or self._dx_prev is None or self._x_prev.shape != x.shape:
             self._x_prev = x.copy()
             self._dx_prev = np.zeros_like(x)
             return x.copy()
-        step = max(float(dt), 1e-6)
+        if not math.isfinite(dt) or dt <= 0.0:
+            return self._x_prev.copy()
+        step = float(dt)
         dx = (x - self._x_prev) / step
         a_d = _lowpass_alpha(step, self.d_cutoff)
         dx_hat = a_d * dx + (1.0 - a_d) * self._dx_prev
@@ -281,16 +287,29 @@ class SecondOrderDynamics:
         target_velocity: np.ndarray | None = None,
     ) -> np.ndarray:
         x = np.asarray(target, dtype=np.float64)
+        if not bool(np.all(np.isfinite(x))):
+            return self._y.copy() if x.shape == self._y.shape else np.zeros_like(x)
         if x.shape != self._y.shape:
             self.reset(x)
             return self._y.copy()
-        step = max(float(dt), 1e-6)
-        xd = (x - self._xp) / step if target_velocity is None else np.asarray(target_velocity, dtype=np.float64)
+        if not math.isfinite(dt) or dt <= 0.0:
+            return self._y.copy()
+        step = float(dt)
+        if target_velocity is None:
+            xd = (x - self._xp) / step
+        else:
+            xd = np.asarray(target_velocity, dtype=np.float64)
+            if xd.shape != x.shape or not bool(np.all(np.isfinite(xd))):
+                return self._y.copy()
         self._xp = x.copy()
         k2_stable = max(self.k2, step * step * 0.5 + step * self.k1 * 0.5, step * self.k1)
-        self._y = self._y + step * self._yd
-        accel = (x + self.k3 * xd - self._y - self.k1 * self._yd) / k2_stable
-        self._yd = self._yd + step * accel
+        y_next = self._y + step * self._yd
+        accel = (x + self.k3 * xd - y_next - self.k1 * self._yd) / k2_stable
+        yd_next = self._yd + step * accel
+        if not bool(np.all(np.isfinite(y_next))) or not bool(np.all(np.isfinite(yd_next))):
+            return self._y.copy()
+        self._y = y_next
+        self._yd = yd_next
         return self._y.copy()
 
 

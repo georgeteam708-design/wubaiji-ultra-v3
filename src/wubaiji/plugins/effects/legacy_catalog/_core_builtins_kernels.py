@@ -662,7 +662,9 @@ def _dimmer_random_jump(
     params: dict[str, Any],
     fps: float,
 ) -> None:
-    rate, lo, hi = float(params.get("rate", 3.0)), int(params.get("lo", 0)), int(params.get("hi", 255))
+    rate, raw_lo, raw_hi = float(params.get("rate", 3.0)), int(params.get("lo", 0)), int(params.get("hi", 255))
+    lo = max(0, min(255, raw_lo, raw_hi))
+    hi = max(0, min(255, max(raw_lo, raw_hi)))
     for seq_i, (orig_i, _fi) in enumerate(sorted_fx):
         ef.values[orig_i]["dimmer"] = random.Random(int(t * rate + seq_i * 1000)).randint(lo, hi)
 
@@ -839,7 +841,8 @@ def _motor_scan_wall(
         row = seq_i % rows
         x = (math.sin((t * speed + row * row_phase) * 2 * math.pi) + 1) / 2
         y = 0.1 + (row / max(1, rows - 1)) * y_spread
-        ef.values[orig_i]["motor_x"], ef.values[orig_i]["motor_y"] = int(x * 255), int(y * 255)
+        ef.values[orig_i]["motor_x"] = max(0, min(255, int(x * 255)))
+        ef.values[orig_i]["motor_y"] = max(0, min(255, int(y * 255)))
 
 
 def _motor_chase_target(

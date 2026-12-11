@@ -449,9 +449,12 @@ class RouteRunnerEngine:
         while new_id in self._trains:
             cnt += 1
             new_id = f"{tr.train_id}#detach#{car_index}#{cnt}"
+        orig_chains = tr.chain_lengths
         rear_cars = tr.cars[car_index:]
         tr.cars = tr.cars[:car_index]
         tr.car_count = car_index
+        if orig_chains is not None:
+            tr.chain_lengths = list(orig_chains[: max(0, car_index - 1)])
         rear = _Train(new_id, len(rear_cars), tr.car_length, tr.radius, tr.base_speed, tr.color)
         rear.throttle = tr.throttle
         rear.throttle_target = tr.throttle_target
@@ -461,6 +464,8 @@ class RouteRunnerEngine:
         rear.ramp_easing = tr.ramp_easing
         rear.start_delay = tr.start_delay
         rear.chain_length = tr.chain_length
+        if orig_chains is not None:
+            rear.chain_lengths = list(orig_chains[car_index:])
         rear.mode = tr.mode
         rear.dir_sign = tr.dir_sign
         rear.skip_gaps = tr.skip_gaps
@@ -523,6 +528,9 @@ class RouteRunnerEngine:
         out_edge.start_node = node_id
         out_edge.end_node = orig_end
         self._edges[out_edge_id] = out_edge
+        if orig_end is not None and orig_end in self._nodes:
+            end_node = self._nodes[orig_end]
+            end_node.in_edges = [out_edge_id if eid == edge.edge_id else eid for eid in end_node.in_edges]
         for tr in self._trains.values():
             for c in tr.cars:
                 if c.edge_id == edge.edge_id and c.s > s:

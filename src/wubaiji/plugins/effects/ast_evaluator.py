@@ -30,6 +30,7 @@ from wubaiji.domain.effects import (
     SCALAR_CONTEXT_NAMES,
     STRICT_ALLOWED_NODES,
     STRICT_CONSTANT_NAMES,
+    STRICT_FUNCTION_ARITY,
     STRICT_FUNCTION_NAMES,
     STRICT_MAX_CALLS,
     STRICT_MAX_DEPTH,
@@ -285,7 +286,7 @@ def _eval_strict_constant(node: ast.Constant, _env: Mapping[str, Any]) -> Any:
 
 
 def _eval_strict_name(node: ast.Name, env: Mapping[str, Any]) -> Any:
-    if node.id.startswith("_") or node.id not in env:
+    if node.id.startswith("_") or node.id in STRICT_FUNCTION_NAMES or node.id not in env:
         raise StrictExpressionError(f"Name is not allowed: {node.id}")
     return env[node.id]
 
@@ -349,9 +350,13 @@ def _eval_strict_ifexp(node: ast.IfExp, env: Mapping[str, Any]) -> Any:
 def _eval_strict_call(node: ast.Call, env: Mapping[str, Any]) -> Any:
     if node.keywords or not isinstance(node.func, ast.Name):
         raise StrictExpressionError("only whitelisted vector functions are callable")
-    fn = env.get(node.func.id)
-    if not callable(fn):
-        raise StrictExpressionError(f"Function is not allowed: {node.func.id}")
+    fn_name = node.func.id
+    expected_arity = STRICT_FUNCTION_ARITY.get(fn_name)
+    fn = _STRICT_FUNCTION_TABLE.get(fn_name)
+    if expected_arity is None or not callable(fn):
+        raise StrictExpressionError(f"Function is not allowed: {fn_name}")
+    if len(node.args) != expected_arity:
+        raise StrictExpressionError(f"function '{fn_name}' expects {expected_arity} argument(s), got {len(node.args)}")
     args = [_eval_strict_node(arg, env) for arg in node.args]
     return fn(*args)
 
@@ -382,7 +387,6 @@ def eval_strict_expression(sexpr: StrictExpression, variables: Mapping[str, Any]
         if key in STRICT_FUNCTION_NAMES or key in _STRICT_CONSTANTS or str(key).startswith("_"):
             raise StrictExpressionError(f"variable shadows builtin: {key}")
     env: dict[str, Any] = dict(_STRICT_CONSTANTS)
-    env.update(_STRICT_FUNCTION_TABLE)
     env.update(variables)
     with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
         return _eval_strict_node(sexpr.tree, env)
@@ -736,6 +740,45 @@ def _compute_frozen_lets(
     return frozenset(frozen)
 
 
+def _parse_iteration_states(states_raw: Any, forbidden_names: frozenset[str]) -> list[tuple[str, str]]:
+    if not isinstance(states_raw, list) or not 1 <= len(states_raw) <= MAX_ITERATION_STATES:
+        raise ProgramInvalidError("invalid iteration states")
+    seen: set[str] = set()
+    parsed: list[tuple[str, str]] = []
+    for st in states_raw:
+        if not isinstance(st, Mapping):
+            raise ProgramInvalidError("iteration state must be an object")
+        sname = str(st.get("name", ""))
+        if not _IDENT_RE.fullmatch(sname) or sname in forbidden_names or sname in seen:
+            raise ProgramInvalidError(f"invalid or duplicate iteration state name: {sname!r}")
+        shape = str(st.get("shape", ""))
+        if shape not in {"scalar", "fixture"}:
+            raise ProgramInvalidError(f"unsupported iteration state shape: {shape!r}")
+        if "init" not in st or st["init"] is None:
+            raise ProgramInvalidError(f"iteration state {sname!r} missing init expression")
+        seen.add(sname)
+        parsed.append((sname, str(st["init"])))
+    return parsed
+
+
+def _compile_iteration_updates(
+    raw_update: Any,
+    state_names: frozenset[str],
+    running: frozenset[str],
+) -> list[tuple[str, StrictExpression]]:
+    if not isinstance(raw_update, Mapping):
+        raise ProgramInvalidError("iteration update must be an object")
+    update_keys = {str(k) for k in raw_update}
+    if update_keys != state_names:
+        raise ProgramInvalidError("iteration update keys must exactly match declared states")
+    upd_exprs: list[tuple[str, StrictExpression]] = []
+    for sn, expr_s in raw_update.items():
+        if expr_s is None:
+            raise ProgramInvalidError(f"iteration update for {sn!r} must be a string expression")
+        upd_exprs.append((str(sn), compile_strict_expression(str(expr_s), running)))
+    return upd_exprs
+
+
 def _compile_iteration_spec(
     iteration: Any,
     names: frozenset[str],
@@ -754,10 +797,8 @@ def _compile_iteration_spec(
     let_names = {vn for vn, _ in var_exprs}
     frozen_lets = _compute_frozen_lets(var_exprs, audio_keys)
     frozen_ctx = frozenset((names - let_names) | frozen_lets)
-    states_raw = iteration.get("states") or []
-    if not isinstance(states_raw, list) or not 1 <= len(states_raw) <= MAX_ITERATION_STATES:
-        raise ProgramInvalidError("invalid iteration states")
-    state_names = frozenset(str(s["name"]) for s in states_raw)
+    parsed_states = _parse_iteration_states(iteration.get("states"), names)
+    state_names = frozenset(sname for sname, _ in parsed_states)
     max_steps = int(iteration.get("max_steps", 0))
     if not 1 <= max_steps <= MAX_ITERATION_STEPS:
         raise ProgramInvalidError("iteration max_steps out of bounds")
@@ -767,22 +808,30 @@ def _compile_iteration_spec(
     dt = _as_num(iteration.get("dt", 0.05), "iteration dt")
     if not MIN_ITERATION_DT <= dt <= MAX_ITERATION_DT:
         raise ProgramInvalidError("iteration dt out of bounds")
+    if "steps" not in iteration or iteration["steps"] is None:
+        raise ProgramInvalidError("iteration missing steps expression")
     init_exprs: list[tuple[str, StrictExpression]] = []
     ivar_exprs: list[tuple[str, StrictExpression]] = []
-    upd_exprs: list[tuple[str, StrictExpression]] = []
     try:
         steps_expr = compile_strict_expression(str(iteration["steps"]), (frozen_ctx | {"t"}) - audio_keys)
         init_names = frozenset(frozen_ctx - audio_keys - {"t"})
-        for st in states_raw:
-            sname = str(st["name"])
-            init_exprs.append((sname, compile_strict_expression(str(st["init"]), init_names)))
+        for sname, init_src in parsed_states:
+            init_exprs.append((sname, compile_strict_expression(init_src, init_names)))
         running = frozenset((frozen_ctx - audio_keys - {"t"}) | state_names | {"k", "sim_t"})
-        for iv in iteration.get("variables") or ():
+        raw_ivars = iteration.get("variables")
+        if raw_ivars is not None and (
+            not isinstance(raw_ivars, (list, tuple)) or len(raw_ivars) > MAX_ITERATION_VARIABLES
+        ):
+            raise ProgramInvalidError("invalid iteration variables")
+        for iv in raw_ivars or ():
+            if not isinstance(iv, Mapping) or "name" not in iv or "expr" not in iv:
+                raise ProgramInvalidError("iteration variable must be an object with name and expr")
             ivname = str(iv["name"])
+            if not _IDENT_RE.fullmatch(ivname) or ivname in running:
+                raise ProgramInvalidError(f"invalid or duplicate iteration variable name: {ivname!r}")
             ivar_exprs.append((ivname, compile_strict_expression(str(iv["expr"]), running)))
             running = running | {ivname}
-        for sn, expr_s in (iteration.get("update") or {}).items():
-            upd_exprs.append((str(sn), compile_strict_expression(str(expr_s), running)))
+        upd_exprs = _compile_iteration_updates(iteration.get("update"), state_names, running)
     except StrictExpressionError as exc:
         raise ProgramInvalidError(f"iteration: {exc}") from None
     return steps_expr, init_exprs, ivar_exprs, upd_exprs, frozen_lets, names | state_names
@@ -1257,10 +1306,10 @@ def evaluate_clip_post_program(
         env[key] = float(program.parameters.get(key, 0.0))
     for ch in PROGRAM_CHANNEL_CODES:
         vals = channel_arrays.get(ch)
-        env[ch] = np.asarray(vals, dtype=np.float64) if vals is not None else np.zeros(n, dtype=np.float64)
+        env[ch] = np.array(vals, dtype=np.float64, copy=True) if vals is not None else np.zeros(n, dtype=np.float64)
         ref_vals = ref_channel_arrays.get(ch) if ref_channel_arrays is not None else None
         env[f"ref_{ch}"] = (
-            np.asarray(ref_vals, dtype=np.float64) if ref_vals is not None else np.zeros(n, dtype=np.float64)
+            np.array(ref_vals, dtype=np.float64, copy=True) if ref_vals is not None else np.zeros(n, dtype=np.float64)
         )
 
     allowed = frozenset(env)

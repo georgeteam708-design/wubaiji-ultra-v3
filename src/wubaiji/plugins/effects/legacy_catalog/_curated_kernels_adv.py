@@ -329,9 +329,10 @@ def _adv_bio_sample(kind: str, pos: float, seq_i: int, cfg: _AdvCfg) -> float:
         )
     if kind == "soliton":
         c1, c2 = (t * speed * 0.3) % 1.4 - 0.2, 1.2 - (t * speed * 0.22) % 1.4
-        return clamp01(
-            (1.0 / math.cosh((pos - c1) * freq * 3.0) ** 2) + (1.0 / math.cosh((pos - c2) * freq * 3.0) ** 2)
-        )
+        z1, z2 = (pos - c1) * freq * 3.0, (pos - c2) * freq * 3.0
+        s1 = 0.0 if abs(z1) > 300.0 else 1.0 / (math.cosh(z1) ** 2)
+        s2 = 0.0 if abs(z2) > 300.0 else 1.0 / (math.cosh(z2) ** 2)
+        return clamp01(s1 + s2)
     if kind == "wavepacket":
         d = pos - (t * speed * 0.3) % 1.0
         return 0.5 + 0.5 * math.exp(-(d * d) * freq * 4.0) * math.cos((pos * freq * 6 - t * speed * 5) * math.pi)

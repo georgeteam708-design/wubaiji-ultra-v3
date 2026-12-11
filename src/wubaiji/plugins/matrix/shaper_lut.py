@@ -251,11 +251,14 @@ class OutputShaper:
             frac = np.clip(ease_fn(frac), 0.0, 1.0)
         base_next = np.where(instant, arr, self._current + diff * frac.astype(np.float32))
         if p.inertia > 0.0:
-            desired_vel = diff / tc.astype(np.float32)
-            self._velocity += (desired_vel - self._velocity) * np.float32(1.0 - p.inertia)
+            desired_vel = np.where(instant, np.float32(0.0), diff / tc.astype(np.float32))
+            new_vel = self._velocity + (desired_vel - self._velocity) * np.float32(1.0 - p.inertia)
+            self._velocity = np.where(instant, np.float32(0.0), new_vel).astype(np.float32)
             cand = self._current + self._velocity * np.float32(dt_eff)
             crossed = (cand - arr) * diff > 0.0
             base_next = np.where(instant, arr, np.where(crossed, base_next, cand))
+        else:
+            self._velocity = np.zeros(n, dtype=np.float32)
         self._current = np.clip(base_next, 0.0, 255.0).astype(np.float32)
         return self._current
 

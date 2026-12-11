@@ -934,6 +934,9 @@ class TrackLinkerEngine:
         h = hashlib.blake2b(digest_size=16)
         for r in rules:
             h.update(f"{r.id}:{r.preset_id}:{r.blend_mode}:".encode())
+            h.update(f"{r.src_channels!r}:{r.dst_channels!r}:{r.src_fixture_ids!r}:{r.dst_fixture_ids!r}:".encode())
+            for k in sorted(r.params):
+                h.update(f"{k}={r.params[k]!r};".encode())
         for fid in sorted(snapshot):
             ch_map = snapshot[fid]
             h.update(fid.encode())

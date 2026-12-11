@@ -65,6 +65,11 @@ _TRACK_DEFAULTS: Final[dict[TrackKind, tuple[str, str, bool, bool]]] = {
     TrackKind.CAMERA_SWITCHER: ("切机位轨", "#9B51E0", False, False),
 }
 
+_AUXILIARY_TRACK_DEFAULTS: Final[dict[TrackKind, tuple[str, str]]] = {
+    TrackKind.AUDIO_MOD: ("音频调制轨", "#00BFA5"),
+    TrackKind.FOLDER: ("文件夹轨", "#64748B"),
+}
+
 _VISUAL_MEDIA_KINDS: Final[frozenset[TrackKind]] = frozenset(
     {TrackKind.DRONE, TrackKind.FIREWORK, TrackKind.VIDEO, TrackKind.LASER_PREVIEW}
 )
@@ -135,6 +140,18 @@ def from_legacy_track_id(
 ) -> Track:
     """Construct a structured Track from a legacy prefix ID (`vis:...`, `kf:...`, or plain DMX)."""
     ref = parse_legacy_track_id(legacy_track_id)
+    aux = _AUXILIARY_TRACK_DEFAULTS.get(ref.kind)
+    if aux is not None:
+        default_name, default_color = aux
+        return Track(
+            id=ref.raw_id,
+            name=name or default_name,
+            kind=ref.kind,
+            universes=(),
+            color=default_color,
+            muted=bool(muted),
+            clips=tuple(clips),
+        )
     plugin = BuiltinTrackPlugin(ref.kind)
     base = plugin.create_default_track(ref.raw_id, name or plugin.display_name)
     return msgspec.structs.replace(base, muted=bool(muted), clips=tuple(clips))

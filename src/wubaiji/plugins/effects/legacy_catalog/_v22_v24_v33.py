@@ -501,12 +501,15 @@ def _bounce_ball(
     hi = int(params.get("hi", 255))
     ch = str(params.get("ch_type", "dimmer"))
     n = len(sorted_fx)
-    period = 1.0 / speed
-    cycle_t = t % (period * 4.0)
-    bounce_num = int(cycle_t / period)
-    bounce_phase = (cycle_t % period) / period
-    height = (1.0 - bounce_phase) * bounce_phase * 4.0 * (gravity**bounce_num)
-    pos = height * n
+    if speed <= 1e-6:
+        pos = 0.0
+    else:
+        period = 1.0 / speed
+        cycle_t = t % (period * 4.0)
+        bounce_num = int(cycle_t / period)
+        bounce_phase = (cycle_t % period) / period
+        height = (1.0 - bounce_phase) * bounce_phase * 4.0 * (gravity**bounce_num)
+        pos = height * n
     for seq_i, (orig_i, _fi) in enumerate(sorted_fx):
         dist = abs(seq_i - pos) / max(1, n)
         brightness = (1.0 - dist / 0.1) if dist < 0.1 else 0.0

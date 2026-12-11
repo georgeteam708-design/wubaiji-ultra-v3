@@ -170,11 +170,17 @@ def _sm_custom_function(values: np.ndarray, indices: np.ndarray, params: Mapping
     try:
         compiled = compile_strict_expression(expr, frozenset(env))
         result = eval_strict_expression(compiled, env)
+        arr = np.asarray(result, dtype=np.float64)
     except (StrictExpressionError, ArithmeticError, TypeError, ValueError):
         return values.copy()
-    if isinstance(result, (int, float)):
-        return np.clip(np.full(n, float(result), dtype=np.float64), 0.0, 255.0)
-    return np.clip(np.asarray(result, dtype=np.float64)[:n], 0.0, 255.0)
+    if arr.ndim == 0:
+        scalar = float(arr)
+        if not math.isfinite(scalar):
+            return values.copy()
+        arr = np.full(n, scalar, dtype=np.float64)
+    if arr.ndim != 1 or arr.shape[0] != n or not bool(np.all(np.isfinite(arr))):
+        return values.copy()
+    return np.clip(arr, 0.0, 255.0)
 
 
 def _sm_phase_offset(values: np.ndarray, _indices: np.ndarray, params: Mapping[str, Any]) -> np.ndarray:
