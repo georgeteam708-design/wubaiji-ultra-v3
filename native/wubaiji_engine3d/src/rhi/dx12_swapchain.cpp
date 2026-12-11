@@ -127,6 +127,10 @@ bool Dx12SwapChain::create_backbuffer_views(Dx12Device& dev, std::string& out_er
             return false;
         }
         if (rtvs_[i].cpu.ptr == 0) rtvs_[i] = dev.rtv_heap().allocate();
+        if (rtvs_[i].cpu.ptr == 0) {
+            out_error = "DX12 RTV descriptor heap exhausted";
+            return false;
+        }
         dev.device()->CreateRenderTargetView(buffers_[i].Get(), nullptr, rtvs_[i].cpu);
         states_[i] = D3D12_RESOURCE_STATE_PRESENT;
     }
@@ -183,7 +187,9 @@ bool Dx12SwapChain::resize(
 
 void Dx12SwapChain::shutdown() {
     detach_raw().Reset();
-    headless_target_.resource.Reset();
+    rtvs_.fill({});
+    states_.fill(D3D12_RESOURCE_STATE_COMMON);
+    headless_target_ = {};
     headless_ = true;
 }
 

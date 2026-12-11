@@ -14,6 +14,7 @@ endif()
 
 option(WUBAIJI_DEVELOPER_TRACY "Build the loopback-only developer Tracy profile" OFF)
 option(WUBAIJI_ENABLE_SENTRY_NATIVE "Enable Sentry Native crash reporting" ON)
+option(WUBAIJI_ENABLE_XESS3 "Enable Intel XeSS 3 SDK integration when SDK headers are present" ON)
 set(WUBAIJI_FLATBUFFERS_SOURCE "" CACHE PATH "Optional local Google FlatBuffers source directory")
 set(WUBAIJI_OFFLINE_DXC "" CACHE FILEPATH "Optional DXC executable for embedded volumetric PSO")
 set(WUBAIJI_OFFLINE_FXC "" CACHE FILEPATH "Optional D3DCompiler library for embedded SM5 shaders")
@@ -64,12 +65,17 @@ add_custom_command(
 # Self-contained MIT/BSD/Apache-2.0 third-party dependencies (ZERO legacy ../engine3d/ references)
 set(WUBAIJI_TP "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
 set(WUBAIJI_HAS_XESS3_SDK 0)
-if(EXISTS "${WUBAIJI_TP}/xess3/inc/xess/xess.h"
+if(WUBAIJI_ENABLE_XESS3
+   AND EXISTS "${WUBAIJI_TP}/xess3/inc/xess/xess.h"
    AND EXISTS "${WUBAIJI_TP}/xess3/inc/xess_fg/xefg_swapchain.h"
    AND EXISTS "${WUBAIJI_TP}/xess3/inc/xell/xell.h")
     set(WUBAIJI_HAS_XESS3_SDK 1)
 else()
-    message(STATUS "wubaiji_engine3d: Intel XeSS 3 SDK not present under third_party/xess3/; building OSS mode (DX12 + AMD FSR 3)")
+    if(NOT WUBAIJI_ENABLE_XESS3)
+        message(STATUS "wubaiji_engine3d: Intel XeSS 3 SDK disabled via WUBAIJI_ENABLE_XESS3=OFF; building OSS mode (DX12 + AMD FSR 3)")
+    else()
+        message(STATUS "wubaiji_engine3d: Intel XeSS 3 SDK not present under third_party/xess3/; building OSS mode (DX12 + AMD FSR 3)")
+    endif()
 endif()
 set(WUBAIJI_IMGUI "${WUBAIJI_TP}/dear-imgui-1.93.0")
 set(WUBAIJI_IMPLOT "${WUBAIJI_TP}/implot-1.1")

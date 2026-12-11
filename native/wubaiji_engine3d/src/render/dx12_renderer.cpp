@@ -270,6 +270,10 @@ bool Dx12Renderer::initialize(
     empty_cube.TextureCube.MipLevels = 1;
     null_sky_cube_table_ = dev_.srv_heap().allocate();
     const auto empty_previous_cube = dev_.srv_heap().allocate();
+    if (!null_sky_cube_table_.cpu.ptr || !empty_previous_cube.cpu.ptr) {
+        out_error = "DX12 SRV descriptor heap exhausted";
+        return false;
+    }
     dev_.device()->CreateShaderResourceView(nullptr, &empty_cube, null_sky_cube_table_.cpu);
     dev_.device()->CreateShaderResourceView(nullptr, &empty_cube, empty_previous_cube.cpu);
     auto empty_view = empty_cube;
@@ -277,6 +281,10 @@ bool Dx12Renderer::initialize(
     empty_view.Texture2D.MipLevels = 1;
     null_sky_view_table_ = dev_.srv_heap().allocate();
     const auto empty_cloud_mask = dev_.srv_heap().allocate();
+    if (!null_sky_view_table_.cpu.ptr || !empty_cloud_mask.cpu.ptr) {
+        out_error = "DX12 SRV descriptor heap exhausted";
+        return false;
+    }
     dev_.device()->CreateShaderResourceView(nullptr, &empty_view, null_sky_view_table_.cpu);
     dev_.device()->CreateShaderResourceView(nullptr, &empty_view, empty_cloud_mask.cpu);
     if (atmosphere_luts_.ready()) {
@@ -328,6 +336,10 @@ bool Dx12Renderer::initialize(
     }
     video_media_.initialize(dev_);
     null_projector_depth_ = dev_.srv_heap().allocate();
+    if (!null_projector_depth_.cpu.ptr) {
+        out_error = "DX12 SRV descriptor heap exhausted";
+        return false;
+    }
     D3D12_SHADER_RESOURCE_VIEW_DESC empty_proj_depth{};
     empty_proj_depth.Format = DXGI_FORMAT_R32_FLOAT;
     empty_proj_depth.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
@@ -339,6 +351,10 @@ bool Dx12Renderer::initialize(
         return false;
     }
     null_fixture_shadow_ = dev_.srv_heap().allocate();
+    if (!null_fixture_shadow_.cpu.ptr) {
+        out_error = "DX12 SRV descriptor heap exhausted";
+        return false;
+    }
     D3D12_SHADER_RESOURCE_VIEW_DESC empty_fixture_shadow{};
     empty_fixture_shadow.Format = DXGI_FORMAT_R32_FLOAT;
     empty_fixture_shadow.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
@@ -368,11 +384,16 @@ void Dx12Renderer::shutdown() {
     gpu_pass_capture_ = {};
     end_offline_frame_generation();
     end_offline_hdr_packing();
+    offline_generated_ = {};
+    offline_pq_frame_ = {};
+    offline_pq_generated_ = {};
     uploaded_meshes_.clear();
     retired_asset_drags_.clear();
     free_asset_drag_srvs_.clear();
     for (auto& bank : fixture_lod_levels_) bank.clear();
     uploaded_textures_.clear();
+    next_tex_id_ = 1;
+    next_mesh_id_ = 1;
     default_white_tex_ = {};
     default_black_tex_ = {};
     default_normal_tex_ = {};
@@ -392,6 +413,7 @@ void Dx12Renderer::shutdown() {
     cloud_sky_initialized_ = false;
     null_sky_cube_table_ = {};
     null_sky_view_table_ = {};
+    null_fixture_shadow_ = {};
     night_stars_.reset();
     milky_way_ = {};
     milky_way_strips_ = 0;
@@ -408,8 +430,8 @@ void Dx12Renderer::shutdown() {
     fallback_lamp_mesh_ = {};
     drone_airframe_mesh_ = {};
     proxy_box_mesh_ = {};
-    imag_color_.resource.Reset();
-    imag_depth_.resource.Reset();
+    imag_color_ = {};
+    imag_depth_ = {};
     last_fixture_atlas_vp_.fill(glm::mat4(1.0f));
     last_fixture_atlas_src_.fill(kNoFixtureLight);
     last_fixture_atlas_mask_ = 0;
@@ -421,9 +443,9 @@ void Dx12Renderer::shutdown() {
     water_indirect_args_buf_.Reset();
     water_indirect_args_state_ = D3D12_RESOURCE_STATE_COMMON;
     water_impact_ = {};
-    shadow_depth_.resource.Reset();
-    fixture_shadow_depth_.resource.Reset();
-    for (auto& pd : projector_depths_) pd.resource.Reset();
+    shadow_depth_ = {};
+    fixture_shadow_depth_ = {};
+    for (auto& pd : projector_depths_) pd = {};
     last_proj_depth_vp_.fill(glm::mat4(0.0f));
     last_proj_depth_pose_rev_ = 0;
     last_proj_depth_rig_rev_ = 0;
@@ -432,21 +454,27 @@ void Dx12Renderer::shutdown() {
     null_projector_depth_ = {};
     fixture_light_pool_ = {};
     last_fixture_shadow_source_ = kNoFixtureLight;
-    scene_hdr_.resource.Reset();
-    motion_vectors_.resource.Reset();
-    reactive_mask_.resource.Reset();
-    scene_depth_.resource.Reset();
-    volumetric_rt_.resource.Reset();
-    painter_sunrays_.resource.Reset();
-    bloom_a_.resource.Reset();
-    for (auto& target : bloom_horizontal_) target.resource.Reset();
-    for (auto& target : bloom_vertical_) target.resource.Reset();
-    upscale_a_.resource.Reset();
-    upscale_b_.resource.Reset();
-    hudless_copy_.resource.Reset();
+    scene_hdr_ = {};
+    motion_vectors_ = {};
+    reactive_mask_ = {};
+    scene_depth_ = {};
+    volumetric_rt_ = {};
+    painter_sunrays_ = {};
+    bloom_a_ = {};
+    for (auto& target : bloom_horizontal_) target = {};
+    for (auto& target : bloom_vertical_) target = {};
+    upscale_a_ = {};
+    upscale_b_ = {};
+    hudless_copy_ = {};
     mode_wipe_scene_ = {};
     mode_wipe_snapshot_ = nullptr;
-    preview_hdr_linear_.resource.Reset();
+    preview_hdr_linear_ = {};
+    cur_render_w_ = 0;
+    cur_render_h_ = 0;
+    cur_out_w_ = 0;
+    cur_out_h_ = 0;
+    cur_hudless_fmt_ = DXGI_FORMAT_UNKNOWN;
+    has_prev_vp_ = false;
     for (auto& a : frame_arenas_) a.shutdown();
     for (auto& a : water_contact_arenas_) a.shutdown();
     readback_staging_.Reset();
@@ -1005,7 +1033,9 @@ void Dx12Renderer::sync_meshes(DeviceModelLibrary& models, SceneAssetManager* as
 
     struct PendingTexUpload {
         uint32_t* out_id_ptr = nullptr;
+        bool* clear_dirty_ptr = nullptr;
         uint32_t assigned_id = 0;
+        bool reuse_existing = false;
         uint32_t width = 0;
         uint32_t height = 0;
         uint32_t row_pitch = 0;
@@ -1072,22 +1102,34 @@ void Dx12Renderer::sync_meshes(DeviceModelLibrary& models, SceneAssetManager* as
         return true;
     };
 
-    auto stage_tex = [&](DecodedSceneTexture& dt) {
-        if (dt.gpu_tex_id != 0 || dt.rgba8.empty() || dt.width == 0 || dt.height == 0) return;
+    auto stage_rgba8_tex = [&](uint32_t width, uint32_t height, const std::vector<uint8_t>& rgba8, bool is_srgb,
+                               uint32_t* out_id_ptr, bool* clear_dirty_ptr, uint32_t existing_id) -> bool {
+        if (rgba8.empty() || width == 0 || height == 0) return false;
+        const uint64_t row_bytes64 = static_cast<uint64_t>(width) * 4ull;
+        const uint64_t required_bytes = row_bytes64 * static_cast<uint64_t>(height);
+        if (row_bytes64 == 0 || row_bytes64 > UINT32_MAX || rgba8.size() < required_bytes) return false;
+
         PendingTexUpload item;
-        item.out_id_ptr = &dt.gpu_tex_id;
-        item.assigned_id = next_tex_id_++;
-        item.width = dt.width;
-        item.height = dt.height;
-        const uint32_t row_bytes = dt.width * 4u;
+        item.out_id_ptr = out_id_ptr;
+        item.clear_dirty_ptr = clear_dirty_ptr;
+        if (existing_id != 0 && uploaded_textures_.contains(existing_id)) {
+            item.assigned_id = existing_id;
+            item.reuse_existing = true;
+        } else {
+            item.assigned_id = next_tex_id_++;
+            item.reuse_existing = false;
+        }
+        item.width = width;
+        item.height = height;
+        const uint32_t row_bytes = static_cast<uint32_t>(row_bytes64);
         item.row_pitch = align_256(row_bytes);
-        item.format = dt.is_srgb ? DXGI_FORMAT_R8G8B8A8_UNORM_SRGB : DXGI_FORMAT_R8G8B8A8_UNORM;
-        const uint64_t up_bytes = static_cast<uint64_t>(item.row_pitch) * dt.height;
+        item.format = is_srgb ? DXGI_FORMAT_R8G8B8A8_UNORM_SRGB : DXGI_FORMAT_R8G8B8A8_UNORM;
+        const uint64_t up_bytes = static_cast<uint64_t>(item.row_pitch) * height;
 
         D3D12_RESOURCE_DESC td{};
         td.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
-        td.Width = dt.width;
-        td.Height = dt.height;
+        td.Width = width;
+        td.Height = height;
         td.DepthOrArraySize = 1;
         td.MipLevels = 1;
         td.Format = item.format;
@@ -1097,18 +1139,26 @@ void Dx12Renderer::sync_meshes(DeviceModelLibrary& models, SceneAssetManager* as
                                                           D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&item.tex_default))) ||
             FAILED(dev_.device()->CreateCommittedResource(&upload_hp, D3D12_HEAP_FLAG_NONE, &ub_d,
                                                           D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&item.tex_upload)))) {
-            return;
+            return false;
         }
         uint8_t* dst = nullptr;
         D3D12_RANGE none{0, 0};
-        item.tex_upload->Map(0, &none, reinterpret_cast<void**>(&dst));
-        for (uint32_t y = 0; y < dt.height; ++y) {
+        if (FAILED(item.tex_upload->Map(0, &none, reinterpret_cast<void**>(&dst))) || !dst) {
+            return false;
+        }
+        for (uint32_t y = 0; y < height; ++y) {
             std::memcpy(dst + static_cast<size_t>(y) * item.row_pitch,
-                        dt.rgba8.data() + static_cast<size_t>(y) * row_bytes,
+                        rgba8.data() + static_cast<size_t>(y) * row_bytes,
                         row_bytes);
         }
         item.tex_upload->Unmap(0, nullptr);
         tex_batch.push_back(std::move(item));
+        return true;
+    };
+
+    auto stage_tex = [&](DecodedSceneTexture& dt) {
+        if (dt.gpu_tex_id != 0) return;
+        (void)stage_rgba8_tex(dt.width, dt.height, dt.rgba8, dt.is_srgb, &dt.gpu_tex_id, nullptr, 0u);
     };
 
     for (const auto& [_, asset] : models.assets()) {
@@ -1144,17 +1194,9 @@ void Dx12Renderer::sync_meshes(DeviceModelLibrary& models, SceneAssetManager* as
     if (visual_scene) {
         auto stage_video_tex = [&](VideoTexturePayload& vt) {
             if ((!vt.dirty && vt.gpu_tex_id != 0) || vt.rgba8.empty() || vt.width == 0 || vt.height == 0) return;
-            vt.gpu_tex_id = 0;
-            vt.dirty = false;
-            DecodedSceneTexture dt{};
-            dt.width = vt.width;
-            dt.height = vt.height;
-            dt.rgba8 = vt.rgba8;
-            dt.is_srgb = true;
-            stage_tex(dt);
-            if (!tex_batch.empty()) {
-                tex_batch.back().out_id_ptr = &vt.gpu_tex_id;
-            }
+            const uint32_t reuse_id =
+                (vt.gpu_tex_id != 0 && uploaded_textures_.contains(vt.gpu_tex_id)) ? vt.gpu_tex_id : 0u;
+            (void)stage_rgba8_tex(vt.width, vt.height, vt.rgba8, true, &vt.gpu_tex_id, &vt.dirty, reuse_id);
         };
         for (auto& proj : visual_scene->projectors) {
             stage_video_tex(proj.texture);
@@ -1237,6 +1279,23 @@ void Dx12Renderer::sync_meshes(DeviceModelLibrary& models, SceneAssetManager* as
 
     collect_scene_asset_drags();
     for (auto& t : tex_batch) {
+        if (t.reuse_existing) {
+            auto existing = uploaded_textures_.find(t.assigned_id);
+            if (existing != uploaded_textures_.end() && existing->second.srv.cpu.ptr != 0) {
+                existing->second.resource = t.tex_default;
+                existing->second.width = t.width;
+                existing->second.height = t.height;
+                D3D12_SHADER_RESOURCE_VIEW_DESC srvd{};
+                srvd.Format = t.format;
+                srvd.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+                srvd.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+                srvd.Texture2D.MipLevels = 1;
+                dev_.device()->CreateShaderResourceView(existing->second.resource.Get(), &srvd, existing->second.srv.cpu);
+                if (t.out_id_ptr) *t.out_id_ptr = t.assigned_id;
+                if (t.clear_dirty_ptr) *t.clear_dirty_ptr = false;
+                continue;
+            }
+        }
         GpuTexture2D gt;
         gt.resource = t.tex_default;
         gt.width = t.width;
@@ -1247,6 +1306,9 @@ void Dx12Renderer::sync_meshes(DeviceModelLibrary& models, SceneAssetManager* as
         } else {
             gt.srv = dev_.srv_heap().allocate();
         }
+        if (gt.srv.cpu.ptr == 0) {
+            continue;
+        }
         D3D12_SHADER_RESOURCE_VIEW_DESC srvd{};
         srvd.Format = t.format;
         srvd.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
@@ -1255,6 +1317,7 @@ void Dx12Renderer::sync_meshes(DeviceModelLibrary& models, SceneAssetManager* as
         dev_.device()->CreateShaderResourceView(gt.resource.Get(), &srvd, gt.srv.cpu);
         uploaded_textures_[t.assigned_id] = std::move(gt);
         if (t.out_id_ptr) *t.out_id_ptr = t.assigned_id;
+        if (t.clear_dirty_ptr) *t.clear_dirty_ptr = false;
     }
     for (auto& bank : fixture_lod_levels_) bank.clear();
     meshes_synced_dirty_ = true;
@@ -2952,10 +3015,12 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
                 if (auto frame = player->acquire_frame(local_sec, sync_video_wait, 600)) {
                     player->ensure_srv_and_transition(cmd, *frame, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
                     const D3D12_GPU_DESCRIPTOR_HANDLE srv = frame->srv;
-                    video_lease_guard.leases.push_back(std::move(*frame));
-                    frame_video_srvs.emplace(cache_key, srv);
-                    if (out_stream_active) *out_stream_active = true;
-                    return srv;
+                    if (srv.ptr != 0) {
+                        video_lease_guard.leases.push_back(std::move(*frame));
+                        frame_video_srvs.emplace(cache_key, srv);
+                        if (out_stream_active) *out_stream_active = true;
+                        return srv;
+                    }
                 }
             }
             if (out_stream_active) *out_stream_active = payload.gpu_tex_id != 0;

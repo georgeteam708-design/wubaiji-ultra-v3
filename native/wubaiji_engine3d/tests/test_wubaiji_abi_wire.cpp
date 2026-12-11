@@ -8,6 +8,7 @@
 
 #include "wubaiji_abi.h"
 #include "engine3d_generated.h"
+#include "render/dx12_renderer.hpp"
 #include <nlohmann/json.hpp>
 
 #include <cmath>
@@ -153,6 +154,312 @@ void test_stateless_cpu_admission_and_defaults() {
     }
 
     std::printf("[PASS] Stateless CPU admission, workspace defaults, and validation (zero GPU/GL)\n");
+}
+
+nlohmann::json query_inspect_json(WubaijiDx12Session* session, uint64_t qid) {
+    flatbuffers::FlatBufferBuilder qfbb;
+    const auto qreq = build_query_envelope(
+        qfbb, qid, wire::QueryPayload::QueryInspect, wire::CreateQueryInspect(qfbb).Union());
+    const auto qrep = run_query_fb(session, qreq);
+    const auto* rep = wire::GetWireEnvelope(qrep.data())->payload_as_EngineQueryReply();
+    REQUIRE(rep && rep->ok());
+    return nlohmann::json::parse(rep->payload_as_ReplyGenericJson()->json_utf8()->c_str());
+}
+
+void test_dx12_device_recovery_roundtrip(const std::string& root_utf8, const std::string& xess_dir) {
+    using namespace e3d::dx12;
+    Dx12Renderer renderer;
+    std::string err;
+
+    RigState rig;
+    DeviceModelLibrary models;
+    EnvironmentState env;
+    SampledLook look = sample_workspace_look(env, 0.0f, 0.0);
+    CameraState cam;
+    QualitySettings quality;
+    VisualSceneData vis;
+    VideoProjectorRenderable imag_proj{};
+    imag_proj.id = "imag-recovery-proj";
+    imag_proj.params.ready = true;
+    imag_proj.texture.video_path = "__live_camera__";
+    vis.projectors.push_back(imag_proj);
+
+    auto make_frame = [&](double t) {
+        FrameRenderInput in{};
+        in.now_seconds = t;
+        in.authored_seconds = t;
+        in.dt_seconds = 1.0f / 60.0f;
+        in.viewport_pixels = {160u, 90u};
+        in.rig = &rig;
+        in.models = &models;
+        in.visual_scene = &vis;
+        in.env = &env;
+        in.look = &look;
+        in.camera = &cam;
+        in.live_imag_camera = &cam;
+        in.quality = &quality;
+        return in;
+    };
+
+    // First device lifecycle: initialize -> allocate render targets (incl. IMAG & offline PQ) -> render -> shutdown
+    REQUIRE(renderer.initialize(nullptr, 160, 90, true, false, xess_dir, err, root_utf8));
+    REQUIRE(renderer.begin_offline_hdr_packing(false));
+    {
+        auto frame0 = make_frame(0.1);
+        frame0.is_offline_export = true;
+        frame0.pack_offline_hdr = true;
+        REQUIRE(renderer.render_frame(frame0, false, err));
+        REQUIRE(renderer.total_frames() == 1);
+    }
+    const auto first_rtv_used = renderer.device().rtv_heap().used();
+    const auto first_srv_used = renderer.device().srv_heap().used();
+    REQUIRE(first_rtv_used > 0 && first_srv_used > 0);
+
+    renderer.shutdown();
+    REQUIRE(renderer.device().rtv_heap().capacity() == 0);
+    REQUIRE(renderer.device().srv_heap().capacity() == 0);
+    REQUIRE(renderer.swapchain().current_rtv().cpu.ptr == 0);
+
+    // Second device lifecycle (device recovery): initialize on brand-new DX12 device & descriptor heaps -> render
+    err.clear();
+    REQUIRE(renderer.initialize(nullptr, 160, 90, true, false, xess_dir, err, root_utf8));
+    REQUIRE(renderer.begin_offline_hdr_packing(false));
+    {
+        auto frame1 = make_frame(0.2);
+        frame1.is_offline_export = true;
+        frame1.pack_offline_hdr = true;
+        REQUIRE(renderer.render_frame(frame1, false, err));
+        REQUIRE(renderer.total_frames() == 2);
+    }
+    std::vector<uint8_t> raw_px;
+    std::string enc;
+    uint32_t rw = 0, rh = 0;
+    REQUIRE(renderer.capture_raw_pixels(raw_px, enc, rw, rh, false));
+    REQUIRE(rw == 160 && rh == 90 && !raw_px.empty());
+
+    renderer.shutdown();
+    std::printf("[PASS] BUG-DX12-01: shutdown() -> initialize() -> render_frame() device-recovery roundtrip\n");
+}
+
+void test_video_texture_dirty_update_reuses_srv(const std::string& root_utf8, const std::string& xess_dir) {
+    using namespace e3d::dx12;
+    Dx12Renderer renderer;
+    std::string err;
+    REQUIRE(renderer.initialize(nullptr, 160, 90, true, false, xess_dir, err, root_utf8));
+
+    DeviceModelLibrary models;
+    VisualSceneData vis;
+
+    VideoProjectorRenderable proj{};
+    proj.id = "proj-srv-reuse";
+    proj.texture.width = 4;
+    proj.texture.height = 4;
+    proj.texture.rgba8.assign(4u * 4u * 4u, 0x80u);
+    proj.texture.dirty = true;
+    vis.projectors.push_back(proj);
+
+    VideoWallRenderable wall{};
+    wall.id = "wall-srv-reuse";
+    wall.texture.width = 4;
+    wall.texture.height = 4;
+    wall.texture.rgba8.assign(4u * 4u * 4u, 0x40u);
+    wall.texture.dirty = true;
+    vis.walls.push_back(wall);
+
+    renderer.sync_meshes(models, nullptr, &vis);
+    const uint32_t proj_id0 = vis.projectors[0].texture.gpu_tex_id;
+    const uint32_t wall_id0 = vis.walls[0].texture.gpu_tex_id;
+    const uint32_t srv_used_after_first = renderer.device().srv_heap().used();
+    REQUIRE(proj_id0 != 0 && wall_id0 != 0 && proj_id0 != wall_id0);
+    REQUIRE(!vis.projectors[0].texture.dirty && !vis.walls[0].texture.dirty);
+
+    // 64 repeated dirty updates (including dimension resize) must reuse existing SRV slots with zero heap growth.
+    for (uint32_t iter = 0; iter < 64; ++iter) {
+        const uint32_t dim = (iter % 2 == 0) ? 4u : 8u;
+        vis.projectors[0].texture.width = dim;
+        vis.projectors[0].texture.height = dim;
+        vis.projectors[0].texture.rgba8.assign(static_cast<size_t>(dim) * dim * 4u, static_cast<uint8_t>(iter & 0xFFu));
+        vis.projectors[0].texture.dirty = true;
+
+        vis.walls[0].texture.width = dim;
+        vis.walls[0].texture.height = dim;
+        vis.walls[0].texture.rgba8.assign(static_cast<size_t>(dim) * dim * 4u, static_cast<uint8_t>((iter * 3u) & 0xFFu));
+        vis.walls[0].texture.dirty = true;
+
+        renderer.sync_meshes(models, nullptr, &vis);
+        REQUIRE(vis.projectors[0].texture.gpu_tex_id == proj_id0);
+        REQUIRE(vis.walls[0].texture.gpu_tex_id == wall_id0);
+        REQUIRE(!vis.projectors[0].texture.dirty && !vis.walls[0].texture.dirty);
+        REQUIRE(renderer.device().srv_heap().used() == srv_used_after_first);
+    }
+
+    // Truncated/invalid payload on a second projector must fail staging safely without mutating the first projector's ID.
+    VideoProjectorRenderable bad_proj{};
+    bad_proj.id = "proj-bad-truncated";
+    bad_proj.texture.width = 4;
+    bad_proj.texture.height = 4;
+    bad_proj.texture.rgba8.assign(4u, 0xFFu); // intentionally too small for 4x4 RGBA8
+    bad_proj.texture.dirty = true;
+    vis.projectors.push_back(bad_proj);
+    vis.projectors[0].texture.dirty = true;
+    renderer.sync_meshes(models, nullptr, &vis);
+    REQUIRE(vis.projectors[0].texture.gpu_tex_id == proj_id0);
+    REQUIRE(vis.projectors[1].texture.gpu_tex_id == 0);
+    REQUIRE(renderer.device().srv_heap().used() == srv_used_after_first);
+
+    renderer.shutdown();
+    std::printf("[PASS] BUG-DX12-04: repeated dirty VideoTexturePayload updates reuse SRV slots with zero leak\n");
+}
+
+void test_multi_universe_dmx_and_partial_updates(const WubaijiDx12CreateParams& params) {
+    WubaijiDx12Session* session = nullptr;
+    char err[512]{};
+    REQUIRE(wubaiji_dx12_create(&params, &session, err, sizeof(err)) == WUBAIJI_DX12_OK && session != nullptr);
+
+    // Configure a 3-universe 1-based rig (domain [1, 2, 3]) with binary-weighted lamps:
+    // Universe 1 (ABI u=0): 1 lamp (+1), Universe 2 (ABI u=1): 2 lamps (+2), Universe 3 (ABI u=2): 4 lamps (+4).
+    // Every subset of {U1, U2, U3} maps uniquely to inspect["lamps"] in [0..7].
+    {
+        flatbuffers::FlatBufferBuilder fbb;
+        const auto tok = fbb.CreateString("scene-multi-u");
+        const auto lamp_spec = fbb.CreateString(
+            R"({"channels":[[0,-1,"R"],[1,-1,"G"],[2,-1,"B"],[3,-1,"dimmer"]],"light":true})");
+        std::vector<flatbuffers::Offset<wire::FixtureRigEntry>> fvec;
+        auto add_lamp = [&](const char* id, const char* name, uint32_t universe_1based, float x) {
+            const wire::Vec3f anchor(x, 0.2f, 0.0f);
+            const wire::Vec3f rot(0.0f, 0.0f, 0.0f);
+            fvec.push_back(wire::CreateFixtureRigEntry(
+                fbb, fbb.CreateString(id), fbb.CreateString(name), 0, 0, 0,
+                universe_1based, 0, &anchor, &rot, 0, 0, 0.0f, 0.0f, true, 0, 1.0f, false, lamp_spec));
+        };
+        add_lamp("u1-l0", "U1 Lamp 0", 1, -3.0f);
+        add_lamp("u2-l0", "U2 Lamp 0", 2, -1.0f);
+        add_lamp("u2-l1", "U2 Lamp 1", 2,  0.0f);
+        add_lamp("u3-l0", "U3 Lamp 0", 3,  1.0f);
+        add_lamp("u3-l1", "U3 Lamp 1", 3,  2.0f);
+        add_lamp("u3-l2", "U3 Lamp 2", 3,  3.0f);
+        add_lamp("u3-l3", "U3 Lamp 3", 3,  4.0f);
+        std::vector<uint32_t> dom{1, 2, 3};
+        const auto cfg = wire::CreateCmdConfigureScene(
+            fbb, tok, 10, 10, fbb.CreateVector(dom), fbb.CreateVector(fvec));
+        const auto cmd_bytes = build_cmd_envelope(
+            fbb, 100, "scene-multi-u", wire::CommandPayload::CmdConfigureScene, cfg.Union());
+        REQUIRE(wubaiji_dx12_submit_command_fb(session, cmd_bytes.data(), cmd_bytes.size()) == WUBAIJI_DX12_OK);
+    }
+
+    auto make_u = [](uint32_t abi_universe_id, bool lit, uint64_t rev) {
+        WubaijiDmxUniverseFrame f{};
+        f.universe_id = abi_universe_id;
+        f.revision = rev;
+        if (lit) {
+            f.channels[0] = 255;
+            f.channels[1] = 200;
+            f.channels[2] = 160;
+            f.channels[3] = 255;
+        }
+        return f;
+    };
+
+    int64_t seq = 100;
+    auto push_live_and_count = [&](const std::vector<WubaijiDmxUniverseFrame>& frames) -> size_t {
+        WubaijiDmxFrameMeta meta{};
+        meta.tick = ++seq;
+        meta.sequence = seq;
+        meta.generation = 10;
+        meta.document_revision = 10;
+        meta.seconds = 0.05 * static_cast<double>(seq);
+        meta.authored_seconds = meta.seconds;
+        meta.flags = WUBAIJI_DMX_FLAG_PLAYING | WUBAIJI_DMX_FLAG_HAS_AUTHORED_SECONDS;
+        REQUIRE(wubaiji_dx12_push_dmx_universes(
+            session, "scene-multi-u", &meta, frames.data(), static_cast<uint32_t>(frames.size())) == WUBAIJI_DX12_OK);
+        WubaijiOfflineFrameDesc sync_desc{};
+        sync_desc.struct_size = sizeof(sync_desc);
+        sync_desc.flags = WUBAIJI_OFFLINE_SYNC_RENDER_ONLY;
+        WubaijiOfflineFrameResult sync_res{};
+        REQUIRE(wubaiji_dx12_render_offline_frame(session, &sync_desc, nullptr, 0, nullptr, 0, &sync_res) == WUBAIJI_DX12_OK);
+        return query_inspect_json(session, static_cast<uint64_t>(200 + seq)).value("lamps", size_t{999});
+    };
+
+    // 1. Live 3-universe pushes must map u=0->dom 1, u=1->dom 2, u=2->dom 3 without off-by-one overwrites.
+    REQUIRE(push_live_and_count({make_u(0, true, 1), make_u(1, false, 1), make_u(2, false, 1)}) == 1u);
+    REQUIRE(push_live_and_count({make_u(0, false, 2), make_u(1, true, 2), make_u(2, false, 2)}) == 2u);
+    REQUIRE(push_live_and_count({make_u(0, false, 3), make_u(1, false, 3), make_u(2, true, 3)}) == 4u);
+    REQUIRE(push_live_and_count({make_u(0, true, 4), make_u(1, true, 4), make_u(2, true, 4)}) == 7u);
+
+    // 2. Partial live updates when FrameGenMode::Off must preserve unpushed universes instead of zeroing them.
+    REQUIRE(push_live_and_count({make_u(1, false, 5)}) == 5u); // U1 (1) + U3 (4) preserved
+    REQUIRE(push_live_and_count({make_u(2, false, 6)}) == 1u); // U1 (1) still preserved
+    REQUIRE(push_live_and_count({make_u(2, true, 7)}) == 5u);  // U1 (1) + U3 (4)
+
+    // 3. Offline multi-universe + partial universe pushes must map identically without off-by-one overwrites.
+    auto render_offline_and_count = [&](const std::vector<WubaijiDmxUniverseFrame>& frames, int64_t frame_idx) -> size_t {
+        WubaijiOfflineFrameDesc desc{};
+        desc.struct_size = sizeof(desc);
+        desc.width = 160;
+        desc.height = 90;
+        desc.pixel_format = WUBAIJI_PIXEL_RGBA8_UNORM;
+        desc.flags = WUBAIJI_OFFLINE_FREEZE_XESS_FG | WUBAIJI_OFFLINE_ADVANCE_HISTORY;
+        desc.frame_index = frame_idx;
+        desc.show_seconds = 1.0 + 0.05 * static_cast<double>(frame_idx);
+        desc.authored_seconds = desc.show_seconds;
+        desc.hdr_white_nits = 203.0f;
+        desc.hdr_peak_nits = 1000.0f;
+        std::vector<uint8_t> px(160u * 90u * 4u);
+        WubaijiOfflineFrameResult res{};
+        REQUIRE(wubaiji_dx12_render_offline_frame(
+            session, &desc, frames.data(), static_cast<uint32_t>(frames.size()),
+            px.data(), px.size(), &res) == WUBAIJI_DX12_OK);
+        return query_inspect_json(session, static_cast<uint64_t>(400 + frame_idx)).value("lamps", size_t{999});
+    };
+    // Frame 0 initializes offline visual_seconds (dt=0); frames 1+ step simulation_ with dt=0.05s.
+    (void)render_offline_and_count({make_u(0, false, 8), make_u(1, false, 8), make_u(2, false, 8)}, 0);
+    REQUIRE(render_offline_and_count({make_u(0, true, 9), make_u(1, false, 9), make_u(2, false, 9)}, 1) == 1u);
+    REQUIRE(render_offline_and_count({make_u(0, false, 10), make_u(1, false, 10), make_u(2, true, 10)}, 2) == 4u);
+    REQUIRE(render_offline_and_count({make_u(0, true, 11), make_u(1, true, 11), make_u(2, true, 11)}, 3) == 7u);
+    REQUIRE(render_offline_and_count({make_u(0, false, 12)}, 4) == 6u); // U2 (2) + U3 (4) preserved
+
+    wubaiji_dx12_destroy(session);
+    std::printf("[PASS] BUG-DX12-02: 3-universe live push, partial update preservation, and offline push\n");
+}
+
+void test_reconfigure_clears_isolation_and_hover(WubaijiDx12Session* session) {
+    auto configure_rig = [&](const char* token, const char* id0, const char* id1, uint64_t cid) {
+        flatbuffers::FlatBufferBuilder fbb;
+        const wire::Vec3f a0(-1.0f, 0.0f, 0.0f);
+        const wire::Vec3f a1( 1.0f, 0.0f, 0.0f);
+        const wire::Vec3f rot(0.0f, 0.0f, 0.0f);
+        std::vector<flatbuffers::Offset<wire::FixtureRigEntry>> fvec{
+            wire::CreateFixtureRigEntry(fbb, fbb.CreateString(id0), fbb.CreateString(id0), 0, 0, 0, 1, 0, &a0, &rot),
+            wire::CreateFixtureRigEntry(fbb, fbb.CreateString(id1), fbb.CreateString(id1), 0, 0, 0, 1, 0, &a1, &rot),
+        };
+        std::vector<uint32_t> dom{1};
+        const auto cfg = wire::CreateCmdConfigureScene(
+            fbb, fbb.CreateString(token), cid, cid, fbb.CreateVector(dom), fbb.CreateVector(fvec));
+        const auto bytes = build_cmd_envelope(fbb, cid, token, wire::CommandPayload::CmdConfigureScene, cfg.Union());
+        REQUIRE(wubaiji_dx12_submit_command_fb(session, bytes.data(), bytes.size()) == WUBAIJI_DX12_OK);
+    };
+
+    configure_rig("scene-iso-a", "iso-0", "iso-1", 500);
+    {
+        flatbuffers::FlatBufferBuilder fbb;
+        std::vector<flatbuffers::Offset<flatbuffers::String>> sel_ids{fbb.CreateString("iso-0")};
+        const auto cmd = wire::CreateCmdSetSelection(
+            fbb, fbb.CreateVector(sel_ids), 0, wire::SelectionMode::Marquee, true, true);
+        const auto bytes = build_cmd_envelope(
+            fbb, 501, "scene-iso-a", wire::CommandPayload::CmdSetSelection, cmd.Union());
+        REQUIRE(wubaiji_dx12_submit_command_fb(session, bytes.data(), bytes.size()) == WUBAIJI_DX12_OK);
+    }
+    const auto before = query_inspect_json(session, 502);
+    REQUIRE(before["viewportUx"]["isolatedCount"].get<size_t>() == 1u);
+
+    // Reconfigure with a brand-new rig: stale isolated_ids_ and hover/visual selection must clear!
+    configure_rig("scene-iso-b", "fresh-0", "fresh-1", 503);
+    const auto after = query_inspect_json(session, 504);
+    REQUIRE(after["viewportUx"]["isolatedCount"].get<size_t>() == 0u);
+    REQUIRE(after["viewportUx"]["selectedVisual"]["id"].get<std::string>().empty());
+    REQUIRE(after["viewportUx"]["hoveredVisual"]["id"].get<std::string>().empty());
+
+    std::printf("[PASS] BUG-DX12-12: scene reconfigure clears stale isolatedCount and visual hover/selection\n");
 }
 
 } // namespace
@@ -406,8 +713,16 @@ int main() try {
         REQUIRE(wubaiji_dx12_configure_viewport(session, 640, 360, 1.5f, 1) == WUBAIJI_DX12_OK);
     }
 
+    // 8. Round-1 DX12 P0/P2 regression suite
+    test_reconfigure_clears_isolation_and_hover(session);
+
     wubaiji_dx12_destroy(session);
-    std::printf("test_wubaiji_abi_wire PASS (ABI v3 + WB3D FlatBuffers + Modes 0/1/2 + Offline SDR/HDR10 PQ + CPU Admission)\n");
+
+    test_multi_universe_dmx_and_partial_updates(params);
+    test_dx12_device_recovery_roundtrip(root_utf8, xess_dir);
+    test_video_texture_dirty_update_reuses_srv(root_utf8, xess_dir);
+
+    std::printf("test_wubaiji_abi_wire PASS (ABI v3 + WB3D FlatBuffers + Modes 0/1/2 + Offline SDR/HDR10 PQ + CPU Admission + Round-1 Regressions)\n");
     return 0;
 } catch (const std::exception& ex) {
     std::fprintf(stderr, "UNCAUGHT std::exception: %s\n", ex.what());

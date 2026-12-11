@@ -7,6 +7,7 @@
 #include "core/platform_intel.hpp"
 #include "dmx/nozzle_screensaver.hpp"
 #include "dmx/rig_decoder.hpp"
+#include "formats/show_package.hpp"
 #include "interaction/cad_blueprint.hpp"
 #include "interaction/camera_navigator.hpp"
 #include "render/capture_export.hpp"
@@ -15,6 +16,7 @@
 #include "render/fixture_light_bounds.hpp"
 #include "render/video_gpu_transfer.hpp"
 #include "render/video_projection_pass.hpp"
+#include "rhi/dx12_device.hpp"
 #include "rhi/dx12_shaders.hpp"
 #include "rhi/video_projector_shaders.hpp"
 #include "scene/environment_look.hpp"
@@ -2138,7 +2140,129 @@ static void test_v2_hydraulics_camera_and_spatial_overrides() {
     REQUIRE(stack.size() == 2u && stack[0] == "near_f" && stack[1] == "far_f");
 }
 
+static void test_descriptor_heap_exhaustion() {
+    Dx12Device dev;
+    std::string err;
+    REQUIRE(dev.initialize(true, false, err));
+
+    // Shader-visible CBV/SRV/UAV heap exhaustion must return empty handle {} instead of aliasing slot capacity-1.
+    {
+        DescriptorHeapAllocator alloc;
+        REQUIRE(alloc.init(dev.device(), D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 4, true));
+        std::array<DescriptorHandle, 4> handles{};
+        for (uint32_t i = 0; i < 4; ++i) {
+            handles[i] = alloc.allocate();
+            REQUIRE(handles[i].cpu.ptr != 0);
+            REQUIRE(handles[i].gpu.ptr != 0);
+            REQUIRE(handles[i].index == i);
+            if (i > 0) {
+                REQUIRE(handles[i].cpu.ptr != handles[i - 1].cpu.ptr);
+                REQUIRE(handles[i].gpu.ptr != handles[i - 1].gpu.ptr);
+            }
+        }
+        REQUIRE(alloc.used() == 4);
+
+        const auto over1 = alloc.allocate();
+        const auto over2 = alloc.allocate();
+        REQUIRE(over1.cpu.ptr == 0 && over1.gpu.ptr == 0 && over1.index == 0);
+        REQUIRE(over2.cpu.ptr == 0 && over2.gpu.ptr == 0 && over2.index == 0);
+        REQUIRE(over1.cpu.ptr != handles[3].cpu.ptr);
+        REQUIRE(alloc.used() == 4);
+
+        const auto oob = alloc.at(4);
+        REQUIRE(oob.cpu.ptr == 0 && oob.gpu.ptr == 0);
+
+        alloc.reset();
+        REQUIRE(alloc.used() == 0);
+        const auto reused = alloc.allocate();
+        REQUIRE(reused.cpu.ptr == handles[0].cpu.ptr && reused.gpu.ptr == handles[0].gpu.ptr);
+
+        alloc.shutdown();
+        REQUIRE(alloc.capacity() == 0 && alloc.used() == 0 && alloc.heap() == nullptr);
+        const auto after_shutdown = alloc.allocate();
+        REQUIRE(after_shutdown.cpu.ptr == 0 && after_shutdown.gpu.ptr == 0);
+    }
+
+    // Non-shader-visible RTV heap exhaustion must also return empty handle {}.
+    {
+        DescriptorHeapAllocator rtv_alloc;
+        REQUIRE(rtv_alloc.init(dev.device(), D3D12_DESCRIPTOR_HEAP_TYPE_RTV, 2, false));
+        const auto r0 = rtv_alloc.allocate();
+        const auto r1 = rtv_alloc.allocate();
+        const auto r2 = rtv_alloc.allocate();
+        REQUIRE(r0.cpu.ptr != 0 && r0.gpu.ptr == 0);
+        REQUIRE(r1.cpu.ptr != 0 && r1.cpu.ptr != r0.cpu.ptr);
+        REQUIRE(r2.cpu.ptr == 0 && r2.gpu.ptr == 0);
+        rtv_alloc.shutdown();
+    }
+
+    dev.shutdown();
+}
+
+static void test_show_package_utf8_chinese_asset_path() {
+    const auto serial = std::chrono::steady_clock::now().time_since_epoch().count();
+    const std::filesystem::path root =
+        std::filesystem::temp_directory_path() / ("wubaiji-utf8-pkg-" + std::to_string(serial));
+    const std::u8string rel_u8 = u8"贴图/雾白纪_纹理.png";
+    const std::string rel_utf8(reinterpret_cast<const char*>(rel_u8.data()), rel_u8.size());
+    const std::filesystem::path asset_path = root / path_from_utf8(rel_utf8);
+
+    std::error_code ec;
+    REQUIRE(std::filesystem::create_directories(asset_path.parent_path(), ec) && !ec);
+    const std::vector<uint8_t> expected_bytes = {0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0x42, 0x57};
+    {
+        std::ofstream out(asset_path, std::ios::binary);
+        out.write(reinterpret_cast<const char*>(expected_bytes.data()),
+                  static_cast<std::streamsize>(expected_bytes.size()));
+        REQUIRE(out.good());
+    }
+
+    const nlohmann::json doc = {
+        {"format", "e3d.visual"},
+        {"version", "1.0"},
+        {"timebase", 60},
+        {"duration", 120},
+        {"coordinates", "RH_Y_UP_METERS"},
+        {"color", "LINEAR_BT709"},
+        {"tracks", nlohmann::json::array()},
+        {"textures", {{
+            {"id", "tex_zh"},
+            {"path", rel_utf8},
+            {"role", "base_color"},
+            {"color_space", "SRGB"},
+        }}},
+        {"surfaces", {{
+            {"id", "surf_zh"},
+            {"texture", "tex_zh"},
+            {"projection", "plane_xz"},
+            {"origin", {0.0, 0.0, 0.0}},
+            {"extent", {4.0, 1.0, 4.0}},
+            {"wetness_response", 0.25},
+        }}},
+    };
+    const auto pkg = e3d::formats::parse(doc.dump(), root);
+    REQUIRE(pkg != nullptr);
+    REQUIRE(pkg->textures().size() == 1);
+    REQUIRE(pkg->textures()[0].path == rel_utf8);
+    REQUIRE(pkg->textures()[0].bytes == expected_bytes);
+
+    // Path traversal with UTF-8 Chinese segments must still be rejected.
+    nlohmann::json bad_doc = doc;
+    bad_doc["textures"][0]["path"] = std::string("../") + rel_utf8;
+    bool threw_traversal = false;
+    try {
+        (void)e3d::formats::parse(bad_doc.dump(), root);
+    } catch (const std::runtime_error&) {
+        threw_traversal = true;
+    }
+    REQUIRE(threw_traversal);
+
+    std::filesystem::remove_all(root, ec);
+}
+
 int main() {
+    test_descriptor_heap_exhaustion();
+    test_show_package_utf8_chinese_asset_path();
     test_sprint4_visuals_and_upsert();
     test_v2_hydraulics_camera_and_spatial_overrides();
     test_first_fixture_spot_pool();

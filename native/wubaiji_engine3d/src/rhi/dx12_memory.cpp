@@ -297,6 +297,10 @@ bool create_render_target_2d(
     }
     if (out_rt.rtv.cpu.ptr == 0) out_rt.rtv = dev.rtv_heap().allocate();
     if (out_rt.srv.cpu.ptr == 0) out_rt.srv = dev.srv_heap().allocate();
+    if (out_rt.rtv.cpu.ptr == 0 || out_rt.srv.cpu.ptr == 0) {
+        out_rt.resource.Reset();
+        return false;
+    }
     dev.device()->CreateRenderTargetView(out_rt.resource.Get(), nullptr, out_rt.rtv.cpu);
 
     D3D12_SHADER_RESOURCE_VIEW_DESC srvd{};
@@ -308,6 +312,10 @@ bool create_render_target_2d(
 
     if (allow_uav) {
         if (out_rt.uav.cpu.ptr == 0) out_rt.uav = dev.srv_heap().allocate();
+        if (out_rt.uav.cpu.ptr == 0) {
+            out_rt.resource.Reset();
+            return false;
+        }
         D3D12_UNORDERED_ACCESS_VIEW_DESC uavd{};
         uavd.Format = format;
         uavd.ViewDimension = D3D12_UAV_DIMENSION_TEXTURE2D;
@@ -344,6 +352,10 @@ bool create_depth_target_2d(Dx12Device& dev, uint32_t width, uint32_t height, Re
     }
     if (out_depth.dsv.cpu.ptr == 0) out_depth.dsv = dev.dsv_heap().allocate();
     if (out_depth.srv.cpu.ptr == 0) out_depth.srv = dev.srv_heap().allocate();
+    if (out_depth.dsv.cpu.ptr == 0 || out_depth.srv.cpu.ptr == 0) {
+        out_depth.resource.Reset();
+        return false;
+    }
 
     D3D12_DEPTH_STENCIL_VIEW_DESC dsvd{};
     dsvd.Format = DXGI_FORMAT_D32_FLOAT;

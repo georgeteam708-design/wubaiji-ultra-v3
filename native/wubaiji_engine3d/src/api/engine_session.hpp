@@ -446,6 +446,7 @@ private:
     bool info_playing_ = false;
     bool preview_cut_ = false;
     std::vector<uint8_t> preview_previous_dmx_;
+    std::vector<uint8_t> last_packed_dmx_;
     double start_monotonic_ = 0.0;
     double last_camera_emit_due_ = 0.0;
     double last_stats_emit_ = 0.0;

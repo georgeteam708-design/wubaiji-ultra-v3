@@ -26,6 +26,42 @@ constexpr size_t kControlUniverseBytes = 512;
 constexpr size_t kMaxPointLayoutRows = 65536;
 constexpr size_t kMaxPointLayoutWireBytes = 72u * 1024u * 1024u;
 
+void pack_dmx_universes_into(
+    const std::vector<int>& domain,
+    const WubaijiDmxUniverseFrame* universes,
+    uint32_t universe_count,
+    std::vector<uint8_t>& packed) {
+    if (!domain.empty()) {
+        const size_t expected_bytes = domain.size() * WUBAIJI_DMX_UNIVERSE_SLOTS;
+        if (packed.size() != expected_bytes) {
+            packed.assign(expected_bytes, 0u);
+        }
+        // Per wubaiji_abi.h, ABI universe_id is 0-based while rig_.domain is 1-based (1, 2, 3, ...).
+        // Only treat domain as 0-based when 0 is explicitly configured in domain.
+        const bool domain_zero_based = std::find(domain.begin(), domain.end(), 0) != domain.end();
+        for (uint32_t i = 0; i < universe_count; ++i) {
+            const auto& u = universes[i];
+            if (u.universe_id >= static_cast<uint32_t>(std::numeric_limits<int>::max())) continue;
+            const int target_dom_id = domain_zero_based
+                ? static_cast<int>(u.universe_id)
+                : (static_cast<int>(u.universe_id) + 1);
+            for (size_t slot = 0; slot < domain.size(); ++slot) {
+                if (domain[slot] == target_dom_id) {
+                    std::memcpy(packed.data() + slot * WUBAIJI_DMX_UNIVERSE_SLOTS,
+                                u.channels, WUBAIJI_DMX_UNIVERSE_SLOTS);
+                    break;
+                }
+            }
+        }
+    } else {
+        packed.resize(static_cast<size_t>(universe_count) * WUBAIJI_DMX_UNIVERSE_SLOTS);
+        for (uint32_t i = 0; i < universe_count; ++i) {
+            std::memcpy(packed.data() + static_cast<size_t>(i) * WUBAIJI_DMX_UNIVERSE_SLOTS,
+                        universes[i].channels, WUBAIJI_DMX_UNIVERSE_SLOTS);
+        }
+    }
+}
+
 bool point_layout_row_limit_exceeded(const nlohmann::json& request) {
     const auto rig = request.find("rig");
     const auto models = request.find("models");
@@ -473,29 +509,23 @@ WubaijiDx12Status EngineSession::push_dmx_universes(
     std::vector<uint8_t> packed;
     {
         std::lock_guard<std::mutex> lk(state_mutex_);
+        if (headless_mode_) {
+            flush_pending_locked();
+        }
+        const bool token_matches = token.empty() || active_token_.empty() || token == active_token_;
         if (!rig_.domain.empty()) {
-            packed.assign(rig_.domain.size() * WUBAIJI_DMX_UNIVERSE_SLOTS, 0u);
-            if (!preview_previous_dmx_.empty() && preview_previous_dmx_.size() == packed.size()) {
-                packed = preview_previous_dmx_;
+            const size_t expected_bytes = rig_.domain.size() * WUBAIJI_DMX_UNIVERSE_SLOTS;
+            if (last_packed_dmx_.size() == expected_bytes) {
+                packed = last_packed_dmx_;
+            } else {
+                packed.assign(expected_bytes, 0u);
             }
-            for (uint32_t i = 0; i < universe_count; ++i) {
-                const auto& u = universes[i];
-                for (size_t slot = 0; slot < rig_.domain.size(); ++slot) {
-                    const int dom_id = rig_.domain[slot];
-                    if (dom_id == static_cast<int>(u.universe_id) ||
-                        dom_id == static_cast<int>(u.universe_id + 1u)) {
-                        std::memcpy(packed.data() + slot * WUBAIJI_DMX_UNIVERSE_SLOTS,
-                                    u.channels, WUBAIJI_DMX_UNIVERSE_SLOTS);
-                        break;
-                    }
-                }
+            pack_dmx_universes_into(rig_.domain, universes, universe_count, packed);
+            if (token_matches) {
+                last_packed_dmx_ = packed;
             }
         } else {
-            packed.resize(static_cast<size_t>(universe_count) * WUBAIJI_DMX_UNIVERSE_SLOTS);
-            for (uint32_t i = 0; i < universe_count; ++i) {
-                std::memcpy(packed.data() + static_cast<size_t>(i) * WUBAIJI_DMX_UNIVERSE_SLOTS,
-                            universes[i].channels, WUBAIJI_DMX_UNIVERSE_SLOTS);
-            }
+            pack_dmx_universes_into(rig_.domain, universes, universe_count, packed);
         }
     }
     return push_dmx_frame(token, meta.tick, meta.sequence, meta.seconds,
@@ -547,6 +577,11 @@ void EngineSession::apply_dmx_locked(const PendingDmx& dmx) {
         preview_previous_dmx_.clear();
     }
     if (!dmx.bytes.empty()) {
+        if (!rig_.domain.empty() &&
+            dmx.bytes.size() == rig_.domain.size() * WUBAIJI_DMX_UNIVERSE_SLOTS &&
+            last_packed_dmx_.size() != dmx.bytes.size()) {
+            last_packed_dmx_ = dmx.bytes;
+        }
         rig_.decode_targets(dmx.bytes.data(), dmx.bytes.size());
         if (!headless_mode_ && !offline_.active.load(std::memory_order_acquire)) {
             preview_control_input_ = ControlInputIdentity{
@@ -1012,6 +1047,12 @@ void EngineSession::apply_visual_objects_locked(const nlohmann::json& arg) {
         }
     }
     if (arg.contains("video_projectors") && arg["video_projectors"].is_array()) {
+        std::unordered_map<std::string, uint32_t> prev_proj_tex_ids;
+        for (const auto& existing : visual_scene_.projectors) {
+            if (existing.texture.gpu_tex_id != 0) {
+                prev_proj_tex_ids.emplace(existing.id, existing.texture.gpu_tex_id);
+            }
+        }
         visual_scene_.projectors.clear();
         for (const auto& row : arg["video_projectors"]) {
             if (!row.is_object()) continue;
@@ -1075,12 +1116,31 @@ void EngineSession::apply_visual_objects_locked(const nlohmann::json& arg) {
             if (row.contains("video_frame") && row["video_frame"].is_object()) {
                 parse_video_texture_payload(row["video_frame"], pr.texture);
             }
+            if (!pr.texture.rgba8.empty()) {
+                if (auto prev_it = prev_proj_tex_ids.find(pr.id); prev_it != prev_proj_tex_ids.end()) {
+                    pr.texture.gpu_tex_id = prev_it->second;
+                    prev_proj_tex_ids.erase(prev_it);
+                }
+            }
             const bool has_media = !pr.texture.rgba8.empty() || !pr.texture.video_path.empty() || !pr.texture.clips.empty();
             pr.params.ready = row.value("ready", has_media);
             visual_scene_.projectors.push_back(std::move(pr));
         }
     }
     if (arg.contains("video_walls") && arg["video_walls"].is_array()) {
+        struct PrevWallGpu {
+            uint32_t tex_id = 0;
+            uint32_t mesh_id = 0;
+            float width_m = 0.0f;
+            float height_m = 0.0f;
+        };
+        std::unordered_map<std::string, PrevWallGpu> prev_walls;
+        for (const auto& existing : visual_scene_.walls) {
+            if (existing.texture.gpu_tex_id != 0 || existing.gpu_mesh_id != 0) {
+                prev_walls.emplace(existing.id, PrevWallGpu{
+                    existing.texture.gpu_tex_id, existing.gpu_mesh_id, existing.width_m, existing.height_m});
+            }
+        }
         visual_scene_.walls.clear();
         for (const auto& row : arg["video_walls"]) {
             if (!row.is_object()) continue;
@@ -1107,6 +1167,17 @@ void EngineSession::apply_visual_objects_locked(const nlohmann::json& arg) {
             parse_video_texture_payload(row, wall.texture);
             if (row.contains("video_frame") && row["video_frame"].is_object()) {
                 parse_video_texture_payload(row["video_frame"], wall.texture);
+            }
+            if (auto prev_it = prev_walls.find(wall.id); prev_it != prev_walls.end()) {
+                if (!wall.texture.rgba8.empty() && prev_it->second.tex_id != 0) {
+                    wall.texture.gpu_tex_id = prev_it->second.tex_id;
+                }
+                if (prev_it->second.mesh_id != 0 &&
+                    prev_it->second.width_m == wall.width_m &&
+                    prev_it->second.height_m == wall.height_m) {
+                    wall.gpu_mesh_id = prev_it->second.mesh_id;
+                }
+                prev_walls.erase(prev_it);
             }
             visual_scene_.walls.push_back(std::move(wall));
         }
@@ -2478,7 +2549,18 @@ void EngineSession::process_command_locked(const std::string& method, const nloh
         ++library_ghost_revision_;
         preview_cut_ = true;
         preview_previous_dmx_.clear();
+        last_packed_dmx_.clear();
+        offline_.staged_dmx_bytes.clear();
+        offline_.has_staged_dmx = false;
         selected_ids_.clear();
+        isolated_ids_.clear();
+        hovered_fixture_id_.clear();
+        hovered_visual_object_ = {};
+        selected_visual_object_ = {};
+        gizmo_.clear_selected_visual();
+        clear_live_preselection_locked();
+        last_click_stack_.clear();
+        last_click_cycle_index_ = 0;
         if (arg.contains("selected") && arg["selected"].is_array()) {
             for (const auto& id : arg["selected"]) if (id.is_string()) selected_ids_.insert(id.get<std::string>());
         }
@@ -2513,6 +2595,10 @@ void EngineSession::process_command_locked(const std::string& method, const nloh
         }
         configure_ordered_dmx({}, 0);
         rig_.set_domain(dom);
+        preview_previous_dmx_.clear();
+        last_packed_dmx_.clear();
+        offline_.staged_dmx_bytes.clear();
+        offline_.has_staged_dmx = false;
         preview_control_input_.reset();
         return;
     }
@@ -3442,25 +3528,16 @@ WubaijiDx12Status EngineSession::render_offline_frame(
     if (universes && universe_count > 0) {
         std::vector<uint8_t> packed;
         if (!rig_.domain.empty()) {
-            packed.assign(rig_.domain.size() * WUBAIJI_DMX_UNIVERSE_SLOTS, 0u);
-            for (uint32_t i = 0; i < universe_count; ++i) {
-                const auto& u = universes[i];
-                for (size_t slot = 0; slot < rig_.domain.size(); ++slot) {
-                    if (rig_.domain[slot] == static_cast<int>(u.universe_id) ||
-                        rig_.domain[slot] == static_cast<int>(u.universe_id + 1u)) {
-                        std::memcpy(packed.data() + slot * WUBAIJI_DMX_UNIVERSE_SLOTS,
-                                    u.channels, WUBAIJI_DMX_UNIVERSE_SLOTS);
-                        break;
-                    }
-                }
-            }
-        } else {
-            packed.resize(static_cast<size_t>(universe_count) * WUBAIJI_DMX_UNIVERSE_SLOTS);
-            for (uint32_t i = 0; i < universe_count; ++i) {
-                std::memcpy(packed.data() + static_cast<size_t>(i) * WUBAIJI_DMX_UNIVERSE_SLOTS,
-                            universes[i].channels, WUBAIJI_DMX_UNIVERSE_SLOTS);
+            const size_t expected_bytes = rig_.domain.size() * WUBAIJI_DMX_UNIVERSE_SLOTS;
+            if (offline_.staged_dmx_bytes.size() == expected_bytes) {
+                packed = offline_.staged_dmx_bytes;
+            } else if (last_packed_dmx_.size() == expected_bytes) {
+                packed = last_packed_dmx_;
+            } else {
+                packed.assign(expected_bytes, 0u);
             }
         }
+        pack_dmx_universes_into(rig_.domain, universes, universe_count, packed);
         offline_.staged_dmx_bytes = std::move(packed);
         offline_.has_staged_dmx = true;
     }

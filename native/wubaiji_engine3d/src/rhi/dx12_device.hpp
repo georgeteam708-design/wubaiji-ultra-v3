@@ -49,6 +49,7 @@ struct DescriptorHandle {
 class DescriptorHeapAllocator {
 public:
     bool init(ID3D12Device* device, D3D12_DESCRIPTOR_HEAP_TYPE type, uint32_t capacity, bool shader_visible);
+    void shutdown();
     void reset();
     DescriptorHandle allocate();
     DescriptorHandle at(uint32_t index) const;

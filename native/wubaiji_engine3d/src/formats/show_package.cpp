@@ -1,4 +1,5 @@
 #include "show_package.hpp"
+#include "core/math_types.hpp"
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <cmath>
@@ -57,7 +58,7 @@ DronePoint sample_drone(const Drone& drone, SampleClock time, std::uint32_t rate
 std::uint32_t random(std::uint32_t& x){x^=x<<13;x^=x>>17;x^=x<<5;return x;}
 std::vector<std::uint8_t> asset(const std::filesystem::path& root,const std::string& name,std::size_t max){
  if(name.find('\\')!=std::string::npos||name.find(':')!=std::string::npos||name.find('%')!=std::string::npos||name.find('\0')!=std::string::npos)fail("nonlocal resource");
- std::filesystem::path rel(name);if(rel.is_absolute()||rel.has_root_path())fail("absolute resource");for(auto& p:rel)if(p==".."||p==".")fail("resource traversal");
+ const std::filesystem::path rel=e3d::dx12::path_from_utf8(name);if(rel.is_absolute()||rel.has_root_path())fail("absolute resource");for(auto& p:rel)if(p==".."||p==".")fail("resource traversal");
  auto base=std::filesystem::canonical(root), path=std::filesystem::canonical(base/rel);
  auto b=base.begin(),p=path.begin();for(;b!=base.end();++b,++p)if(p==path.end()||*p!=*b)fail("resource escapes root");
  if(!std::filesystem::is_regular_file(path))fail("resource not regular file");

@@ -218,6 +218,10 @@ void VideoStreamPlayer::ensure_srv_and_transition(
         if (it == srv_cache_.end()) {
             CachedTextureSrv created;
             created.handle = dev_.srv_heap().allocate();
+            if (created.handle.cpu.ptr == 0) {
+                lease.srv = {};
+                return;
+            }
             D3D12_SHADER_RESOURCE_VIEW_DESC srv{};
             srv.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
             srv.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;

@@ -88,17 +88,32 @@ bool DescriptorHeapAllocator::init(
     return true;
 }
 
+void DescriptorHeapAllocator::shutdown() {
+    heap_.Reset();
+    cpu_start_ = {};
+    gpu_start_ = {};
+    descriptor_size_ = 0;
+    capacity_ = 0;
+    next_index_ = 0;
+    shader_visible_ = false;
+}
+
 void DescriptorHeapAllocator::reset() {
     next_index_ = 0;
 }
 
 DescriptorHandle DescriptorHeapAllocator::allocate() {
-    const uint32_t idx = (next_index_ < capacity_) ? next_index_++ : (capacity_ - 1);
-    return at(idx);
+    if (!heap_ || next_index_ >= capacity_) {
+        return {};
+    }
+    return at(next_index_++);
 }
 
 DescriptorHandle DescriptorHeapAllocator::at(uint32_t index) const {
     DescriptorHandle h{};
+    if (!heap_ || index >= capacity_) {
+        return h;
+    }
     h.index = index;
     h.cpu.ptr = cpu_start_.ptr + static_cast<SIZE_T>(index) * descriptor_size_;
     if (shader_visible_) {
@@ -311,6 +326,10 @@ void Dx12Device::shutdown() {
     frame_slot_event_.reset();
     CloseHandle(fence_event_);
     fence_event_ = nullptr;
+    next_fence_value_ = 1;
+    rtv_heap_.shutdown();
+    dsv_heap_.shutdown();
+    srv_heap_.shutdown();
     queue_.Reset();
     device_.Reset();
     adapter_.Reset();
