@@ -196,7 +196,21 @@ void EnvironmentState::apply_json(const nlohmann::json& j) {
 }
 
 nlohmann::json EnvironmentState::to_json() const {
-    return nlohmann::json{
+    nlohmann::json wk_arr = nlohmann::json::array();
+    for (const auto& k : weather_keys) {
+        wk_arr.push_back({
+            {"time_seconds", k.time_seconds},
+            {"state", {
+                {"wind_m_s", {k.state.wind_m_s.x, k.state.wind_m_s.y, k.state.wind_m_s.z}},
+                {"rain_mm_h", k.state.rain_mm_h},
+                {"wetness", k.state.wetness},
+                {"fog_extinction_per_m", k.state.fog_extinction_per_m},
+                {"cloud_cover", k.state.cloud_cover},
+                {"gust_amplitude_m_s", k.state.gust_amplitude_m_s},
+            }},
+        });
+    }
+    nlohmann::json j{
         {"hdr_preview", hdr_preview},
         {"hour", solar_hour},
         {"day_length", day_length_seconds},
@@ -229,7 +243,40 @@ nlohmann::json EnvironmentState::to_json() const {
             {"wave_scale", art.wave_scale}, {"aerial", art.aerial}, {"aerial_distance_m", art.aerial_distance_m},
             {"stars", art.stars}, {"aurora", art.aurora}, {"moon", art.moon},
         }},
+        {"lighting_policy", {
+            {"enabled", lighting_policy.enabled},
+            {"integrated_lamps", lighting_policy.integrated_lamps},
+            {"lamp_intensity", lighting_policy.lamp_intensity},
+            {"range_m", lighting_policy.range_m},
+            {"inner_degrees", lighting_policy.inner_degrees},
+            {"outer_degrees", lighting_policy.outer_degrees},
+            {"source_radius_m", lighting_policy.source_radius_m},
+            {"source_response", lighting_policy.source_response},
+            {"volume_response", lighting_policy.volume_response},
+            {"night_lamp_only", lighting_policy.night_lamp_only},
+        }},
+        {"weather_keys", std::move(wk_arr)},
     };
+    if (imported_water_normal && !imported_water_normal->path.empty() &&
+        imported_water_normal->inverse_period.x > 1.0e-6f &&
+        imported_water_normal->inverse_period.y > 1.0e-6f) {
+        const auto& wn = *imported_water_normal;
+        j["imported_water_normal"] = {
+            {"file", wn.path},
+            {"surfaces", nlohmann::json::array({{
+                {"world_matrix", {
+                    wn.tangent_u.x, 0.0f, wn.tangent_v.x, wn.origin.x,
+                    0.0f, 1.0f, 0.0f, 0.0f,
+                    wn.tangent_u.y, 0.0f, wn.tangent_v.y, wn.origin.y,
+                    0.0f, 0.0f, 0.0f, 1.0f
+                }},
+                {"scale_xy", {1.0f / wn.inverse_period.x, 1.0f / wn.inverse_period.y}},
+                {"tile_size", 1.0f},
+                {"bump_scale", wn.bump_scale},
+            }})},
+        };
+    }
+    return j;
 }
 
 std::optional<glm::vec3> compute_moon_vector(const glm::vec3& sun, float hour, float peak_deg) {

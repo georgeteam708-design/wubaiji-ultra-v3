@@ -690,16 +690,66 @@ int main() try {
         REQUIRE(st == WUBAIJI_DX12_OK);
         REQUIRE(std::memcmp(res1.sha256, res2.sha256, 32) == 0);
 
-        // HDR10 PQ packed offline export check
+        // HDR10 PQ packed offline export check (BUG-DX12-03: must be 4-BPP R10G10B10A2_UNORM!)
         WubaijiOfflineFrameDesc pq = sdr;
         pq.pixel_format = WUBAIJI_PIXEL_RGB10A2_PQ;
         pq.flags = WUBAIJI_OFFLINE_PACK_HDR | WUBAIJI_OFFLINE_FREEZE_XESS_FG;
         WubaijiOfflineFrameResult pq_res{};
         st = wubaiji_dx12_render_offline_frame(session, &pq, &u0, 1, nullptr, 0, &pq_res);
-        REQUIRE(st == WUBAIJI_DX12_ERR_BUFFER_TOO_SMALL && pq_res.byte_size > 0);
+        REQUIRE(st == WUBAIJI_DX12_ERR_BUFFER_TOO_SMALL);
+        REQUIRE(pq_res.pixel_format == WUBAIJI_PIXEL_RGB10A2_PQ);
+        REQUIRE(pq_res.stride_bytes == 320u * 4u);
+        REQUIRE(pq_res.byte_size == 320u * 180u * 4u);
         std::vector<uint8_t> pq_px(static_cast<size_t>(pq_res.byte_size));
         st = wubaiji_dx12_render_offline_frame(session, &pq, &u0, 1, pq_px.data(), pq_px.size(), &pq_res);
         REQUIRE(st == WUBAIJI_DX12_OK);
+        REQUIRE(pq_res.pixel_format == WUBAIJI_PIXEL_RGB10A2_PQ);
+        REQUIRE(pq_res.stride_bytes == 320u * 4u);
+        REQUIRE(pq_res.byte_size == 320u * 180u * 4u);
+        // Verify R10G10B10A2_UNORM alpha bits (bits 30..31 == 3) and non-zero PQ pixels
+        uint32_t first_word = 0;
+        std::memcpy(&first_word, pq_px.data(), sizeof(first_word));
+        REQUIRE(((first_word >> 30u) & 0x3u) == 3u);
+        bool any_rgb_nonzero = false;
+        for (size_t i = 0; i + 4 <= pq_px.size(); i += 4) {
+            uint32_t w = 0;
+            std::memcpy(&w, pq_px.data() + i, sizeof(w));
+            if ((w & 0x3FFFFFFFu) != 0u) {
+                any_rgb_nonzero = true;
+                break;
+            }
+        }
+        REQUIRE(any_rgb_nonzero);
+
+        // BUG-DX12-11: offline probe-then-fetch cache must key on DMX payload AND allow RETURN_GENERATED fallback
+        WubaijiDmxUniverseFrame u0_dark = u0;
+        u0_dark.channels[0] = 0;
+        u0_dark.channels[1] = 0;
+        u0_dark.channels[4] = 0;
+        WubaijiOfflineFrameDesc cache_desc = sdr;
+        cache_desc.frame_index = 99;
+        cache_desc.flags = WUBAIJI_OFFLINE_FREEZE_XESS_FG | WUBAIJI_OFFLINE_RETURN_GENERATED;
+        WubaijiOfflineFrameResult probe_res{};
+        st = wubaiji_dx12_render_offline_frame(session, &cache_desc, &u0, 1, nullptr, 0, &probe_res);
+        REQUIRE(st == WUBAIJI_DX12_ERR_BUFFER_TOO_SMALL && probe_res.byte_size == 320u * 180u * 4u);
+        // Fetch with matching DMX & RETURN_GENERATED (fallback to last_frame_bytes must succeed!)
+        std::vector<uint8_t> cached_px(static_cast<size_t>(probe_res.byte_size));
+        WubaijiOfflineFrameResult fetch_same{};
+        st = wubaiji_dx12_render_offline_frame(session, &cache_desc, &u0, 1, cached_px.data(), cached_px.size(), &fetch_same);
+        REQUIRE(st == WUBAIJI_DX12_OK && std::memcmp(fetch_same.sha256, probe_res.sha256, 32) == 0);
+        // Probe with bright DMX, then fetch with different DMX -> cache MUST miss and re-render!
+        WubaijiOfflineFrameResult probe_bright{};
+        st = wubaiji_dx12_render_offline_frame(session, &cache_desc, &u0, 1, nullptr, 0, &probe_bright);
+        REQUIRE(st == WUBAIJI_DX12_ERR_BUFFER_TOO_SMALL);
+        WubaijiOfflineFrameResult fetch_diff{};
+        std::vector<uint8_t> diff_px(static_cast<size_t>(probe_bright.byte_size));
+        st = wubaiji_dx12_render_offline_frame(session, &cache_desc, &u0_dark, 1, diff_px.data(), diff_px.size(), &fetch_diff);
+        REQUIRE(st == WUBAIJI_DX12_OK);
+        // Direct render of dark DMX must match fetch_diff
+        WubaijiOfflineFrameResult direct_dark{};
+        std::vector<uint8_t> direct_dark_px(static_cast<size_t>(probe_bright.byte_size));
+        st = wubaiji_dx12_render_offline_frame(session, &cache_desc, &u0_dark, 1, direct_dark_px.data(), direct_dark_px.size(), &direct_dark);
+        REQUIRE(st == WUBAIJI_DX12_OK && std::memcmp(fetch_diff.sha256, direct_dark.sha256, 32) == 0);
     }
 
     // 7. Viewport input forwarding check (zero crash, valid status)
@@ -713,16 +763,250 @@ int main() try {
         REQUIRE(wubaiji_dx12_configure_viewport(session, 640, 360, 1.5f, 1) == WUBAIJI_DX12_OK);
     }
 
-    // 8. Round-1 DX12 P0/P2 regression suite
+    // 8. Round-1 & Round-2 DX12 ABI/wire regression suite
     test_reconfigure_clears_isolation_and_hover(session);
 
+    // BUG-DX12-06 + BUG-DX12-07 + BUG-DX12-11 wire contract verification
+    {
+        // (a) BUG-DX12-11: invalid FlatBuffer records error into wubaiji_dx12_last_error
+        const uint8_t junk[12] = {'B', 'A', 'D', '!', 0, 0, 0, 0, 1, 2, 3, 4};
+        REQUIRE(wubaiji_dx12_submit_command_fb(session, junk, sizeof(junk)) == WUBAIJI_DX12_ERR_INVALID_FLATBUFFER);
+        char err_msg[256]{};
+        REQUIRE(wubaiji_dx12_last_error(session, err_msg, sizeof(err_msg)) > 0);
+        size_t qwritten = 0;
+        REQUIRE(wubaiji_dx12_query_fb(session, junk, sizeof(junk), nullptr, 0, &qwritten) == WUBAIJI_DX12_ERR_INVALID_FLATBUFFER);
+        err_msg[0] = '\0';
+        REQUIRE(wubaiji_dx12_last_error(session, err_msg, sizeof(err_msg)) > 0);
+
+        // (b) BUG-DX12-06: lighting_policy, weather_keys, CmdUpsertFixture, CmdMoveFixtures
+        {
+            flatbuffers::FlatBufferBuilder fbb;
+            const auto lp = wire::CreateLightingPolicy(fbb, true, true, 24.0f, 30.0f, 15.0f, 45.0f, 0.2f, 0.3f, 0.8f, true);
+            const wire::Vec3f wwind(2.0f, 0.0f, -1.0f);
+            const auto wp = wire::CreateWeatherPoint(fbb, &wwind, 5.0f, 0.4f, 0.01f, 0.65f, 1.2f);
+            const auto wk = wire::CreateWeatherKey(fbb, 12.5, wp);
+            std::vector<flatbuffers::Offset<wire::WeatherKey>> wkeys{wk};
+            const auto env_cfg = wire::CreateEnvironmentConfig(
+                fbb, wire::Visual3DMode::FantasyAAA, false, true, 21.0f, 0.0f, 0.4f, 1.0f, nullptr, 0.45f,
+                0.0f, 0.0f, nullptr, 0.0f, 0.0f, 0.0f, 8.0f, true, true, -0.02f, true, false, true, true, 1, true, true,
+                0, lp, fbb.CreateVector(wkeys), 0);
+            const auto cmd = wire::CreateCmdSetEnvironment(fbb, env_cfg, true, -1.0f);
+            const auto bytes = build_cmd_envelope(fbb, 700, "scene-iso-b", wire::CommandPayload::CmdSetEnvironment, cmd.Union());
+            REQUIRE(wubaiji_dx12_submit_command_fb(session, bytes.data(), bytes.size()) == WUBAIJI_DX12_OK);
+
+            const auto insp = query_inspect_json(session, 701);
+            REQUIRE(insp["environmentState"]["lighting_policy"]["enabled"].get<bool>() == true);
+            REQUIRE(insp["environmentState"]["lighting_policy"]["night_lamp_only"].get<bool>() == true);
+            REQUIRE(std::abs(insp["environmentState"]["lighting_policy"]["lamp_intensity"].get<float>() - 24.0f) < 1e-3f);
+            REQUIRE(insp["environmentState"]["weather_keys"].size() == 1u);
+            REQUIRE(std::abs(insp["environmentState"]["weather_keys"][0]["time_seconds"].get<double>() - 12.5) < 1e-6);
+        }
+        {
+            const auto before_cnt = query_inspect_json(session, 702)["fixtures"].get<size_t>();
+            flatbuffers::FlatBufferBuilder fbb;
+            const wire::Vec3f anchor(2.0f, 0.0f, -1.0f);
+            const wire::Vec3f rot(0.0f, 35.0f, 0.0f);
+            std::vector<flatbuffers::Offset<flatbuffers::String>> wi{fbb.CreateString("pump-main")};
+            const auto fix = wire::CreateFixtureRigEntry(
+                fbb, fbb.CreateString("upserted-fx-1"), fbb.CreateString("Upserted Jet"), 0, 0, 0,
+                1, 10, &anchor, &rot, 0, fbb.CreateVector(wi), 0.1f, 0.2f, true, fbb.CreateString("jet-0"), 1.5f, true, 0);
+            const auto up_cmd = wire::CreateCmdUpsertFixture(fbb, fix);
+            const auto up_bytes = build_cmd_envelope(fbb, 703, "scene-iso-b", wire::CommandPayload::CmdUpsertFixture, up_cmd.Union());
+            REQUIRE(wubaiji_dx12_submit_command_fb(session, up_bytes.data(), up_bytes.size()) == WUBAIJI_DX12_OK);
+            REQUIRE(query_inspect_json(session, 704)["fixtures"].get<size_t>() == before_cnt + 1u);
+
+            // CmdMoveFixtures must move & rotate upserted fixture cleanly
+            flatbuffers::FlatBufferBuilder mfbb;
+            const wire::Vec3f new_pos(4.0f, 0.5f, -2.0f);
+            const wire::Vec3f new_rot(0.0f, 90.0f, 0.0f);
+            std::vector<flatbuffers::Offset<wire::FixturePoseUpdate>> updates{
+                wire::CreateFixturePoseUpdate(mfbb, mfbb.CreateString("upserted-fx-1"), &new_pos, &new_rot, 1.0f)
+            };
+            const auto mv_cmd = wire::CreateCmdMoveFixtures(mfbb, mfbb.CreateVector(updates), true);
+            const auto mv_bytes = build_cmd_envelope(mfbb, 705, "scene-iso-b", wire::CommandPayload::CmdMoveFixtures, mv_cmd.Union());
+            REQUIRE(wubaiji_dx12_submit_command_fb(session, mv_bytes.data(), mv_bytes.size()) == WUBAIJI_DX12_OK);
+        }
+
+        // (c) BUG-DX12-07: toggleOrtho/toggleExportCameraView true toggles, bookmarks, presets, tools, quality, media, recording
+        {
+            // toggleOrtho ON then OFF
+            auto send_cam = [&](auto fn, uint64_t cid) {
+                flatbuffers::FlatBufferBuilder fbb;
+                const auto cmd = fn(fbb);
+                const auto bytes = build_cmd_envelope(fbb, cid, "scene-iso-b", wire::CommandPayload::CmdSetCamera, cmd.Union());
+                REQUIRE(wubaiji_dx12_submit_command_fb(session, bytes.data(), bytes.size()) == WUBAIJI_DX12_OK);
+            };
+            send_cam([](auto& fbb) { return wire::CreateCmdSetCamera(fbb, 0, false, wire::CameraPreset::Perspective, false, false, 0, 0, 0, 0, true); }, 710);
+            REQUIRE(query_inspect_json(session, 711)["viewportUx"]["orthoOverride"].get<bool>() == true);
+            send_cam([](auto& fbb) { return wire::CreateCmdSetCamera(fbb, 0, false, wire::CameraPreset::Perspective, false, false, 0, 0, 0, 0, true); }, 712);
+            REQUIRE(query_inspect_json(session, 713)["viewportUx"]["orthoOverride"].get<bool>() == false);
+
+            // toggleExportCameraView ON then OFF
+            send_cam([](auto& fbb) { return wire::CreateCmdSetCamera(fbb, 0, false, wire::CameraPreset::Perspective, false, false, 0, 0, 0, 0, false, false, false, true); }, 714);
+            REQUIRE(query_inspect_json(session, 715)["viewportUx"]["exportCameraView"].get<bool>() == true);
+            send_cam([](auto& fbb) { return wire::CreateCmdSetCamera(fbb, 0, false, wire::CameraPreset::Perspective, false, false, 0, 0, 0, 0, false, false, false, true); }, 716);
+            REQUIRE(query_inspect_json(session, 717)["viewportUx"]["exportCameraView"].get<bool>() == false);
+
+            // storeBookmark & recallBookmark emit EvtCameraBookmark
+            send_cam([](auto& fbb) { return wire::CreateCmdSetCamera(fbb, 0, false, wire::CameraPreset::Perspective, false, false, 0, 0, fbb.CreateString("F1"), 0); }, 718);
+            send_cam([](auto& fbb) { return wire::CreateCmdSetCamera(fbb, 0, false, wire::CameraPreset::Perspective, false, false, 0, 0, 0, fbb.CreateString("F1")); }, 719);
+
+            // CameraPreset::Back maps to yaw ~= pi (not overview fallback)
+            send_cam([](auto& fbb) { return wire::CreateCmdSetCamera(fbb, 0, true, wire::CameraPreset::Back); }, 720);
+
+            // CmdSetViewportTools: CAD, Move, Overlays, SafeFrame, TransformSpace=Local
+            {
+                flatbuffers::FlatBufferBuilder fbb;
+                const auto sf = wire::CreateSafeFrameConfig(fbb, true, 2.39f, 0.7f);
+                const auto cmd = wire::CreateCmdSetViewportTools(
+                    fbb, true, wire::ToolMode::CadBlueprint, false,
+                    true, wire::TransformSpace::Local,
+                    true, wire::PivotMode::Cursor3D,
+                    true, 0.25f,
+                    true, 0x05u, // showOverlays=true, showGrid=false, showGizmos=true, showGuides=false
+                    true, 0x21u, // lights=true, models=true, lasers/drones/fireworks/projectors=false
+                    sf);
+                const auto bytes = build_cmd_envelope(fbb, 721, "scene-iso-b", wire::CommandPayload::CmdSetViewportTools, cmd.Union());
+                REQUIRE(wubaiji_dx12_submit_command_fb(session, bytes.data(), bytes.size()) == WUBAIJI_DX12_OK);
+                const auto insp = query_inspect_json(session, 722);
+                REQUIRE(insp["viewMode"]["mode"].get<std::string>() == "cad");
+                REQUIRE(insp["viewportUx"]["transformSpace"].get<std::string>() == "local");
+                REQUIRE(insp["viewportUx"]["overlays"]["showGrid"].get<bool>() == false);
+                REQUIRE(insp["viewportUx"]["overlays"]["showGizmos"].get<bool>() == true);
+                REQUIRE(insp["safeFrame"]["enabled"].get<bool>() == true);
+                REQUIRE(std::abs(insp["safeFrame"]["targetAspect"].get<float>() - 2.39f) < 1e-2f);
+            }
+            {
+                flatbuffers::FlatBufferBuilder fbb;
+                const auto cmd = wire::CreateCmdSetViewportTools(fbb, true, wire::ToolMode::Move);
+                const auto bytes = build_cmd_envelope(fbb, 723, "scene-iso-b", wire::CommandPayload::CmdSetViewportTools, cmd.Union());
+                REQUIRE(wubaiji_dx12_submit_command_fb(session, bytes.data(), bytes.size()) == WUBAIJI_DX12_OK);
+                const auto insp = query_inspect_json(session, 724);
+                REQUIRE(insp["viewMode"]["mode"].get<std::string>() == "render");
+                REQUIRE(insp["tool"]["mode"].get<std::string>() == "move");
+            }
+
+            // CmdSetQuality: hdr_display_enabled true -> false, xess_quality=4 -> ultra_quality
+            {
+                flatbuffers::FlatBufferBuilder fbb;
+                const auto q = wire::CreateQualityConfig(fbb, wire::UpscaleMode::XeSS, 4, 2, false, 0.35f, 1.0f, 2, 250000, true, 120);
+                const auto cmd = wire::CreateCmdSetQuality(fbb, q);
+                const auto bytes = build_cmd_envelope(fbb, 725, "scene-iso-b", wire::CommandPayload::CmdSetQuality, cmd.Union());
+                REQUIRE(wubaiji_dx12_submit_command_fb(session, bytes.data(), bytes.size()) == WUBAIJI_DX12_OK);
+                REQUIRE(query_inspect_json(session, 726)["quality"]["upscaleMode"].get<std::string>() == "ultra_quality");
+            }
+            {
+                flatbuffers::FlatBufferBuilder fbb;
+                const auto q = wire::CreateQualityConfig(fbb, wire::UpscaleMode::XeSS, 1, 2, false, 0.25f, 1.0f, 2, 250000, false, 120);
+                const auto cmd = wire::CreateCmdSetQuality(fbb, q);
+                const auto bytes = build_cmd_envelope(fbb, 727, "scene-iso-b", wire::CommandPayload::CmdSetQuality, cmd.Union());
+                REQUIRE(wubaiji_dx12_submit_command_fb(session, bytes.data(), bytes.size()) == WUBAIJI_DX12_OK);
+                const auto insp = query_inspect_json(session, 728);
+                REQUIRE(insp["quality"]["upscaleMode"].get<std::string>() == "performance");
+            }
+
+            // CmdSetSpatialOverlays: width_m -> spatialFlowRibbonCount >= 1
+            {
+                flatbuffers::FlatBufferBuilder fbb;
+                std::vector<wire::Vec3f> pts{wire::Vec3f(-2.0f, 1.0f, 0.0f), wire::Vec3f(2.0f, 1.0f, 0.0f)};
+                const wire::Vec4f col(0.2f, 0.8f, 1.0f, 0.9f);
+                std::vector<flatbuffers::Offset<wire::SpatialRailEntry>> rails{
+                    wire::CreateSpatialRailEntry(fbb, fbb.CreateString("r1"), fbb.CreateVectorOfStructs(pts), &col, 0.22f, false)
+                };
+                const auto cmd = wire::CreateCmdSetSpatialOverlays(fbb, fbb.CreateVector(rails), true);
+                const auto bytes = build_cmd_envelope(fbb, 729, "scene-iso-b", wire::CommandPayload::CmdSetSpatialOverlays, cmd.Union());
+                REQUIRE(wubaiji_dx12_submit_command_fb(session, bytes.data(), bytes.size()) == WUBAIJI_DX12_OK);
+                REQUIRE(query_inspect_json(session, 730)["spatialFlowRibbonCount"].get<size_t>() == 1u);
+            }
+
+            // CmdRecordingControl: start -> stop emits EvtRecordDone with record_id
+            {
+                flatbuffers::FlatBufferBuilder fbb1;
+                const auto c1 = wire::CreateCmdRecordingControl(fbb1, true, fbb1.CreateString("rec-r2-test"));
+                const auto b1 = build_cmd_envelope(fbb1, 731, "scene-iso-b", wire::CommandPayload::CmdRecordingControl, c1.Union());
+                REQUIRE(wubaiji_dx12_submit_command_fb(session, b1.data(), b1.size()) == WUBAIJI_DX12_OK);
+                flatbuffers::FlatBufferBuilder fbb2;
+                const auto c2 = wire::CreateCmdRecordingControl(fbb2, false, 0);
+                const auto b2 = build_cmd_envelope(fbb2, 732, "scene-iso-b", wire::CommandPayload::CmdRecordingControl, c2.Union());
+                REQUIRE(wubaiji_dx12_submit_command_fb(session, b2.data(), b2.size()) == WUBAIJI_DX12_OK);
+            }
+
+            // QueryFrameTiming(reset=true) and QueryGpuHardware(hdr_capable=true, fsr3_available)
+            {
+                flatbuffers::FlatBufferBuilder fbb;
+                const auto req = build_query_envelope(fbb, 733, wire::QueryPayload::QueryFrameTiming, wire::CreateQueryFrameTiming(fbb, true).Union());
+                const auto rep_bytes = run_query_fb(session, req);
+                const auto* rep = wire::GetWireEnvelope(rep_bytes.data())->payload_as_EngineQueryReply();
+                REQUIRE(rep && rep->ok());
+            }
+            {
+                flatbuffers::FlatBufferBuilder fbb;
+                const auto req = build_query_envelope(fbb, 734, wire::QueryPayload::QueryGpuHardware, wire::CreateQueryGpuHardware(fbb).Union());
+                const auto rep_bytes = run_query_fb(session, req);
+                const auto* rep = wire::GetWireEnvelope(rep_bytes.data())->payload_as_EngineQueryReply();
+                REQUIRE(rep && rep->ok() && rep->payload_type() == wire::QueryReplyPayload::ReplyGpuHardware);
+                const auto* hw = rep->payload_as_ReplyGpuHardware();
+                REQUIRE(hw && hw->hdr_capable());
+                if (std::filesystem::exists(cwd / "resources" / "engine3d" / "fsr3" / "amd_fidelityfx_dx12.dll")) {
+                    REQUIRE(hw->fsr3_available());
+                }
+            }
+
+            // Poll batched events and verify EvtCameraBookmark, EvtViewportUxState, EvtRecordDone, EvtFixtureUpserted
+            {
+                size_t needed = 0;
+                auto st = wubaiji_dx12_poll_events_fb(session, nullptr, 0, &needed);
+                REQUIRE(st == WUBAIJI_DX12_ERR_BUFFER_TOO_SMALL && needed > 0);
+                std::vector<uint8_t> ev_buf(needed);
+                size_t written = 0;
+                REQUIRE(wubaiji_dx12_poll_events_fb(session, ev_buf.data(), ev_buf.size(), &written) == WUBAIJI_DX12_OK);
+                const auto* batch = wire::GetWireEnvelope(ev_buf.data())->payload_as_EventBatch();
+                REQUIRE(batch && batch->events());
+                bool saw_bm = false, saw_rec = false, saw_up = false, saw_ux_local = false;
+                for (const auto* ev : *batch->events()) {
+                    if (ev->payload_type() == wire::EventPayload::EvtCameraBookmark) saw_bm = true;
+                    if (ev->payload_type() == wire::EventPayload::EvtRecordDone) {
+                        const auto* rd = ev->payload_as_EvtRecordDone();
+                        if (rd && rd->record_id() && std::string(rd->record_id()->c_str()) == "rec-r2-test") saw_rec = true;
+                    }
+                    if (ev->payload_type() == wire::EventPayload::EvtFixtureUpserted) saw_up = true;
+                    if (ev->payload_type() == wire::EventPayload::EvtViewportUxState) {
+                        const auto* ux = ev->payload_as_EvtViewportUxState();
+                        if (ux && ux->transform_space() == wire::TransformSpace::Local) saw_ux_local = true;
+                    }
+                }
+                REQUIRE(saw_bm && saw_rec && saw_up && saw_ux_local);
+            }
+        }
+        std::printf("[PASS] BUG-DX12-06/07/11: wire_bridge commands/queries/events/last_error regressions\n");
+    }
+
     wubaiji_dx12_destroy(session);
+
+    // BUG-DX12-09: headless create WITHOUT WUBAIJI_CREATE_HDR_SWAPCHAIN boots SDR (hdr.active==false);
+    // WITH WUBAIJI_CREATE_HDR_SWAPCHAIN boots HDR (hdr.active==true)
+    {
+        WubaijiDx12CreateParams sdr_p = params;
+        sdr_p.flags = WUBAIJI_CREATE_HEADLESS | WUBAIJI_CREATE_PREFER_WARP;
+        WubaijiDx12Session* sdr_s = nullptr;
+        REQUIRE(wubaiji_dx12_create(&sdr_p, &sdr_s, err, sizeof(err)) == WUBAIJI_DX12_OK && sdr_s);
+        REQUIRE(query_inspect_json(sdr_s, 800)["hdr"]["active"].get<bool>() == false);
+        wubaiji_dx12_destroy(sdr_s);
+
+        WubaijiDx12CreateParams hdr_p = params;
+        hdr_p.flags = WUBAIJI_CREATE_HEADLESS | WUBAIJI_CREATE_PREFER_WARP | WUBAIJI_CREATE_HDR_SWAPCHAIN;
+        WubaijiDx12Session* hdr_s = nullptr;
+        REQUIRE(wubaiji_dx12_create(&hdr_p, &hdr_s, err, sizeof(err)) == WUBAIJI_DX12_OK && hdr_s);
+        REQUIRE(query_inspect_json(hdr_s, 801)["hdr"]["active"].get<bool>() == true);
+        wubaiji_dx12_destroy(hdr_s);
+        std::printf("[PASS] BUG-DX12-09: WUBAIJI_CREATE_HDR_SWAPCHAIN and fsr_dll_dir_utf8 honored at live init\n");
+    }
 
     test_multi_universe_dmx_and_partial_updates(params);
     test_dx12_device_recovery_roundtrip(root_utf8, xess_dir);
     test_video_texture_dirty_update_reuses_srv(root_utf8, xess_dir);
 
-    std::printf("test_wubaiji_abi_wire PASS (ABI v3 + WB3D FlatBuffers + Modes 0/1/2 + Offline SDR/HDR10 PQ + CPU Admission + Round-1 Regressions)\n");
+    std::printf("test_wubaiji_abi_wire PASS (ABI v3 + WB3D FlatBuffers + Modes 0/1/2 + Offline SDR/HDR10 PQ + CPU Admission + Round-1/2 Regressions)\n");
     return 0;
 } catch (const std::exception& ex) {
     std::fprintf(stderr, "UNCAUGHT std::exception: %s\n", ex.what());

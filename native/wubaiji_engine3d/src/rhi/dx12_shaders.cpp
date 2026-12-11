@@ -4104,9 +4104,8 @@ float3 hdr_pixel_to_pq(float3 rgb) {
                (1.0 + (2392.0 / 128.0) * ym), 2523.0 / 32.0);
 }
 
-uint4 ps_export_hdr_pq(FsOut i) : SV_Target {
-    const float3 pq = hdr_pixel_to_pq(gTex0.Load(int3(uint2(i.pos.xy), 0)).rgb);
-    return uint4(uint3(clamp(pq * 65535.0 + 0.5, 0.0, 65535.0)), 65535);
+float4 ps_export_hdr_pq(FsOut i) : SV_Target {
+    return float4(hdr_pixel_to_pq(gTex0.Load(int3(uint2(i.pos.xy), 0)).rgb), 1.0);
 }
 
 float4 ps_preview_hdr_pq(FsOut i) : SV_Target {
@@ -5149,7 +5148,7 @@ bool ShaderPipelineSet::initialize(Dx12Device& dev, std::string& out_error) {
     ComPtr<ID3DBlob> ps_hdr_pq;
     std::string optional_shader_error;
     if (compile_hlsl(post_src.c_str(), "ps_export_hdr_pq", "ps_5_1", ps_hdr_pq, optional_shader_error)) {
-        const auto desc = post_desc(ps_hdr_pq, DXGI_FORMAT_R16G16B16A16_UINT);
+        const auto desc = post_desc(ps_hdr_pq, DXGI_FORMAT_R10G10B10A2_UNORM);
         dev.device()->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&pso_export_hdr_pq));
     }
     if (compile_hlsl(post_src.c_str(), "ps_preview_hdr_pq", "ps_5_1", ps_hdr_pq, optional_shader_error)) {

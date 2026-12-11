@@ -25,11 +25,18 @@ from wubaiji.infrastructure._wb3d_wire import (
     WB3D_FILE_IDENTIFIER,
     WB3D_SCHEMA_VERSION,
     CommandPayloadKind,
+    EventPayloadKind,
     QueryPayloadKind,
+    QueryReplyPayloadKind,
     Wb3dWireCodec,
     WirePayloadKind,
 )
 from wubaiji.infrastructure.native_adapters import Dx12Render3DHost, probe_native_core, resolve_engine3d_resource_root
+from wubaiji.infrastructure.video.pyav_exporter import (
+    COLOR_SPACE_HDR10_PQ,
+    COLOR_SPACE_SDR_REC709,
+    offline_frame_to_av_video_frame,
+)
 from wubaiji.ports.fakes import FakeRender3DHost
 from wubaiji.ports.services import IRender3DHost, OfflineRenderSpec
 from wubaiji.ui.panels.scene3d.viewmodel import Scene3DViewModel
@@ -352,5 +359,150 @@ def test_dx12_live_headless_volumetric_clouds_and_mode_persistence() -> None:
         assert env_custom["art"]["cloud_altitude_km"] == pytest.approx(2.0)
         assert env_custom["art"]["wave_scale"] == pytest.approx(1.35)
         assert env_custom["art"]["aerial_distance_m"] == pytest.approx(5500.0)
+    finally:
+        host.close()
+
+
+@pytest.mark.contract
+def test_wb3d_full_codec_and_live_dx12_wire_roundtrip() -> None:
+    """Roundtrip BUG-DX12-03/05/06/07/09/11 end-to-end across Python WB3D codec <-> live wubaiji_engine3d.dll."""
+    caps_core = probe_native_core()
+    if not caps_core.has_dx12:
+        pytest.skip("_wubaiji_core.dx12 PyO3 extension is not built")
+
+    host = Dx12Render3DHost(dll_path=None, headless=True, prefer_warp=True, eager_bridge=False)
+    if not host.has_native_dll:
+        pytest.skip("Compiled wubaiji_engine3d.dll not found on disk")
+
+    try:
+        assert host.activate_native_bridge(width=160, height=90, headless=True, prefer_warp=True) is True
+
+        # 1) Full 14-slot CmdConfigureScene with fixtures, environment, quality, camera, limits
+        cfg_fb = Wb3dWireCodec.encode_cmd_configure_scene(
+            token="contract-r2",
+            document_revision=7,
+            generation=2,
+            domain_universes=[1],
+            fixtures=[
+                {
+                    "id": "fx-contract-1",
+                    "name": "Contract Jet",
+                    "universe": 1,
+                    "base_offset": 0,
+                    "anchor": (0.0, 0.0, 0.0),
+                    "rotation_deg": (0.0, 25.0, 0.0),
+                    "water_input_ids": ["pump-1"],
+                    "alc_enabled": True,
+                    "alc_target_id": "fx-contract-1",
+                    "alc_gain": 1.25,
+                    "spec_json": '{"channels":[[0,-1,"R"],[1,-1,"G"],[2,-1,"B"],[3,-1,"dimmer"]],"light":true}',
+                }
+            ],
+            environment={
+                "visual_mode": Visual3DMode.FANTASY_AAA,
+                "cloud_cover": 0.45,
+                "lighting_policy": {"enabled": True, "night_lamp_only": True, "lamp_intensity": 22.0},
+                "weather_keys": [{"time_seconds": 8.0, "state": {"cloud_cover": 0.7, "rain_mm_h": 3.0}}],
+            },
+            quality={"upscale_mode": 2, "xess_quality": 4, "hdr_display_enabled": False},
+            camera={"target": (0.0, 0.0, 0.0), "distance": 12.0, "fov_deg": 45.0},
+            limit_width=1920,
+            limit_height=1080,
+            limit_fps=120,
+            command_id=10,
+        )
+        host.submit_command_fb(cfg_fb)
+        insp = _query_json(host, QueryPayloadKind.QUERY_INSPECT, query_id=11)
+        assert insp["fixtures"] == 1
+        assert insp["environmentState"]["lighting_policy"]["enabled"] is True
+        assert insp["environmentState"]["lighting_policy"]["night_lamp_only"] is True
+        assert len(insp["environmentState"]["weather_keys"]) == 1
+        assert insp["quality"]["upscaleMode"] == "ultra_quality"
+
+        # 2) Typed QueryGpuHardware (all 9 fields) & QueryCameraState & QueryScenePoint & QuerySelectionHandle
+        hw_dec = Wb3dWireCodec.decode_envelope(
+            host.query_fb(Wb3dWireCodec.encode_query(QueryPayloadKind.QUERY_GPU_HARDWARE, query_id=12))
+        )
+        assert hw_dec.ok is True
+        assert hw_dec.inner_kind == QueryReplyPayloadKind.REPLY_GPU_HARDWARE
+        assert hw_dec.data["adapter_name"] != ""
+        assert hw_dec.data["hdr_capable"] is True
+
+        cam_dec = Wb3dWireCodec.decode_envelope(
+            host.query_fb(Wb3dWireCodec.encode_query(QueryPayloadKind.QUERY_CAMERA_STATE, query_id=13))
+        )
+        assert cam_dec.ok is True
+        assert cam_dec.inner_kind == QueryReplyPayloadKind.REPLY_CAMERA_STATE
+        assert cam_dec.data["pose"]["distance"] == pytest.approx(12.0, abs=0.2)
+
+        sp_dec = Wb3dWireCodec.decode_envelope(
+            host.query_fb(
+                Wb3dWireCodec.encode_query(QueryPayloadKind.QUERY_SCENE_POINT, query_id=14, params={"x": 80, "y": 45})
+            )
+        )
+        assert sp_dec.ok is True
+        assert sp_dec.inner_kind == QueryReplyPayloadKind.REPLY_SCENE_POINT
+
+        # 3) Stateless QueryValidateAdmission with environment, fixtures, domain_universes
+        adm_dec = Wb3dWireCodec.decode_envelope(
+            host.query_fb(
+                Wb3dWireCodec.encode_query(
+                    QueryPayloadKind.QUERY_VALIDATE_ADMISSION,
+                    query_id=15,
+                    params={
+                        "section": "curve_layout",
+                        "fixtures": [{"id": "fx-1", "universe": 1, "base_offset": 0, "anchor": (0, 0, 0)}],
+                        "domain_universes": [1],
+                    },
+                )
+            )
+        )
+        assert adm_dec.ok is True
+        assert json.loads(adm_dec.data["json_utf8"])["fixture_count"] == 1
+
+        # 4) CmdSetCamera full 17-slot bookmark + toggle_ortho + CmdRecordingControl -> decoded EventBatch payloads
+        host.submit_command_fb(
+            Wb3dWireCodec.encode_cmd_set_camera(
+                store_bookmark_key="F1",
+                toggle_ortho=True,
+                token="contract-r2",
+                command_id=16,
+            )
+        )
+        host.submit_command_fb(
+            Wb3dWireCodec.encode_cmd_recording_control(start=True, record_id="rec-py", command_id=17)
+        )
+        host.submit_command_fb(Wb3dWireCodec.encode_cmd_recording_control(start=False, command_id=18))
+        ev_raw = host.poll_events_fb()
+        assert ev_raw is not None
+        ev_dec = Wb3dWireCodec.decode_envelope(ev_raw)
+        assert ev_dec.payload_kind == WirePayloadKind.EVENT_BATCH
+        kinds = {e["payload_kind"]: e["payload"] for e in ev_dec.data["events"]}
+        assert int(EventPayloadKind.EVT_CAMERA_BOOKMARK) in kinds
+        assert kinds[int(EventPayloadKind.EVT_CAMERA_BOOKMARK)]["key"] == "F1"
+        assert int(EventPayloadKind.EVT_RECORD_DONE) in kinds
+        assert kinds[int(EventPayloadKind.EVT_RECORD_DONE)]["record_id"] == "rec-py"
+
+        # 5) BUG-DX12-03: Live HDR10 PQ 4-BPP offline render -> PyAV HDR10 rgb48le & SDR rgb24 roundtrip
+        pq_frame = host.render_offline_frame(
+            OfflineRenderSpec(
+                width=160,
+                height=90,
+                pixel_format="rgb10a2_pq",
+                frame_index=0,
+                show_seconds=0.5,
+                authored_seconds=0.5,
+            )
+        )
+        assert pq_frame.stride_bytes == 160 * 4
+        assert len(pq_frame.pixels) == 160 * 90 * 4
+        av_hdr = offline_frame_to_av_video_frame(pq_frame, color_space=COLOR_SPACE_HDR10_PQ)
+        assert av_hdr.format.name == "rgb48le"
+        assert av_hdr.width == 160
+        assert av_hdr.height == 90
+        av_sdr = offline_frame_to_av_video_frame(pq_frame, color_space=COLOR_SPACE_SDR_REC709)
+        assert av_sdr.format.name == "rgb24"
+        assert av_sdr.width == 160
+        assert av_sdr.height == 90
     finally:
         host.close()

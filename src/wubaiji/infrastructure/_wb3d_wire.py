@@ -5,656 +5,62 @@ Matches `native/schemas/engine3d.fbs` (`namespace wubaiji.engine3d.wire;`).
 
 from __future__ import annotations
 
-import math
 import struct
 from collections.abc import Mapping, Sequence
-from enum import IntEnum
 from typing import Any, Final
 
-import msgspec
-
 from wubaiji.domain.enums import Visual3DMode
-
-WB3D_FILE_IDENTIFIER: Final[bytes] = b"WB3D"
-WB3D_SCHEMA_VERSION: Final[int] = 3
-
-ENVIRONMENT_ART_KEYS: Final[frozenset[str]] = frozenset(
-    {
-        "sky",
-        "weather",
-        "ocean",
-        "cloud_coverage_bias",
-        "cloud_altitude_km",
-        "wave_scale",
-        "aerial",
-        "aerial_distance_m",
-        "stars",
-        "aurora",
-        "moon",
-    }
+from wubaiji.infrastructure._wb3d_wire_decode import (
+    decode_command_payload,
+    decode_environment_config,
+    decode_event_payload,
+    decode_query_payload,
+    decode_reply_payload,
+)
+from wubaiji.infrastructure._wb3d_wire_fb import (
+    WB3D_FILE_IDENTIFIER,
+    WB3D_SCHEMA_VERSION,
+    CommandPayloadKind,
+    DecodedWb3dEnvelope,
+    EventPayloadKind,
+    QueryPayloadKind,
+    QueryReplyPayloadKind,
+    WirePayloadKind,
+    _FbBuilder,
+    _FbTableView,
+)
+from wubaiji.infrastructure._wb3d_wire_tables import (
+    ENVIRONMENT_ART_KEYS,
+    LIGHTING_POLICY_KEYS,
+    apply_lighting_source_preset,
+    as_vec2,
+    as_vec3,
+    as_vec4,
+    build_camera_bookmark,
+    build_camera_pose,
+    build_environment_art,
+    build_environment_config,
+    build_fixture_pose_update,
+    build_fixture_rig_entry,
+    build_lighting_policy,
+    build_quality_config,
+    build_visual_object_ref,
+    default_environment_art,
+    default_environment_state,
+    default_lighting_policy,
+    normalize_environment_art,
+    normalize_lighting_policy,
 )
 
-LIGHTING_POLICY_KEYS: Final[frozenset[str]] = frozenset(
+_REQUIRED_FIELD_COMMANDS: Final[frozenset[CommandPayloadKind]] = frozenset(
     {
-        "enabled",
-        "integrated_lamps",
-        "lamp_intensity",
-        "range_m",
-        "inner_degrees",
-        "outer_degrees",
-        "source_radius_m",
-        "source_response",
-        "volume_response",
-        "night_lamp_only",
+        CommandPayloadKind.CMD_CONFIGURE_SCENE,
+        CommandPayloadKind.CMD_UPSERT_FIXTURE,
+        CommandPayloadKind.CMD_MOVE_FIXTURES,
+        CommandPayloadKind.CMD_SET_ENVIRONMENT,
+        CommandPayloadKind.CMD_SET_QUALITY,
     }
 )
-
-
-def _clamp_finite(value: Any, low: float, high: float, fallback: float) -> float:
-    try:
-        num = float(value)
-    except (TypeError, ValueError):
-        return fallback
-    if not math.isfinite(num):
-        return fallback
-    return max(low, min(high, num))
-
-
-def _clamp_nonneg(value: Any, fallback: float) -> float:
-    try:
-        num = float(value)
-    except (TypeError, ValueError):
-        return fallback
-    if not math.isfinite(num):
-        return fallback
-    return max(0.0, num)
-
-
-def default_environment_art() -> dict[str, Any]:
-    """Return a fresh v2-parity `EnvironmentArt` mapping inside C++ admission bounds."""
-    return {
-        "sky": True,
-        "weather": True,
-        "ocean": True,
-        "cloud_coverage_bias": 0.0,
-        "cloud_altitude_km": 1.4,
-        "wave_scale": 1.0,
-        "aerial": True,
-        "aerial_distance_m": 4200.0,
-        "stars": True,
-        "aurora": False,
-        "moon": True,
-    }
-
-
-def default_lighting_policy() -> dict[str, Any]:
-    """Return a fresh `LightingPolicy` mapping inside C++ admission bounds."""
-    return {
-        "enabled": False,
-        "integrated_lamps": True,
-        "lamp_intensity": 10.0,
-        "range_m": 22.0,
-        "inner_degrees": 25.0,
-        "outer_degrees": 60.0,
-        "source_radius_m": 0.15,
-        "source_response": 0.18,
-        "volume_response": 1.0,
-        "night_lamp_only": False,
-    }
-
-
-def default_environment_state() -> dict[str, Any]:
-    """Return a fresh v2-parity `EnvironmentConfig` state (`cloud_cover=0.45`, `clouds_enabled=True`)."""
-    return {
-        "visual_mode": Visual3DMode.FANTASY_AAA,
-        "soft_kuwahara": False,
-        "hdr_preview": True,
-        "solar_hour": 10.5,
-        "day_length_seconds": 0.0,
-        "azimuth_radians": 0.4,
-        "sunlight_scale": 1.0,
-        "water_body_color": (0.025, 0.24, 0.30),
-        "cloud_cover": 0.45,
-        "fog_extinction": 0.0,
-        "rain_mm_h": 0.0,
-        "wind_xz": (0.0, 0.0),
-        "snow_density": 0.0,
-        "wetness": 0.0,
-        "gust_amplitude": 0.0,
-        "gust_period_seconds": 8.0,
-        "atmosphere_enabled": True,
-        "rain_enabled": True,
-        "water_y": -0.02,
-        "contact_splash": True,
-        "wind_enabled": False,
-        "water_enabled": True,
-        "reflection_enabled": True,
-        "rain_quality": 1,
-        "clouds_enabled": True,
-        "device_overlay": True,
-        "art": default_environment_art(),
-        "lighting_policy": default_lighting_policy(),
-    }
-
-
-def normalize_environment_art(art: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """Merge optional `EnvironmentArt` overrides onto v2 defaults within `cpu_admission.cpp` bounds."""
-    out = default_environment_art()
-    if art is None:
-        return out
-    for flag in ("sky", "weather", "ocean", "aerial", "stars", "aurora", "moon"):
-        if flag in art and art[flag] is not None:
-            out[flag] = bool(art[flag])
-    if "cloud_coverage_bias" in art and art["cloud_coverage_bias"] is not None:
-        out["cloud_coverage_bias"] = _clamp_finite(art["cloud_coverage_bias"], -0.3, 0.3, 0.0)
-    if "cloud_altitude_km" in art and art["cloud_altitude_km"] is not None:
-        out["cloud_altitude_km"] = _clamp_finite(art["cloud_altitude_km"], 0.6, 4.0, 1.4)
-    if "wave_scale" in art and art["wave_scale"] is not None:
-        out["wave_scale"] = _clamp_finite(art["wave_scale"], 0.25, 3.0, 1.0)
-    if "aerial_distance_m" in art and art["aerial_distance_m"] is not None:
-        out["aerial_distance_m"] = _clamp_finite(art["aerial_distance_m"], 300.0, 20000.0, 4200.0)
-    return out
-
-
-def apply_lighting_source_preset(policy: dict[str, Any], source: str) -> None:
-    """Translate UI `lighting_source` selector values into C++ `LightingPolicy` flags."""
-    key = str(source or "").strip().lower()
-    if key in ("legacy_compat", "legacy"):
-        policy["enabled"] = False
-        policy["night_lamp_only"] = False
-    elif key in ("physical_sky", "actual"):
-        policy["enabled"] = True
-        policy["integrated_lamps"] = True
-        policy["night_lamp_only"] = False
-    elif key == "night_stage":
-        policy["enabled"] = True
-        policy["integrated_lamps"] = True
-        policy["night_lamp_only"] = True
-
-
-def normalize_lighting_policy(policy: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """Merge optional `LightingPolicy` overrides onto defaults within `cpu_admission.cpp` bounds."""
-    out = default_lighting_policy()
-    if policy is None:
-        return out
-    src = policy.get("source") or policy.get("lighting_source")
-    if isinstance(src, str) and src:
-        apply_lighting_source_preset(out, src)
-    for flag in ("enabled", "integrated_lamps", "night_lamp_only"):
-        if flag in policy and policy[flag] is not None:
-            out[flag] = bool(policy[flag])
-    if "lamp_intensity" in policy and policy["lamp_intensity"] is not None:
-        out["lamp_intensity"] = _clamp_finite(policy["lamp_intensity"], 0.0, 100.0, 10.0)
-    if "range_m" in policy and policy["range_m"] is not None:
-        out["range_m"] = _clamp_finite(policy["range_m"], 0.1, 50.0, 22.0)
-    if "inner_degrees" in policy and policy["inner_degrees"] is not None:
-        out["inner_degrees"] = _clamp_finite(policy["inner_degrees"], 0.0, 78.0, 25.0)
-    if "outer_degrees" in policy and policy["outer_degrees"] is not None:
-        out["outer_degrees"] = _clamp_finite(policy["outer_degrees"], 0.5, 79.5, 60.0)
-    if out["inner_degrees"] >= out["outer_degrees"]:
-        out["outer_degrees"] = min(79.5, out["inner_degrees"] + 1.0)
-        if out["inner_degrees"] >= out["outer_degrees"]:
-            out["inner_degrees"] = max(0.0, out["outer_degrees"] - 1.0)
-    if "source_radius_m" in policy and policy["source_radius_m"] is not None:
-        out["source_radius_m"] = _clamp_finite(policy["source_radius_m"], 0.001, 2.0, 0.15)
-    if "source_response" in policy and policy["source_response"] is not None:
-        out["source_response"] = _clamp_finite(policy["source_response"], 0.0, 1.0, 0.18)
-    if "volume_response" in policy and policy["volume_response"] is not None:
-        out["volume_response"] = _clamp_finite(policy["volume_response"], 0.0, 1.0, 1.0)
-    return out
-
-
-class WirePayloadKind(IntEnum):
-    NONE = 0
-    ENGINE_COMMAND = 1
-    ENGINE_QUERY = 2
-    ENGINE_QUERY_REPLY = 3
-    EVENT_BATCH = 4
-    FINAL_FRAME = 5
-    CONFIRMED_HOLD = 6
-    PROGRAMME_CLOCK_UPDATE = 7
-
-
-class CommandPayloadKind(IntEnum):
-    NONE = 0
-    CMD_CONFIGURE_SCENE = 1
-    CMD_UPSERT_FIXTURE = 2
-    CMD_MOVE_FIXTURES = 3
-    CMD_SET_SELECTION = 4
-    CMD_BOX_SELECT = 5
-    CMD_SET_CAMERA = 6
-    CMD_SET_ENVIRONMENT = 7
-    CMD_SET_QUALITY = 8
-    CMD_SET_VIEWPORT_TOOLS = 9
-    CMD_SET_SCENE_ASSETS = 10
-    CMD_SET_VISUAL_MEDIA = 11
-    CMD_SET_SPATIAL_OVERLAYS = 12
-    CMD_OFFLINE_VIDEO_CONTROL = 13
-    CMD_RECORDING_CONTROL = 14
-
-
-class QueryPayloadKind(IntEnum):
-    NONE = 0
-    QUERY_INSPECT = 1
-    QUERY_CAPABILITIES = 2
-    QUERY_GPU_HARDWARE = 3
-    QUERY_CAMERA_STATE = 4
-    QUERY_VIEW_STATE_SNAPSHOT = 5
-    QUERY_SELECTION_HANDLE = 6
-    QUERY_ORDERED_CONTROL_STATUS = 7
-    QUERY_PROGRAMME_VISUAL_STATUS = 8
-    QUERY_OFFLINE_VIDEO_STATUS = 9
-    QUERY_FIXTURE_NAMES_OVERLAY = 10
-    QUERY_DEVICE_LIBRARY_CATALOG = 11
-    QUERY_WORKSPACE_DEFAULTS = 12
-    QUERY_VALIDATE_ADMISSION = 13
-    QUERY_HIT_TEST = 14
-    QUERY_SCENE_POINT = 15
-    QUERY_FRAME_TIMING = 16
-    QUERY_DISPLAY_FRAME_STATISTICS = 17
-    QUERY_CONTROL_PRESENT_RECEIPTS = 18
-    QUERY_SNAPSHOT_PNG = 19
-    QUERY_OPERATOR_READ_3D = 20
-
-
-class QueryReplyPayloadKind(IntEnum):
-    NONE = 0
-    REPLY_CAMERA_STATE = 1
-    REPLY_HIT_TEST = 2
-    REPLY_SCENE_POINT = 3
-    REPLY_SELECTION_HANDLE = 4
-    REPLY_GPU_HARDWARE = 5
-    REPLY_SNAPSHOT_PNG = 6
-    REPLY_GENERIC_JSON = 7
-
-
-class EventPayloadKind(IntEnum):
-    NONE = 0
-    EVT_READY = 1
-    EVT_CAPABILITIES = 2
-    EVT_ACK = 3
-    EVT_CAMERA_CHANGED = 4
-    EVT_CAMERA_BOOKMARK = 5
-    EVT_SELECTION_CHANGED = 6
-    EVT_SELECTION_HANDLE = 7
-    EVT_FIXTURE_TRANSFORM = 8
-    EVT_FIXTURE_UPSERTED = 9
-    EVT_VISUAL_OBJECT_EVENT = 10
-    EVT_SCENE_ASSET_EVENT = 11
-    EVT_LIBRARY_DROP = 12
-    EVT_MODELS_READY = 13
-    EVT_PROGRAMME_VISUAL_READY = 14
-    EVT_STATS = 15
-    EVT_VIEWPORT_UX_STATE = 16
-    EVT_AXIS_GIZMO_SNAP = 17
-    EVT_RECORD_DONE = 18
-    EVT_DEVICE_RECOVERED = 19
-    EVT_ERROR = 20
-    EVT_GENERIC_JSON = 21
-
-
-class _FbBuilder:
-    """Minimal, verifier-compliant little-endian FlatBuffers binary builder (zero external deps)."""
-
-    def __init__(self, initial_size: int = 512) -> None:
-        self._buf = bytearray(max(64, initial_size))
-        self._head = len(self._buf)
-        self._min_align = 1
-        self._current_vtable: list[int] | None = None
-        self._object_end: int = 0
-
-    def offset(self) -> int:
-        return len(self._buf) - self._head
-
-    def _grow(self, needed: int) -> None:
-        old_len = len(self._buf)
-        new_len = max(old_len * 2, old_len + needed + 64)
-        new_buf = bytearray(new_len)
-        tail = old_len - self._head
-        new_head = new_len - tail
-        new_buf[new_head:] = self._buf[self._head :]
-        self._buf = new_buf
-        self._head = new_head
-
-    def prep(self, size: int, additional_bytes: int = 0) -> None:
-        if size > self._min_align:
-            self._min_align = size
-        align_size = (~(len(self._buf) - self._head + additional_bytes) + 1) & (size - 1)
-        total = align_size + size + additional_bytes
-        if self._head < total:
-            self._grow(total)
-        if align_size:
-            self._head -= align_size
-            self._buf[self._head : self._head + align_size] = b"\x00" * align_size
-
-    def _place_bytes(self, raw: bytes) -> None:
-        n = len(raw)
-        if self._head < n:
-            self._grow(n)
-        self._head -= n
-        self._buf[self._head : self._head + n] = raw
-
-    def place_u8(self, v: int) -> None:
-        self.prep(1)
-        self._place_bytes(struct.pack("<B", v & 0xFF))
-
-    def place_bool(self, v: bool) -> None:
-        self.place_u8(1 if v else 0)
-
-    def place_i32(self, v: int) -> None:
-        self.prep(4)
-        self._place_bytes(struct.pack("<i", v))
-
-    def place_u32(self, v: int) -> None:
-        self.prep(4)
-        self._place_bytes(struct.pack("<I", v))
-
-    def place_i64(self, v: int) -> None:
-        self.prep(8)
-        self._place_bytes(struct.pack("<q", v))
-
-    def place_u64(self, v: int) -> None:
-        self.prep(8)
-        self._place_bytes(struct.pack("<Q", v))
-
-    def place_f32(self, v: float) -> None:
-        self.prep(4)
-        self._place_bytes(struct.pack("<f", float(v)))
-
-    def place_f64(self, v: float) -> None:
-        self.prep(8)
-        self._place_bytes(struct.pack("<d", float(v)))
-
-    def place_uoffset(self, target_off: int) -> None:
-        self.prep(4)
-        rel = self.offset() - target_off + 4
-        self._place_bytes(struct.pack("<I", rel))
-
-    def create_string(self, text: str) -> int:
-        encoded = text.encode("utf-8")
-        self.place_u8(0)
-        self.prep(4, len(encoded))
-        self._place_bytes(encoded)
-        self.place_u32(len(encoded))
-        return self.offset()
-
-    def create_u8_vector(self, raw: bytes) -> int:
-        self.prep(4, len(raw))
-        self._place_bytes(raw)
-        self.place_u32(len(raw))
-        return self.offset()
-
-    def create_u32_vector(self, values: Sequence[int]) -> int:
-        self.prep(4, 4 * len(values))
-        for val in reversed(values):
-            self._place_bytes(struct.pack("<I", int(val)))
-        self.place_u32(len(values))
-        return self.offset()
-
-    def create_offset_vector(self, offsets: Sequence[int]) -> int:
-        self.prep(4, 4 * len(offsets))
-        for off in reversed(offsets):
-            self.place_uoffset(off)
-        self.place_u32(len(offsets))
-        return self.offset()
-
-    def create_string_vector(self, items: Sequence[str]) -> int:
-        offsets = [self.create_string(s) for s in items]
-        return self.create_offset_vector(offsets)
-
-    def start_table(self, num_fields: int) -> None:
-        self._current_vtable = [0] * num_fields
-        self._object_end = self.offset()
-
-    def _slot(self, index: int) -> None:
-        assert self._current_vtable is not None
-        self._current_vtable[index] = self.offset()
-
-    def add_u8(self, slot: int, val: int, default: int = 0, *, force: bool = False) -> None:
-        if force or val != default:
-            self.place_u8(val)
-            self._slot(slot)
-
-    def add_bool(self, slot: int, val: bool, default: bool = False, *, force: bool = False) -> None:
-        if force or val != default:
-            self.place_bool(val)
-            self._slot(slot)
-
-    def add_i32(self, slot: int, val: int, default: int = 0, *, force: bool = False) -> None:
-        if force or val != default:
-            self.place_i32(val)
-            self._slot(slot)
-
-    def add_u32(self, slot: int, val: int, default: int = 0, *, force: bool = False) -> None:
-        if force or val != default:
-            self.place_u32(val)
-            self._slot(slot)
-
-    def add_i64(self, slot: int, val: int, default: int = 0, *, force: bool = False) -> None:
-        if force or val != default:
-            self.place_i64(val)
-            self._slot(slot)
-
-    def add_u64(self, slot: int, val: int, default: int = 0, *, force: bool = False) -> None:
-        if force or val != default:
-            self.place_u64(val)
-            self._slot(slot)
-
-    def add_f32(self, slot: int, val: float, default: float = 0.0, *, force: bool = False) -> None:
-        if force or val != default:
-            self.place_f32(val)
-            self._slot(slot)
-
-    def add_f64(self, slot: int, val: float, default: float = 0.0, *, force: bool = False) -> None:
-        if force or val != default:
-            self.place_f64(val)
-            self._slot(slot)
-
-    def add_offset(self, slot: int, off: int) -> None:
-        if off != 0:
-            self.place_uoffset(off)
-            self._slot(slot)
-
-    def add_struct_vec2f(self, slot: int, xy: tuple[float, float] | None) -> None:
-        if xy is not None:
-            self.prep(4, 8)
-            self._place_bytes(struct.pack("<ff", float(xy[0]), float(xy[1])))
-            self._slot(slot)
-
-    def add_struct_vec3f(self, slot: int, xyz: tuple[float, float, float] | None) -> None:
-        if xyz is not None:
-            self.prep(4, 12)
-            self._place_bytes(struct.pack("<fff", float(xyz[0]), float(xyz[1]), float(xyz[2])))
-            self._slot(slot)
-
-    def end_table(self) -> int:
-        assert self._current_vtable is not None
-        # Reserve 4-byte placeholder for soffset to vtable
-        self.place_i32(0)
-        table_off = self.offset()
-
-        vt = self._current_vtable
-        # Trim trailing zero slots
-        used_len = len(vt)
-        while used_len > 0 and vt[used_len - 1] == 0:
-            used_len -= 1
-
-        # Build vtable backwards: field offsets, table size, vtable size
-        self.prep(2, 4 + 2 * used_len)
-        for idx in range(used_len - 1, -1, -1):
-            field_rel = (table_off - vt[idx]) if vt[idx] != 0 else 0
-            self._place_bytes(struct.pack("<H", field_rel))
-        table_size = table_off - self._object_end
-        self._place_bytes(struct.pack("<H", table_size))
-        vtable_size = 4 + 2 * used_len
-        self._place_bytes(struct.pack("<H", vtable_size))
-
-        vtable_off = self.offset()
-        # Patch table's soffset (vtable_pos = table_pos - soffset => soffset = vtable_off - table_off)
-        table_pos = len(self._buf) - table_off
-        soffset = vtable_off - table_off
-        self._buf[table_pos : table_pos + 4] = struct.pack("<i", soffset)
-
-        self._current_vtable = None
-        return table_off
-
-    def finish(self, root_table_off: int, file_identifier: bytes = WB3D_FILE_IDENTIFIER) -> bytes:
-        if len(file_identifier) != 4:
-            raise ValueError("FlatBuffers file_identifier must be exactly 4 bytes")
-        self.prep(self._min_align, 8)
-        self._place_bytes(file_identifier)
-        self.place_uoffset(root_table_off)
-        return bytes(self._buf[self._head :])
-
-
-class _FbTableView:
-    """Safe bounds-checked reader for a FlatBuffers table."""
-
-    def __init__(self, buf: bytes, table_pos: int) -> None:
-        if table_pos < 0 or table_pos + 4 > len(buf):
-            raise ValueError("FlatBuffer table offset out of bounds")
-        self._buf = buf
-        self._pos = table_pos
-        soffset = struct.unpack_from("<i", buf, table_pos)[0]
-        vtable_pos = table_pos - soffset
-        if vtable_pos < 0 or vtable_pos + 4 > len(buf):
-            raise ValueError("FlatBuffer vtable offset out of bounds")
-        vtable_len, table_len = struct.unpack_from("<HH", buf, vtable_pos)
-        if vtable_len < 4 or vtable_pos + vtable_len > len(buf):
-            raise ValueError("FlatBuffer vtable length out of bounds")
-        if table_pos + table_len > len(buf):
-            raise ValueError("FlatBuffer table length out of bounds")
-        self._vtable_pos = vtable_pos
-        self._vtable_len = vtable_len
-
-    def field_pos(self, slot: int) -> int | None:
-        entry_off = 4 + 2 * slot
-        if entry_off + 2 > self._vtable_len:
-            return None
-        rel = struct.unpack_from("<H", self._buf, self._vtable_pos + entry_off)[0]
-        if rel == 0:
-            return None
-        pos = self._pos + rel
-        return pos if pos < len(self._buf) else None
-
-    def u8(self, slot: int, default: int = 0) -> int:
-        pos = self.field_pos(slot)
-        return self._buf[pos] if pos is not None else default
-
-    def bool(self, slot: int, default: bool = False) -> bool:
-        pos = self.field_pos(slot)
-        return bool(self._buf[pos]) if pos is not None else default
-
-    def u32(self, slot: int, default: int = 0) -> int:
-        pos = self.field_pos(slot)
-        return int(struct.unpack_from("<I", self._buf, pos)[0]) if pos is not None else default
-
-    def i32(self, slot: int, default: int = 0) -> int:
-        pos = self.field_pos(slot)
-        return int(struct.unpack_from("<i", self._buf, pos)[0]) if pos is not None else default
-
-    def u64(self, slot: int, default: int = 0) -> int:
-        pos = self.field_pos(slot)
-        return int(struct.unpack_from("<Q", self._buf, pos)[0]) if pos is not None else default
-
-    def i64(self, slot: int, default: int = 0) -> int:
-        pos = self.field_pos(slot)
-        return int(struct.unpack_from("<q", self._buf, pos)[0]) if pos is not None else default
-
-    def f32(self, slot: int, default: float = 0.0) -> float:
-        pos = self.field_pos(slot)
-        return float(struct.unpack_from("<f", self._buf, pos)[0]) if pos is not None else default
-
-    def vec2f(self, slot: int, default: tuple[float, float] = (0.0, 0.0)) -> tuple[float, float]:
-        pos = self.field_pos(slot)
-        if pos is None or pos + 8 > len(self._buf):
-            return default
-        x, y = struct.unpack_from("<ff", self._buf, pos)
-        return (float(x), float(y))
-
-    def vec3f(self, slot: int, default: tuple[float, float, float] = (0.0, 0.0, 0.0)) -> tuple[float, float, float]:
-        pos = self.field_pos(slot)
-        if pos is None or pos + 12 > len(self._buf):
-            return default
-        x, y, z = struct.unpack_from("<fff", self._buf, pos)
-        return (float(x), float(y), float(z))
-
-    def string(self, slot: int, default: str = "") -> str:
-        pos = self.field_pos(slot)
-        if pos is None:
-            return default
-        rel = struct.unpack_from("<I", self._buf, pos)[0]
-        str_pos = pos + rel
-        if str_pos + 4 > len(self._buf):
-            raise ValueError("FlatBuffer string offset out of bounds")
-        length = struct.unpack_from("<I", self._buf, str_pos)[0]
-        start = str_pos + 4
-        end = start + length
-        if end > len(self._buf):
-            raise ValueError("FlatBuffer string length out of bounds")
-        return self._buf[start:end].decode("utf-8", errors="replace")
-
-    def bytes_vec(self, slot: int) -> bytes:
-        pos = self.field_pos(slot)
-        if pos is None:
-            return b""
-        rel = struct.unpack_from("<I", self._buf, pos)[0]
-        vec_pos = pos + rel
-        length = struct.unpack_from("<I", self._buf, vec_pos)[0]
-        start = vec_pos + 4
-        return self._buf[start : start + length]
-
-    def table(self, slot: int) -> _FbTableView | None:
-        pos = self.field_pos(slot)
-        if pos is None:
-            return None
-        rel = struct.unpack_from("<I", self._buf, pos)[0]
-        return _FbTableView(self._buf, pos + rel)
-
-    def table_vec(self, slot: int) -> list[_FbTableView]:
-        pos = self.field_pos(slot)
-        if pos is None:
-            return []
-        rel = struct.unpack_from("<I", self._buf, pos)[0]
-        vec_pos = pos + rel
-        count = struct.unpack_from("<I", self._buf, vec_pos)[0]
-        out: list[_FbTableView] = []
-        cursor = vec_pos + 4
-        for _ in range(count):
-            elem_rel = struct.unpack_from("<I", self._buf, cursor)[0]
-            out.append(_FbTableView(self._buf, cursor + elem_rel))
-            cursor += 4
-        return out
-
-    def string_vec(self, slot: int) -> list[str]:
-        pos = self.field_pos(slot)
-        if pos is None:
-            return []
-        rel = struct.unpack_from("<I", self._buf, pos)[0]
-        vec_pos = pos + rel
-        count = struct.unpack_from("<I", self._buf, vec_pos)[0]
-        out: list[str] = []
-        cursor = vec_pos + 4
-        for _ in range(count):
-            elem_rel = struct.unpack_from("<I", self._buf, cursor)[0]
-            str_pos = cursor + elem_rel
-            str_len = struct.unpack_from("<I", self._buf, str_pos)[0]
-            out.append(self._buf[str_pos + 4 : str_pos + 4 + str_len].decode("utf-8", errors="replace"))
-            cursor += 4
-        return out
-
-
-class DecodedWb3dEnvelope(msgspec.Struct, frozen=True):
-    """Typed decoded view of a `"WB3D"` `WireEnvelope`."""
-
-    schema_version: int
-    payload_kind: WirePayloadKind
-    inner_kind: int = 0
-    request_id: int = 0
-    ok: bool = True
-    error_message: str = ""
-    token: str = ""
-    data: dict[str, Any] = msgspec.field(default_factory=dict[str, Any])
 
 
 class Wb3dWireCodec:
@@ -712,36 +118,11 @@ class Wb3dWireCodec:
 
     @staticmethod
     def _build_environment_art(b: _FbBuilder, art: Mapping[str, Any] | None) -> int:
-        cfg = normalize_environment_art(art)
-        b.start_table(11)
-        b.add_bool(0, bool(cfg["sky"]), default=True, force=True)
-        b.add_bool(1, bool(cfg["weather"]), default=True, force=True)
-        b.add_bool(2, bool(cfg["ocean"]), default=True, force=True)
-        b.add_f32(3, float(cfg["cloud_coverage_bias"]), default=0.0, force=True)
-        b.add_f32(4, float(cfg["cloud_altitude_km"]), default=1.4, force=True)
-        b.add_f32(5, float(cfg["wave_scale"]), default=1.0, force=True)
-        b.add_bool(6, bool(cfg["aerial"]), default=False, force=True)
-        b.add_f32(7, float(cfg["aerial_distance_m"]), default=4200.0, force=True)
-        b.add_bool(8, bool(cfg["stars"]), default=True, force=True)
-        b.add_bool(9, bool(cfg["aurora"]), default=False, force=True)
-        b.add_bool(10, bool(cfg["moon"]), default=True, force=True)
-        return b.end_table()
+        return build_environment_art(b, art)
 
     @staticmethod
     def _build_lighting_policy(b: _FbBuilder, lighting_policy: Mapping[str, Any] | None) -> int:
-        lp = normalize_lighting_policy(lighting_policy)
-        b.start_table(10)
-        b.add_bool(0, bool(lp["enabled"]), default=False, force=True)
-        b.add_bool(1, bool(lp["integrated_lamps"]), default=True, force=True)
-        b.add_f32(2, float(lp["lamp_intensity"]), default=10.0, force=True)
-        b.add_f32(3, float(lp["range_m"]), default=22.0, force=True)
-        b.add_f32(4, float(lp["inner_degrees"]), default=25.0, force=True)
-        b.add_f32(5, float(lp["outer_degrees"]), default=60.0, force=True)
-        b.add_f32(6, float(lp["source_radius_m"]), default=0.15, force=True)
-        b.add_f32(7, float(lp["source_response"]), default=0.18, force=True)
-        b.add_f32(8, float(lp["volume_response"]), default=1.0, force=True)
-        b.add_bool(9, bool(lp["night_lamp_only"]), default=False, force=True)
-        return b.end_table()
+        return build_lighting_policy(b, lighting_policy)
 
     @classmethod
     def encode_cmd_set_environment(
@@ -779,52 +160,45 @@ class Wb3dWireCodec:
         mode_transition_override: float = -1.0,
         token: str = "",
         command_id: int = 0,
+        weather_keys: Sequence[Mapping[str, Any]] | None = None,
+        imported_water_normal: Mapping[str, Any] | None = None,
     ) -> bytes:
         b = _FbBuilder(initial_size=512)
-        art_off = cls._build_environment_art(b, art)
-        lp_off = cls._build_lighting_policy(b, lighting_policy)
-
-        wb_rgb = (
-            _clamp_nonneg(water_body_color[0], 0.025) if len(water_body_color) >= 1 else 0.025,
-            _clamp_nonneg(water_body_color[1], 0.24) if len(water_body_color) >= 2 else 0.24,
-            _clamp_nonneg(water_body_color[2], 0.30) if len(water_body_color) >= 3 else 0.30,
+        env_off = build_environment_config(
+            b,
+            {
+                "visual_mode": visual_mode,
+                "soft_kuwahara": soft_kuwahara,
+                "hdr_preview": hdr_preview,
+                "solar_hour": solar_hour,
+                "day_length_seconds": day_length_seconds,
+                "azimuth_radians": azimuth_radians,
+                "sunlight_scale": sunlight_scale,
+                "water_body_color": water_body_color,
+                "cloud_cover": cloud_cover,
+                "fog_extinction": fog_extinction,
+                "rain_mm_h": rain_mm_h,
+                "wind_xz": wind_xz,
+                "snow_density": snow_density,
+                "wetness": wetness,
+                "gust_amplitude": gust_amplitude,
+                "gust_period_seconds": gust_period_seconds,
+                "atmosphere_enabled": atmosphere_enabled,
+                "rain_enabled": rain_enabled,
+                "water_y": water_y,
+                "contact_splash": contact_splash,
+                "wind_enabled": wind_enabled,
+                "water_enabled": water_enabled,
+                "reflection_enabled": reflection_enabled,
+                "rain_quality": rain_quality,
+                "clouds_enabled": clouds_enabled,
+                "device_overlay": device_overlay,
+                "art": art,
+                "lighting_policy": lighting_policy,
+                "weather_keys": weather_keys,
+                "imported_water_normal": imported_water_normal,
+            },
         )
-        wind_pair = (
-            _clamp_finite(wind_xz[0], -100.0, 100.0, 0.0) if len(wind_xz) >= 1 else 0.0,
-            _clamp_finite(wind_xz[1], -100.0, 100.0, 0.0) if len(wind_xz) >= 2 else 0.0,
-        )
-
-        b.start_table(28)
-        b.add_u8(0, max(0, min(2, int(visual_mode))), default=0, force=True)
-        b.add_bool(1, bool(soft_kuwahara), default=False, force=True)
-        b.add_bool(2, bool(hdr_preview), default=True, force=True)
-        b.add_f32(3, _clamp_finite(solar_hour, 0.0, 24.0, 10.5), default=10.5, force=True)
-        b.add_f32(4, _clamp_nonneg(day_length_seconds, 0.0), default=0.0, force=True)
-        b.add_f32(5, _clamp_finite(azimuth_radians, -100.0, 100.0, 0.4), default=0.4, force=True)
-        b.add_f32(6, _clamp_nonneg(sunlight_scale, 1.0), default=1.0, force=True)
-        b.add_struct_vec3f(7, wb_rgb)
-        b.add_f32(8, _clamp_finite(cloud_cover, 0.0, 1.0, 0.45), default=0.0, force=True)
-        b.add_f32(9, _clamp_nonneg(fog_extinction, 0.0), default=0.0, force=True)
-        b.add_f32(10, _clamp_nonneg(rain_mm_h, 0.0), default=0.0, force=True)
-        b.add_struct_vec2f(11, wind_pair)
-        b.add_f32(12, _clamp_nonneg(snow_density, 0.0), default=0.0, force=True)
-        b.add_f32(13, _clamp_finite(wetness, 0.0, 1.0, 0.0), default=0.0, force=True)
-        b.add_f32(14, _clamp_nonneg(gust_amplitude, 0.0), default=0.0, force=True)
-        b.add_f32(15, _clamp_finite(gust_period_seconds, 0.5, 3600.0, 8.0), default=8.0, force=True)
-        b.add_bool(16, bool(atmosphere_enabled), default=True, force=True)
-        b.add_bool(17, bool(rain_enabled), default=True, force=True)
-        b.add_f32(18, _clamp_finite(water_y, -100.0, 100.0, -0.02), default=-0.02, force=True)
-        b.add_bool(19, bool(contact_splash), default=True, force=True)
-        b.add_bool(20, bool(wind_enabled), default=False, force=True)
-        b.add_bool(21, bool(water_enabled), default=True, force=True)
-        b.add_bool(22, bool(reflection_enabled), default=True, force=True)
-        b.add_i32(23, max(0, min(2, int(rain_quality))), default=1, force=True)
-        b.add_bool(24, bool(clouds_enabled), default=True, force=True)
-        b.add_bool(25, bool(device_overlay), default=True, force=True)
-        b.add_offset(26, art_off)
-        b.add_offset(27, lp_off)
-        env_off = b.end_table()
-
         b.start_table(3)
         b.add_offset(0, env_off)
         b.add_bool(1, bool(instant), default=False)
@@ -850,19 +224,38 @@ class Wb3dWireCodec:
         ordered_control_delivery: bool = False,
         rig_models_json: str = "",
         command_id: int = 0,
+        fixtures: Sequence[Mapping[str, Any]] = (),
+        environment: Mapping[str, Any] | None = None,
+        quality: Mapping[str, Any] | None = None,
+        camera: Mapping[str, Any] | None = None,
+        limit_width: int = 0,
+        limit_height: int = 0,
+        limit_fps: int = 0,
     ) -> bytes:
-        b = _FbBuilder()
+        b = _FbBuilder(initial_size=1024)
         tok_off = b.create_string(token)
         dom_off = b.create_u32_vector(domain_universes) if domain_universes else 0
+        fix_off = b.create_offset_vector([build_fixture_rig_entry(b, f) for f in fixtures]) if fixtures else 0
+        env_off = build_environment_config(b, environment) if environment is not None else 0
+        qual_off = build_quality_config(b, quality) if quality is not None else 0
+        cam_off = build_camera_pose(b, camera) if camera is not None else 0
         rig_off = b.create_string(rig_models_json) if rig_models_json else 0
+
         b.start_table(14)
         b.add_offset(0, tok_off)
         b.add_u64(1, document_revision, default=0)
         b.add_u64(2, generation, default=0)
         b.add_offset(3, dom_off)
+        b.add_offset(4, fix_off)
+        b.add_offset(5, env_off)
+        b.add_offset(6, qual_off)
+        b.add_offset(7, cam_off)
         b.add_bool(8, show_idle, default=True)
         b.add_bool(9, ordered_control_delivery, default=False)
         b.add_offset(10, rig_off)
+        b.add_u32(11, max(0, int(limit_width)), default=0)
+        b.add_u32(12, max(0, int(limit_height)), default=0)
+        b.add_u32(13, max(0, int(limit_fps)), default=0)
         cfg_off = b.end_table()
         return cls._wrap_command(
             b,
@@ -873,19 +266,66 @@ class Wb3dWireCodec:
         )
 
     @classmethod
+    def encode_cmd_upsert_fixture(
+        cls,
+        fixture: Mapping[str, Any],
+        *,
+        token: str = "",
+        command_id: int = 0,
+    ) -> bytes:
+        b = _FbBuilder()
+        fix_off = build_fixture_rig_entry(b, fixture)
+        b.start_table(1)
+        b.add_offset(0, fix_off)
+        cmd_off = b.end_table()
+        return cls._wrap_command(
+            b,
+            command_id=command_id,
+            token=token,
+            kind=CommandPayloadKind.CMD_UPSERT_FIXTURE,
+            payload_off=cmd_off,
+        )
+
+    @classmethod
+    def encode_cmd_move_fixtures(
+        cls,
+        updates: Sequence[Mapping[str, Any]],
+        *,
+        commit_undo: bool = True,
+        token: str = "",
+        command_id: int = 0,
+    ) -> bytes:
+        b = _FbBuilder()
+        upd_vec = b.create_offset_vector([build_fixture_pose_update(b, u) for u in updates])
+        b.start_table(2)
+        b.add_offset(0, upd_vec)
+        b.add_bool(1, bool(commit_undo), default=True)
+        cmd_off = b.end_table()
+        return cls._wrap_command(
+            b,
+            command_id=command_id,
+            token=token,
+            kind=CommandPayloadKind.CMD_MOVE_FIXTURES,
+            payload_off=cmd_off,
+        )
+
+    @classmethod
     def encode_cmd_set_selection(
         cls,
         fixture_ids: Sequence[str],
         *,
         selection_mode: int = 0,
         isolate_selected: bool | None = None,
+        visual_object: Mapping[str, Any] | None = None,
         token: str = "",
         command_id: int = 0,
     ) -> bytes:
         b = _FbBuilder()
         ids_off = b.create_string_vector(fixture_ids)
+        vo_off = build_visual_object_ref(b, visual_object) if visual_object is not None else 0
         b.start_table(5)
         b.add_offset(0, ids_off)
+        b.add_offset(1, vo_off)
         b.add_u8(2, selection_mode, default=0)
         if isolate_selected is not None:
             b.add_bool(3, bool(isolate_selected), default=False, force=True)
@@ -937,15 +377,45 @@ class Wb3dWireCodec:
         toggle_ortho: bool = False,
         token: str = "",
         command_id: int = 0,
+        pose: Mapping[str, Any] | None = None,
+        frame_model_id: str = "",
+        bookmarks: Sequence[Mapping[str, Any]] = (),
+        store_bookmark_key: str = "",
+        recall_bookmark_key: str = "",
+        lock_to_view: bool | None = None,
+        toggle_export_camera_view: bool = False,
+        walk_fly: bool | None = None,
+        underwater_inspect: bool | None = None,
     ) -> bytes:
-        b = _FbBuilder()
-        b.start_table(10)
+        b = _FbBuilder(initial_size=512)
+        pose_off = build_camera_pose(b, pose) if pose is not None else 0
+        fmod_off = b.create_string(frame_model_id) if frame_model_id else 0
+        bms_off = b.create_offset_vector([build_camera_bookmark(b, bm) for bm in bookmarks]) if bookmarks else 0
+        store_off = b.create_string(store_bookmark_key) if store_bookmark_key else 0
+        recall_off = b.create_string(recall_bookmark_key) if recall_bookmark_key else 0
+
+        b.start_table(17)
+        b.add_offset(0, pose_off)
         if preset is not None:
             b.add_bool(1, True, default=False, force=True)
-            b.add_u8(2, preset, default=0, force=True)
+            b.add_u8(2, int(preset), default=0, force=True)
         b.add_bool(3, frame_all, default=False)
         b.add_bool(4, frame_selection, default=False)
+        b.add_offset(5, fmod_off)
+        b.add_offset(6, bms_off)
+        b.add_offset(7, store_off)
+        b.add_offset(8, recall_off)
         b.add_bool(9, toggle_ortho, default=False)
+        if lock_to_view is not None:
+            b.add_bool(10, True, default=False, force=True)
+            b.add_bool(11, bool(lock_to_view), default=False, force=True)
+        b.add_bool(12, toggle_export_camera_view, default=False)
+        if walk_fly is not None:
+            b.add_bool(13, True, default=False, force=True)
+            b.add_bool(14, bool(walk_fly), default=False, force=True)
+        if underwater_inspect is not None:
+            b.add_bool(15, True, default=False, force=True)
+            b.add_bool(16, bool(underwater_inspect), default=False, force=True)
         cam_off = b.end_table()
         return cls._wrap_command(
             b,
@@ -956,6 +426,356 @@ class Wb3dWireCodec:
         )
 
     @classmethod
+    def encode_cmd_set_quality(
+        cls,
+        quality: Mapping[str, Any],
+        *,
+        token: str = "",
+        command_id: int = 0,
+    ) -> bytes:
+        b = _FbBuilder()
+        qual_off = build_quality_config(b, quality)
+        b.start_table(1)
+        b.add_offset(0, qual_off)
+        cmd_off = b.end_table()
+        return cls._wrap_command(
+            b,
+            command_id=command_id,
+            token=token,
+            kind=CommandPayloadKind.CMD_SET_QUALITY,
+            payload_off=cmd_off,
+        )
+
+    @classmethod
+    def encode_cmd_set_viewport_tools(
+        cls,
+        *,
+        tool: int | None = None,
+        cancel_tool: bool = False,
+        transform_space: int | None = None,
+        pivot_mode: int | None = None,
+        cad_precision_m: float | None = None,
+        overlays_mask: int | None = None,
+        category_visibility_mask: int | None = None,
+        safe_frame: Mapping[str, Any] | None = None,
+        show_idle: bool | None = None,
+        names_visible: bool | None = None,
+        clear_hover_preview: bool = False,
+        live_mode: bool | None = None,
+        token: str = "",
+        command_id: int = 0,
+    ) -> bytes:
+        b = _FbBuilder()
+        sf_off = 0
+        if safe_frame is not None:
+            b.start_table(3)
+            b.add_bool(0, bool(safe_frame.get("enabled", False)), default=False, force=True)
+            b.add_f32(1, float(safe_frame.get("aspect_ratio", 1.7777778)), default=1.7777778, force=True)
+            b.add_f32(2, float(safe_frame.get("opacity", 0.55)), default=0.55, force=True)
+            sf_off = b.end_table()
+        b.start_table(21)
+        if tool is not None:
+            b.add_bool(0, True, default=False, force=True)
+            b.add_u8(1, int(tool), default=0, force=True)
+        b.add_bool(2, bool(cancel_tool), default=False)
+        if transform_space is not None:
+            b.add_bool(3, True, default=False, force=True)
+            b.add_u8(4, int(transform_space), default=0, force=True)
+        if pivot_mode is not None:
+            b.add_bool(5, True, default=False, force=True)
+            b.add_u8(6, int(pivot_mode), default=0, force=True)
+        if cad_precision_m is not None:
+            b.add_bool(7, True, default=False, force=True)
+            b.add_f32(8, float(cad_precision_m), default=0.05, force=True)
+        if overlays_mask is not None:
+            b.add_bool(9, True, default=False, force=True)
+            b.add_u32(10, int(overlays_mask) & 0xFFFFFFFF, default=0xFFFFFFFF, force=True)
+        if category_visibility_mask is not None:
+            b.add_bool(11, True, default=False, force=True)
+            b.add_u32(12, int(category_visibility_mask) & 0xFFFFFFFF, default=0xFFFFFFFF, force=True)
+        b.add_offset(13, sf_off)
+        if show_idle is not None:
+            b.add_bool(14, True, default=False, force=True)
+            b.add_bool(15, bool(show_idle), default=True, force=True)
+        if names_visible is not None:
+            b.add_bool(16, True, default=False, force=True)
+            b.add_bool(17, bool(names_visible), default=False, force=True)
+        b.add_bool(18, bool(clear_hover_preview), default=False)
+        if live_mode is not None:
+            b.add_bool(19, True, default=False, force=True)
+            b.add_bool(20, bool(live_mode), default=False, force=True)
+        cmd_off = b.end_table()
+        return cls._wrap_command(
+            b,
+            command_id=command_id,
+            token=token,
+            kind=CommandPayloadKind.CMD_SET_VIEWPORT_TOOLS,
+            payload_off=cmd_off,
+        )
+
+    @classmethod
+    def encode_cmd_set_scene_assets(
+        cls,
+        *,
+        assets: Sequence[Mapping[str, Any]] | None = None,
+        virtual_fill_points: Sequence[Mapping[str, Any]] | None = None,
+        point_layout_json: str = "",
+        library_ghost_op: int = 0,
+        library_ghost_payload_json: str = "",
+        library_ghost_xy: tuple[float, float] | None = None,
+        token: str = "",
+        command_id: int = 0,
+    ) -> bytes:
+        b = _FbBuilder()
+        assets_off = 0
+        if assets is not None:
+            a_offs: list[int] = []
+            for a in assets:
+                id_off = b.create_string(str(a.get("id", "")))
+                name_off = b.create_string(str(a["name"])) if a.get("name") else 0
+                path_off = b.create_string(str(a["asset_path"])) if a.get("asset_path") else 0
+                b.start_table(8)
+                b.add_offset(0, id_off)
+                b.add_offset(1, name_off)
+                b.add_offset(2, path_off)
+                b.add_struct_vec3f(3, as_vec3(a.get("position"), (0.0, 0.0, 0.0)))
+                b.add_struct_vec3f(4, as_vec3(a.get("rotation_deg"), (0.0, 0.0, 0.0)))
+                b.add_struct_vec3f(5, as_vec3(a.get("scale"), (1.0, 1.0, 1.0)))
+                b.add_bool(6, bool(a.get("visible", True)), default=True)
+                b.add_bool(7, bool(a.get("locked", False)), default=False)
+                a_offs.append(b.end_table())
+            assets_off = b.create_offset_vector(a_offs)
+        vf_off = 0
+        if virtual_fill_points is not None:
+            v_offs: list[int] = []
+            for p in virtual_fill_points:
+                pid_off = b.create_string(str(p.get("id", "")))
+                b.start_table(6)
+                b.add_offset(0, pid_off)
+                b.add_struct_vec3f(1, as_vec3(p.get("position"), (0.0, 0.0, 0.0)))
+                b.add_struct_vec3f(2, as_vec3(p.get("color"), (1.0, 1.0, 1.0)))
+                b.add_f32(3, float(p.get("intensity", 1.0)), default=1.0)
+                b.add_f32(4, float(p.get("range_m", 15.0)), default=15.0)
+                b.add_bool(5, bool(p.get("enabled", True)), default=True)
+                v_offs.append(b.end_table())
+            vf_off = b.create_offset_vector(v_offs)
+        pl_off = b.create_string(point_layout_json) if point_layout_json else 0
+        gp_off = b.create_string(library_ghost_payload_json) if library_ghost_payload_json else 0
+        b.start_table(8)
+        b.add_offset(0, assets_off)
+        b.add_bool(1, assets is not None, default=False)
+        b.add_offset(2, vf_off)
+        b.add_bool(3, virtual_fill_points is not None, default=False)
+        b.add_offset(4, pl_off)
+        b.add_u8(5, int(library_ghost_op), default=0)
+        b.add_offset(6, gp_off)
+        b.add_struct_vec2f(7, as_vec2(library_ghost_xy, (0.0, 0.0)) if library_ghost_xy is not None else None)
+        cmd_off = b.end_table()
+        return cls._wrap_command(
+            b,
+            command_id=command_id,
+            token=token,
+            kind=CommandPayloadKind.CMD_SET_SCENE_ASSETS,
+            payload_off=cmd_off,
+        )
+
+    @classmethod
+    def encode_cmd_set_visual_media(
+        cls,
+        *,
+        objects: Sequence[Mapping[str, Any]] | None = None,
+        programme_visual_sources_json: str | None = None,
+        laser_test_pattern: int = -1,
+        trigger_firework_id: str = "",
+        trigger_firework_origin: Sequence[float] | None = None,
+        trigger_firework_dir: Sequence[float] | None = None,
+        trigger_firework_color: Sequence[float] | None = None,
+        trigger_firework_apex_m: float = 24.0,
+        token: str = "",
+        command_id: int = 0,
+    ) -> bytes:
+        b = _FbBuilder()
+        objs_off = 0
+        if objects is not None:
+            o_offs: list[int] = []
+            for o in objects:
+                ref_raw = o.get("ref")
+                ref_map: Mapping[str, Any] = ref_raw if isinstance(ref_raw, Mapping) else o
+                ref_off = build_visual_object_ref(b, ref_map)
+                name_off = b.create_string(str(o["name"])) if o.get("name") else 0
+                src_off = b.create_string(str(o["source_path"])) if o.get("source_path") else 0
+                par_off = b.create_string(str(o["params_json"])) if o.get("params_json") else 0
+                b.start_table(9)
+                b.add_offset(0, ref_off)
+                b.add_offset(1, name_off)
+                b.add_offset(2, src_off)
+                b.add_struct_vec3f(3, as_vec3(o.get("position"), (0.0, 0.0, 0.0)))
+                b.add_struct_vec3f(4, as_vec3(o.get("rotation_deg"), (0.0, 0.0, 0.0)))
+                b.add_struct_vec3f(5, as_vec3(o.get("scale"), (1.0, 1.0, 1.0)))
+                b.add_bool(6, bool(o.get("visible", True)), default=True)
+                b.add_bool(7, bool(o.get("water_reflection_enabled", False)), default=False)
+                b.add_offset(8, par_off)
+                o_offs.append(b.end_table())
+            objs_off = b.create_offset_vector(o_offs)
+        pvs_off = b.create_string(programme_visual_sources_json) if programme_visual_sources_json is not None else 0
+        fw_off = b.create_string(trigger_firework_id) if trigger_firework_id else 0
+        b.start_table(10)
+        b.add_offset(0, objs_off)
+        b.add_bool(1, objects is not None, default=False)
+        b.add_offset(2, pvs_off)
+        b.add_bool(3, programme_visual_sources_json is not None, default=False)
+        b.add_i32(4, int(laser_test_pattern), default=-1)
+        b.add_offset(5, fw_off)
+        b.add_struct_vec3f(
+            6, as_vec3(trigger_firework_origin, (0.0, 0.0, 0.0)) if trigger_firework_origin is not None else None
+        )
+        b.add_struct_vec3f(
+            7, as_vec3(trigger_firework_dir, (0.0, 1.0, 0.0)) if trigger_firework_dir is not None else None
+        )
+        b.add_struct_vec3f(
+            8, as_vec3(trigger_firework_color, (1.0, 0.72, 0.22)) if trigger_firework_color is not None else None
+        )
+        b.add_f32(9, float(trigger_firework_apex_m), default=24.0)
+        cmd_off = b.end_table()
+        return cls._wrap_command(
+            b,
+            command_id=command_id,
+            token=token,
+            kind=CommandPayloadKind.CMD_SET_VISUAL_MEDIA,
+            payload_off=cmd_off,
+        )
+
+    @classmethod
+    def encode_cmd_set_spatial_overlays(
+        cls,
+        *,
+        rails: Sequence[Mapping[str, Any]] | None = None,
+        ghosts: Sequence[Mapping[str, Any]] | None = None,
+        topview_guides_json: str = "",
+        curve_guides_json: str = "",
+        live_imag_enabled: bool | None = None,
+        live_imag_camera: Mapping[str, Any] | None = None,
+        token: str = "",
+        command_id: int = 0,
+    ) -> bytes:
+        b = _FbBuilder()
+        rails_off = 0
+        if rails is not None:
+            r_offs: list[int] = []
+            for r in rails:
+                rid_off = b.create_string(str(r["id"])) if r.get("id") else 0
+                pts = r.get("points", ())
+                pts_off = b.create_vec3f_vector(pts) if pts else 0
+                b.start_table(5)
+                b.add_offset(0, rid_off)
+                b.add_offset(1, pts_off)
+                b.add_struct_vec4f(2, as_vec4(r.get("color"), (1.0, 1.0, 1.0, 1.0)))
+                b.add_f32(3, float(r.get("width_m", r.get("width", 0.12))), default=0.12)
+                b.add_bool(4, bool(r.get("dashed", False)), default=False)
+                r_offs.append(b.end_table())
+            rails_off = b.create_offset_vector(r_offs)
+        ghosts_off = 0
+        if ghosts is not None:
+            g_offs: list[int] = []
+            for g in ghosts:
+                fid_off = b.create_string(str(g["fixture_id"])) if g.get("fixture_id") else 0
+                b.start_table(4)
+                b.add_offset(0, fid_off)
+                b.add_struct_vec3f(1, as_vec3(g.get("position"), (0.0, 0.0, 0.0)))
+                b.add_f32(2, float(g.get("yaw_rad", 0.0)), default=0.0)
+                b.add_struct_vec4f(3, as_vec4(g.get("color"), (0.4, 0.8, 1.0, 0.5)))
+                g_offs.append(b.end_table())
+            ghosts_off = b.create_offset_vector(g_offs)
+        tv_off = b.create_string(topview_guides_json) if topview_guides_json else 0
+        cg_off = b.create_string(curve_guides_json) if curve_guides_json else 0
+        cam_off = build_camera_pose(b, live_imag_camera) if live_imag_camera is not None else 0
+        b.start_table(9)
+        b.add_offset(0, rails_off)
+        b.add_bool(1, rails is not None, default=False)
+        b.add_offset(2, ghosts_off)
+        b.add_bool(3, ghosts is not None, default=False)
+        b.add_offset(4, tv_off)
+        b.add_offset(5, cg_off)
+        if live_imag_enabled is not None:
+            b.add_bool(6, True, default=False, force=True)
+            b.add_bool(7, bool(live_imag_enabled), default=False, force=True)
+        b.add_offset(8, cam_off)
+        cmd_off = b.end_table()
+        return cls._wrap_command(
+            b,
+            command_id=command_id,
+            token=token,
+            kind=CommandPayloadKind.CMD_SET_SPATIAL_OVERLAYS,
+            payload_off=cmd_off,
+        )
+
+    @classmethod
+    def encode_cmd_offline_video_control(
+        cls,
+        *,
+        action: int = 7,
+        job_id: str = "",
+        width: int = 1920,
+        height: int = 1080,
+        fps: float = 60.0,
+        hdr: bool = False,
+        hdr_white_nits: float = 203.0,
+        hdr_peak_nits: float = 1000.0,
+        freeze_xess_fg: bool = True,
+        show_seconds: float = 0.0,
+        authored_seconds: float = 0.0,
+        frame_index: int = 0,
+        token: str = "",
+        command_id: int = 0,
+    ) -> bytes:
+        b = _FbBuilder()
+        jid_off = b.create_string(job_id) if job_id else 0
+        b.start_table(12)
+        b.add_u8(0, max(0, min(8, int(action))), default=7, force=True)
+        b.add_offset(1, jid_off)
+        b.add_u32(2, max(0, int(width)), default=1920)
+        b.add_u32(3, max(0, int(height)), default=1080)
+        b.add_f32(4, float(fps), default=60.0)
+        b.add_bool(5, bool(hdr), default=False)
+        b.add_f32(6, float(hdr_white_nits), default=203.0)
+        b.add_f32(7, float(hdr_peak_nits), default=1000.0)
+        b.add_bool(8, bool(freeze_xess_fg), default=True)
+        b.add_f64(9, float(show_seconds), default=0.0)
+        b.add_f64(10, float(authored_seconds), default=0.0)
+        b.add_i64(11, int(frame_index), default=0)
+        cmd_off = b.end_table()
+        return cls._wrap_command(
+            b,
+            command_id=command_id,
+            token=token,
+            kind=CommandPayloadKind.CMD_OFFLINE_VIDEO_CONTROL,
+            payload_off=cmd_off,
+        )
+
+    @classmethod
+    def encode_cmd_recording_control(
+        cls,
+        *,
+        start: bool,
+        record_id: str = "",
+        token: str = "",
+        command_id: int = 0,
+    ) -> bytes:
+        b = _FbBuilder()
+        rid_off = b.create_string(record_id) if record_id else 0
+        b.start_table(2)
+        b.add_bool(0, bool(start), default=False, force=True)
+        b.add_offset(1, rid_off)
+        cmd_off = b.end_table()
+        return cls._wrap_command(
+            b,
+            command_id=command_id,
+            token=token,
+            kind=CommandPayloadKind.CMD_RECORDING_CONTROL,
+            payload_off=cmd_off,
+        )
+
+    @classmethod
     def encode_cmd_generic(
         cls,
         kind: CommandPayloadKind,
@@ -963,9 +783,14 @@ class Wb3dWireCodec:
         token: str = "",
         command_id: int = 0,
     ) -> bytes:
-        """Encode any valid `CommandPayloadKind` empty/default command table."""
+        """Encode any optional-field `CommandPayloadKind` empty/default command table."""
         if kind == CommandPayloadKind.NONE:
             raise ValueError("CommandPayloadKind.NONE is invalid")
+        if kind in _REQUIRED_FIELD_COMMANDS:
+            raise ValueError(
+                f"{kind.name} has required FlatBuffers fields and cannot be encoded as an empty table; "
+                "use its dedicated Wb3dWireCodec encoder"
+            )
         b = _FbBuilder()
         b.start_table(0)
         empty_off = b.end_table()
@@ -978,6 +803,38 @@ class Wb3dWireCodec:
         )
 
     # ── Query Encoders (All 20 QueryPayload variants) ────────────────────────
+
+    @staticmethod
+    def _build_query_validate_admission(b: _FbBuilder, p: Mapping[str, Any]) -> int:
+        sec_off = b.create_string(str(p["section"])) if p.get("section") else 0
+        env_raw = p.get("environment")
+        env_off = build_environment_config(b, env_raw) if isinstance(env_raw, Mapping) else 0
+        fix_raw = p.get("fixtures")
+        fix_off = (
+            b.create_offset_vector([build_fixture_rig_entry(b, f) for f in fix_raw if isinstance(f, Mapping)])
+            if isinstance(fix_raw, Sequence) and not isinstance(fix_raw, (str, bytes)) and fix_raw
+            else 0
+        )
+        dom_raw = p.get("domain_universes")
+        dom_off = (
+            b.create_u32_vector([int(u) for u in dom_raw])
+            if isinstance(dom_raw, Sequence) and not isinstance(dom_raw, (str, bytes)) and dom_raw
+            else 0
+        )
+        pj_off = b.create_string(str(p["payload_json"])) if p.get("payload_json") else 0
+        b.start_table(8)
+        b.add_offset(0, sec_off)
+        b.add_offset(1, env_off)
+        b.add_offset(2, fix_off)
+        b.add_offset(3, dom_off)
+        if "packet_capacity" in p:
+            b.add_u64(4, int(p["packet_capacity"]), default=262144)
+        if "fixed_step_seconds" in p:
+            b.add_f64(5, float(p["fixed_step_seconds"]), default=1.0 / 120.0)
+        if "maximum_ports" in p:
+            b.add_u32(6, int(p["maximum_ports"]), default=65536)
+        b.add_offset(7, pj_off)
+        return b.end_table()
 
     @classmethod
     def encode_query(
@@ -999,18 +856,7 @@ class Wb3dWireCodec:
             b.add_offset(0, fam_off)
             q_off = b.end_table()
         elif kind == QueryPayloadKind.QUERY_VALIDATE_ADMISSION:
-            sec_off = b.create_string(str(p["section"])) if p.get("section") else 0
-            pj_off = b.create_string(str(p["payload_json"])) if p.get("payload_json") else 0
-            b.start_table(8)
-            b.add_offset(0, sec_off)
-            if "packet_capacity" in p:
-                b.add_u64(4, int(p["packet_capacity"]), default=262144)
-            if "fixed_step_seconds" in p:
-                b.add_f64(5, float(p["fixed_step_seconds"]), default=1.0 / 120.0)
-            if "maximum_ports" in p:
-                b.add_u32(6, int(p["maximum_ports"]), default=65536)
-            b.add_offset(7, pj_off)
-            q_off = b.end_table()
+            q_off = cls._build_query_validate_admission(b, p)
         elif kind == QueryPayloadKind.QUERY_HIT_TEST:
             b.start_table(4)
             b.add_f32(0, float(p.get("x", 0.0)), default=0.0, force=True)
@@ -1099,64 +945,7 @@ class Wb3dWireCodec:
 
     @staticmethod
     def _decode_environment_config(env_tbl: _FbTableView) -> dict[str, Any]:
-        out: dict[str, Any] = {
-            "visual_mode": env_tbl.u8(0, 0),
-            "soft_kuwahara": env_tbl.bool(1, False),
-            "hdr_preview": env_tbl.bool(2, True),
-            "solar_hour": env_tbl.f32(3, 10.5),
-            "day_length_seconds": env_tbl.f32(4, 0.0),
-            "azimuth_radians": env_tbl.f32(5, 0.4),
-            "sunlight_scale": env_tbl.f32(6, 1.0),
-            "water_body_color": env_tbl.vec3f(7, (0.025, 0.24, 0.30)),
-            "cloud_cover": env_tbl.f32(8, 0.0),
-            "fog_extinction": env_tbl.f32(9, 0.0),
-            "rain_mm_h": env_tbl.f32(10, 0.0),
-            "wind_xz": env_tbl.vec2f(11, (0.0, 0.0)),
-            "snow_density": env_tbl.f32(12, 0.0),
-            "wetness": env_tbl.f32(13, 0.0),
-            "gust_amplitude": env_tbl.f32(14, 0.0),
-            "gust_period_seconds": env_tbl.f32(15, 8.0),
-            "atmosphere_enabled": env_tbl.bool(16, True),
-            "rain_enabled": env_tbl.bool(17, True),
-            "water_y": env_tbl.f32(18, -0.02),
-            "contact_splash": env_tbl.bool(19, True),
-            "wind_enabled": env_tbl.bool(20, False),
-            "water_enabled": env_tbl.bool(21, True),
-            "reflection_enabled": env_tbl.bool(22, True),
-            "rain_quality": env_tbl.i32(23, 1),
-            "clouds_enabled": env_tbl.bool(24, True),
-            "device_overlay": env_tbl.bool(25, True),
-        }
-        art_tbl = env_tbl.table(26)
-        if art_tbl is not None:
-            out["art"] = {
-                "sky": art_tbl.bool(0, True),
-                "weather": art_tbl.bool(1, True),
-                "ocean": art_tbl.bool(2, True),
-                "cloud_coverage_bias": art_tbl.f32(3, 0.0),
-                "cloud_altitude_km": art_tbl.f32(4, 1.4),
-                "wave_scale": art_tbl.f32(5, 1.0),
-                "aerial": art_tbl.bool(6, False),
-                "aerial_distance_m": art_tbl.f32(7, 4200.0),
-                "stars": art_tbl.bool(8, True),
-                "aurora": art_tbl.bool(9, False),
-                "moon": art_tbl.bool(10, True),
-            }
-        lp_tbl = env_tbl.table(27)
-        if lp_tbl is not None:
-            out["lighting_policy"] = {
-                "enabled": lp_tbl.bool(0, False),
-                "integrated_lamps": lp_tbl.bool(1, True),
-                "lamp_intensity": lp_tbl.f32(2, 10.0),
-                "range_m": lp_tbl.f32(3, 22.0),
-                "inner_degrees": lp_tbl.f32(4, 25.0),
-                "outer_degrees": lp_tbl.f32(5, 60.0),
-                "source_radius_m": lp_tbl.f32(6, 0.15),
-                "source_response": lp_tbl.f32(7, 0.18),
-                "volume_response": lp_tbl.f32(8, 1.0),
-                "night_lamp_only": lp_tbl.bool(9, False),
-            }
-        return out
+        return decode_environment_config(env_tbl)
 
     @classmethod
     def decode_envelope(cls, payload: bytes) -> DecodedWb3dEnvelope:
@@ -1174,77 +963,48 @@ class Wb3dWireCodec:
             return DecodedWb3dEnvelope(schema_version=schema_version, payload_kind=pkind)
 
         if pkind == WirePayloadKind.ENGINE_COMMAND:
-            cmd_id = inner.u64(0, 0)
-            tok = inner.string(1, "")
             ckind = inner.u8(2, 0)
-            body = inner.table(3)
-            data: dict[str, Any] = {}
-            if ckind == CommandPayloadKind.CMD_SET_ENVIRONMENT and body is not None:
-                env_tbl = body.table(0)
-                if env_tbl is not None:
-                    data.update(cls._decode_environment_config(env_tbl))
-                data["mode_transition_instant"] = body.bool(1, False)
-                data["mode_transition_override"] = body.f32(2, -1.0)
-            elif ckind == CommandPayloadKind.CMD_SET_SELECTION and body is not None:
-                data["fixture_ids"] = body.string_vec(0)
-            elif ckind == CommandPayloadKind.CMD_CONFIGURE_SCENE and body is not None:
-                data["scene_token"] = body.string(0, "")
-                data["document_revision"] = body.u64(1, 0)
             return DecodedWb3dEnvelope(
                 schema_version=schema_version,
                 payload_kind=pkind,
                 inner_kind=ckind,
-                request_id=cmd_id,
-                token=tok,
-                data=data,
+                request_id=inner.u64(0, 0),
+                token=inner.string(1, ""),
+                data=decode_command_payload(ckind, inner.table(3)),
             )
 
         if pkind == WirePayloadKind.ENGINE_QUERY:
-            qid = inner.u64(0, 0)
             qkind = inner.u8(1, 0)
             return DecodedWb3dEnvelope(
                 schema_version=schema_version,
                 payload_kind=pkind,
                 inner_kind=qkind,
-                request_id=qid,
+                request_id=inner.u64(0, 0),
+                data=decode_query_payload(qkind, inner.table(2)),
             )
 
         if pkind == WirePayloadKind.ENGINE_QUERY_REPLY:
-            qid = inner.u64(0, 0)
-            ok = inner.bool(1, True)
-            err = inner.string(2, "")
             rkind = inner.u8(3, 0)
-            body = inner.table(4)
-            data = {}
-            if rkind == QueryReplyPayloadKind.REPLY_GENERIC_JSON and body is not None:
-                data["json_utf8"] = body.string(0, "")
-            elif rkind == QueryReplyPayloadKind.REPLY_GPU_HARDWARE and body is not None:
-                data["adapter_name"] = body.string(0, "")
-                data["is_warp"] = body.bool(4, False)
-                data["hdr_capable"] = body.bool(5, False)
-            elif rkind == QueryReplyPayloadKind.REPLY_SNAPSHOT_PNG and body is not None:
-                data["width"] = body.u32(0, 0)
-                data["height"] = body.u32(1, 0)
-                data["png_bytes"] = body.bytes_vec(2)
-                data["sha256_hex"] = body.string(3, "")
             return DecodedWb3dEnvelope(
                 schema_version=schema_version,
                 payload_kind=pkind,
                 inner_kind=rkind,
-                request_id=qid,
-                ok=ok,
-                error_message=err,
-                data=data,
+                request_id=inner.u64(0, 0),
+                ok=inner.bool(1, True),
+                error_message=inner.string(2, ""),
+                data=decode_reply_payload(rkind, inner.table(4)),
             )
 
         if pkind == WirePayloadKind.EVENT_BATCH:
             events_out: list[dict[str, Any]] = []
             for ev in inner.table_vec(0):
+                ev_kind = ev.u8(2, 0)
                 events_out.append(
                     {
                         "event_seq": ev.u64(0, 0),
                         "timestamp_us": ev.i64(1, 0),
-                        "payload_kind": ev.u8(2, 0),
+                        "payload_kind": ev_kind,
+                        "payload": decode_event_payload(ev_kind, ev.table(3)),
                     }
                 )
             return DecodedWb3dEnvelope(

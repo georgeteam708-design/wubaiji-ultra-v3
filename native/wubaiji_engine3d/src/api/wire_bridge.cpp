@@ -122,15 +122,52 @@ const char* selection_mode_name(wire::SelectionMode mode) {
     }
 }
 
-const char* upscale_mode_wire_name(wire::UpscaleMode mode) {
+const char* quality_tier_name(uint8_t tier) {
+    switch (tier) {
+        case 0:
+        case 1: return "performance";
+        case 2: return "balanced";
+        case 3: return "quality";
+        default: return "ultra_quality";
+    }
+}
+
+const char* upscale_mode_wire_name(wire::UpscaleMode mode, uint8_t xess_quality = 2, uint8_t fsr_quality = 2) {
     switch (mode) {
         case wire::UpscaleMode::AutoDrs: return "auto_drs";
-        case wire::UpscaleMode::XeSS: return "quality";
-        case wire::UpscaleMode::Fsr3: return "quality";
+        case wire::UpscaleMode::XeSS: return quality_tier_name(xess_quality);
+        case wire::UpscaleMode::Fsr3: return quality_tier_name(fsr_quality);
         case wire::UpscaleMode::Fsr1: return "fsr1";
         case wire::UpscaleMode::Native:
         default: return "native";
     }
+}
+
+wire::VisualMediaKind parse_visual_media_kind(const std::string& role) {
+    if (role == "drone") return wire::VisualMediaKind::DroneSwarm;
+    if (role == "firework" || role == "firework-locator") return wire::VisualMediaKind::Firework;
+    if (role == "laser" || role == "laser-locator") return wire::VisualMediaKind::LaserPreview;
+    if (role == "video" || role == "video-projector" || role == "video-wall" ||
+        role == "projector" || role == "wall" || role == "led-wall") {
+        return wire::VisualMediaKind::VideoWaterscreen;
+    }
+    if (role == "fill-light" || role == "fill_light") return wire::VisualMediaKind::VirtualFillLight;
+    return wire::VisualMediaKind::Model3D;
+}
+
+std::string extract_ghost_token(const flatbuffers::String* payload) {
+    const std::string raw = fb_str(payload);
+    if (raw.empty()) return {};
+    if (raw.front() == '{') {
+        try {
+            const auto parsed = nlohmann::json::parse(raw);
+            if (parsed.is_object() && parsed.contains("token") && parsed["token"].is_string()) {
+                return parsed["token"].get<std::string>();
+            }
+        } catch (...) {
+        }
+    }
+    return raw;
 }
 
 const char* visual_media_role(wire::VisualMediaKind kind) {
@@ -235,6 +272,27 @@ EnvironmentState env_state_from_fb(const wire::EnvironmentConfig* cfg) {
             env.weather_keys.push_back(wk);
         }
     }
+    if (const auto* wn = cfg->imported_water_normal()) {
+        const std::string p = fb_str(wn->path());
+        if (!p.empty()) {
+            auto mat = std::make_shared<ImportedWaterNormal>();
+            mat->path = p;
+            if (const auto* o = wn->origin()) mat->origin = glm::vec2(o->x(), o->y());
+            if (const auto* tu = wn->tangent_u(); tu && (tu->x() * tu->x() + tu->y() * tu->y() > 1.0e-12f)) {
+                mat->tangent_u = glm::normalize(glm::vec2(tu->x(), tu->y()));
+            }
+            if (const auto* tv = wn->tangent_v(); tv && (tv->x() * tv->x() + tv->y() * tv->y() > 1.0e-12f)) {
+                mat->tangent_v = glm::normalize(glm::vec2(tv->x(), tv->y()));
+            }
+            if (const auto* ip = wn->inverse_period(); ip && std::abs(ip->x()) > 1.0e-6f && std::abs(ip->y()) > 1.0e-6f) {
+                mat->inverse_period = glm::vec2(std::abs(ip->x()), std::abs(ip->y()));
+            } else {
+                mat->inverse_period = glm::vec2(1.0f, 1.0f);
+            }
+            mat->bump_scale = wn->bump_scale();
+            env.imported_water_normal = std::move(mat);
+        }
+    }
     return env;
 }
 
@@ -245,14 +303,37 @@ nlohmann::json env_config_to_json(const wire::EnvironmentConfig* cfg) {
     j["render_mode"] = st.render_mode;
     j["soft_kuwahara"] = st.soft_kuwahara;
     if (const auto* wn = cfg->imported_water_normal()) {
-        j["imported_water_normal"] = {
-            {"path", fb_str(wn->path())},
-            {"origin", vec2_to_json(wn->origin())},
-            {"tangent_u", vec2_to_json(wn->tangent_u())},
-            {"tangent_v", vec2_to_json(wn->tangent_v())},
-            {"inverse_period", vec2_to_json(wn->inverse_period())},
-            {"bump_scale", wn->bump_scale()},
-        };
+        const std::string p = fb_str(wn->path());
+        if (p.empty()) {
+            j["imported_water_normal"] = nullptr;
+        } else {
+            const float ox = wn->origin() ? wn->origin()->x() : 0.0f;
+            const float oz = wn->origin() ? wn->origin()->y() : 0.0f;
+            float ux = wn->tangent_u() ? wn->tangent_u()->x() : 1.0f;
+            float uz = wn->tangent_u() ? wn->tangent_u()->y() : 0.0f;
+            if (ux * ux + uz * uz <= 1.0e-12f) { ux = 1.0f; uz = 0.0f; }
+            float vx = wn->tangent_v() ? wn->tangent_v()->x() : 0.0f;
+            float vz = wn->tangent_v() ? wn->tangent_v()->y() : 1.0f;
+            if (vx * vx + vz * vz <= 1.0e-12f) { vx = 0.0f; vz = 1.0f; }
+            const float ipx = (wn->inverse_period() && std::abs(wn->inverse_period()->x()) > 1.0e-6f)
+                                  ? std::abs(wn->inverse_period()->x()) : 1.0f;
+            const float ipy = (wn->inverse_period() && std::abs(wn->inverse_period()->y()) > 1.0e-6f)
+                                  ? std::abs(wn->inverse_period()->y()) : 1.0f;
+            j["imported_water_normal"] = {
+                {"file", p},
+                {"surfaces", nlohmann::json::array({{
+                    {"world_matrix", {
+                        ux, 0.0f, vx, ox,
+                        0.0f, 1.0f, 0.0f, 0.0f,
+                        uz, 0.0f, vz, oz,
+                        0.0f, 0.0f, 0.0f, 1.0f
+                    }},
+                    {"scale_xy", {1.0f / ipx, 1.0f / ipy}},
+                    {"tile_size", 1.0f},
+                    {"bump_scale", wn->bump_scale()},
+                }})},
+            };
+        }
     }
     return j;
 }
@@ -260,7 +341,9 @@ nlohmann::json env_config_to_json(const wire::EnvironmentConfig* cfg) {
 nlohmann::json quality_config_to_json(const wire::QualityConfig* q) {
     nlohmann::json j = nlohmann::json::object();
     if (!q) return j;
-    j["upscaleMode"] = upscale_mode_wire_name(q->upscale_mode());
+    j["upscaleMode"] = upscale_mode_wire_name(q->upscale_mode(), q->xess_quality(), q->fsr_quality());
+    j["xessQuality"] = q->xess_quality();
+    j["fsrQuality"] = q->fsr_quality();
     j["sharpness"] = q->rcas_sharpness();
     j["renderScale"] = q->render_scale();
     j["frameGenEnabled"] = q->frame_gen_enabled();
@@ -296,19 +379,24 @@ nlohmann::json fixture_entry_to_json(const wire::FixtureRigEntry* f) {
     j["universe"] = f->universe();
     if (f->base_offset() >= 0) j["base_offset"] = f->base_offset();
     if (f->anchor()) j["anchor"] = vec3_to_json(f->anchor());
-    if (f->rotation_deg()) j["rotation_deg"] = vec3_to_json(f->rotation_deg());
+    if (f->rotation_deg()) j["rotation"] = vec3_to_json(f->rotation_deg());
     if (f->light_mode()) j["light_mode"] = fb_str(f->light_mode());
     if (const auto* wi = f->water_input_ids(); wi && wi->size() > 0) {
         nlohmann::json arr = nlohmann::json::array();
         for (const auto* s : *wi) arr.push_back(fb_str(s));
-        j["water_input_ids"] = std::move(arr);
+        j["water_inputs"] = std::move(arr);
     }
-    j["pipe_loss"] = f->pipe_loss();
-    j["check_valve_decay"] = f->check_valve_decay();
-    j["alc_enabled"] = f->alc_enabled();
-    if (f->alc_target_id()) j["alc_target_id"] = fb_str(f->alc_target_id());
-    j["alc_gain"] = f->alc_gain();
-    j["move_in_dry"] = f->move_in_dry();
+    if (f->pipe_loss() != 0.0f || !j.contains("pipe_loss")) j["pipe_loss"] = f->pipe_loss();
+    if (f->check_valve_decay() != 0.0f || !j.contains("check_valve_decay")) j["check_valve_decay"] = f->check_valve_decay();
+    const std::string alc_target = fb_str(f->alc_target_id());
+    if (f->alc_enabled() || !alc_target.empty() || !j.contains("alc")) {
+        j["alc"] = {
+            {"enabled", f->alc_enabled()},
+            {"target", alc_target},
+            {"gain", f->alc_gain()},
+        };
+    }
+    if (f->move_in_dry() || !j.contains("move_in_dry")) j["move_in_dry"] = f->move_in_dry();
     return j;
 }
 
@@ -449,6 +537,28 @@ WubaijiDx12Status dispatch_command_fb(
         return session.invoke_json(method, arg.dump(), out_error) ? WUBAIJI_DX12_OK : WUBAIJI_DX12_ERR_STATE;
     };
 
+    auto apply_quality = [&](const wire::QualityConfig* q) -> WubaijiDx12Status {
+        if (!q) return WUBAIJI_DX12_OK;
+        const auto qj = quality_config_to_json(q);
+        nlohmann::json b390{
+            {"upscale_mode", qj.value("upscaleMode", std::string("native"))},
+            {"rcas_sharpness", q->rcas_sharpness()},
+            {"fg_mode", q->frame_gen_enabled() ? "auto_120hz" : "off"},
+        };
+        if (q->b390_profile_json() && q->b390_profile_json()->size() > 0) {
+            try {
+                const auto extra = nlohmann::json::parse(q->b390_profile_json()->c_str());
+                if (extra.is_object()) b390.update(extra);
+            } catch (...) {
+            }
+        }
+        auto st = invoke("setB390Config", b390);
+        if (st != WUBAIJI_DX12_OK) return st;
+        st = invoke("quality", qj);
+        if (st != WUBAIJI_DX12_OK) return st;
+        return invoke("setHdrDisplay", {{"hdr_enabled", q->hdr_display_enabled()}});
+    };
+
     switch (cmd->payload_type()) {
         case wire::CommandPayload::CmdConfigureScene: {
             const auto* c = cmd->payload_as_CmdConfigureScene();
@@ -484,7 +594,7 @@ WubaijiDx12Status dispatch_command_fb(
                 if (st != WUBAIJI_DX12_OK) return st;
             }
             if (c->quality()) {
-                st = invoke("quality", quality_config_to_json(c->quality()));
+                st = apply_quality(c->quality());
                 if (st != WUBAIJI_DX12_OK) return st;
             }
             if (c->limit_width() > 0 || c->limit_height() > 0 || c->limit_fps() > 0) {
@@ -500,7 +610,11 @@ WubaijiDx12Status dispatch_command_fb(
 
         case wire::CommandPayload::CmdUpsertFixture: {
             const auto* c = cmd->payload_as_CmdUpsertFixture();
-            return invoke("upsertFixture", fixture_entry_to_json(c->fixture()));
+            if (!c || !c->fixture()) {
+                out_error = "CmdUpsertFixture missing fixture table";
+                return WUBAIJI_DX12_ERR_INVALID_ARG;
+            }
+            return invoke("upsertFixture", {{"fixture", fixture_entry_to_json(c->fixture())}});
         }
 
         case wire::CommandPayload::CmdMoveFixtures: {
@@ -509,15 +623,16 @@ WubaijiDx12Status dispatch_command_fb(
             if (const auto* uvec = c->updates()) {
                 for (const auto* u : *uvec) {
                     if (!u) continue;
-                    rows.push_back({
+                    nlohmann::json row{
                         {"id", fb_str(u->fixture_id())},
-                        {"anchor", vec3_to_json(u->position())},
-                        {"rotation_deg", vec3_to_json(u->rotation_deg())},
                         {"scale", u->scale()},
-                    });
+                    };
+                    if (u->position()) row["anchor"] = vec3_to_json(u->position());
+                    if (u->rotation_deg()) row["rotation"] = vec3_to_json(u->rotation_deg());
+                    rows.push_back(std::move(row));
                 }
             }
-            return invoke("moveFixtures", rows);
+            return invoke("moveFixtures", {{"rows", std::move(rows)}, {"commit_undo", c->commit_undo()}});
         }
 
         case wire::CommandPayload::CmdSetSelection: {
@@ -581,15 +696,15 @@ WubaijiDx12Status dispatch_command_fb(
                 if (st != WUBAIJI_DX12_OK) return st;
             }
             if (c->store_bookmark_key() && c->store_bookmark_key()->size() > 0) {
-                auto st = invoke("storeBookmark", nlohmann::json(fb_str(c->store_bookmark_key())));
+                auto st = invoke("storeBookmark", {{"key", fb_str(c->store_bookmark_key())}});
                 if (st != WUBAIJI_DX12_OK) return st;
             }
             if (c->recall_bookmark_key() && c->recall_bookmark_key()->size() > 0) {
-                auto st = invoke("recallBookmark", nlohmann::json(fb_str(c->recall_bookmark_key())));
+                auto st = invoke("recallBookmark", {{"key", fb_str(c->recall_bookmark_key())}});
                 if (st != WUBAIJI_DX12_OK) return st;
             }
             if (c->toggle_ortho()) {
-                auto st = invoke("toggleOrtho", nlohmann::json(true));
+                auto st = invoke("toggleOrtho", nlohmann::json(nullptr));
                 if (st != WUBAIJI_DX12_OK) return st;
             }
             if (c->set_lock_to_view()) {
@@ -597,7 +712,7 @@ WubaijiDx12Status dispatch_command_fb(
                 if (st != WUBAIJI_DX12_OK) return st;
             }
             if (c->toggle_export_camera_view()) {
-                auto st = invoke("toggleExportCameraView", nlohmann::json(true));
+                auto st = invoke("toggleExportCameraView", nlohmann::json(nullptr));
                 if (st != WUBAIJI_DX12_OK) return st;
             }
             if (c->set_walk_fly()) {
@@ -633,23 +748,24 @@ WubaijiDx12Status dispatch_command_fb(
 
         case wire::CommandPayload::CmdSetQuality: {
             const auto* c = cmd->payload_as_CmdSetQuality();
-            auto st = invoke("quality", quality_config_to_json(c->quality()));
-            if (st != WUBAIJI_DX12_OK) return st;
-            if (c->quality() && c->quality()->hdr_display_enabled()) {
-                st = invoke("setHdrDisplay", {{"hdr_enabled", true}});
-                if (st != WUBAIJI_DX12_OK) return st;
+            if (!c || !c->quality()) {
+                out_error = "CmdSetQuality missing quality table";
+                return WUBAIJI_DX12_ERR_INVALID_ARG;
             }
-            return WUBAIJI_DX12_OK;
+            return apply_quality(c->quality());
         }
 
         case wire::CommandPayload::CmdSetViewportTools: {
             const auto* c = cmd->payload_as_CmdSetViewportTools();
             if (c->has_tool()) {
                 if (c->tool() == wire::ToolMode::CadBlueprint) {
-                    auto st = invoke("setViewMode", nlohmann::json("cad_blueprint"));
+                    auto st = invoke("setViewMode", {{"mode", "cad"}, {"projection", "top"}});
                     if (st != WUBAIJI_DX12_OK) return st;
                 } else {
-                    auto st = invoke("setTool", nlohmann::json(tool_mode_name(c->tool())));
+                    auto st = invoke("setViewMode", {{"mode", "render"}});
+                    if (st != WUBAIJI_DX12_OK) return st;
+                    const char* tname = tool_mode_name(c->tool());
+                    st = invoke("setTool", {{"mode", tname}, {"tool", tname}});
                     if (st != WUBAIJI_DX12_OK) return st;
                 }
             }
@@ -666,34 +782,46 @@ WubaijiDx12Status dispatch_command_fb(
                 if (st != WUBAIJI_DX12_OK) return st;
             }
             if (c->has_cad_precision()) {
-                auto st = invoke("setCadPrecision", nlohmann::json(c->cad_precision_m()));
+                auto st = invoke("setCadPrecision", {
+                    {"gridStep", c->cad_precision_m()},
+                    {"snapEnabled", c->cad_precision_m() > 0.0f},
+                });
                 if (st != WUBAIJI_DX12_OK) return st;
             }
             if (c->has_overlays_mask()) {
                 const uint32_t m = c->overlays_mask();
-                auto st = invoke("setViewportOverlays", {
-                    {"show_overlays", (m & 1u) != 0},
-                    {"show_grid", (m & 2u) != 0},
-                    {"show_gizmos", (m & 4u) != 0},
-                    {"show_guides", (m & 8u) != 0},
-                });
+                nlohmann::json ov{
+                    {"showOverlays", (m & 1u) != 0},
+                    {"showGrid", (m & 2u) != 0},
+                    {"showGizmos", (m & 4u) != 0},
+                    {"showGuides", (m & 8u) != 0},
+                    {"showAxisGizmo", (m & 16u) != 0},
+                    {"showSelectionOutline", (m & 32u) != 0},
+                    {"showFrustums", (m & 64u) != 0},
+                };
+                if (m != 0xFFFFFFFFu) {
+                    ov["showFrameTiming"] = (m & 128u) != 0;
+                }
+                auto st = invoke("setViewportOverlays", ov);
                 if (st != WUBAIJI_DX12_OK) return st;
             }
             if (c->has_category_visibility_mask()) {
                 const uint32_t m = c->category_visibility_mask();
                 auto st = invoke("setCategoryVisibility", {
                     {"lights", (m & 1u) != 0},
-                    {"water", (m & 2u) != 0},
-                    {"models", (m & 4u) != 0},
-                    {"visuals", (m & 8u) != 0},
+                    {"lasers", (m & 2u) != 0},
+                    {"drones", (m & 4u) != 0},
+                    {"fireworks", (m & 8u) != 0},
+                    {"projectors", (m & 16u) != 0},
+                    {"models", (m & 32u) != 0},
                 });
                 if (st != WUBAIJI_DX12_OK) return st;
             }
             if (const auto* sf = c->safe_frame()) {
                 auto st = invoke("setExportSafeFrame", {
                     {"enabled", sf->enabled()},
-                    {"aspect_ratio", sf->aspect_ratio()},
-                    {"opacity", sf->opacity()},
+                    {"targetAspect", sf->aspect_ratio()},
+                    {"passepartoutAlpha", sf->opacity()},
                 });
                 if (st != WUBAIJI_DX12_OK) return st;
             }
@@ -766,10 +894,14 @@ WubaijiDx12Status dispatch_command_fb(
                            ? WUBAIJI_DX12_OK : WUBAIJI_DX12_ERR_STATE;
             }
             if (c->library_ghost_op() == 2 && c->library_ghost_xy()) {
-                return invoke("libraryGhostMove", {{"x", c->library_ghost_xy()->x()}, {"y", c->library_ghost_xy()->y()}});
+                return invoke("libraryGhostMove", {
+                    {"token", extract_ghost_token(c->library_ghost_payload_json())},
+                    {"x", c->library_ghost_xy()->x()},
+                    {"y", c->library_ghost_xy()->y()},
+                });
             }
             if (c->library_ghost_op() == 3) {
-                return invoke("libraryGhostClear", nlohmann::json(true));
+                return invoke("libraryGhostClear", {{"token", extract_ghost_token(c->library_ghost_payload_json())}});
             }
             return WUBAIJI_DX12_OK;
         }
@@ -777,7 +909,10 @@ WubaijiDx12Status dispatch_command_fb(
         case wire::CommandPayload::CmdSetVisualMedia: {
             const auto* c = cmd->payload_as_CmdSetVisualMedia();
             if (c->has_objects()) {
-                nlohmann::json objs = nlohmann::json::array();
+                nlohmann::json projectors = nlohmann::json::array();
+                nlohmann::json walls = nlohmann::json::array();
+                nlohmann::json fireworks = nlohmann::json::array();
+                nlohmann::json lasers = nlohmann::json::array();
                 if (const auto* ovec = c->objects()) {
                     for (const auto* o : *ovec) {
                         if (!o || !o->ref()) continue;
@@ -789,21 +924,46 @@ WubaijiDx12Status dispatch_command_fb(
                             } catch (...) {
                             }
                         }
-                        item["role"] = fb_str(o->ref()->role()).empty()
-                                           ? visual_media_role(o->ref()->kind())
-                                           : fb_str(o->ref()->role());
+                        const std::string role = fb_str(o->ref()->role()).empty()
+                                                     ? std::string(visual_media_role(o->ref()->kind()))
+                                                     : fb_str(o->ref()->role());
+                        item["role"] = role;
                         item["id"] = fb_str(o->ref()->id());
-                        item["name"] = fb_str(o->name());
-                        item["source_path"] = fb_str(o->source_path());
-                        item["position"] = vec3_to_json(o->position());
-                        item["rotation_deg"] = vec3_to_json(o->rotation_deg());
-                        item["scale"] = vec3_to_json(o->scale());
+                        if (o->name() && o->name()->size() > 0) item["name"] = fb_str(o->name());
+                        const std::string src_path = fb_str(o->source_path());
+                        if (!src_path.empty()) {
+                            item["source_path"] = src_path;
+                            if (!item.contains("video_path")) item["video_path"] = src_path;
+                        }
+                        if (o->position()) item["position"] = vec3_to_json(o->position());
+                        if (o->rotation_deg()) item["rotation_deg"] = vec3_to_json(o->rotation_deg());
                         item["visible"] = o->visible();
-                        item["water_reflection_enabled"] = o->water_reflection_enabled();
-                        objs.push_back(std::move(item));
+                        item["water_reflection"] = o->water_reflection_enabled();
+
+                        if (role == "video-wall" || role == "wall" || role == "led-wall") {
+                            if (!item.contains("scale") || !item["scale"].is_number()) {
+                                item["scale"] = (o->scale() && o->scale()->x() > 0.0f) ? o->scale()->x() : 1.0f;
+                            }
+                            walls.push_back(std::move(item));
+                        } else if (o->ref()->kind() == wire::VisualMediaKind::VideoWaterscreen ||
+                                   role == "video-projector" || role == "video" || role == "projector") {
+                            if (o->scale()) item["scale"] = vec3_to_json(o->scale());
+                            projectors.push_back(std::move(item));
+                        } else if (o->ref()->kind() == wire::VisualMediaKind::Firework ||
+                                   role == "firework" || role == "firework-locator") {
+                            fireworks.push_back(std::move(item));
+                        } else if (o->ref()->kind() == wire::VisualMediaKind::LaserPreview ||
+                                   role == "laser" || role == "laser-locator") {
+                            lasers.push_back(std::move(item));
+                        }
                     }
                 }
-                auto st = invoke("setVisualObjects", {{"objects", std::move(objs)}});
+                auto st = invoke("setVisualObjects", {
+                    {"video_projectors", std::move(projectors)},
+                    {"video_walls", std::move(walls)},
+                    {"firework_locators", std::move(fireworks)},
+                    {"laser_points", std::move(lasers)},
+                });
                 if (st != WUBAIJI_DX12_OK) return st;
             }
             if (c->has_programme_visual_sources() && c->programme_visual_sources_json()) {
@@ -812,16 +972,19 @@ WubaijiDx12Status dispatch_command_fb(
                 if (st != WUBAIJI_DX12_OK) return st;
             }
             if (c->laser_test_pattern() >= 0) {
-                auto st = invoke("setLaserTestPattern", nlohmann::json(c->laser_test_pattern()));
+                auto st = invoke("setLaserTestPattern", {
+                    {"enabled", c->laser_test_pattern() > 0},
+                    {"pattern", c->laser_test_pattern()},
+                });
                 if (st != WUBAIJI_DX12_OK) return st;
             }
             if (c->trigger_firework_id() && c->trigger_firework_id()->size() > 0) {
                 return invoke("triggerFireworkPreview", {
                     {"id", fb_str(c->trigger_firework_id())},
-                    {"origin", vec3_to_json(c->trigger_firework_origin())},
+                    {"position", vec3_to_json(c->trigger_firework_origin())},
                     {"dir", vec3_to_json(c->trigger_firework_dir())},
                     {"color", color_to_json(c->trigger_firework_color())},
-                    {"apex_m", c->trigger_firework_apex_m()},
+                    {"apex_height_m", c->trigger_firework_apex_m()},
                 });
             }
             return WUBAIJI_DX12_OK;
@@ -844,7 +1007,7 @@ WubaijiDx12Status dispatch_command_fb(
                             {"id", fb_str(r->id())},
                             {"points", std::move(pts)},
                             {"color", std::move(col)},
-                            {"width_m", r->width_m()},
+                            {"width", r->width_m()},
                             {"dashed", r->dashed()},
                         });
                     }
@@ -912,7 +1075,10 @@ WubaijiDx12Status dispatch_command_fb(
 
         case wire::CommandPayload::CmdRecordingControl: {
             const auto* c = cmd->payload_as_CmdRecordingControl();
-            return invoke(c->start() ? "startRecording" : "stopRecording", nlohmann::json(fb_str(c->record_id())));
+            if (c->start()) {
+                return invoke("startRecording", {{"id", fb_str(c->record_id())}});
+            }
+            return invoke("stopRecording", nlohmann::json(nullptr));
         }
 
         default:
@@ -1021,15 +1187,28 @@ WubaijiDx12Status execute_query_fb(
                 try { insp = nlohmann::json::parse(insp_raw); } catch (...) {}
             }
             flatbuffers::FlatBufferBuilder fbb(256);
-            const auto adapter_off = fbb.CreateString(j.value("renderer", std::string{}));
-            const bool is_warp = j.value("renderer", std::string{}).find("Basic Render Driver") != std::string::npos;
-            const bool hdr_cap = insp.contains("hdr") && insp["hdr"].is_object() && insp["hdr"].value("supported", false);
-            const bool xess_ok = insp.value("xessDllFound", false);
-            const bool xess_fg_ok = insp.value("xessFgDllFound", false);
-            const bool fsr3_ok = insp.contains("b390_framegen") && insp["b390_framegen"].is_object() &&
-                                 insp["b390_framegen"].value("fsr3_fg_loaded", false);
+            const std::string renderer_name = j.value("renderer", std::string{});
+            const auto adapter_off = fbb.CreateString(renderer_name);
+            const bool is_warp = j.value("isWarp",
+                renderer_name.find("Basic Render Driver") != std::string::npos);
+            const bool hdr_cap = insp.contains("hdr") && insp["hdr"].is_object() &&
+                                 (insp["hdr"].value("available", false) || insp["hdr"].value("supported", false));
+            const nlohmann::json fg = (insp.contains("b390_framegen") && insp["b390_framegen"].is_object())
+                                          ? insp["b390_framegen"] : nlohmann::json::object();
+            const nlohmann::json dll_st = (fg.contains("dll_status") && fg["dll_status"].is_object())
+                                              ? fg["dll_status"] : nlohmann::json::object();
+            const nlohmann::json intel = (insp.contains("intelPlatform") && insp["intelPlatform"].is_object())
+                                             ? insp["intelPlatform"] : nlohmann::json::object();
+            const bool xess_ok = insp.value("xessDllFound", false) ||
+                                 intel.value("xessDllFound", false) ||
+                                 dll_st.value("libxess", false);
+            const bool xess_fg_ok = insp.value("xessFgDllFound", false) ||
+                                    intel.value("xessFgDllFound", false) ||
+                                    dll_st.value("libxess_fg", false);
+            const bool fsr3_ok = dll_st.value("fsr3_fg", false) || fg.value("fsr3_fg_loaded", false);
+            const uint64_t vram_mb = j.value("dedicatedVramMb", uint64_t{0});
             const auto hw = wire::CreateReplyGpuHardware(
-                fbb, adapter_off, j.value("vendorId", 0u), j.value("deviceId", 0u), 0ull,
+                fbb, adapter_off, j.value("vendorId", 0u), j.value("deviceId", 0u), vram_mb,
                 is_warp, hdr_cap, xess_ok, xess_fg_ok, fsr3_ok);
             finish_reply_envelope(fbb, qid, true, "", wire::QueryReplyPayload::ReplyGpuHardware, hw.Union(), out_reply_fb);
             return WUBAIJI_DX12_OK;
@@ -1091,17 +1270,65 @@ WubaijiDx12Status execute_query_fb(
             if (!run_json_query("hitTest", arg.dump())) return WUBAIJI_DX12_ERR_STATE;
             const auto j = nlohmann::json::parse(raw_json);
             flatbuffers::FlatBufferBuilder fbb(256);
-            const bool hit = j.is_object() && (!j.value("fixtureId", std::string{}).empty() ||
-                                               !j.value("assetId", std::string{}).empty() ||
-                                               j.value("hit", false));
-            const auto fix_off = fbb.CreateString(j.is_object() ? j.value("fixtureId", std::string{}) : std::string{});
-            const auto ast_off = fbb.CreateString(j.is_object() ? j.value("assetId", std::string{}) : std::string{});
+            std::string fixture_id;
+            if (j.is_object()) {
+                if (j.contains("ids") && j["ids"].is_array() && !j["ids"].empty() && j["ids"][0].is_string()) {
+                    fixture_id = j["ids"][0].get<std::string>();
+                } else {
+                    fixture_id = j.value("fixtureId", std::string{});
+                }
+            }
+            const std::string asset_id = (j.is_object() && j.contains("assetId") && j["assetId"].is_string())
+                                             ? j["assetId"].get<std::string>() : std::string{};
+            flatbuffers::Offset<wire::VisualObjectRef> vo_off = 0;
+            bool has_visual = false;
+            if (j.is_object() && j.contains("visualObject") && j["visualObject"].is_object()) {
+                const auto& vo = j["visualObject"];
+                const std::string role = vo.value("role", std::string{});
+                const std::string vid = vo.value("id", std::string{});
+                if (!role.empty() || !vid.empty()) {
+                    has_visual = true;
+                    vo_off = wire::CreateVisualObjectRef(
+                        fbb, parse_visual_media_kind(role), fbb.CreateString(role), fbb.CreateString(vid));
+                }
+            }
+            const bool hit = !fixture_id.empty() || !asset_id.empty() || has_visual ||
+                             (j.is_object() && j.value("hit", false));
+            const auto fix_off = fbb.CreateString(fixture_id);
+            const auto ast_off = fbb.CreateString(asset_id);
             wire::Vec3f wp(0.0f, 0.0f, 0.0f);
+            float dist_m = j.is_object() ? j.value("distance", 0.0f) : 0.0f;
             if (j.is_object() && j.contains("point") && j["point"].is_array() && j["point"].size() >= 3) {
                 wp = wire::Vec3f(j["point"][0].get<float>(), j["point"][1].get<float>(), j["point"][2].get<float>());
+            } else if (hit) {
+                std::string sp_raw, ign_err;
+                const nlohmann::json sp_arg = nlohmann::json::array({req->x(), req->y()});
+                if (session->query_json("scenePoint", sp_arg.dump(), sp_raw, ign_err)) {
+                    try {
+                        const auto sp = nlohmann::json::parse(sp_raw);
+                        if (sp.is_array() && sp.size() >= 3) {
+                            wp = wire::Vec3f(sp[0].get<float>(), sp[1].get<float>(), sp[2].get<float>());
+                            if (j.is_object() && j.contains("camera") && j["camera"].is_object()) {
+                                const auto& cam = j["camera"];
+                                if (cam.contains("target") && cam["target"].is_array() && cam["target"].size() >= 3) {
+                                    const float d = cam.value("distance", 24.0f);
+                                    const float yaw = cam.value("yaw_radians", 0.0f);
+                                    const float pitch = cam.value("pitch_radians", 0.12f);
+                                    const float cp = std::cos(pitch);
+                                    const float ex = cam["target"][0].get<float>() + d * cp * std::sin(yaw);
+                                    const float ey = cam["target"][1].get<float>() + d * std::sin(pitch);
+                                    const float ez = cam["target"][2].get<float>() + d * cp * std::cos(yaw);
+                                    dist_m = std::sqrt((wp.x() - ex) * (wp.x() - ex) +
+                                                       (wp.y() - ey) * (wp.y() - ey) +
+                                                       (wp.z() - ez) * (wp.z() - ez));
+                                }
+                            }
+                        }
+                    } catch (...) {
+                    }
+                }
             }
-            const auto reply = wire::CreateReplyHitTest(
-                fbb, hit, fix_off, ast_off, 0, &wp, j.is_object() ? j.value("distance", 0.0f) : 0.0f);
+            const auto reply = wire::CreateReplyHitTest(fbb, hit, fix_off, ast_off, vo_off, &wp, dist_m);
             finish_reply_envelope(fbb, qid, true, "", wire::QueryReplyPayload::ReplyHitTest, reply.Union(), out_reply_fb);
             return WUBAIJI_DX12_OK;
         }
@@ -1218,23 +1445,27 @@ bool drain_events_fb(
         } else if (slot == "capabilities" && !args.empty() && args[0].is_string()) {
             nlohmann::json cap = nlohmann::json::object();
             try { cap = nlohmann::json::parse(args[0].get<std::string>()); } catch (...) {}
-            const bool hdr = cap.contains("hdr") && cap["hdr"].is_object() && cap["hdr"].value("supported", false);
+            const bool hdr = cap.contains("hdr") && cap["hdr"].is_object() &&
+                             (cap["hdr"].value("available", false) || cap["hdr"].value("supported", false));
+            const nlohmann::json fg = (cap.contains("b390_framegen") && cap["b390_framegen"].is_object())
+                                          ? cap["b390_framegen"] : nlohmann::json::object();
+            const nlohmann::json dll_st = (fg.contains("dll_status") && fg["dll_status"].is_object())
+                                              ? fg["dll_status"] : nlohmann::json::object();
+            const bool xess_ok = cap.value("xessDllFound", false) || dll_st.value("libxess", false);
+            const bool xess_fg_ok = cap.value("xessFgDllFound", false) || dll_st.value("libxess_fg", false);
+            const bool fsr3_ok = dll_st.value("fsr3_fg", false) || fg.value("fsr3_fg_loaded", false);
             const std::vector<wire::Visual3DMode> modes{
                 wire::Visual3DMode::FantasyAAA,
                 wire::Visual3DMode::Stylized2DGraphic,
                 wire::Visual3DMode::AnimeGenshin,
             };
             const auto modes_off = fbb.CreateVector(modes);
-            poff = wire::CreateEvtCapabilities(
-                       fbb, hdr, cap.value("xessDllFound", false), cap.value("xessFgDllFound", false),
-                       cap.contains("b390_framegen") && cap["b390_framegen"].value("fsr3_fg_loaded", false),
-                       true, modes_off)
-                       .Union();
+            poff = wire::CreateEvtCapabilities(fbb, hdr, xess_ok, xess_fg_ok, fsr3_ok, true, modes_off).Union();
             ptype = wire::EventPayload::EvtCapabilities;
-        } else if (slot == "ack" && args.size() >= 3) {
+        } else if (slot == "ack" && args.size() >= 2) {
             const auto tok = fbb.CreateString(args[0].is_string() ? args[0].get<std::string>() : "");
             const int64_t seq = args[1].is_number_integer() ? args[1].get<int64_t>() : 0;
-            const int64_t tick = args[2].is_number_integer() ? args[2].get<int64_t>() : 0;
+            const int64_t tick = (args.size() >= 3 && args[2].is_number_integer()) ? args[2].get<int64_t>() : seq;
             poff = wire::CreateEvtAck(fbb, tok, seq, tick, 1ull).Union();
             ptype = wire::EventPayload::EvtAck;
         } else if (slot == "camera" && args.size() >= 2 && args[1].is_string()) {
@@ -1243,18 +1474,48 @@ bool drain_events_fb(
             const auto pose_off = build_camera_pose_fb(fbb, cam);
             poff = wire::CreateEvtCameraChanged(fbb, pose_off, true).Union();
             ptype = wire::EventPayload::EvtCameraChanged;
+        } else if (slot == "cameraBookmark" && args.size() >= 3 && args[1].is_string() && args[2].is_string()) {
+            const auto key_off = fbb.CreateString(args[1].get<std::string>());
+            std::string act = args[2].get<std::string>();
+            if (act == "store") act = "stored";
+            else if (act == "recall") act = "recalled";
+            const auto act_off = fbb.CreateString(act);
+            flatbuffers::Offset<wire::CameraPose> pose_off = 0;
+            if (args.size() >= 4 && args[3].is_string() && !args[3].get<std::string>().empty()) {
+                try {
+                    const auto cam = nlohmann::json::parse(args[3].get<std::string>());
+                    if (cam.is_object()) pose_off = build_camera_pose_fb(fbb, cam);
+                } catch (...) {
+                }
+            }
+            poff = wire::CreateEvtCameraBookmark(fbb, key_off, act_off, pose_off).Union();
+            ptype = wire::EventPayload::EvtCameraBookmark;
         } else if (slot == "axisGizmoSnap" && args.size() >= 2 && args[1].is_string()) {
             poff = wire::CreateEvtAxisGizmoSnap(fbb, parse_camera_preset_str(args[1].get<std::string>())).Union();
             ptype = wire::EventPayload::EvtAxisGizmoSnap;
         } else if (slot == "viewportUxState" && args.size() >= 2 && args[1].is_string()) {
             nlohmann::json ux = nlohmann::json::object();
             try { ux = nlohmann::json::parse(args[1].get<std::string>()); } catch (...) {}
-            const auto mop = fbb.CreateString(ux.value("modalOperation", std::string{}));
-            const auto mnum = fbb.CreateString(ux.value("modalNumeric", std::string{}));
+            const nlohmann::json modal = (ux.contains("modalTransform") && ux["modalTransform"].is_object())
+                                             ? ux["modalTransform"] : nlohmann::json::object();
+            const std::string mop_str = modal.contains("operation") && modal["operation"].is_string()
+                                            ? modal["operation"].get<std::string>()
+                                            : ux.value("modalOperation", std::string{});
+            const int modal_axis = modal.contains("axis") && modal["axis"].is_number_integer()
+                                       ? modal["axis"].get<int>()
+                                       : ux.value("modalAxis", -1);
+            const std::string mnum_str = modal.contains("numeric") && modal["numeric"].is_string()
+                                             ? modal["numeric"].get<std::string>()
+                                             : ux.value("modalNumeric", std::string{});
+            const bool is_local = (ux.contains("transformSpace") && ux["transformSpace"].is_string())
+                                      ? (ux["transformSpace"].get<std::string>() == "local")
+                                      : ux.value("localSpace", false);
+            const auto mop = fbb.CreateString(mop_str);
+            const auto mnum = fbb.CreateString(mnum_str);
             poff = wire::CreateEvtViewportUxState(
                        fbb,
                        parse_tool_mode_str(ux.value("tool", std::string("select"))),
-                       ux.value("localSpace", false) ? wire::TransformSpace::Local : wire::TransformSpace::World,
+                       is_local ? wire::TransformSpace::Local : wire::TransformSpace::World,
                        parse_pivot_mode_str(ux.value("pivotMode", std::string("median"))),
                        parse_selection_mode_str(ux.value("selectionMode", std::string("marquee"))),
                        ux.value("ortho", false),
@@ -1264,13 +1525,18 @@ bool drain_events_fb(
                        ux.value("exportCameraView", false),
                        ux.value("underwaterInspect", false),
                        mop,
-                       ux.value("modalAxis", -1),
+                       modal_axis,
                        mnum)
                        .Union();
             ptype = wire::EventPayload::EvtViewportUxState;
-        } else if (slot == "stats" && args.size() >= 2 && args[1].is_string()) {
+        } else if (slot == "stats" && !args.empty()) {
             nlohmann::json st = nlohmann::json::object();
-            try { st = nlohmann::json::parse(args[1].get<std::string>()); } catch (...) {}
+            const auto& payload_arg = (args.size() >= 2 && (args[1].is_string() || args[1].is_object())) ? args[1] : args[0];
+            if (payload_arg.is_string()) {
+                try { st = nlohmann::json::parse(payload_arg.get<std::string>()); } catch (...) {}
+            } else if (payload_arg.is_object()) {
+                st = payload_arg;
+            }
             poff = wire::CreateEvtStats(
                        fbb,
                        st.value("fps", 0.0f),
@@ -1283,11 +1549,108 @@ bool drain_events_fb(
                        static_cast<wire::Visual3DMode>(std::clamp(st.value("renderMode", 0), 0, 2)))
                        .Union();
             ptype = wire::EventPayload::EvtStats;
+        } else if (slot == "gesture" && args.size() >= 2 && args[1].is_string()) {
+            std::vector<flatbuffers::Offset<flatbuffers::String>> fids;
+            try {
+                const auto parsed = nlohmann::json::parse(args[1].get<std::string>());
+                if (parsed.is_array()) {
+                    for (const auto& item : parsed) {
+                        if (item.is_string()) fids.push_back(fbb.CreateString(item.get<std::string>()));
+                    }
+                }
+            } catch (...) {
+            }
+            poff = wire::CreateEvtSelectionChanged(fbb, fbb.CreateVector(fids), 0).Union();
+            ptype = wire::EventPayload::EvtSelectionChanged;
+        } else if (slot == "visualObjectSelected" && args.size() >= 3 && args[1].is_string() && args[2].is_string()) {
+            const std::string role = args[1].get<std::string>();
+            const auto vo = wire::CreateVisualObjectRef(
+                fbb, parse_visual_media_kind(role), fbb.CreateString(role), fbb.CreateString(args[2].get<std::string>()));
+            poff = wire::CreateEvtVisualObjectEvent(fbb, vo, false, nullptr, nullptr).Union();
+            ptype = wire::EventPayload::EvtVisualObjectEvent;
+        } else if (slot == "visualObjectTransformed" && args.size() >= 5 && args[1].is_string() && args[2].is_string()) {
+            const std::string role = args[1].get<std::string>();
+            const auto vo = wire::CreateVisualObjectRef(
+                fbb, parse_visual_media_kind(role), fbb.CreateString(role), fbb.CreateString(args[2].get<std::string>()));
+            wire::Vec3f pos(0.0f, 0.0f, 0.0f), rot(0.0f, 0.0f, 0.0f);
+            if (args[3].is_array() && args[3].size() >= 3) {
+                pos = wire::Vec3f(args[3][0].get<float>(), args[3][1].get<float>(), args[3][2].get<float>());
+            }
+            if (args[4].is_array() && args[4].size() >= 3) {
+                rot = wire::Vec3f(args[4][0].get<float>(), args[4][1].get<float>(), args[4][2].get<float>());
+            }
+            poff = wire::CreateEvtVisualObjectEvent(fbb, vo, true, &pos, &rot).Union();
+            ptype = wire::EventPayload::EvtVisualObjectEvent;
+        } else if (slot == "sceneAssetSelected" && args.size() >= 2 && args[1].is_string()) {
+            poff = wire::CreateEvtSceneAssetEvent(fbb, fbb.CreateString(args[1].get<std::string>()), false).Union();
+            ptype = wire::EventPayload::EvtSceneAssetEvent;
+        } else if (slot == "sceneAssetPose" && args.size() >= 3 && args[1].is_string() && args[2].is_string()) {
+            wire::Vec3f pos(0.0f, 0.0f, 0.0f), rot(0.0f, 0.0f, 0.0f), scl(1.0f, 1.0f, 1.0f);
+            try {
+                const auto pose = nlohmann::json::parse(args[2].get<std::string>());
+                if (pose.contains("position") && pose["position"].is_array() && pose["position"].size() >= 3) {
+                    pos = wire::Vec3f(pose["position"][0].get<float>(), pose["position"][1].get<float>(), pose["position"][2].get<float>());
+                }
+                if (pose.contains("rotation_deg") && pose["rotation_deg"].is_array() && pose["rotation_deg"].size() >= 3) {
+                    rot = wire::Vec3f(pose["rotation_deg"][0].get<float>(), pose["rotation_deg"][1].get<float>(), pose["rotation_deg"][2].get<float>());
+                }
+                if (pose.contains("scale") && pose["scale"].is_number()) {
+                    const float s = pose["scale"].get<float>();
+                    scl = wire::Vec3f(s, s, s);
+                }
+            } catch (...) {
+            }
+            poff = wire::CreateEvtSceneAssetEvent(fbb, fbb.CreateString(args[1].get<std::string>()), true, &pos, &rot, &scl).Union();
+            ptype = wire::EventPayload::EvtSceneAssetEvent;
+        } else if (slot == "libraryDrop" && args.size() >= 3 && args[1].is_string() && args[2].is_string()) {
+            wire::Vec3f wp(0.0f, 0.0f, 0.0f);
+            wire::Vec2f xy(0.0f, 0.0f);
+            try {
+                const auto pt = nlohmann::json::parse(args[2].get<std::string>());
+                if (pt.is_array() && pt.size() >= 3) {
+                    wp = wire::Vec3f(pt[0].get<float>(), pt[1].get<float>(), pt[2].get<float>());
+                } else if (pt.is_object()) {
+                    if (pt.contains("world") && pt["world"].is_array() && pt["world"].size() >= 3) {
+                        wp = wire::Vec3f(pt["world"][0].get<float>(), pt["world"][1].get<float>(), pt["world"][2].get<float>());
+                    }
+                    xy = wire::Vec2f(pt.value("x", 0.0f), pt.value("y", 0.0f));
+                }
+            } catch (...) {
+            }
+            poff = wire::CreateEvtLibraryDrop(fbb, fbb.CreateString(args[1].get<std::string>()), &wp, &xy).Union();
+            ptype = wire::EventPayload::EvtLibraryDrop;
+        } else if (slot == "programmeVisualSourcesReady" && !args.empty()) {
+            nlohmann::json rec = args[0].is_object() ? args[0] : nlohmann::json::object();
+            if (args[0].is_string()) {
+                try { rec = nlohmann::json::parse(args[0].get<std::string>()); } catch (...) {}
+            }
+            poff = wire::CreateEvtProgrammeVisualReady(
+                       fbb,
+                       fbb.CreateString(rec.value("token", std::string{})),
+                       fbb.CreateString(rec.value("programmeId", rec.value("programme_id", std::string{}))),
+                       rec.value("revision", uint64_t{0}),
+                       rec.value("ok", true),
+                       fbb.CreateString(rec.dump()))
+                       .Union();
+            ptype = wire::EventPayload::EvtProgrammeVisualReady;
+        } else if (slot == "recordDone" && !args.empty()) {
+            const auto rid = fbb.CreateString(args[0].is_string() ? args[0].get<std::string>() : "");
+            const uint64_t fcnt = (args.size() >= 2 && args[1].is_number_unsigned()) ? args[1].get<uint64_t>() : 0ull;
+            poff = wire::CreateEvtRecordDone(fbb, rid, fcnt, true).Union();
+            ptype = wire::EventPayload::EvtRecordDone;
         } else if (slot == "fixtureUpserted" && args.size() >= 2 && args[1].is_string()) {
             poff = wire::CreateEvtFixtureUpserted(fbb, fbb.CreateString(args[1].get<std::string>())).Union();
             ptype = wire::EventPayload::EvtFixtureUpserted;
         } else if (slot == "modelsReady") {
-            poff = wire::CreateEvtModelsReady(fbb, 1u, 0u).Union();
+            uint32_t loaded = 1u;
+            if (args.size() >= 2 && args[1].is_string()) {
+                try {
+                    const auto info = nlohmann::json::parse(args[1].get<std::string>());
+                    loaded = info.value("instances", info.value("fixtures", 1u));
+                } catch (...) {
+                }
+            }
+            poff = wire::CreateEvtModelsReady(fbb, loaded, 0u).Union();
             ptype = wire::EventPayload::EvtModelsReady;
         } else if (slot == "deviceRecovered") {
             const uint32_t attempt = args.size() >= 2 && args[1].is_number_unsigned() ? args[1].get<uint32_t>() : 1u;

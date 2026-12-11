@@ -436,8 +436,13 @@ private:
     std::string auto_pause_reason_;
     bool force_reset_history_next_frame_ = true;
 
+#if WUBAIJI_HAS_XESS3_SDK
     uint32_t max_supported_interpolations_ = 3; /* XeSS 3.0.2 supports up to 3 interpolated frames (4x MFG) */
     uint32_t init_max_interpolations_ = 3;
+#else
+    uint32_t max_supported_interpolations_ = 0; /* OSS mode: no XeSS MFG; FSR 3 sets 1 when loaded */
+    uint32_t init_max_interpolations_ = 0;
+#endif
     uint32_t active_interpolated_frames_ = 0;
     uint32_t configured_intel_interpolations_ = 0;
     uint32_t present_id_counter_ = 0;

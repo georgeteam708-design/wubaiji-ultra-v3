@@ -33,6 +33,7 @@ struct WubaijiDx12Session {
     std::mutex offline_cache_mutex;
     bool has_cached_offline = false;
     WubaijiOfflineFrameDesc cached_offline_desc{};
+    std::vector<WubaijiDmxUniverseFrame> cached_offline_universes;
     WubaijiOfflineFrameResult cached_offline_result{};
     std::vector<uint8_t> cached_offline_pixels;
 
@@ -46,6 +47,7 @@ struct WubaijiDx12Session {
         {
             std::lock_guard<std::mutex> lk(offline_cache_mutex);
             has_cached_offline = false;
+            cached_offline_universes.clear();
             cached_offline_pixels.clear();
         }
     }
@@ -219,8 +221,16 @@ WUBAIJI_DX12_API WubaijiDx12Status wubaiji_dx12_submit_command_fb(
     try {
         session->invalidate_caches();
         std::string err;
-        return e3d::dx12::dispatch_command_fb(session->impl, fb_bytes, fb_len, err);
+        const auto st = e3d::dx12::dispatch_command_fb(session->impl, fb_bytes, fb_len, err);
+        if (st != WUBAIJI_DX12_OK) {
+            session->impl.set_last_error(err.empty() ? "submit_command_fb failed" : std::move(err));
+        }
+        return st;
+    } catch (const std::exception& ex) {
+        session->impl.set_last_error(ex.what());
+        return WUBAIJI_DX12_ERR_INTERNAL;
     } catch (...) {
+        session->impl.set_last_error("Unknown C++ exception in submit_command_fb");
         return WUBAIJI_DX12_ERR_INTERNAL;
     }
 }
@@ -254,7 +264,12 @@ WUBAIJI_DX12_API WubaijiDx12Status wubaiji_dx12_query_fb(
         std::string err;
         const auto qst = e3d::dx12::execute_query_fb(
             session ? &session->impl : nullptr, req_fb_bytes, req_fb_len, reply, err);
-        if (qst != WUBAIJI_DX12_OK) return qst;
+        if (qst != WUBAIJI_DX12_OK) {
+            if (session) {
+                session->impl.set_last_error(err.empty() ? "query_fb failed" : std::move(err));
+            }
+            return qst;
+        }
 
         const auto st = copy_bytes_buffer(reply, out_fb_buf, out_fb_cap, out_fb_written);
         if (st == WUBAIJI_DX12_ERR_BUFFER_TOO_SMALL && session) {
@@ -302,21 +317,31 @@ WUBAIJI_DX12_API WubaijiDx12Status wubaiji_dx12_render_offline_frame(
     size_t out_pixels_cap,
     WubaijiOfflineFrameResult* out_result) {
     if (!session || !desc) return WUBAIJI_DX12_ERR_INVALID_ARG;
+    if (!universes && universe_count > 0u) return WUBAIJI_DX12_ERR_INVALID_ARG;
     try {
+        auto dmx_matches = [&](const std::vector<WubaijiDmxUniverseFrame>& cached) -> bool {
+            if (cached.size() != static_cast<size_t>(universe_count)) return false;
+            if (universe_count == 0u) return true;
+            return std::memcmp(cached.data(), universes,
+                               static_cast<size_t>(universe_count) * sizeof(WubaijiDmxUniverseFrame)) == 0;
+        };
         if ((desc->flags & WUBAIJI_OFFLINE_SYNC_RENDER_ONLY) == 0) {
             std::lock_guard<std::mutex> lk(session->offline_cache_mutex);
             if (session->has_cached_offline &&
                 std::memcmp(&session->cached_offline_desc, desc, sizeof(*desc)) == 0 &&
+                dmx_matches(session->cached_offline_universes) &&
                 out_pixels && out_pixels_cap >= session->cached_offline_pixels.size()) {
                 if (out_result) *out_result = session->cached_offline_result;
                 if (!session->cached_offline_pixels.empty()) {
                     std::memcpy(out_pixels, session->cached_offline_pixels.data(), session->cached_offline_pixels.size());
                 }
                 session->has_cached_offline = false;
+                session->cached_offline_universes.clear();
                 session->cached_offline_pixels.clear();
                 return WUBAIJI_DX12_OK;
             }
             session->has_cached_offline = false;
+            session->cached_offline_universes.clear();
         }
 
         WubaijiOfflineFrameResult local_res{};
@@ -328,20 +353,30 @@ WUBAIJI_DX12_API WubaijiDx12Status wubaiji_dx12_render_offline_frame(
             std::vector<uint8_t> pixels(static_cast<size_t>(r.byte_size));
             size_t written = 0;
             const bool gen = (desc->flags & WUBAIJI_OFFLINE_RETURN_GENERATED) != 0;
-            // copy_offline_pixels expects +1 for NUL; read into temp vector with +1
+            // copy_offline_pixels expects +1 for NUL; match render_offline_frame's fallback when generated is empty.
             std::vector<char> tmp(pixels.size() + 1);
-            if (session->impl.copy_offline_pixels(gen, tmp.data(), tmp.size(), &written) == WUBAIJI_DX12_OK) {
+            if (session->impl.copy_offline_pixels(gen, tmp.data(), tmp.size(), &written, true) == WUBAIJI_DX12_OK) {
+                const size_t copy_len = (written > 0) ? std::min(pixels.size(), written - 1) : 0u;
                 std::lock_guard<std::mutex> lk(session->offline_cache_mutex);
                 session->has_cached_offline = true;
                 session->cached_offline_desc = *desc;
+                if (universes && universe_count > 0u) {
+                    session->cached_offline_universes.assign(universes, universes + universe_count);
+                } else {
+                    session->cached_offline_universes.clear();
+                }
                 session->cached_offline_result = r;
                 session->cached_offline_pixels.assign(
                     reinterpret_cast<const uint8_t*>(tmp.data()),
-                    reinterpret_cast<const uint8_t*>(tmp.data()) + pixels.size());
+                    reinterpret_cast<const uint8_t*>(tmp.data()) + copy_len);
             }
         }
         return st;
+    } catch (const std::exception& ex) {
+        session->impl.set_last_error(ex.what());
+        return WUBAIJI_DX12_ERR_INTERNAL;
     } catch (...) {
+        session->impl.set_last_error("Unknown C++ exception in render_offline_frame");
         return WUBAIJI_DX12_ERR_INTERNAL;
     }
 }

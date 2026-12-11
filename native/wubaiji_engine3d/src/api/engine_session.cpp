@@ -223,6 +223,11 @@ std::string EngineSession::last_error() const {
     return last_error_;
 }
 
+void EngineSession::set_last_error(std::string err) {
+    std::lock_guard<std::mutex> lk(error_mutex_);
+    last_error_ = std::move(err);
+}
+
 void EngineSession::emit_event(const std::string& slot, nlohmann::json args) {
     nlohmann::json ev{{"slot", slot}, {"args", std::move(args)}};
     bool notify_hwnd = false;
@@ -326,7 +331,8 @@ bool EngineSession::initialize(const WubaijiDx12CreateParams& params, std::strin
     update_preview_extent();
     if (hwnd) refresh_preview_monitor(hwnd);
     if (!renderer_.initialize(hwnd, preview_output_.x, preview_output_.y, prefer_warp,
-                              debug_layer, xess_dll_dir_, out_error, resource_root_)) {
+                              debug_layer, xess_dll_dir_, out_error, resource_root_,
+                              env_.hdr_preview, fsr_dll_dir_)) {
         std::lock_guard<std::mutex> lk(error_mutex_);
         last_error_ = out_error;
         return false;
@@ -1977,6 +1983,8 @@ std::optional<nlohmann::json> EngineSession::operator_query_locked(
             {"vendor", gp.is_intel ? "Intel" : (gp.vendor_id == 0x1002u ? "AMD" : (gp.vendor_id == 0x10DEu ? "NVIDIA" : "Other"))},
             {"vendorId", gp.vendor_id},
             {"deviceId", gp.device_id},
+            {"dedicatedVramMb", gp.dedicated_vram_bytes / (1024ull * 1024ull)},
+            {"isWarp", gp.is_warp},
             {"version", "DirectX 12 (Native C++20)"},
             {"isIntelArcB390", gp.is_arc_xe3_b390},
             {"isUma", gp.is_uma},
@@ -2276,7 +2284,8 @@ void EngineSession::refresh_library_ghost_pose_locked() {
 }
 
 void EngineSession::move_library_ghost_locked(const nlohmann::json& arg) {
-    if (library_ghost_token_.empty() || arg.value("token", std::string{}) != library_ghost_token_) return;
+    const auto tok = arg.value("token", std::string{});
+    if (library_ghost_token_.empty() || (!tok.empty() && tok != library_ghost_token_)) return;
     const float x = arg.value("x", -1.0f), y = arg.value("y", -1.0f);
     library_ghost_target_ = project_library_placement_locked(x, y);
     refresh_library_ghost_pose_locked();
@@ -3180,8 +3189,17 @@ void EngineSession::process_command_locked(const std::string& method, const nloh
             }
         }
         if (!found) {
-            fp.origin = parse_visual_vec3(arg.value("position", nlohmann::json::array()), {0.0f, 0.5f, 0.0f});
-            fp.apex_m = std::clamp(arg.value("apex_height_m", 24.0f), 4.0f, 120.0f);
+            fp.origin = parse_visual_vec3(
+                arg.contains("position") ? arg["position"] : arg.value("origin", nlohmann::json::array()),
+                {0.0f, 0.5f, 0.0f});
+            if (arg.contains("dir") && arg["dir"].is_array()) {
+                const glm::vec3 d = parse_visual_vec3(arg["dir"], {0.0f, 1.0f, 0.0f});
+                if (glm::length(d) > 1e-4f) fp.dir = glm::normalize(d);
+            }
+            const float raw_apex = arg.contains("apex_height_m")
+                ? arg.value("apex_height_m", 24.0f)
+                : arg.value("apex_m", 24.0f);
+            fp.apex_m = std::clamp(raw_apex, 4.0f, 120.0f);
         }
         if (arg.contains("color") && arg["color"].is_array()) fp.color = parse_visual_vec3(arg["color"], fp.color);
         live_firework_previews_.push_back(std::move(fp));
@@ -3210,11 +3228,30 @@ void EngineSession::process_command_locked(const std::string& method, const nloh
         } else if (preset == "front") {
             CameraGoal g{navigator_.state.target, navigator_.state.distance, 0.0f, 0.08f};
             navigator_.move_to(g);
+        } else if (preset == "back") {
+            CameraGoal g{navigator_.state.target, navigator_.state.distance, kPi, 0.08f};
+            navigator_.move_to(g);
         } else if (preset == "right") {
-            CameraGoal g{navigator_.state.target, navigator_.state.distance, 1.5707963f, 0.08f};
+            CameraGoal g{navigator_.state.target, navigator_.state.distance, kPi * 0.5f, 0.08f};
+            navigator_.move_to(g);
+        } else if (preset == "left") {
+            CameraGoal g{navigator_.state.target, navigator_.state.distance, -kPi * 0.5f, 0.08f};
             navigator_.move_to(g);
         } else if (preset == "top") {
             CameraGoal g{navigator_.state.target, navigator_.state.distance, 0.0f, 1.52f};
+            navigator_.move_to(g);
+        } else if (preset == "bottom") {
+            CameraGoal g{navigator_.state.target, navigator_.state.distance, 0.0f, -1.52f};
+            navigator_.move_to(g);
+        } else if (preset == "iso" || preset == "isometric") {
+            CameraGoal g{navigator_.state.target, navigator_.state.distance, kPi * 0.25f, 0.62f};
+            navigator_.move_to(g);
+        } else if (preset == "hero" || preset == "stage_hero") {
+            CameraGoal g{navigator_.state.target, std::max(14.0f, navigator_.state.distance), 0.35f, 0.22f};
+            navigator_.move_to(g);
+        } else if (preset == "perspective") {
+            ortho_override_ = false;
+            CameraGoal g{navigator_.state.target, navigator_.state.distance, 0.52f, 0.32f};
             navigator_.move_to(g);
         } else if (preset == "waterscreen") {
             CameraGoal g{{0.0f, 4.5f, 0.0f}, 24.0f, 0.0f, 0.14f};
@@ -3446,10 +3483,12 @@ void EngineSession::process_command_locked(const std::string& method, const nloh
     }
 }
 
-WubaijiDx12Status EngineSession::copy_offline_pixels(bool generated, char* out_buffer, size_t capacity, size_t* written) {
+WubaijiDx12Status EngineSession::copy_offline_pixels(
+    bool generated, char* out_buffer, size_t capacity, size_t* written, bool allow_fallback) {
     std::lock_guard lock(state_mutex_);
-    const auto& bytes = generated ? offline_.generated_frame_bytes : offline_.last_frame_bytes;
-    if (generated && bytes.empty()) return WUBAIJI_DX12_ERR_STATE;
+    const bool use_generated = generated && (!offline_.generated_frame_bytes.empty() || !allow_fallback);
+    const auto& bytes = use_generated ? offline_.generated_frame_bytes : offline_.last_frame_bytes;
+    if (use_generated && bytes.empty()) return WUBAIJI_DX12_ERR_STATE;
     const size_t needed = bytes.size() + 1;
     if (written) *written = needed;
     if (!out_buffer || capacity < needed) return WUBAIJI_DX12_ERR_BUFFER_TOO_SMALL;
@@ -3477,6 +3516,7 @@ WubaijiDx12Status EngineSession::render_offline_frame(
             return WUBAIJI_DX12_ERR_DEVICE;
         }
         if (out_result) {
+            std::lock_guard<std::mutex> lk(state_mutex_);
             std::memset(out_result, 0, sizeof(*out_result));
             out_result->width = preview_output_.x;
             out_result->height = preview_output_.y;
@@ -3571,8 +3611,13 @@ WubaijiDx12Status EngineSession::render_offline_frame(
         out_result->width = rw;
         out_result->height = rh;
         out_result->stride_bytes = rw * bpp;
-        out_result->pixel_format = (bpp == 8u) ? WUBAIJI_PIXEL_RGBA16_FLOAT
-                                               : (pack_hdr ? WUBAIJI_PIXEL_RGB10A2_PQ : WUBAIJI_PIXEL_RGBA8_UNORM);
+        WubaijiPixelFormat resolved_fmt = WUBAIJI_PIXEL_RGBA8_UNORM;
+        if (offline_.last_frame_encoding == "rgb10a2_pq") {
+            resolved_fmt = WUBAIJI_PIXEL_RGB10A2_PQ;
+        } else if (offline_.last_frame_encoding == "float16") {
+            resolved_fmt = WUBAIJI_PIXEL_RGBA16_FLOAT;
+        }
+        out_result->pixel_format = resolved_fmt;
         out_result->byte_size = static_cast<uint64_t>(src_bytes.size());
         std::memset(out_result->sha256, 0, sizeof(out_result->sha256));
         const std::string hex = sha256_hex(src_bytes.data(), src_bytes.size());
@@ -3702,7 +3747,7 @@ nlohmann::json EngineSession::handle_offline_video_locked(const nlohmann::json& 
         if (val.value("packedHdr", false)) {
             offline_.packed_hdr = renderer_.begin_offline_hdr_packing(offline_.native_interpolation);
             ready["packedHdr"] = offline_.packed_hdr;
-            if (offline_.packed_hdr) ready["encoding"] = "pq_rgba16";
+            if (offline_.packed_hdr) ready["encoding"] = "rgb10a2_pq";
         }
         return ready;
     }
@@ -3894,6 +3939,7 @@ nlohmann::json EngineSession::handle_offline_video_locked(const nlohmann::json& 
 
 void EngineSession::emit_viewport_ux_state_locked() {
     nlohmann::json st{
+        {"tool", cad_.is_cad() ? "cad" : gizmo_.mode()},
         {"ortho", is_ortho_active_locked()},
         {"orthoOverride", ortho_override_},
         {"exportCameraView", export_camera_view_},
@@ -4330,7 +4376,8 @@ bool EngineSession::recover_device_locked(std::string& out_error) {
     if (!renderer_.initialize(hwnd, preview_output_.x, preview_output_.y,
                               (create_params_.flags & WUBAIJI_CREATE_PREFER_WARP) != 0,
                               (create_params_.flags & WUBAIJI_CREATE_DEBUG_LAYER) != 0,
-                              xess_dll_dir_, out_error, resource_root_)) {
+                              xess_dll_dir_, out_error, resource_root_,
+                              env_.hdr_preview, fsr_dll_dir_)) {
         return false;
     }
     renderer_.upscaler().set_mode(quality_.upscale_mode);

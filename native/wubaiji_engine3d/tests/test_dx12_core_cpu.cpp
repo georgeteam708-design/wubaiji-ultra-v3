@@ -19,6 +19,7 @@
 #include "rhi/dx12_device.hpp"
 #include "rhi/dx12_shaders.hpp"
 #include "rhi/video_projector_shaders.hpp"
+#include "rhi/xess_fg_pipeline.hpp"
 #include "scene/environment_look.hpp"
 #include "scene/model_loader.hpp"
 #include "scene/programme_visual_sources_v2.hpp"
@@ -2260,7 +2261,58 @@ static void test_show_package_utf8_chinese_asset_path() {
     std::filesystem::remove_all(root, ec);
 }
 
+static void test_environment_to_json_and_xess_oss_defaults() {
+    // BUG-DX12-06: EnvironmentState::to_json() must preserve lighting_policy & weather_keys across apply_json()
+    EnvironmentState env;
+    env.lighting_policy.enabled = true;
+    env.lighting_policy.integrated_lamps = true;
+    env.lighting_policy.lamp_intensity = 33.5f;
+    env.lighting_policy.range_m = 28.0f;
+    env.lighting_policy.inner_degrees = 18.0f;
+    env.lighting_policy.outer_degrees = 52.0f;
+    env.lighting_policy.night_lamp_only = true;
+    WeatherKey wk;
+    wk.time_seconds = 9.25;
+    wk.state.wind_m_s = glm::vec3(1.5f, 0.0f, -2.5f);
+    wk.state.rain_mm_h = 7.5f;
+    wk.state.cloud_cover = 0.72f;
+    env.weather_keys.push_back(wk);
+
+    const auto dumped = env.to_json();
+    REQUIRE(dumped.contains("lighting_policy") && dumped["lighting_policy"].is_object());
+    REQUIRE(dumped["lighting_policy"]["enabled"].get<bool>() == true);
+    REQUIRE(dumped["lighting_policy"]["night_lamp_only"].get<bool>() == true);
+    REQUIRE_NEAR(dumped["lighting_policy"]["lamp_intensity"].get<float>(), 33.5f, 1e-4f);
+    REQUIRE(dumped.contains("weather_keys") && dumped["weather_keys"].is_array() && dumped["weather_keys"].size() == 1u);
+
+    EnvironmentState restored;
+    restored.apply_json(dumped);
+    REQUIRE(restored.lighting_policy.enabled == true);
+    REQUIRE(restored.lighting_policy.night_lamp_only == true);
+    REQUIRE_NEAR(restored.lighting_policy.lamp_intensity, 33.5f, 1e-4f);
+    REQUIRE(restored.weather_keys.size() == 1u);
+    REQUIRE_NEAR(restored.weather_keys[0].time_seconds, 9.25, 1e-6);
+    REQUIRE_NEAR(restored.weather_keys[0].state.cloud_cover, 0.72f, 1e-4f);
+
+    // BUG-DX12-13: WUBAIJI_HAS_XESS3_SDK=0 must report max_supported_interpolations == 0 by default (1 if FSR3 loaded)
+    B390FrameGenSuite suite;
+    const auto j0 = suite.to_json();
+#if WUBAIJI_HAS_XESS3_SDK
+    REQUIRE(j0["max_supported_interpolations"].get<uint32_t>() == 3u);
+#else
+    REQUIRE(j0["max_supported_interpolations"].get<uint32_t>() == 0u);
+    const auto fsr_dll = std::filesystem::current_path() / "resources" / "engine3d" / "fsr3" / "amd_fidelityfx_dx12.dll";
+    if (std::filesystem::exists(fsr_dll)) {
+        std::string err;
+        REQUIRE(suite.load_fsr3_preview_runtime(fsr_dll, err));
+        REQUIRE(suite.to_json()["max_supported_interpolations"].get<uint32_t>() == 1u);
+        REQUIRE(suite.to_json()["dll_status"]["fsr3_fg"].get<bool>() == true);
+    }
+#endif
+}
+
 int main() {
+    test_environment_to_json_and_xess_oss_defaults();
     test_descriptor_heap_exhaustion();
     test_show_package_utf8_chinese_asset_path();
     test_sprint4_visuals_and_upsert();

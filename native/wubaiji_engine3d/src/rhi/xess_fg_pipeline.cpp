@@ -373,6 +373,13 @@ void B390FrameGenSuite::shutdown() {
     xell_runtime_active_ = false;
     xell_sleep_applied_ = false;
     fsr3_runtime_active_ = false;
+#if WUBAIJI_HAS_XESS3_SDK
+    max_supported_interpolations_ = 3;
+    init_max_interpolations_ = 3;
+#else
+    max_supported_interpolations_ = 0;
+    init_max_interpolations_ = 0;
+#endif
     base_fps_ = 0.0f;
     base_frame_ms_ = 0.0f;
     auto_qualified_ms_ = 0.0f;
@@ -798,6 +805,17 @@ bool B390FrameGenSuite::load_fsr3_preview_runtime(const fs::path& dll, std::stri
     fsr3_runtime_path_ = dll;
     sym_report_.fsr3_fg_loaded = fsr3_preview_.load(dll, error);
     fsr3_preview_error_ = error;
+    if (sym_report_.fsr3_fg_loaded) {
+        if (!fsr3_preview_.version().empty()) {
+            sym_report_.fsr3_fg_version = fsr3_preview_.version();
+        }
+        if (max_supported_interpolations_ < 1u) {
+            max_supported_interpolations_ = 1u;
+        }
+        if (init_max_interpolations_ < 1u) {
+            init_max_interpolations_ = 1u;
+        }
+    }
     return sym_report_.fsr3_fg_loaded;
 }
 

@@ -70,7 +70,8 @@ public:
     WubaijiDx12Status push_spatial_poses(const WubaijiSpatialPose* poses, uint32_t count);
     WubaijiDx12Status push_input(const WubaijiViewportInput& input);
     bool query_json(const std::string& method, const std::string& args_json, std::string& out_result_json, std::string& out_error);
-    WubaijiDx12Status copy_offline_pixels(bool generated, char* out_buffer, size_t capacity, size_t* written);
+    WubaijiDx12Status copy_offline_pixels(
+        bool generated, char* out_buffer, size_t capacity, size_t* written, bool allow_fallback = false);
     WubaijiDx12Status render_offline_frame(
         const WubaijiOfflineFrameDesc& desc,
         const WubaijiDmxUniverseFrame* universes,
@@ -91,6 +92,7 @@ public:
     std::vector<std::string> drain_events();
     const std::string& resource_root() const noexcept { return resource_root_; }
     std::string last_error() const;
+    void set_last_error(std::string err);
 
 private:
     struct ProgrammeClock {

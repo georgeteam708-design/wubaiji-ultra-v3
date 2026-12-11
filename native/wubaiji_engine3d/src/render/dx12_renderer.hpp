@@ -283,7 +283,9 @@ public:
         bool enable_debug_layer,
         const std::string& xess_dll_dir,
         std::string& out_error,
-        const std::string& resource_root = {});
+        const std::string& resource_root = {},
+        bool prefer_hdr = true,
+        const std::string& fsr_dll_dir = {});
     void shutdown();
 
     bool resize(uint32_t width, uint32_t height, bool prefer_hdr, std::string& out_error);

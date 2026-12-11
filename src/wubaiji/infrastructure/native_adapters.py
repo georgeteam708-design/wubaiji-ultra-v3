@@ -862,6 +862,15 @@ class Dx12Render3DHost:
                 packed,
             )
             px_bytes = bytes(pixels)
+            expected_bpp = 8 if spec.pixel_format == "rgba16f" else 4
+            if spec.pixel_format == "rgb10a2_pq" and int(stride) >= spec.width * 8:
+                raise RuntimeError(
+                    f"ABI pixel-format mismatch: rgb10a2_pq expects 4 BPP (row {spec.width * 4}B), got stride {stride}"
+                )
+            if int(stride) < spec.width * expected_bpp or len(px_bytes) < int(stride) * spec.height:
+                raise RuntimeError(
+                    f"Offline frame buffer mismatch for {spec.pixel_format}: stride={stride}, len={len(px_bytes)}"
+                )
             sha_hex = bytes(digest_32).hex() if len(digest_32) == 32 else hashlib.sha256(px_bytes).hexdigest()
             return OfflineRenderFrame(
                 width=spec.width,

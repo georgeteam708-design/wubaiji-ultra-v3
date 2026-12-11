@@ -241,11 +241,13 @@ bool Dx12Renderer::initialize(
     bool enable_debug_layer,
     const std::string& xess_dll_dir,
     std::string& out_error,
-    const std::string& resource_root) {
+    const std::string& resource_root,
+    bool prefer_hdr,
+    const std::string& fsr_dll_dir) {
     ZoneScopedN("Dx12Renderer::initialize");
     shutdown();
     if (!dev_.initialize(prefer_warp, enable_debug_layer, out_error)) return false;
-    if (!swapchain_.initialize(dev_, hwnd, width, height, true, out_error)) return false;
+    if (!swapchain_.initialize(dev_, hwnd, width, height, prefer_hdr, out_error)) return false;
     native_names_enabled_ = false;
     if (hwnd) {
         wchar_t native_names[2]{};
@@ -297,9 +299,17 @@ bool Dx12Renderer::initialize(
     std::string fg_error;
     frame_gen_.initialize(&dev_, xess_dll_dir, fg_error);
     preview_window_ = swapchain_.is_headless() ? nullptr : hwnd;
-    if (preview_window_) {
-        const auto runtime = std::filesystem::u8path(resource_root) / "resources" / "engine3d" /
-            "fsr3" / "amd_fidelityfx_dx12.dll";
+    if (preview_window_ || !fsr_dll_dir.empty()) {
+        std::filesystem::path runtime;
+        if (!fsr_dll_dir.empty()) {
+            const auto dir_path = path_from_utf8(fsr_dll_dir);
+            std::error_code ec;
+            runtime = std::filesystem::is_regular_file(dir_path, ec)
+                ? dir_path
+                : (dir_path / "amd_fidelityfx_dx12.dll");
+        } else {
+            runtime = path_from_utf8(resource_root) / "resources" / "engine3d" / "fsr3" / "amd_fidelityfx_dx12.dll";
+        }
         frame_gen_.load_fsr3_preview_runtime(runtime, fg_error);
     }
 
@@ -5476,6 +5486,15 @@ nlohmann::json Dx12Renderer::frame_timing(const std::string& action) {
         sample_presents_.store(true, std::memory_order_relaxed);
         return {{"state", "recording"}};
     }
+    if (action == "reset") {
+        present_samples_ms_.clear();
+        present_sample_controls_.clear();
+        present_render_stages_.clear();
+        present_stage_identities_.clear();
+        present_render_ids_.clear();
+        gpu_pass_capture_.clear();
+        present_samples_start_ = std::chrono::steady_clock::now();
+    }
     if (action == "stop") {
         sample_presents_.store(false, std::memory_order_relaxed);
         if (sample_gpu_passes_ && gpu_pass_capture_.ready()) {
@@ -5531,7 +5550,7 @@ bool Dx12Renderer::capture_raw_pixels(
     out_h = swapchain_.height();
     if (packed_hdr) {
         auto& target = offline_pq_frame_;
-        out_encoding = "pq_rgba16";
+        out_encoding = "rgb10a2_pq";
         return readback_texture_2d(dev_, target.resource.Get(), target.state, out_w, out_h, target.format,
                                    out_bytes, &readback_staging_, &readback_capacity_);
     }
@@ -5562,7 +5581,13 @@ bool Dx12Renderer::begin_offline_frame_generation(
     const auto format = swapchain_.format();
     const auto encoding = swapchain_.is_hdr_active() ? Fsr3ColorEncoding::ScRgb : Fsr3ColorEncoding::Srgb;
     // Offline FP16 uses the configured paper white for 1.0. FidelityFX normalizes scRGB in 80-nit units.
-    const float sdk_peak = swapchain_.is_hdr_active() ? peak_nits * 80.0f / white_nits : 80.0f;
+    const float safe_white = (std::isfinite(white_nits) && white_nits > 0.0f)
+        ? std::clamp(white_nits, 1.0f, 10000.0f)
+        : 203.0f;
+    const float safe_peak = (std::isfinite(peak_nits) && peak_nits > 0.0f)
+        ? std::clamp(peak_nits, safe_white, 10000.0f)
+        : std::max(safe_white, 1000.0f);
+    const float sdk_peak = swapchain_.is_hdr_active() ? safe_peak * 80.0f / safe_white : 80.0f;
     if (!offline_frame_gen_.load(runtime, error) ||
         !offline_frame_gen_.initialize(dev_.device(), {width, height, width, height, format, encoding, 0.0f,
                                                        sdk_peak}, error)) {
@@ -5589,7 +5614,7 @@ void Dx12Renderer::end_offline_frame_generation() {
 
 bool Dx12Renderer::begin_offline_hdr_packing(bool include_generated) {
     if (!swapchain_.is_headless() || !swapchain_.is_hdr_active() || !pipelines_.pso_export_hdr_pq) return false;
-    constexpr auto format = DXGI_FORMAT_R16G16B16A16_UINT;
+    constexpr auto format = DXGI_FORMAT_R10G10B10A2_UNORM;
     const auto width = swapchain_.width();
     const auto height = swapchain_.height();
     if (create_render_target_2d(dev_, width, height, format, false, offline_pq_frame_, nullptr) &&

@@ -19,6 +19,7 @@ uint32_t bytes_per_pixel(DXGI_FORMAT fmt) {
         case DXGI_FORMAT_R16G16B16A16_FLOAT:
         case DXGI_FORMAT_R16G16B16A16_UINT: return 8;
         case DXGI_FORMAT_R32G32B32A32_FLOAT: return 16;
+        case DXGI_FORMAT_R10G10B10A2_UNORM:
         default: return 4;
     }
 }
