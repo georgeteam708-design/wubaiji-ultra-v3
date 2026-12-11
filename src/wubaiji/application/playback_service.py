@@ -218,7 +218,7 @@ class PurePythonTimelineBackend:
 
     def _active_dmx_tracks(self) -> tuple[Track, ...]:
         active_prog = self._document.active_program()
-        tracks = active_prog.tracks if (active_prog is not None and active_prog.tracks) else self._document.tracks
+        tracks = active_prog.tracks if active_prog is not None else self._document.tracks
         dmx_tracks = [tr for tr in tracks if tr.kind == TrackKind.DMX and not tr.is_folder and not tr.is_audio_mod]
         any_solo = any(tr.solo for tr in dmx_tracks)
         out: list[Track] = []
@@ -493,7 +493,7 @@ class PlaybackService:
     @staticmethod
     def compute_duration(document: ProjectDocument) -> float:
         active_prog = document.active_program()
-        tracks = active_prog.tracks if (active_prog is not None and active_prog.tracks) else document.tracks
+        tracks = active_prog.tracks if active_prog is not None else document.tracks
         max_end = 0.0
         for tr in tracks:
             for cl in tr.clips:

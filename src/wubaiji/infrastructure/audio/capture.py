@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import importlib
 import logging
+import math
 import threading
 import time
 from collections.abc import Sequence
@@ -146,6 +147,8 @@ def normalized_bands(spectrum: NDArray[np.floating[Any]], rate: float, size: int
 
 
 def _fold_bpm_range(bpm: float) -> float:
+    if not math.isfinite(bpm) or bpm <= 0.0:
+        return 0.0
     while bpm < 70.0:
         bpm *= 2.0
     while bpm > 180.0:
@@ -180,12 +183,21 @@ class BPMDetector:
     def __init__(self, *, history_len: int = 32, octave_fold: bool = True) -> None:
         self._beat_times: list[float] = []
         self._history_len = max(4, int(history_len))
-        self._last_onset_t: float = -1.0
+        self._last_onset_t: float = float("-inf")
+        self._last_t: float | None = None
         self._min_interval_s: float = 0.25
         self._bpm: float = 120.0
         self._phase: float = 0.0
         self._last_beat_t: float = 0.0
         self._octave_fold = bool(octave_fold)
+
+    def reset_timeline(self) -> None:
+        """Reset monotonic onset/beat timestamps after backward seek, loop wrap, or stop."""
+        self._beat_times.clear()
+        self._last_onset_t = float("-inf")
+        self._last_t = None
+        self._last_beat_t = 0.0
+        self._phase = 0.0
 
     @property
     def bpm(self) -> float:
@@ -196,9 +208,13 @@ class BPMDetector:
         return self._phase
 
     def _fold(self, candidate: float) -> float:
-        if not self._octave_fold or candidate <= 0.0:
+        if not math.isfinite(candidate) or candidate <= 0.0:
+            return self._bpm
+        if not self._octave_fold:
             return candidate
         bpm = _fold_bpm_range(candidate)
+        if bpm <= 0.0:
+            return self._bpm
         best = bpm
         for option in (bpm * 0.5, bpm, bpm * 2.0):
             if 50.0 <= option <= 250.0 and abs(option - self._bpm) < abs(best - self._bpm):
@@ -206,6 +222,13 @@ class BPMDetector:
         return best
 
     def update(self, t: float, onset_strength: float, *, threshold: float = 0.3) -> bool:
+        if not math.isfinite(t):
+            return False
+        if (self._last_t is not None and t < self._last_t - 1e-6) or (
+            math.isfinite(self._last_onset_t) and t < self._last_onset_t - 1e-6
+        ):
+            self.reset_timeline()
+        self._last_t = t
         is_beat = False
         if onset_strength > threshold and (t - self._last_onset_t) > self._min_interval_s:
             self._last_onset_t = t
@@ -214,8 +237,9 @@ class BPMDetector:
                 self._beat_times.pop(0)
             if len(self._beat_times) >= 4:
                 ivs = [b - a for a, b in zip(self._beat_times, self._beat_times[1:], strict=False) if b > a]
-                folded = [_fold_bpm_range(60.0 / iv) for iv in ivs]
-                self._bpm = max(40.0, min(300.0, self._fold(_hist_mode_bpm(folded))))
+                folded = [v for iv in ivs if (v := _fold_bpm_range(60.0 / iv)) > 0.0]
+                if folded:
+                    self._bpm = max(40.0, min(300.0, self._fold(_hist_mode_bpm(folded))))
             self._last_beat_t = t
             is_beat = True
         period = 60.0 / max(1.0, self._bpm)
@@ -223,6 +247,10 @@ class BPMDetector:
         return is_beat
 
     def tap(self, t: float) -> float:
+        if not math.isfinite(t):
+            return self._bpm
+        if self._beat_times and t < self._beat_times[-1]:
+            self.reset_timeline()
         self._beat_times.append(t)
         if len(self._beat_times) > 8:
             self._beat_times.pop(0)
@@ -231,6 +259,7 @@ class BPMDetector:
             if ivs:
                 self._bpm = max(40.0, min(300.0, 60.0 / (sum(ivs) / len(ivs))))
         self._last_beat_t = t
+        self._last_t = t
         self._phase = 0.0
         return self._bpm
 
@@ -581,11 +610,15 @@ class AudioEngine:
         self._features = None
         self._prev_mag = None
         self._last_event = None
+        self._bpm_detector.reset_timeline()
         return duration_s
 
     def play(self, start_time_s: float = 0.0) -> None:
         raw_start = max(0.0, float(start_time_s))
         clamped = min(self._duration_s, raw_start) if self._duration_s > 0.0 else raw_start
+        if clamped < self._anchor_pos_s:
+            self._bpm_detector.reset_timeline()
+            self._prev_mag = None
         self._anchor_pos_s = clamped
         self._anchor_mono_s = self._now_s()
         self._playing = True
@@ -599,6 +632,8 @@ class AudioEngine:
         self._playing = False
         self._anchor_pos_s = 0.0
         self._anchor_mono_s = self._now_s()
+        self._prev_mag = None
+        self._bpm_detector.reset_timeline()
 
     def seek(self, position_s: float) -> None:
         clamped = max(0.0, float(position_s))
@@ -606,6 +641,8 @@ class AudioEngine:
             clamped = min(self._duration_s, clamped)
         self._anchor_pos_s = clamped
         self._anchor_mono_s = self._now_s()
+        self._prev_mag = None
+        self._bpm_detector.reset_timeline()
 
     def position_s(self) -> float:
         if not self._playing:
@@ -656,6 +693,7 @@ class AudioEngine:
         )
         self._capture_session = session
         self._prev_mag = None
+        self._bpm_detector.reset_timeline()
         return session.stats()
 
     def stop_live_capture(self) -> None:

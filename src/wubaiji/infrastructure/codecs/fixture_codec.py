@@ -217,12 +217,19 @@ class DfixFixtureCodec:
 
     def _decode_json_dfix(self, source: bytes) -> CodecImportResult:
         payload = json.loads(source.decode("utf-8-sig"))
-        raw_profiles = payload.get("fixture_profiles") or payload.get("profiles") or []
+        if isinstance(payload, list):
+            raw_profiles: Any = payload
+            lib_name = "DFIX Library"
+        elif isinstance(payload, Mapping):
+            raw_profiles = payload.get("fixture_profiles") or payload.get("profiles") or []
+            lib_name = str(payload.get("name") or "DFIX Library")
+        else:
+            raise ValueError("Invalid JSON .dfix payload: expected object or list of profiles")
         if not isinstance(raw_profiles, list):
             raise ValueError("Invalid JSON .dfix payload: expected list of profiles")
         profiles = [FixtureProfile.from_legacy_dict(dict(p)) for p in raw_profiles if isinstance(p, Mapping)]
         doc = ProjectDocument(
-            metadata=ProjectMetadata(name=str(payload.get("name") or "DFIX Library")),
+            metadata=ProjectMetadata(name=lib_name),
             fixture_profiles=tuple(profiles),
         )
         return CodecImportResult(
@@ -261,6 +268,7 @@ class DfixFixtureCodec:
             mode = ET.SubElement(obj, "Mode", {"Name": f"{profile.channel_count}ch"})
             for slot_idx, ch_type in enumerate(profile.channels, start=1):
                 feature_name = _channel_to_depence_feature(ch_type)
+                default_val = int(profile.function_channel_defaults.get(ch_type, 0))
                 source_el = ET.SubElement(
                     mode,
                     "Source",
@@ -268,8 +276,13 @@ class DfixFixtureCodec:
                         "Slot1": str(slot_idx),
                         "Name": profile.function_channel_names.get(ch_type, ch_type),
                         "Feature": feature_name,
-                        "Default_Value": str(profile.function_channel_defaults.get(ch_type, 0)),
+                        "Default_Value": str(default_val),
                     },
+                )
+                ET.SubElement(
+                    source_el,
+                    "ControlData",
+                    {"DMXHomeValue": str(default_val), "Priority": "0"},
                 )
                 ET.SubElement(
                     source_el,
@@ -541,7 +554,7 @@ class PatchCsvCodec:
         for idx, row in enumerate(rows):
             pid = profile_id_by_name[row.type_name]
             world_x = row.x_cm
-            world_z = Y_AXIS_SIGN * row.z_cm
+            world_z = (Y_AXIS_SIGN * row.z_cm) + 0.0
             fixtures.append(
                 FixtureInstance(
                     id=f"patch_{row.seq_id}_{idx}",
@@ -550,8 +563,8 @@ class PatchCsvCodec:
                     universe=row.universe,
                     start_channel=row.start_channel,
                     pos_x=row.x_cm,
-                    pos_y=row.y_cm,
-                    pos_z=row.z_cm,
+                    pos_y=world_z,
+                    pos_z=row.y_cm,
                     world_x=world_x,
                     world_z=world_z,
                     rot_x=row.x_rot_deg,
@@ -613,8 +626,10 @@ class PatchCsvCodec:
             prof = prof_by_id.get(fx.def_id)
             type_name = prof.name if prof is not None else fx.name
             ch_count = prof.channel_count if prof is not None else 1
-            x_cm = fx.pos_x if fx.pos_x or fx.pos_z else fx.world_x
-            z_cm = fx.pos_z if fx.pos_x or fx.pos_z else (Y_AXIS_SIGN * fx.world_z)
+            has_world = fx.world_x != 0.0 or fx.world_z != 0.0
+            x_cm = fx.world_x if has_world else fx.pos_x
+            depth_cm = fx.world_z if has_world else fx.pos_y
+            z_cm = (Y_AXIS_SIGN * depth_cm) + 0.0
             writer.writerow(
                 [
                     "1",
@@ -1093,6 +1108,7 @@ class OflFixtureCodec:
             filename.lower().endswith(".ofl")
             or b"availableChannels" in header_bytes
             or b'"ofl_catalog"' in header_bytes
+            or b'"ofl_fixtures"' in header_bytes
         )
 
     def decode(
@@ -1109,7 +1125,14 @@ class OflFixtureCodec:
                 if isinstance(item, Mapping):
                     profiles.extend(ofl_dict_to_profiles(item))
         elif isinstance(payload, Mapping):
-            profiles = ofl_dict_to_profiles(payload, name_hint=str(opts.get("name_hint") or ""))
+            raw_wrapped = payload.get("ofl_fixtures")
+            if isinstance(raw_wrapped, list):
+                profiles = []
+                for item in raw_wrapped:
+                    if isinstance(item, Mapping):
+                        profiles.extend(ofl_dict_to_profiles(item))
+            else:
+                profiles = ofl_dict_to_profiles(payload, name_hint=str(opts.get("name_hint") or ""))
         else:
             raise ValueError("Unsupported OFL JSON root type")
 

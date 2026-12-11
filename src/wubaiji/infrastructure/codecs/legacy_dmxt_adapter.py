@@ -996,7 +996,7 @@ def legacy_dict_to_document(
         )
 
     saved_current_id = str(data.get("current_program_id", "") or "")
-    if not saved_current_id and not (data.get("programs") or ()) and programs_list:
+    if not saved_current_id and programs_list:
         saved_current_id = programs_list[0].id
 
     active_prog = next((p for p in programs_list if p.id == saved_current_id), None)

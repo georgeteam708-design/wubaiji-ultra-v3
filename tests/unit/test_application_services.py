@@ -874,13 +874,14 @@ def test_playback_service_layer_split_takeover_loop_sntc_3d_and_bake() -> None:
         fade=ClipFadeConfig(),
         metadata=ClipMetadata(label="Main Sweep"),
     )
+    tr_1 = Track(id="tr_1", name="Jets", universes=(1,), clips=(clip,))
     doc = ProjectDocument(
         metadata=ProjectMetadata(name="Show", timecode_fps=25.0, current_program_id="prog_1"),
         network_config=NetworkConfig(grand_master_gain=0.5),
         loop=LoopRegion(start=0.0, end=2.0, enabled=True),
         markers=(TimelineMarker(t=0.5, text="Intro"), TimelineMarker(t=1.5, text="Chorus")),
-        tracks=(Track(id="tr_1", name="Jets", universes=(1,), clips=(clip,)),),
-        programs=(TimelineProgram(id="prog_1", name="Song 1"),),
+        tracks=(tr_1,),
+        programs=(TimelineProgram(id="prog_1", name="Song 1", tracks=(tr_1,)),),
     )
 
     playback = PlaybackService(

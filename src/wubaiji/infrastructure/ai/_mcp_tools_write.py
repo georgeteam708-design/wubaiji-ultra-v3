@@ -49,7 +49,7 @@ def _apply_operate_3d_view(
         services.session.replace_document(
             msgspec.structs.replace(dispatcher.doc, substores=new_sub),
             label="mcp:set_view_mode",
-            record_undo=False,
+            record_undo=True,
         )
     elif action == "store_bookmark":
         key = str(parameters.get("key") or "F1")
@@ -61,7 +61,7 @@ def _apply_operate_3d_view(
         services.session.replace_document(
             msgspec.structs.replace(dispatcher.doc, substores=new_sub),
             label="mcp:store_bookmark",
-            record_undo=False,
+            record_undo=True,
         )
     return {"action": action, "workspace_id": workspace_id or "main", "applied": True}
 
@@ -190,7 +190,7 @@ def _apply_create_show_project(
         metadata=ProjectMetadata(name=name.strip() or "Untitled Project", current_program_id=pid),
         programs=(prog,),
     )
-    services.session.replace_document(blank, label="mcp:create_show_project", record_undo=False, bump_patch_rev=True)
+    services.session.replace_document(blank, label="mcp:create_show_project", record_undo=True, bump_patch_rev=True)
     if services.save_handler is not None:
         saved = services.save_handler(services.session.document, str(target))
         services.session.mark_saved(saved)
@@ -218,7 +218,7 @@ def _apply_import_project_audio(
     services.session.replace_document(
         msgspec.structs.replace(dispatcher.doc, metadata=new_meta, substores=new_sub),
         label="mcp:import_project_audio",
-        record_undo=False,
+        record_undo=True,
     )
     return {"audio_path": str(audio_p), "start_seconds": float(start_seconds), "duration_s": duration_s}
 
@@ -910,7 +910,7 @@ def _register_modifier_and_spatial_tools(
             services.session.replace_document(
                 msgspec.structs.replace(dispatcher.doc, substores=new_sub),
                 label=f"mcp:spatial_{action}",
-                record_undo=False,
+                record_undo=True,
             )
             return {"action": action, "spatial_revision": new_sp.revision}
 

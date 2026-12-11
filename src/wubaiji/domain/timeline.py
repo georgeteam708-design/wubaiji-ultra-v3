@@ -121,6 +121,16 @@ LEGACY_CLIP_FIELDS: Final[tuple[str, ...]] = (
 )
 
 
+def _float_or_default(value: Any, default: float) -> float:
+    """Coerce numeric value preserving explicit 0.0 while defaulting only on None/empty."""
+    return default if value in (None, "") else float(value)
+
+
+def _int_or_default(value: Any, default: int) -> int:
+    """Coerce integer value preserving explicit 0 while defaulting only on None/empty."""
+    return default if value in (None, "") else int(value)
+
+
 def _lead_ms_or_default(value: Any) -> float:
     """R131 invariant: 0.0 is valid and must NEVER coerce to 1000.0."""
     return 1000.0 if value in (None, "") else max(0.0, float(value))
@@ -263,6 +273,34 @@ class ClipVisualMediaRef(msgspec.Struct, frozen=True):
     duration_us: int = 0
     water_reflection_enabled: bool = False
 
+    def to_legacy_dict(self) -> dict[str, Any]:
+        return {
+            "media_kind": self.media_kind.value if self.media_kind is not None else None,
+            "asset_id": self.asset_id,
+            "inline_source_json": self.inline_source_json,
+            "start_us": self.start_us,
+            "duration_us": self.duration_us,
+            "water_reflection_enabled": self.water_reflection_enabled,
+        }
+
+    @classmethod
+    def from_legacy_dict(cls, raw: Mapping[str, Any]) -> ClipVisualMediaRef:
+        raw_kind = raw.get("media_kind")
+        kind: TrackKind | None = None
+        if isinstance(raw_kind, str) and raw_kind:
+            try:
+                kind = TrackKind(raw_kind)
+            except ValueError:
+                kind = None
+        return cls(
+            media_kind=kind,
+            asset_id=str(raw.get("asset_id") or ""),
+            inline_source_json=str(raw.get("inline_source_json") or ""),
+            start_us=_int_or_default(raw.get("start_us"), 0),
+            duration_us=_int_or_default(raw.get("duration_us"), 0),
+            water_reflection_enabled=bool(raw.get("water_reflection_enabled", False)),
+        )
+
 
 class ClipAudioModRef(msgspec.Struct, frozen=True):
     """Typed link binding a clip to an audio-modulation track / rule subset."""
@@ -271,6 +309,35 @@ class ClipAudioModRef(msgspec.Struct, frozen=True):
     modulation_track_id: str = ""
     rule_ids: tuple[str, ...] = ()
     wet: float = 1.0
+
+    def to_legacy_dict(self) -> dict[str, Any]:
+        return {
+            "enabled": self.enabled,
+            "modulation_track_id": self.modulation_track_id,
+            "rule_ids": list(self.rule_ids),
+            "wet": self.wet,
+        }
+
+    @classmethod
+    def from_legacy_dict(cls, raw: Mapping[str, Any]) -> ClipAudioModRef:
+        raw_rules = raw.get("rule_ids")
+        rule_ids = (
+            tuple(str(r) for r in cast("Sequence[Any]", raw_rules)) if isinstance(raw_rules, (list, tuple)) else ()
+        )
+        return cls(
+            enabled=bool(raw.get("enabled", False)),
+            modulation_track_id=str(raw.get("modulation_track_id") or ""),
+            rule_ids=rule_ids,
+            wet=_float_or_default(raw.get("wet"), 1.0),
+        )
+
+
+def _parse_visual_media_ref(raw: Any) -> ClipVisualMediaRef | None:
+    return ClipVisualMediaRef.from_legacy_dict(cast("Mapping[str, Any]", raw)) if isinstance(raw, Mapping) else None
+
+
+def _parse_audio_mod_ref(raw: Any) -> ClipAudioModRef | None:
+    return ClipAudioModRef.from_legacy_dict(cast("Mapping[str, Any]", raw)) if isinstance(raw, Mapping) else None
 
 
 class ClipMetadata(msgspec.Struct, frozen=True):
@@ -322,9 +389,9 @@ class Clip(msgspec.Struct, frozen=True):
         return len(self.frames)
 
     def to_legacy_dict(self, *, include_frames: bool = True) -> dict[str, Any]:
-        """Serialize into an exact 88-key flat legacy Clip dictionary."""
+        """Serialize into an exact 88-key flat legacy Clip dictionary (+ optional v3 media/audio refs)."""
         hold_mode = self.timing.hold_mode.value
-        return {
+        out: dict[str, Any] = {
             "id": self.id,
             "track_id": self.track_id,
             "start_time": self.timing.start_time,
@@ -422,6 +489,11 @@ class Clip(msgspec.Struct, frozen=True):
             "fade_group_mirror": self.sequential.fade_group_mirror,
             "fade_group_interleave": self.sequential.fade_group_interleave,
         }
+        if self.visual_media is not None:
+            out["visual_media"] = self.visual_media.to_legacy_dict()
+        if self.audio_mod is not None:
+            out["audio_mod"] = self.audio_mod.to_legacy_dict()
+        return out
 
     @classmethod
     def from_legacy_dict(
@@ -518,19 +590,19 @@ class Clip(msgspec.Struct, frozen=True):
             active_channels_by_universe=active_ch,
             recorded_channel_masks=dict(raw.get("recorded_channel_masks") or {}),
             timing=ClipTiming(
-                start_time=float(raw.get("start_time", 0.0) or 0.0),
-                duration=float(raw.get("duration", 0.0) or 0.0),
-                playback_rate=max(0.001, min(100.0, float(raw.get("playback_rate", 1.0) or 1.0))),
-                source_duration=max(0.0, float(raw.get("source_duration", 0.0) or 0.0)),
+                start_time=_float_or_default(raw.get("start_time"), 0.0),
+                duration=_float_or_default(raw.get("duration"), 0.0),
+                playback_rate=max(0.001, min(100.0, _float_or_default(raw.get("playback_rate"), 1.0))),
+                source_duration=max(0.0, _float_or_default(raw.get("source_duration"), 0.0)),
                 resize_cycle=bool(raw.get("resize_cycle", True)),
                 run_mode=run_mode,
                 hold_mode=hold_mode,
                 hold_last_frame=hold_mode != HoldMode.NONE,
-                hold_restore_fade_out=max(0.0, float(raw.get("hold_restore_fade_out", 0.0) or 0.0)),
+                hold_restore_fade_out=max(0.0, _float_or_default(raw.get("hold_restore_fade_out"), 0.0)),
             ),
             fade=ClipFadeConfig(
-                fade_in=max(0.0, float(raw.get("fade_in", 0.0) or 0.0)),
-                fade_out=max(0.0, float(raw.get("fade_out", 0.0) or 0.0)),
+                fade_in=max(0.0, _float_or_default(raw.get("fade_in"), 0.0)),
+                fade_out=max(0.0, _float_or_default(raw.get("fade_out"), 0.0)),
                 fade_direction=fade_dir,
                 fade_in_direction=fade_in_dir or "none",
                 fade_out_direction=fade_out_dir or "none",
@@ -559,12 +631,12 @@ class Clip(msgspec.Struct, frozen=True):
                 transition_curve_out=str(raw.get("transition_curve_out", "") or ""),
             ),
             sequential=ClipSequentialConfig(
-                fade_groups=max(1, int(raw.get("fade_groups", 1) or 1)),
+                fade_groups=max(1, _int_or_default(raw.get("fade_groups"), 1)),
                 fade_group_sequence_mode=seq_mode,
-                fade_group_pause=max(0.0, float(raw.get("fade_group_pause", 0.0) or 0.0)),
+                fade_group_pause=max(0.0, _float_or_default(raw.get("fade_group_pause"), 0.0)),
                 fade_group_pauses=tuple(max(0.0, float(x)) for x in (raw.get("fade_group_pauses") or ())),
-                fade_group_single_duration=max(0.0, float(raw.get("fade_group_single_duration", 0.0) or 0.0)),
-                fade_group_sequence_batches=max(0, int(raw.get("fade_group_sequence_batches", 0) or 0)),
+                fade_group_single_duration=max(0.0, _float_or_default(raw.get("fade_group_single_duration"), 0.0)),
+                fade_group_sequence_batches=max(0, _int_or_default(raw.get("fade_group_sequence_batches"), 0)),
                 fade_group_spatial_scope=spatial_scope,
                 fade_group_skip_base_order=bool(raw.get("fade_group_skip_base_order", False)),
                 fade_group_direction_overrides=tuple(
@@ -574,8 +646,8 @@ class Clip(msgspec.Struct, frozen=True):
                 ),
                 fade_group_mirror=bool(raw.get("fade_group_mirror", False)),
                 fade_group_interleave=bool(raw.get("fade_group_interleave", False)),
-                seq_delay_in=max(0.0, float(raw.get("seq_delay_in", 0.0) or 0.0)),
-                seq_delay_out=max(0.0, float(raw.get("seq_delay_out", 0.0) or 0.0)),
+                seq_delay_in=max(0.0, _float_or_default(raw.get("seq_delay_in"), 0.0)),
+                seq_delay_out=max(0.0, _float_or_default(raw.get("seq_delay_out"), 0.0)),
                 seq_delay_curve=(
                     CurveMapping.from_legacy_dict(cast("dict[str, Any]", raw_delay_curve))
                     if isinstance(raw_delay_curve, dict)
@@ -587,20 +659,9 @@ class Clip(msgspec.Struct, frozen=True):
             light_tracking=ClipLightTrackingConfig(
                 enabled=bool(raw.get("light_tracking_enabled", False)),
                 source=lt_src,
-                threshold=max(0, min(255, int(raw.get("light_tracking_threshold", 128) or 0))),
-                attack=max(
-                    0.01,
-                    float(
-                        raw.get("light_tracking_attack", DEFAULT_LIGHT_TRACKING_ATTACK) or DEFAULT_LIGHT_TRACKING_ATTACK
-                    ),
-                ),
-                release=max(
-                    0.01,
-                    float(
-                        raw.get("light_tracking_release", DEFAULT_LIGHT_TRACKING_RELEASE)
-                        or DEFAULT_LIGHT_TRACKING_RELEASE
-                    ),
-                ),
+                threshold=max(0, min(255, _int_or_default(raw.get("light_tracking_threshold"), 128))),
+                attack=max(0.01, _float_or_default(raw.get("light_tracking_attack"), DEFAULT_LIGHT_TRACKING_ATTACK)),
+                release=max(0.01, _float_or_default(raw.get("light_tracking_release"), DEFAULT_LIGHT_TRACKING_RELEASE)),
                 color=str(raw.get("light_tracking_color", "#FFFFFF") or "#FFFFFF"),
                 max_brightness=_ltmb_or_default(raw.get("light_tracking_max_brightness")),
             ),
@@ -621,20 +682,22 @@ class Clip(msgspec.Struct, frozen=True):
                 motor_transition_phase_enabled=bool(raw.get("motor_transition_phase_enabled", False)),
                 motor_transition_phase_amount=max(
                     0.0,
-                    min(10.0, float(raw.get("motor_transition_phase_amount", 1.0) or 0.0)),
+                    min(10.0, _float_or_default(raw.get("motor_transition_phase_amount"), 1.0)),
                 ),
                 transitions_optimized=str(raw.get("transitions_optimized", "") or ""),
                 motor_force_preset=str(raw.get("motor_force_preset", "") or ""),
-                motor_force_phase_amount=max(0.0, min(10.0, float(raw.get("motor_force_phase_amount", 0.0) or 0.0))),
-                motor_force_accel=max(0.0, float(raw.get("motor_force_accel", 0.2) or 0.0)),
-                motor_force_cruise=max(0.0, float(raw.get("motor_force_cruise", 0.6) or 0.0)),
-                motor_force_decel=max(0.0, float(raw.get("motor_force_decel", 0.2) or 0.0)),
-                motor_limit_scale=max(0.0, min(1.0, float(raw.get("motor_limit_scale", 1.0)))),
-                motor_speed_limit_dps=max(0.0, float(raw.get("motor_speed_limit_dps", 0.0) or 0.0)),
-                pump_master_scale=max(0.0, min(1.0, float(raw.get("pump_master_scale", 1.0)))),
+                motor_force_phase_amount=max(
+                    0.0, min(10.0, _float_or_default(raw.get("motor_force_phase_amount"), 0.0))
+                ),
+                motor_force_accel=max(0.0, _float_or_default(raw.get("motor_force_accel"), 0.2)),
+                motor_force_cruise=max(0.0, _float_or_default(raw.get("motor_force_cruise"), 0.6)),
+                motor_force_decel=max(0.0, _float_or_default(raw.get("motor_force_decel"), 0.2)),
+                motor_limit_scale=max(0.0, min(1.0, _float_or_default(raw.get("motor_limit_scale"), 1.0))),
+                motor_speed_limit_dps=max(0.0, _float_or_default(raw.get("motor_speed_limit_dps"), 0.0)),
+                pump_master_scale=max(0.0, min(1.0, _float_or_default(raw.get("pump_master_scale"), 1.0))),
                 precharge_enabled=bool(raw.get("precharge_enabled", False)),
                 precharge_lead_ms=_lead_ms_or_default(raw.get("precharge_lead_ms")),
-                precharge_level=max(0, min(255, int(raw.get("precharge_level", 13) or 0))),
+                precharge_level=max(0, min(255, _int_or_default(raw.get("precharge_level"), 13))),
                 post_process_programs=post_progs,
                 process_sheet_id=str(raw.get("process_sheet_id", "") or ""),
             ),
@@ -647,13 +710,15 @@ class Clip(msgspec.Struct, frozen=True):
                     if isinstance(raw.get("effect_static_base"), dict)
                     else {}
                 ),
-                effect_source_offset=float(raw.get("effect_source_offset", 0.0) or 0.0),
-                effect_source_span=float(raw.get("effect_source_span", 0.0) or 0.0),
+                effect_source_offset=_float_or_default(raw.get("effect_source_offset"), 0.0),
+                effect_source_span=_float_or_default(raw.get("effect_source_span"), 0.0),
                 macro_values={
                     str(k): float(v) for k, v in cast("dict[str, Any]", raw.get("macro_values") or {}).items()
                 },
                 macro_envelopes=macro_envs,
             ),
+            visual_media=_parse_visual_media_ref(raw.get("visual_media")),
+            audio_mod=_parse_audio_mod_ref(raw.get("audio_mod")),
             metadata=ClipMetadata(
                 label=str(raw.get("label", "") or ""),
                 scene_id=str(raw.get("scene_id", "") or ""),

@@ -698,9 +698,11 @@ def _resolve_rack_slots(rack: Mapping[str, Any]) -> list[tuple[list[float], list
         return [([float(v) for v in p[:3]], list(tilt)) for p in explicit]
     count = max(1, min(256, int(rack.get("count", 8))))
     ox, oy, oz = (float(v) for v in (rack.get("origin") or [0.0, 0.0, 0.0])[:3])
+    raw_span = rack.get("span_m")
+    span = float(raw_span) if raw_span is not None else 24.0
     if float(rack.get("arc_deg") or 0.0) > 1.0:
-        span = float(rack.get("span_m") or 24.0)
-        rad = float(rack.get("radius_m") or max(4.0, span * 0.5))
+        raw_rad = rack.get("radius_m")
+        rad = float(raw_rad) if raw_rad is not None else max(4.0, span * 0.5)
         arc_deg = float(rack.get("arc_deg") or 0.0)
         a0 = math.radians(-arc_deg * 0.5)
         da = math.radians(arc_deg) / max(1, count - 1)
@@ -708,7 +710,6 @@ def _resolve_rack_slots(rack: Mapping[str, Any]) -> list[tuple[list[float], list
             ([ox + rad * math.sin(a0 + i * da), oy, oz + rad * (1.0 - math.cos(a0 + i * da))], list(tilt))
             for i in range(count)
         ]
-    span = float(rack.get("span_m") or 24.0)
     step = span / max(1, count - 1)
     start_x = ox - (span * 0.5 if count > 1 else 0.0)
     return [([start_x + i * step, oy, oz], list(tilt)) for i in range(count)]
@@ -788,9 +789,12 @@ def flatten_qfpyro_doc(doc: Mapping[str, Any]) -> dict[str, Any]:
         base_eff = _effect_blueprint(effects[s_eff_key]) if s_eff_key else _effect_blueprint(salvo)
         s_rack_key = str(salvo.get("rack_id") or "")
         slots = racks.get(s_rack_key, [([0.0, 0.0, 0.0], [0.0, 0.0, 0.0])])
-        count = int(salvo.get("count") or len(slots))
-        interval = max(0.0, float(salvo.get("interval_s") or 0.08))
-        spread_deg = float(salvo.get("angle_spread_deg") or (35.0 if mode == "fan" else 0.0))
+        raw_cnt = salvo.get("count")
+        count = int(raw_cnt) if raw_cnt is not None else len(slots)
+        raw_interval = salvo.get("interval_s")
+        interval = max(0.0, float(raw_interval) if raw_interval is not None else 0.08)
+        raw_spread = salvo.get("angle_spread_deg")
+        spread_deg = float(raw_spread) if raw_spread is not None else (35.0 if mode == "fan" else 0.0)
         t0 = float(salvo.get("time", 0.0)) + offset_s
         for step, (slot_idx, dt) in enumerate(_salvo_timing_steps(count, mode, interval)):
             pos, tilt = slots[slot_idx % len(slots)]
@@ -806,14 +810,16 @@ def flatten_qfpyro_doc(doc: Mapping[str, Any]) -> dict[str, Any]:
             }
             events.append(ev)
 
-    smoke_scale = float(atmo.get("smoke_scale") or 1.0)
-    flash_scale = float(atmo.get("flash_scale") or 1.0)
+    raw_smoke_scale = atmo.get("smoke_scale")
+    raw_flash_scale = atmo.get("flash_scale")
+    smoke_scale = float(raw_smoke_scale) if raw_smoke_scale is not None else 1.0
+    flash_scale = float(raw_flash_scale) if raw_flash_scale is not None else 1.0
     if smoke_scale != 1.0 or flash_scale != 1.0:
         for ev in events:
             if "smoke_density" in ev:
-                ev["smoke_density"] = min(2.0, float(ev["smoke_density"]) * smoke_scale)
+                ev["smoke_density"] = max(0.0, min(2.0, float(ev["smoke_density"]) * smoke_scale))
             if "flash_intensity" in ev:
-                ev["flash_intensity"] = min(10.0, float(ev["flash_intensity"]) * flash_scale)
+                ev["flash_intensity"] = max(0.0, min(10.0, float(ev["flash_intensity"]) * flash_scale))
 
     return {
         "format": "qfpyro",
@@ -856,7 +862,8 @@ def compile_qfpyro_to_e3d_visual(
         raise ValueError("QFPYRO show produced zero fireworks events")
 
     inferred_dur = max(float(ev.get("time", 0.0)) + float(ev.get("duration_s", 3.6)) + 1.0 for ev in raw_events)
-    dur_s = _clamp_num(flat.get("duration_s") or inferred_dur, 0.01, 86_400.0, "duration_s")
+    raw_dur_s = flat.get("duration_s")
+    dur_s = _clamp_num(raw_dur_s if raw_dur_s is not None else inferred_dur, 0.01, 86_400.0, "duration_s")
     end_us = min(PROJECT_END_US, max(1, round(dur_s * _QFPYRO_TIMEBASE)))
 
     compiled: list[dict[str, Any]] = []
@@ -1080,25 +1087,18 @@ class QfpyroCodec:
         duration_s = max(0.1, round(fw_asset.duration_us / 1_000_000.0, 4))
         tracks = pkg.get("tracks") or []
         raw_events = tracks[0].get("events") if tracks else []
+        rise_by_id: dict[str, Mapping[str, Any]] = {}
+        for ev in raw_events:
+            ev_id = str(ev.get("id") or "")
+            if ev_id.endswith(".rise"):
+                rise_by_id[ev_id[:-5]] = ev
 
         events_out: list[dict[str, Any]] = []
         for idx, ev in enumerate(raw_events):
             ev_id = str(ev.get("id") or f"ev.{idx + 1}")
             if ev_id.endswith(".rise"):
                 continue
-            em = ev.get("emission") or [1.0, 0.8, 0.2]
-            hex_color = _linear_to_srgb_hex(em)
-            events_out.append(
-                {
-                    "id": ev_id[:64],
-                    "time": round(float(ev.get("start", 0)) / timebase, 4),
-                    "pattern": str(ev.get("pattern") or "peony"),
-                    "color": hex_color,
-                    "position": [float(v) for v in (ev.get("origin") or [0.0, 18.0, 0.0])[:3]],
-                    "duration_s": max(0.05, min(60.0, round(float(ev.get("duration", 2_000_000)) / timebase, 4))),
-                    "count": max(1, min(5000, int(ev.get("count", 240)))),
-                }
-            )
+            events_out.append(_export_qfpyro_event(ev, ev_id, rise_by_id.get(ev_id), timebase, duration_s))
         if not events_out:
             events_out.append(
                 {"id": "ev.1", "time": 0.0, "pattern": "peony", "color": "#ffcc33", "position": [0.0, 18.0, 0.0]}
@@ -1119,6 +1119,62 @@ class QfpyroCodec:
             byte_count=len(payload),
             sha256_hex=hashlib.sha256(payload).hexdigest(),
         )
+
+
+_QFPYRO_FLOAT_CLAMPS: Final[tuple[tuple[str, float, float], ...]] = (
+    ("spread", 0.0, 100.0),
+    ("radius", 0.005, 2.0),
+    ("trail_seconds", 0.0, 5.0),
+    ("drag", 0.0, 10.0),
+    ("glitter", 0.0, 2.0),
+    ("smoke_density", 0.0, 2.0),
+    ("flash_intensity", 0.0, 10.0),
+    ("sub_burst_delay", 0.0, 5.0),
+    ("strobe_hz", 0.0, 60.0),
+)
+
+
+def _export_qfpyro_event(
+    ev: Mapping[str, Any],
+    ev_id: str,
+    rise_ev: Mapping[str, Any] | None,
+    timebase: float,
+    duration_s: float,
+) -> dict[str, Any]:
+    em = ev.get("emission") or [1.0, 0.8, 0.2]
+    burst_origin = [float(v) for v in (ev.get("origin") or [0.0, 0.0, 0.0])[:3]]
+    if rise_ev is not None:
+        launch_start = float(rise_ev.get("start", ev.get("start", 0)))
+        launch_pos = [float(v) for v in (rise_ev.get("origin") or burst_origin)[:3]]
+        height_m = max(0.0, min(500.0, round(burst_origin[1] - launch_pos[1], 4)))
+    else:
+        launch_start = float(ev.get("start", 0))
+        launch_pos = burst_origin
+        height_m = 0.0
+
+    launch_time = max(0.0, min(duration_s, round(launch_start / timebase, 4)))
+    out: dict[str, Any] = {
+        "id": ev_id[:64],
+        "time": launch_time,
+        "pattern": str(ev.get("pattern") or "peony"),
+        "color": _linear_to_srgb_hex(em),
+        "position": launch_pos,
+        "height_m": height_m,
+        "duration_s": max(0.05, min(60.0, round(float(ev.get("duration", 2_000_000)) / timebase, 4))),
+        "count": max(1, min(5000, int(ev.get("count", 240)))),
+    }
+    if "color_end" in ev and isinstance(ev["color_end"], (list, tuple)):
+        out["color_end"] = _linear_to_srgb_hex(ev["color_end"])
+    for key, lo, hi in _QFPYRO_FLOAT_CLAMPS:
+        if key in ev and ev[key] is not None:
+            out[key] = max(lo, min(hi, float(ev[key])))
+    if "sub_burst_count" in ev and ev["sub_burst_count"] is not None:
+        out["sub_burst_count"] = max(0, min(16, int(ev["sub_burst_count"])))
+    if "ring_axis" in ev and isinstance(ev["ring_axis"], (list, tuple)) and len(ev["ring_axis"]) >= 3:
+        out["ring_axis"] = [float(v) for v in ev["ring_axis"][:3]]
+    if "seed" in ev and ev["seed"] is not None:
+        out["seed"] = max(1, min(2_147_483_647, int(ev["seed"])))
+    return out
 
 
 def _linear_to_srgb_hex(rgb: Sequence[float]) -> str:

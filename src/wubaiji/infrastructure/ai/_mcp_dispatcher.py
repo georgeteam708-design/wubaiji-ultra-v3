@@ -12,7 +12,7 @@ from typing import Any, Final
 
 import msgspec
 
-from wubaiji.domain.dmx import DMX_CHANNELS_PER_UNIVERSE, DmxMixRequest
+from wubaiji.domain.dmx import DMX_CHANNELS_PER_UNIVERSE, DmxFrame, DmxMixRequest
 from wubaiji.domain.effects import CurveMapping, CurvePoint
 from wubaiji.domain.enums import DmxLayerId, HoldMode, TrackKind
 from wubaiji.domain.fixtures import FixtureGroup, FixtureInstance, FixtureProfile
@@ -44,6 +44,7 @@ class _McpDispatcher:
         self._preset_drafts: dict[str, dict[str, Any]] = {}
         self._video_jobs: dict[str, dict[str, Any]] = {}
         self._independent_workspaces: dict[str, dict[str, Any]] = {}
+        self._programmer_channels: dict[int, dict[int, int]] = {}
 
     @property
     def doc(self) -> ProjectDocument:
@@ -93,33 +94,36 @@ class _McpDispatcher:
         self._check_revision(revision)
         gate = self._svc.policy_gate
         should_checkpoint = tool_name != "history"
-        checkpoint = None
-        captured_direct = False
+        pre_doc = self.doc
+        before_hist = self._svc.undo.history()
+        before_last_id = before_hist[-1].snapshot_id if before_hist else None
         if gate is not None:
-            decision, checkpoint = gate.authorize(
+            decision, _checkpoint = gate.authorize(
                 tool_name,
                 arguments,
                 session=self._svc.session,
-                undo_service=self._svc.undo if should_checkpoint else None,
+                undo_service=None,
                 live_dmx=live_dmx,
             )
             if not decision.is_allowed:
                 raise PermissionError(f"Policy blocked {tool_name}: {decision.reason}")
-        elif should_checkpoint:
-            self._svc.undo.capture(self.doc, label=f"mcp:{tool_name}")
-            captured_direct = True
         try:
             payload = fn()
         except Exception:
-            if gate is not None and checkpoint is not None:
-                gate.rollback(checkpoint, session=self._svc.session, undo_service=self._svc.undo)
-            elif captured_direct:
-                restored = self._svc.undo.undo(self.doc)
-                if restored is not None:
-                    self._svc.session.replace_document(
-                        restored[0], label=f"mcp:rollback:{tool_name}", record_undo=False
-                    )
+            if self.doc != pre_doc:
+                after_fail_hist = self._svc.undo.history()
+                after_fail_id = after_fail_hist[-1].snapshot_id if after_fail_hist else None
+                if after_fail_id != before_last_id:
+                    self._svc.undo.undo(self.doc)
+                self._svc.session.replace_document(pre_doc, label=f"mcp:rollback:{tool_name}", record_undo=False)
             raise
+        if should_checkpoint and self.doc != pre_doc:
+            after_hist = self._svc.undo.history()
+            after_last_id = after_hist[-1].snapshot_id if after_hist else None
+            if after_last_id == before_last_id:
+                if not before_hist:
+                    self._svc.undo.capture(pre_doc, label="Initial")
+                self._svc.undo.capture(self.doc, label=f"mcp:{tool_name}")
         return self._record_receipt(request_id, tool_name, payload)
 
     # ── Read Helpers ─────────────────────────────────────────────────────────
@@ -209,7 +213,7 @@ class _McpDispatcher:
                 "name": fx.name,
                 "universe": fx.universe,
                 "start_channel": fx.start_channel,
-                "pos_m": [fx.world_x, fx.pos_z / 100.0, fx.world_z],
+                "pos_m": [fx.world_x / 100.0, fx.pos_z / 100.0, -fx.world_z / 100.0],
             }
             for fx in self.doc.fixtures
         ]
@@ -304,7 +308,7 @@ class _McpDispatcher:
 
     def _active_tracks(self) -> tuple[Track, ...]:
         prog = self.doc.active_program()
-        if prog is not None and prog.tracks:
+        if prog is not None:
             return prog.tracks
         return self.doc.tracks
 
@@ -317,7 +321,7 @@ class _McpDispatcher:
             new_doc = msgspec.structs.replace(doc, programs=updated_progs, tracks=new_tracks)
         else:
             new_doc = msgspec.structs.replace(doc, tracks=new_tracks)
-        return self._svc.session.replace_document(new_doc, label=label, record_undo=False)
+        return self._svc.session.replace_document(new_doc, label=label, record_undo=True)
 
     def _paginate(self, rows: list[Any], offset: int, limit: int) -> dict[str, Any]:
         sliced = rows[offset : offset + limit]
@@ -356,7 +360,7 @@ class _McpDispatcher:
                     "render_channels": render_ch,
                     "owned_position_m": list(
                         doc.substores.engine3d_state.owned_positions.get(
-                            fx.id, (fx.world_x, fx.pos_z / 100.0, fx.world_z)
+                            fx.id, (fx.world_x / 100.0, fx.pos_z / 100.0, -fx.world_z / 100.0)
                         )
                     ),
                 }
@@ -437,6 +441,49 @@ class _McpDispatcher:
                 return fx.universe, slot
         raise ValueError(f"Channel {channel_code!r} not present on fixture {fixture_id!r}")
 
+    def _current_programmer_slots(self, universe: int) -> dict[int, int]:
+        merged = dict(self._programmer_channels.get(universe, {}))
+        owners_fn = getattr(self._svc.mixer, "channel_owners", None)
+        if callable(owners_fn):
+            owners: Any = owners_fn(universe)
+            cur_channels = self._svc.mixer.mix_universe(universe).channels
+            active_slots: dict[int, int] = {}
+            for slot, layer_ids in enumerate(owners):
+                if DmxLayerId.PROGRAMMER in layer_ids:
+                    active_slots[slot] = merged.get(slot, int(cur_channels[slot]))
+            return active_slots
+        return merged
+
+    def _apply_programmer_slots(
+        self,
+        universe: int,
+        slots: dict[int, int],
+        *,
+        source_id: str,
+        clear_first: bool = False,
+    ) -> None:
+        if not slots:
+            self._programmer_channels.pop(universe, None)
+            self._svc.mixer.clear_layer(DmxLayerId.PROGRAMMER, universe)
+            return
+        self._programmer_channels[universe] = dict(slots)
+        buf = bytearray(DMX_CHANNELS_PER_UNIVERSE)
+        mask = bytearray(DMX_CHANNELS_PER_UNIVERSE)
+        for slot, val in slots.items():
+            buf[slot] = val
+            mask[slot] = 1
+        if clear_first:
+            self._svc.mixer.clear_layer(DmxLayerId.PROGRAMMER, universe)
+        self._svc.mixer.submit_layer(
+            DmxMixRequest(
+                layer=DmxLayerId.PROGRAMMER,
+                universe=universe,
+                channels=bytes(buf),
+                active_mask=bytes(mask),
+                source_id=source_id,
+            )
+        )
+
     def set_channels(self, rows: list[dict[str, Any]], revision: str, request_id: str | None) -> dict[str, Any]:
         def _apply() -> dict[str, Any]:
             by_uni: dict[int, list[tuple[int, int]]] = {}
@@ -447,33 +494,26 @@ class _McpDispatcher:
                     raise ValueError(f"DMX value out of range: {val}")
                 by_uni.setdefault(uni, []).append((slot, val))
             for uni, updates in by_uni.items():
-                cur = bytearray(self._svc.mixer.mix_universe(uni).channels)
-                mask = bytearray(DMX_CHANNELS_PER_UNIVERSE)
+                slots = self._current_programmer_slots(uni)
                 for slot, val in updates:
-                    cur[slot] = val
-                    mask[slot] = 1
-                self._svc.mixer.submit_layer(
-                    DmxMixRequest(
-                        layer=DmxLayerId.PROGRAMMER,
-                        universe=uni,
-                        channels=bytes(cur),
-                        active_mask=bytes(mask),
-                        source_id="mcp:set_channels",
-                    )
-                )
+                    slots[slot] = val
+                self._apply_programmer_slots(uni, slots, source_id="mcp:set_channels")
             return {"updated_rows": len(rows), "universes": sorted(by_uni.keys())}
 
         return self._mutate("set_channels", {"rows": rows}, revision, request_id, _apply, live_dmx=True)
 
     def release_channels(self, rows: list[dict[str, Any]], revision: str, request_id: str | None) -> dict[str, Any]:
         def _apply() -> dict[str, Any]:
-            touched: set[int] = set()
+            by_uni: dict[int, list[int]] = {}
             for row in rows:
-                uni, _slot = self._resolve_dmx_slot(str(row["fixture_id"]), str(row["channel"]))
-                touched.add(uni)
-            for uni in touched:
-                self._svc.mixer.clear_layer(DmxLayerId.PROGRAMMER, uni)
-            return {"released_rows": len(rows), "universes": sorted(touched)}
+                uni, slot = self._resolve_dmx_slot(str(row["fixture_id"]), str(row["channel"]))
+                by_uni.setdefault(uni, []).append(slot)
+            for uni, removed in by_uni.items():
+                slots = self._current_programmer_slots(uni)
+                for slot in removed:
+                    slots.pop(slot, None)
+                self._apply_programmer_slots(uni, slots, source_id="mcp:release_channels", clear_first=True)
+            return {"released_rows": len(rows), "universes": sorted(by_uni.keys())}
 
         return self._mutate("release_channels", {"rows": rows}, revision, request_id, _apply, live_dmx=True)
 
@@ -550,7 +590,7 @@ class _McpDispatcher:
             self._svc.session.replace_document(
                 msgspec.structs.replace(self.doc, substores=new_sub),
                 label="mcp:set_scene_pose",
-                record_undo=False,
+                record_undo=True,
             )
             return {"updated_positions": len(pos_in), "updated_orientations": len(ori_in)}
 
@@ -611,7 +651,7 @@ class _McpDispatcher:
                 self._svc.session.replace_document(
                     msgspec.structs.replace(self.doc, fixtures=tuple(updated)),
                     label="mcp:batch_renumber",
-                    record_undo=False,
+                    record_undo=True,
                     bump_patch_rev=True,
                 )
                 return {"action": action, "renumbered": len(fids) or len(self.doc.fixtures)}
@@ -669,7 +709,7 @@ class _McpDispatcher:
             )
             new_doc = msgspec.structs.replace(self.doc, fixture_profiles=(*self.doc.fixture_profiles, profile))
             self._svc.session.replace_document(
-                new_doc, label="mcp:define_fixture_type", record_undo=False, bump_patch_rev=True
+                new_doc, label="mcp:define_fixture_type", record_undo=True, bump_patch_rev=True
             )
             return {"fixture_def_id": def_id, "name": profile.name, "channel_count": profile.channel_count}
 
@@ -700,17 +740,28 @@ class _McpDispatcher:
             if prof is None:
                 raise ValueError(f"FixtureProfile not found: {fixture_def_id!r}")
             width = prof.effective_channel_count()
+            if width > DMX_CHANNELS_PER_UNIVERSE:
+                raise ValueError(f"Fixture channel width {width} exceeds 512")
             coords = _compute_fixture_positions(int(count), positions_m, layout)
             uni = int(universe) if universe is not None else 1
-            addr = int(start_address) if start_address is not None else self._next_free_address(uni, width)
+            if start_address is not None:
+                addr = int(start_address)
+            else:
+                uni, addr = self._next_free_address(uni, width)
             new_fixtures: list[FixtureInstance] = []
             created_ids: list[str] = []
             for idx in range(int(count)):
                 if addr + width - 1 > DMX_CHANNELS_PER_UNIVERSE:
-                    uni += 1
-                    addr = 1
+                    if start_address is not None:
+                        uni += 1
+                        addr = 1
+                    else:
+                        uni, addr = self._next_free_address(uni + 1, width)
                 fid = f"fx_{uuid.uuid4().hex[:10]}"
                 x_m, y_m, z_m = coords[idx]
+                x_cm = x_m * 100.0
+                depth_cm = (-z_m * 100.0) + 0.0
+                elev_cm = y_m * 100.0
                 new_fixtures.append(
                     FixtureInstance(
                         id=fid,
@@ -718,18 +769,18 @@ class _McpDispatcher:
                         name=f"{name_prefix} {idx + 1}",
                         universe=uni,
                         start_channel=addr,
-                        pos_x=x_m * 100.0,
-                        pos_y=-z_m * 100.0,
-                        pos_z=y_m * 100.0,
-                        world_x=x_m,
-                        world_z=z_m,
+                        pos_x=x_cm,
+                        pos_y=depth_cm,
+                        pos_z=elev_cm,
+                        world_x=x_cm,
+                        world_z=depth_cm,
                     )
                 )
                 created_ids.append(fid)
                 addr += width
             new_doc = msgspec.structs.replace(self.doc, fixtures=(*self.doc.fixtures, *new_fixtures))
             self._svc.session.replace_document(
-                new_doc, label="mcp:patch_fixtures", record_undo=False, bump_patch_rev=True
+                new_doc, label="mcp:patch_fixtures", record_undo=True, bump_patch_rev=True
             )
             return {"fixture_ids": created_ids, "count": len(created_ids)}
 
@@ -741,16 +792,21 @@ class _McpDispatcher:
             _apply,
         )
 
-    def _next_free_address(self, universe: int, width: int) -> int:
-        highest = 0
-        for fx in self.doc.fixtures:
-            if fx.universe != universe:
-                continue
-            prof = self.doc.get_fixture_profile(fx.def_id)
-            span = prof.effective_channel_count() if prof is not None else 1
-            highest = max(highest, fx.start_channel + span - 1)
-        cand = highest + 1
-        return cand if cand + width - 1 <= DMX_CHANNELS_PER_UNIVERSE else 1
+    def _next_free_address(self, universe: int, width: int) -> tuple[int, int]:
+        cur_uni = int(universe)
+        span_needed = max(1, int(width))
+        while True:
+            highest = 0
+            for fx in self.doc.fixtures:
+                if fx.universe != cur_uni:
+                    continue
+                prof = self.doc.get_fixture_profile(fx.def_id)
+                span = prof.effective_channel_count() if prof is not None else 1
+                highest = max(highest, fx.start_channel + span - 1)
+            cand = highest + 1
+            if cand + span_needed - 1 <= DMX_CHANNELS_PER_UNIVERSE:
+                return cur_uni, cand
+            cur_uni += 1
 
     def timeline_edit(self, args: dict[str, Any], revision: str | None, request_id: str | None) -> dict[str, Any]:
         action = str(args["action"])
@@ -867,19 +923,11 @@ class _McpDispatcher:
                     split_t = float(args.get("split_time", clip.start_time + clip.duration * 0.5))
                     if not (clip.start_time < split_t < clip.end_time):
                         raise ValueError("split_time must fall strictly within clip span")
-                    left_dur = split_t - clip.start_time
-                    right_dur = clip.end_time - split_t
-                    left = msgspec.structs.replace(clip, timing=msgspec.structs.replace(clip.timing, duration=left_dur))
-                    right_id = f"clip_{uuid.uuid4().hex[:10]}"
-                    right = msgspec.structs.replace(
-                        clip,
-                        id=right_id,
-                        timing=msgspec.structs.replace(clip.timing, start_time=split_t, duration=right_dur),
-                    )
+                    left, right = _split_clip_at_time(clip, split_t)
                     clips[c_idx : c_idx + 1] = [left, right]
                     tracks[t_idx] = msgspec.structs.replace(tr, clips=tuple(clips))
                     self._replace_active_tracks(tuple(tracks), label="mcp:split_clip")
-                    return {"left_clip_id": clip.id, "right_clip_id": right_id}
+                    return {"left_clip_id": left.id, "right_clip_id": right.id}
                 elif action == "set_speed":
                     rate = max(0.001, min(100.0, float(args.get("speed", 1.0))))
                     clips[c_idx] = msgspec.structs.replace(
@@ -1068,7 +1116,7 @@ class _McpDispatcher:
             new_disp = msgspec.structs.replace(self.doc.substores.dispatch_state, effect_cache=new_ec)
             new_sub = msgspec.structs.replace(self.doc.substores, dispatch_state=new_disp)
             self._svc.session.replace_document(
-                msgspec.structs.replace(self.doc, substores=new_sub), label=f"mcp:scene_{action}", record_undo=False
+                msgspec.structs.replace(self.doc, substores=new_sub), label=f"mcp:scene_{action}", record_undo=True
             )
             return {"action": action, "scene_count": len(mut)}
 
@@ -1092,7 +1140,7 @@ class _McpDispatcher:
                     id=gid, name=str(args.get("name") or gid), fixture_ids=fids, base_order_fixture_ids=fids
                 )
                 new_doc = msgspec.structs.replace(self.doc, fixture_groups=(*self.doc.fixture_groups, grp))
-                self._svc.session.replace_document(new_doc, label="mcp:create_fixture_group", record_undo=False)
+                self._svc.session.replace_document(new_doc, label="mcp:create_fixture_group", record_undo=True)
                 return {"group_id": gid, "count": len(fids)}
             if action == "select":
                 gid = str(args.get("group_id") or "")
@@ -1152,7 +1200,7 @@ class _McpDispatcher:
                 self._svc.session.replace_document(
                     msgspec.structs.replace(self.doc, substores=new_sub),
                     label="mcp:save_effect_draft",
-                    record_undo=False,
+                    record_undo=True,
                 )
                 return {"preset_id": preset_id, "saved": True}
             if action == "apply_clip":
@@ -1206,9 +1254,9 @@ class _McpDispatcher:
                 progs.append(prog)
                 new_meta = msgspec.structs.replace(self.doc.metadata, current_program_id=pid)
                 self._svc.session.replace_document(
-                    msgspec.structs.replace(self.doc, metadata=new_meta, programs=tuple(progs)),
+                    msgspec.structs.replace(self.doc, metadata=new_meta, programs=tuple(progs), tracks=()),
                     label="mcp:create_programme",
-                    record_undo=False,
+                    record_undo=True,
                 )
                 return {
                     "action": action,
@@ -1226,7 +1274,7 @@ class _McpDispatcher:
                 self._svc.session.replace_document(
                     msgspec.structs.replace(self.doc, programs=tuple(progs)),
                     label="mcp:rename_programme",
-                    record_undo=False,
+                    record_undo=True,
                 )
                 return {"action": action, "programme_id": target.id, "name": name.strip()}
             if action == "duplicate":
@@ -1238,15 +1286,15 @@ class _McpDispatcher:
                 self._svc.session.replace_document(
                     msgspec.structs.replace(self.doc, programs=tuple(progs)),
                     label="mcp:duplicate_programme",
-                    record_undo=False,
+                    record_undo=True,
                 )
                 return {"action": action, "programme_id": new_id, "source_id": target.id}
             if action == "activate":
                 new_meta = msgspec.structs.replace(self.doc.metadata, current_program_id=target.id)
                 self._svc.session.replace_document(
-                    msgspec.structs.replace(self.doc, metadata=new_meta),
+                    msgspec.structs.replace(self.doc, metadata=new_meta, tracks=target.tracks),
                     label="mcp:activate_programme",
-                    record_undo=False,
+                    record_undo=True,
                 )
                 return {"action": action, "previous_active_id": prev_active, "active_programme_id": target.id}
             raise ValueError(f"Unsupported programme_edit action: {action!r}")
@@ -1280,11 +1328,84 @@ class _McpDispatcher:
                 self._svc.session.replace_document(
                     msgspec.structs.replace(self.doc, substores=new_sub),
                     label="mcp:edit_modifier_studio",
-                    record_undo=False,
+                    record_undo=True,
                 )
             return {"action": action, "graph_sha256": self.modifier_graph_sha()}
 
         return self._mutate("edit_modifier_studio", args, revision, request_id, _apply)
+
+
+def _interpolate_universe_frame(frames: list[DmxFrame], target_t: float) -> bytes:
+    if target_t <= frames[0].timestamp + 1e-9:
+        return frames[0].data
+    if target_t >= frames[-1].timestamp - 1e-9:
+        return frames[-1].data
+    for idx in range(len(frames) - 1):
+        f0, f1 = frames[idx], frames[idx + 1]
+        if f0.timestamp <= target_t <= f1.timestamp:
+            if abs(target_t - f0.timestamp) <= 1e-9:
+                return f0.data
+            if abs(f1.timestamp - target_t) <= 1e-9:
+                return f1.data
+            span = f1.timestamp - f0.timestamp
+            alpha = (target_t - f0.timestamp) / span if span > 0.0 else 0.0
+            return bytes(max(0, min(255, round(a + (b - a) * alpha))) for a, b in zip(f0.data, f1.data, strict=True))
+    return frames[-1].data
+
+
+def _split_clip_frames(
+    frames: tuple[DmxFrame, ...],
+    split_offset: float,
+) -> tuple[tuple[DmxFrame, ...], tuple[DmxFrame, ...]]:
+    if not frames:
+        return (), ()
+    by_uni: dict[int, list[DmxFrame]] = {}
+    for frame in frames:
+        by_uni.setdefault(frame.universe, []).append(frame)
+
+    left_out: list[DmxFrame] = []
+    right_out: list[DmxFrame] = []
+    for uni, bucket in by_uni.items():
+        ordered = sorted(bucket, key=lambda f: f.timestamp)
+        boundary = _interpolate_universe_frame(ordered, split_offset)
+        uni_left = [f for f in ordered if f.timestamp <= split_offset + 1e-9]
+        if not uni_left or abs(uni_left[-1].timestamp - split_offset) > 1e-9:
+            uni_left.append(DmxFrame(universe=uni, timestamp=split_offset, data=boundary))
+        left_out.extend(uni_left)
+
+        right_out.append(DmxFrame(universe=uni, timestamp=0.0, data=boundary))
+        for frame in ordered:
+            if frame.timestamp > split_offset + 1e-9:
+                rel_t = max(0.0, round(frame.timestamp - split_offset, 9))
+                right_out.append(DmxFrame(universe=uni, timestamp=rel_t, data=frame.data))
+    return tuple(left_out), tuple(right_out)
+
+
+def _split_clip_at_time(clip: Clip, split_t: float) -> tuple[Clip, Clip]:
+    left_dur = split_t - clip.start_time
+    right_dur = clip.end_time - split_t
+    rate = max(0.001, clip.timing.playback_rate)
+    split_offset = left_dur * rate
+    left_frames, right_frames = _split_clip_frames(clip.frames, split_offset)
+    left_smooth, right_smooth = _split_clip_frames(clip.post.smooth_source_frames, split_offset)
+    has_src_dur = clip.timing.source_duration > 0.0 or bool(clip.frames)
+    left_timing = msgspec.structs.replace(
+        clip.timing,
+        duration=left_dur,
+        source_duration=(left_dur * rate) if has_src_dur else 0.0,
+    )
+    right_timing = msgspec.structs.replace(
+        clip.timing,
+        start_time=split_t,
+        duration=right_dur,
+        source_duration=(right_dur * rate) if has_src_dur else 0.0,
+    )
+    left_post = msgspec.structs.replace(clip.post, smooth_source_frames=left_smooth)
+    right_post = msgspec.structs.replace(clip.post, smooth_source_frames=right_smooth)
+    left = msgspec.structs.replace(clip, frames=left_frames, timing=left_timing, post=left_post)
+    right_id = f"clip_{uuid.uuid4().hex[:10]}"
+    right = msgspec.structs.replace(clip, id=right_id, frames=right_frames, timing=right_timing, post=right_post)
+    return left, right
 
 
 def _compute_fixture_positions(

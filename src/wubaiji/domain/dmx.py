@@ -201,6 +201,7 @@ class NetworkConfig(msgspec.Struct, frozen=True):
             "output_universes": list(self.output_universes) if self.output_universes else [1],
             "output_port": self.output_port,
             "sacn_priority": self.sacn_priority,
+            "grand_master_gain": self.grand_master_gain,
         }
 
     @classmethod
@@ -221,6 +222,9 @@ class NetworkConfig(msgspec.Struct, frozen=True):
             out_unis = tuple(int(u) for u in cast("Sequence[Any]", raw_out) if isinstance(u, int) and u >= 1)
         else:
             out_unis = (int(raw.get("output_universe", 1) or 1),)
+        raw_port = raw.get("output_port")
+        raw_prio = raw.get("sacn_priority")
+        raw_gm = raw.get("grand_master_gain")
         return cls(
             protocol=proto,
             input_mode=str(raw.get("input_mode", "broadcast") or "broadcast"),
@@ -230,8 +234,9 @@ class NetworkConfig(msgspec.Struct, frozen=True):
             output_mode=str(raw.get("output_mode", "broadcast") or "broadcast"),
             output_ip=str(raw.get("output_ip", "255.255.255.255") or "255.255.255.255"),
             output_universes=out_unis or (1,),
-            output_port=int(raw.get("output_port", 6454) or 6454),
-            sacn_priority=int(raw.get("sacn_priority", 100) or 100),
+            output_port=int(raw_port) if raw_port not in (None, "") else 6454,
+            sacn_priority=int(raw_prio) if raw_prio not in (None, "") else 100,
+            grand_master_gain=float(raw_gm) if raw_gm not in (None, "") else DEFAULT_GRAND_MASTER_GAIN,
         )
 
 

@@ -220,7 +220,11 @@ def _slot_channel_names(mode_obj: Any) -> list[str]:
     max_offset = max((max(ch.offset) for ch in mode_obj.dmx_channels if ch.offset), default=0)
     slot_names = [f"ch_{i}" for i in range(1, max(1, max_offset) + 1)]
     for ch in mode_obj.dmx_channels:
-        attr_name = _map_gdtf_attr_to_channel(str(getattr(ch.attribute, "name", "") or ch.name or ""))
+        raw_attr = str(getattr(getattr(ch, "attribute", None), "name", "") or "")
+        if not raw_attr and getattr(ch, "logical_channels", None):
+            lc_attr = getattr(ch.logical_channels[0], "attribute", None)
+            raw_attr = str(getattr(lc_attr, "name", "") or getattr(lc_attr, "str_link", "") or (lc_attr or ""))
+        attr_name = _map_gdtf_attr_to_channel(raw_attr or str(ch.name or ""))
         for idx_off, off in enumerate(ch.offset or ()):
             if 1 <= int(off) <= len(slot_names):
                 slot_names[int(off) - 1] = (
@@ -430,6 +434,47 @@ class StageGeometryNode:
     parent_uuid: str = ""
 
 
+def _index_mvr_gdtf_profiles(
+    archive: ZipFile,
+    warnings: list[str],
+) -> tuple[dict[tuple[str, str], FixtureProfile], dict[str, FixtureProfile]]:
+    by_spec_mode: dict[tuple[str, str], FixtureProfile] = {}
+    fallback_by_spec: dict[str, FixtureProfile] = {}
+    for name in archive.namelist():
+        if not name.lower().endswith(".gdtf"):
+            continue
+        try:
+            summary, profs = inspect_gdtf_12_bytes(archive.read(name))
+        except (ValueError, KeyError, ET.ParseError) as exc:
+            warnings.append(f"Skipped invalid GDTF {name!r}: {exc}")
+            continue
+        if profs:
+            fallback_by_spec[name] = profs[0]
+            for mode_sum, prof in zip(summary.modes, profs, strict=False):
+                by_spec_mode[(name, mode_sum.name)] = prof
+    return by_spec_mode, fallback_by_spec
+
+
+def _resolve_gdtf_mode_profile(
+    spec: str,
+    mode_name: str,
+    by_spec_mode: Mapping[tuple[str, str], FixtureProfile],
+    fallback_by_spec: Mapping[str, FixtureProfile],
+) -> FixtureProfile | None:
+    if not spec:
+        return None
+    clean_mode = mode_name.strip()
+    if clean_mode:
+        exact = by_spec_mode.get((spec, clean_mode))
+        if exact is not None:
+            return exact
+        lower_mode = clean_mode.casefold()
+        for (s_name, m_name), prof in by_spec_mode.items():
+            if s_name == spec and m_name.casefold() == lower_mode:
+                return prof
+    return fallback_by_spec.get(spec)
+
+
 class MvrCodec:
     """Headless MVR 1.6 (`.mvr`) scene import & export codec implementing `IFormatCodec`."""
 
@@ -456,8 +501,6 @@ class MvrCodec:
         options: Mapping[str, Any] | None = None,
     ) -> CodecImportResult:
         warnings: list[str] = []
-        gdtf_profiles_by_spec: dict[str, FixtureProfile] = {}
-
         with ZipFile(io.BytesIO(source), "r") as archive:
             for info in archive.infolist():
                 validate_zip_member_info(info)
@@ -465,16 +508,7 @@ class MvrCodec:
                 raise ValueError(f"MVR archive missing {_ROOT_GSD}")
             gsd_bytes = archive.read(_ROOT_GSD)
             root = parse_xml_bytes_safe(gsd_bytes, max_bytes=_MAX_DESCRIPTION_BYTES)
-
-            for name in archive.namelist():
-                if name.lower().endswith(".gdtf"):
-                    try:
-                        _, profs = inspect_gdtf_12_bytes(archive.read(name))
-                        for prof in profs:
-                            gdtf_profiles_by_spec[name] = prof
-                            break
-                    except (ValueError, KeyError, ET.ParseError) as exc:
-                        warnings.append(f"Skipped invalid GDTF {name!r}: {exc}")
+            gdtf_profiles_by_spec_mode, gdtf_fallback_by_spec = _index_mvr_gdtf_profiles(archive, warnings)
 
         ver_major = int(root.attrib.get("verMajor", "1") or 1)
         ver_minor = int(root.attrib.get("verMinor", "6") or 6)
@@ -545,21 +579,30 @@ class MvrCodec:
             for layer in scene.findall("./Layers/Layer"):
                 _walk_child_list(layer.find("ChildList"), identity_matrix_4x4(), "")
 
-        profiles_map: dict[str, FixtureProfile] = {}
+        profiles_map: dict[tuple[str, str], FixtureProfile] = {}
         fixtures: list[FixtureInstance] = []
         for idx, node in enumerate(mvr_fixtures):
+            resolved = _resolve_gdtf_mode_profile(
+                node.gdtf_spec,
+                node.gdtf_mode,
+                gdtf_profiles_by_spec_mode,
+                gdtf_fallback_by_spec,
+            )
             spec_key = node.gdtf_spec or f"generic_mvr_{idx}"
-            if spec_key not in profiles_map:
-                if node.gdtf_spec in gdtf_profiles_by_spec:
-                    profiles_map[spec_key] = gdtf_profiles_by_spec[node.gdtf_spec]
+            mode_key = resolved.id if resolved is not None else node.gdtf_mode.strip()
+            profile_key = (spec_key, mode_key)
+            if profile_key not in profiles_map:
+                if resolved is not None:
+                    profiles_map[profile_key] = resolved
                 else:
-                    profiles_map[spec_key] = FixtureProfile(
-                        id=f"mvr:{hashlib.sha1(spec_key.encode('utf-8')).hexdigest()[:12]}",
+                    seed_key = f"{spec_key}:{mode_key}" if mode_key else spec_key
+                    profiles_map[profile_key] = FixtureProfile(
+                        id=f"mvr:{hashlib.sha1(seed_key.encode('utf-8')).hexdigest()[:12]}",
                         name=Path(node.gdtf_spec).stem if node.gdtf_spec else (node.name or "MVR Fixture"),
                         channel_count=1,
                         channels=("dimmer",),
                     )
-            prof = profiles_map[spec_key]
+            prof = profiles_map[profile_key]
             x_cm, y_elev_cm, z_depth_cm, (rx, ry, rz), quat = _mvr_matrix_to_fixture_pose(node.world_matrix)
             univ = node.addresses[0].universe if node.addresses else 1
             start_ch = node.addresses[0].address if node.addresses else 1

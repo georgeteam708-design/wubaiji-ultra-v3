@@ -6,7 +6,7 @@ FixtureInstance (15 fields), LogicalDevice (10 fields), and FixtureGroup (6 fiel
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any, cast
 
 import msgspec
@@ -169,12 +169,16 @@ class FixtureProfile(msgspec.Struct, frozen=True):
                 for k, modes in self.channel_modes.items()
             },
             "motor_ranges": {k: [float(v[0]), float(v[1])] for k, v in self.motor_ranges.items()},
+            "gdtf_type_id": self.gdtf_type_id,
+            "device_library_id": self.device_library_id,
+            "family": self.family,
         }
 
     @classmethod
     def from_legacy_dict(cls, raw: dict[str, Any]) -> FixtureProfile:
         channels = tuple(str(c) for c in (raw.get("channels") or ()))
-        decl_count = int(raw.get("channel_count", 1) or 1)
+        raw_cc = raw.get("channel_count")
+        decl_count = int(raw_cc) if raw_cc not in (None, "") else 1
         modes_out: dict[str, tuple[ChannelModeRange, ...]] = {}
         raw_modes = raw.get("channel_modes")
         for ch_key, rows in (cast("dict[str, Any]", raw_modes) if isinstance(raw_modes, dict) else {}).items():
@@ -200,6 +204,7 @@ class FixtureProfile(msgspec.Struct, frozen=True):
                     ranges_out[str(ch_key)] = (float(pair_seq[0]), float(pair_seq[1]))
         raw_fn_names = raw.get("function_channel_names")
         raw_fn_defs = raw.get("function_channel_defaults")
+        raw_family = raw.get("family")
         return cls(
             id=str(raw.get("id", "")),
             name=str(raw.get("name", "Fixture")),
@@ -217,6 +222,9 @@ class FixtureProfile(msgspec.Struct, frozen=True):
             ),
             channel_modes=modes_out,
             motor_ranges=ranges_out,
+            gdtf_type_id=str(raw.get("gdtf_type_id") or ""),
+            device_library_id=str(raw.get("device_library_id") or ""),
+            family=str(raw_family) if raw_family not in (None, "") else "generic",
         )
 
 
@@ -229,6 +237,36 @@ class HydraulicNetworkSpec(msgspec.Struct, frozen=True):
     alc_enabled: bool = False  # Live ALC 2.0 water-apex lamp tracking
     alc_target_id: str = ""
     alc_gain: float = 1.0
+
+    def to_legacy_dict(self) -> dict[str, Any]:
+        return {
+            "water_input_ids": list(self.water_input_ids),
+            "pipe_loss": self.pipe_loss,
+            "check_valve_decay": self.check_valve_decay,
+            "alc_enabled": self.alc_enabled,
+            "alc_target_id": self.alc_target_id,
+            "alc_gain": self.alc_gain,
+        }
+
+    @classmethod
+    def from_legacy_dict(cls, raw: Mapping[str, Any]) -> HydraulicNetworkSpec:
+        raw_inputs = raw.get("water_input_ids")
+        inputs = (
+            tuple(str(item) for item in cast("Sequence[Any]", raw_inputs))
+            if isinstance(raw_inputs, (list, tuple))
+            else ()
+        )
+        raw_pipe = raw.get("pipe_loss")
+        raw_decay = raw.get("check_valve_decay")
+        raw_gain = raw.get("alc_gain")
+        return cls(
+            water_input_ids=inputs,
+            pipe_loss=float(raw_pipe) if raw_pipe not in (None, "") else 0.0,
+            check_valve_decay=float(raw_decay) if raw_decay not in (None, "") else 0.0,
+            alc_enabled=bool(raw.get("alc_enabled", False)),
+            alc_target_id=str(raw.get("alc_target_id") or ""),
+            alc_gain=float(raw_gain) if raw_gain not in (None, "") else 1.0,
+        )
 
 
 class FixtureInstance(msgspec.Struct, frozen=True):
@@ -252,7 +290,7 @@ class FixtureInstance(msgspec.Struct, frozen=True):
     hydraulic: HydraulicNetworkSpec | None = None
 
     def to_legacy_dict(self) -> dict[str, Any]:
-        return {
+        out: dict[str, Any] = {
             "id": self.id,
             "def_id": self.def_id,
             "name": self.name,
@@ -271,6 +309,9 @@ class FixtureInstance(msgspec.Struct, frozen=True):
             ),
             "preview_physical": dict(self.preview_physical),
         }
+        if self.hydraulic is not None:
+            out["hydraulic"] = self.hydraulic.to_legacy_dict()
+        return out
 
     @classmethod
     def from_legacy_dict(cls, raw: dict[str, Any]) -> FixtureInstance:
@@ -281,6 +322,12 @@ class FixtureInstance(msgspec.Struct, frozen=True):
             if len(q_seq) == 4:
                 quat = (float(q_seq[0]), float(q_seq[1]), float(q_seq[2]), float(q_seq[3]))
         pp = raw.get("preview_physical")
+        raw_hyd = raw.get("hydraulic")
+        hydraulic = (
+            HydraulicNetworkSpec.from_legacy_dict(cast("Mapping[str, Any]", raw_hyd))
+            if isinstance(raw_hyd, Mapping)
+            else None
+        )
         return cls(
             id=str(raw.get("id", "")),
             def_id=str(raw.get("def_id", "")),
@@ -297,6 +344,7 @@ class FixtureInstance(msgspec.Struct, frozen=True):
             rot_y=float(raw.get("rot_y", 0.0) or 0.0),
             installation_quaternion=quat,
             preview_physical=dict(cast("dict[str, Any]", pp)) if isinstance(pp, dict) else {},
+            hydraulic=hydraulic,
         )
 
 

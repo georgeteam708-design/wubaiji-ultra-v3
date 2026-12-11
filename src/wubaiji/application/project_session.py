@@ -86,6 +86,17 @@ def merge_project_documents(base: ProjectDocument, incoming: ProjectDocument) ->
     )
 
 
+def _normalize_doc_content(doc: ProjectDocument) -> ProjectDocument:
+    """Strip monotonic revision counters so content equality recognizes undo back to a saved state."""
+    return msgspec.structs.replace(doc, revision=0, patch_rev=0)
+
+
+def _same_document_content(a: ProjectDocument, b_normalized: ProjectDocument) -> bool:
+    if a is b_normalized:
+        return True
+    return _normalize_doc_content(a) == b_normalized
+
+
 class ProjectSession:
     """Authoritative headless owner of the active immutable `ProjectDocument`."""
 
@@ -109,6 +120,7 @@ class ProjectSession:
         self._file_path: str | None = None
         self._dirty: bool = False
         self._saved_revision: int = self._document.revision
+        self._saved_content: ProjectDocument = _normalize_doc_content(self._document)
         self._listeners: list[Callable[[ProjectDocument], None]] = []
 
     @property
@@ -168,10 +180,18 @@ class ProjectSession:
         """Atomically commit a new immutable `ProjectDocument` revision."""
         with self._lock:
             prev = self._document
+            patch_changed = (
+                bump_patch_rev
+                or (document.fixtures is not prev.fixtures and document.fixtures != prev.fixtures)
+                or (
+                    document.fixture_profiles is not prev.fixture_profiles
+                    and document.fixture_profiles != prev.fixture_profiles
+                )
+            )
             next_rev = max(document.revision, prev.revision) + 1 if document != prev else document.revision
             next_patch = (
                 max(document.patch_rev, prev.patch_rev) + 1
-                if bump_patch_rev
+                if patch_changed
                 else max(document.patch_rev, prev.patch_rev)
             )
             if document.revision != next_rev or document.patch_rev != next_patch:
@@ -181,7 +201,7 @@ class ProjectSession:
 
             self._document = committed
             was_dirty = self._dirty
-            self._dirty = committed.revision != self._saved_revision
+            self._dirty = not _same_document_content(committed, self._saved_content)
             dirty_changed = self._dirty != was_dirty
             if record_undo and self._undo is not None:
                 if not self._undo.history():
@@ -196,6 +216,7 @@ class ProjectSession:
         with self._lock:
             self._file_path = str(file_path)
             self._saved_revision = self._document.revision
+            self._saved_content = _normalize_doc_content(self._document)
             was_dirty = self._dirty
             self._dirty = False
             doc = self._document
@@ -220,6 +241,7 @@ class ProjectSession:
             self._document = fresh
             self._file_path = None
             self._saved_revision = fresh.revision
+            self._saved_content = _normalize_doc_content(fresh)
             self._dirty = False
             if self._undo is not None:
                 self._undo.clear()
@@ -291,6 +313,7 @@ class ProjectSession:
             self._document = result.document
             self._file_path = file_path
             self._saved_revision = result.document.revision
+            self._saved_content = _normalize_doc_content(result.document)
             self._dirty = False
             if self._undo is not None:
                 self._undo.clear()

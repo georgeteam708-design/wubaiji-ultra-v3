@@ -311,6 +311,8 @@ class MicroSculptSession:
         self._active_preview: MicroSculptPreview | None = None
         self._baseline_doc: ProjectDocument | None = None
         self._baseline_universes: dict[int, bytes] = {}
+        self._baseline_masks: dict[int, bytes] = {}
+        self._staged_masks: dict[int, bytes] = {}
         self._state: str = "idle"  # idle | staged | committed | reverted
 
     @property
@@ -344,6 +346,8 @@ class MicroSculptSession:
         self._baseline_doc = doc
         self._active_preview = preview
         self._baseline_universes.clear()
+        self._baseline_masks.clear()
+        self._staged_masks.clear()
         if preview.decision != "review" or not preview.diffs:
             self._state = "idle"
             return preview
@@ -354,20 +358,30 @@ class MicroSculptSession:
                 loc = self._resolve_fixture_channel(doc, diff.fixture_id, diff.channel)
                 if loc is not None:
                     by_universe.setdefault(loc[0], []).append((loc[1], diff.after))
+            owners_fn = getattr(self._mixer, "channel_owners", None)
             for uni, updates in by_universe.items():
                 before_frame = self._mixer.mix_universe(uni)
                 self._baseline_universes[uni] = before_frame.channels
                 buf = bytearray(before_frame.channels)
-                mask = bytearray(DMX_CHANNELS_PER_UNIVERSE)
+                scoped_mask = bytearray(DMX_CHANNELS_PER_UNIVERSE)
                 for slot, val in updates:
                     buf[slot] = val
-                    mask[slot] = 1
+                    scoped_mask[slot] = 1
+                self._staged_masks[uni] = bytes(scoped_mask)
+                if callable(owners_fn):
+                    owners: Any = owners_fn(uni)
+                    prev_mask = bytes(1 if DmxLayerId.PROGRAMMER in layer_ids else 0 for layer_ids in owners)
+                    self._baseline_masks[uni] = prev_mask
+                    submit_mask = bytes(a | b for a, b in zip(prev_mask, scoped_mask, strict=True))
+                else:
+                    self._baseline_masks[uni] = bytes(scoped_mask)
+                    submit_mask = bytes(scoped_mask)
                 self._mixer.submit_layer(
                     DmxMixRequest(
                         layer=DmxLayerId.PROGRAMMER,
                         universe=uni,
                         channels=bytes(buf),
-                        active_mask=bytes(mask),
+                        active_mask=submit_mask,
                         source_id=f"micro_sculpt:{preview.session_id}",
                     )
                 )
@@ -379,7 +393,6 @@ class MicroSculptSession:
         if self._state != "staged" or self._active_preview is None or self._baseline_doc is None:
             raise GrammarValidationError("No staged micro-sculpt preview to confirm")
         preview = self._active_preview
-        snap = self._undo.capture(self._baseline_doc, label=label)
         prog_extra = dict(self._baseline_doc.substores.programmer_state.extra)
         cells = dict(prog_extra.get("sculpted_cells") or {})
         for diff in preview.diffs:
@@ -388,8 +401,22 @@ class MicroSculptSession:
         new_prog = msgspec.structs.replace(self._baseline_doc.substores.programmer_state, extra=prog_extra)
         new_sub = msgspec.structs.replace(self._baseline_doc.substores, programmer_state=new_prog)
         updated_doc = msgspec.structs.replace(self._baseline_doc, substores=new_sub)
-        self._session.replace_document(updated_doc, label=label, record_undo=False)
+
+        before_hist = self._undo.history()
+        before_last_id = before_hist[-1].snapshot_id if before_hist else None
+        committed = self._session.replace_document(updated_doc, label=label, record_undo=True)
+        after_hist = self._undo.history()
+        after_last_id = after_hist[-1].snapshot_id if after_hist else None
+        if after_hist and after_last_id != before_last_id:
+            snap = after_hist[-1]
+        else:
+            if not before_hist:
+                self._undo.capture(self._baseline_doc, label="Initial")
+            snap = self._undo.capture(committed, label=label)
+
         self._baseline_universes.clear()
+        self._baseline_masks.clear()
+        self._staged_masks.clear()
         self._state = "committed"
         return snap
 
@@ -399,15 +426,24 @@ class MicroSculptSession:
             return
         if self._mixer is not None:
             for uni, orig_bytes in self._baseline_universes.items():
-                self._mixer.submit_layer(
-                    DmxMixRequest(
-                        layer=DmxLayerId.PROGRAMMER,
-                        universe=uni,
-                        channels=orig_bytes,
-                        source_id="micro_sculpt:revert",
+                restore_mask = self._baseline_masks.get(uni)
+                if restore_mask is None:
+                    restore_mask = self._staged_masks.get(uni, bytes(DMX_CHANNELS_PER_UNIVERSE))
+                if any(restore_mask):
+                    self._mixer.submit_layer(
+                        DmxMixRequest(
+                            layer=DmxLayerId.PROGRAMMER,
+                            universe=uni,
+                            channels=orig_bytes,
+                            active_mask=restore_mask,
+                            source_id="micro_sculpt:revert",
+                        )
                     )
-                )
+                else:
+                    self._mixer.clear_layer(DmxLayerId.PROGRAMMER, uni)
         self._baseline_universes.clear()
+        self._baseline_masks.clear()
+        self._staged_masks.clear()
         self._active_preview = None
         self._baseline_doc = None
         self._state = "reverted"

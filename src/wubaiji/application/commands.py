@@ -453,11 +453,16 @@ class CommandBus:
             if not self._tx_stack:
                 raise RuntimeError("No active CommandBus transaction to roll back")
             frame = self._tx_stack.pop()
+            current = self._session.document
+            patch_changed = (
+                frame.start_document.fixtures != current.fixtures
+                or frame.start_document.fixture_profiles != current.fixture_profiles
+            )
             restored = self._session.replace_document(
                 frame.start_document,
                 label=f"Rollback: {frame.label}",
                 record_undo=False,
-                bump_patch_rev=False,
+                bump_patch_rev=patch_changed,
             )
 
         self._emit(TOPIC_TRANSACTION_ROLLED_BACK, "transaction_rollback", frame.label, restored)
@@ -481,15 +486,19 @@ class CommandBus:
         with self._lock:
             if self._tx_stack:
                 raise RuntimeError("Cannot undo while a CommandBus transaction is active")
-            step = self._undo.undo(self._session.document)
+            current = self._session.document
+            step = self._undo.undo(current)
             if step is None:
                 return None
             prev_doc, ref = step
+            patch_changed = (
+                prev_doc.fixtures != current.fixtures or prev_doc.fixture_profiles != current.fixture_profiles
+            )
             restored = self._session.replace_document(
                 prev_doc,
                 label=f"Undo: {ref.label}" if ref.label else "Undo",
                 record_undo=False,
-                bump_patch_rev=False,
+                bump_patch_rev=patch_changed,
             )
         self._emit(TOPIC_COMMAND_UNDONE, "undo", ref.label, restored)
         return restored
@@ -499,24 +508,28 @@ class CommandBus:
         with self._lock:
             if self._tx_stack:
                 raise RuntimeError("Cannot redo while a CommandBus transaction is active")
-            step = self._undo.redo(self._session.document)
+            current = self._session.document
+            step = self._undo.redo(current)
             if step is None:
                 return None
             next_doc, ref = step
+            patch_changed = (
+                next_doc.fixtures != current.fixtures or next_doc.fixture_profiles != current.fixture_profiles
+            )
             restored = self._session.replace_document(
                 next_doc,
                 label=f"Redo: {ref.label}" if ref.label else "Redo",
                 record_undo=False,
-                bump_patch_rev=False,
+                bump_patch_rev=patch_changed,
             )
         self._emit(TOPIC_COMMAND_REDONE, "redo", ref.label, restored)
         return restored
 
 
 def get_document_tracks(doc: ProjectDocument) -> tuple[Track, ...]:
-    """Return active program tracks if present (or root tracks fallback), matching UI/timeline semantics."""
+    """Return active program tracks if a program is active, falling back to root tracks when `programs` is empty."""
     prog = doc.active_program()
-    if prog is not None and (prog.tracks or not doc.tracks):
+    if prog is not None:
         return prog.tracks
     return doc.tracks
 
@@ -525,7 +538,7 @@ def with_document_tracks(doc: ProjectDocument, tracks: Sequence[Track]) -> Proje
     """Return a new immutable `ProjectDocument` with `tracks` updated on active program and root."""
     new_tracks = tuple(tracks)
     prog = doc.active_program()
-    if prog is not None and (prog.tracks or not doc.tracks):
+    if prog is not None:
         updated_prog = msgspec.structs.replace(prog, tracks=new_tracks)
         new_programs = tuple(updated_prog if p.id == prog.id else p for p in doc.programs)
         return msgspec.structs.replace(doc, programs=new_programs, tracks=new_tracks)

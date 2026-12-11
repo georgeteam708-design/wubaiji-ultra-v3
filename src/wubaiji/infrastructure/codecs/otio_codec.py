@@ -189,11 +189,31 @@ def _finite_number(value: Any, *, positive: bool = False) -> float:
     return float(value)
 
 
+def _is_hex_rgb(value: str) -> bool:
+    return len(value) == 7 and value.startswith("#") and all(c in "0123456789abcdefABCDEF" for c in value[1:])
+
+
+def _normalize_marker_color(raw: str) -> tuple[str, str]:
+    """Normalize a marker color (hex `#RRGGBB`, `#RGB`, or OTIO named color) to `(otio_name, #RRGGBB)`."""
+    text = str(raw or "").strip()
+    if not text:
+        return "WHITE", "#FFFFFF"
+    upper = text.upper()
+    if upper in MARKER_COLORS:
+        return upper, MARKER_COLORS[upper]
+    if _is_hex_rgb(text):
+        return "WHITE", text
+    if len(text) == 4 and text.startswith("#") and all(c in "0123456789abcdefABCDEF" for c in text[1:]):
+        return "WHITE", "#" + "".join(ch * 2 for ch in text[1:])
+    return "WHITE", "#FFFFFF"
+
+
 def _extract_marker(source: Any) -> TimelineMarker:
     ns = source.metadata.get(NAMESPACE, {})
-    color = str(ns.get("rgb", MARKER_COLORS.get(str(source.color), "#FFFFFF")))
-    if len(color) != 7 or not color.startswith("#") or any(c not in "0123456789abcdefABCDEF" for c in color[1:]):
-        raise OtioInterchangeError(f"Invalid marker RGB metadata: {color!r}")
+    raw_color = str(ns.get("rgb", MARKER_COLORS.get(str(source.color), "#FFFFFF"))).strip()
+    color = MARKER_COLORS.get(raw_color.upper(), raw_color)
+    if not _is_hex_rgb(color):
+        raise OtioInterchangeError(f"Invalid marker RGB metadata: {raw_color!r}")
     t_sec = _finite_number(source.marked_range.start_time.to_seconds())
     return TimelineMarker(t=t_sec, text=str(source.name or ""), color=color)
 
@@ -409,12 +429,13 @@ class OtioCodec:
                 timeline.tracks.append(lane)
 
         for marker in document.markers:
+            otio_color, rgb_hex = _normalize_marker_color(marker.color)
             timeline.tracks.markers.append(
                 otio.schema.Marker(
                     name=marker.text,
                     marked_range=_time_range(marker.t, 0.0, rate),
-                    color="WHITE",
-                    metadata={NAMESPACE: {"rgb": marker.color or "#FFFFFF"}},
+                    color=otio_color,
+                    metadata={NAMESPACE: {"rgb": rgb_hex}},
                 )
             )
 

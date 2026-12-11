@@ -518,13 +518,13 @@ class MusicToEffectBridge:
         self._current_presets: dict[str, str] = dict.fromkeys(TRACK_TYPES, "")
         self._current_section: str = "unknown"
         self._current_bar: int = -1
-        self._last_section_change_t: float = -10.0
-        self._last_bar_change_t: float = -10.0
+        self._last_section_change_t: float = float("-inf")
+        self._last_bar_change_t: float = float("-inf")
         self._switch_speed: float = 1.0
         self._min_section_interval: float = 1.5
         self._min_bar_interval: float = 1.0
         self._modulate_min_dt: float = 1.0 / 250.0
-        self._last_modulate_t: float = -1.0
+        self._last_modulate_t: float = float("-inf")
         self._common_range_enabled: bool = False
         self._cap_profiles: dict[str, Any] = {}
         self._listeners: list[Callable[[EffectApplyCommand], None]] = []
@@ -561,6 +561,12 @@ class MusicToEffectBridge:
     def clear_current_presets(self) -> None:
         for tt in TRACK_TYPES:
             self._current_presets[tt] = ""
+
+    def reset_timeline(self) -> None:
+        """Reset monotonic cooldown timestamps after backward seek, loop wrap, or stop."""
+        self._last_section_change_t = float("-inf")
+        self._last_bar_change_t = float("-inf")
+        self._last_modulate_t = float("-inf")
 
     def set_switch_speed(self, speed: float) -> None:
         self._switch_speed = max(0.05, min(16.0, float(speed)))
@@ -645,6 +651,8 @@ class MusicToEffectBridge:
             return ()
         emitted: list[EffectApplyCommand] = []
         if event.event_type == "section_change":
+            if event.t < self._last_section_change_t:
+                self._last_section_change_t = float("-inf")
             if (event.t - self._last_section_change_t) < self._min_section_interval:
                 return ()
             self._last_section_change_t = event.t
@@ -669,6 +677,8 @@ class MusicToEffectBridge:
                 self._emit(cmd)
                 emitted.append(cmd)
         elif event.event_type == "bar_change":
+            if event.t < self._last_bar_change_t:
+                self._last_bar_change_t = float("-inf")
             if (event.t - self._last_bar_change_t) < self._min_bar_interval:
                 return ()
             self._last_bar_change_t = event.t
@@ -699,6 +709,8 @@ class MusicToEffectBridge:
         """Modulate active presets on a real-time analysis tick (silently skipped when `has_audio=False`)."""
         if not self._enabled or not event.has_audio:
             return ()
+        if event.t < self._last_modulate_t:
+            self._last_modulate_t = float("-inf")
         if (event.t - self._last_modulate_t) < self._modulate_min_dt:
             return ()
         self._last_modulate_t = event.t

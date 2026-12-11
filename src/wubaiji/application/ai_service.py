@@ -160,6 +160,14 @@ class PolicyGate:
         )
 
 
+class PolicyConfirmationRequiredError(PermissionError):
+    """Raised when `AIService.run_mode` requires explicit operator confirmation."""
+
+    def __init__(self, decision: PolicyDecision, message: str = "") -> None:
+        self.decision = decision
+        super().__init__(message or decision.reason or f"Action {decision.action!r} requires operator confirmation")
+
+
 @dataclass(frozen=True, slots=True)
 class MicroSculptPreview:
     """Active non-destructive selection micro-sculpt preview state."""
@@ -267,13 +275,22 @@ class AIService:
         *,
         provider_id: str | None = None,
         is_cancelled: Callable[[], bool] | None = None,
+        confirmed: bool = False,
     ) -> AIPlanProposal:
+        action = f"ai_mode:{request.mode_id}"
         decision = self.evaluate_policy(
-            f"ai_mode:{request.mode_id}",
+            action,
             {"request_id": request.request_id, "target_fixtures": request.target_fixture_ids},
         )
         if decision.outcome == PolicyOutcome.DENY:
             raise PermissionError(decision.reason or f"AI mode {request.mode_id!r} denied by policy")
+        if decision.outcome == PolicyOutcome.REQUIRE_CONFIRMATION:
+            pre_approved = confirmed or bool(request.context.get("policy_approved"))
+            if not pre_approved:
+                raise PolicyConfirmationRequiredError(
+                    decision,
+                    decision.reason or f"AI mode {request.mode_id!r} requires explicit operator confirmation",
+                )
 
         mode: IAIModePlugin | None = self._registry.get_mode(request.mode_id)
         if mode is None:
@@ -356,6 +373,7 @@ class AIService:
         label: str = "AI Micro-Sculpt",
         bump_patch_rev: bool = False,
         is_cancelled: Callable[[], bool] | None = None,
+        confirmed: bool = False,
     ) -> MicroSculptPreview:
         """Start a non-destructive selection micro-sculpt preview (commit with Enter, revert with Esc)."""
         if self._session is None:
@@ -371,6 +389,7 @@ class AIService:
             base_doc,
             provider_id=provider_id,
             is_cancelled=is_cancelled,
+            confirmed=confirmed,
         )
         preview_doc = apply_proposal(base_doc, proposal) if apply_proposal is not None else base_doc
 
@@ -499,6 +518,7 @@ __all__ = [
     "AIService",
     "McpToolHandler",
     "MicroSculptPreview",
+    "PolicyConfirmationRequiredError",
     "PolicyGate",
     "PolicyRuleFn",
     "ProposalApplierFn",

@@ -194,17 +194,27 @@ class EffectMacroSpec(msgspec.Struct, frozen=True):
         }
         if self.unit:
             out["unit"] = self.unit
+        if self.curve is not None:
+            out["curve"] = self.curve.to_legacy_dict()
         return out
 
     @classmethod
     def from_legacy_dict(cls, raw: dict[str, Any]) -> EffectMacroSpec:
+        raw_min = raw.get("min", raw.get("min_value"))
+        raw_max = raw.get("max", raw.get("max_value"))
+        raw_def = raw.get("default", raw.get("default_value"))
+        raw_curve = raw.get("curve")
+        curve = (
+            CurveMapping.from_legacy_dict(cast("dict[str, Any]", raw_curve)) if isinstance(raw_curve, dict) else None
+        )
         return cls(
             key=str(raw["key"]),
             label=str(raw.get("label", raw["key"])),
-            min_value=float(raw.get("min", raw.get("min_value", 0.0))),
-            max_value=float(raw.get("max", raw.get("max_value", 1.0))),
-            default_value=float(raw.get("default", raw.get("default_value", 0.5))),
+            min_value=float(raw_min) if raw_min is not None else 0.0,
+            max_value=float(raw_max) if raw_max is not None else 1.0,
+            default_value=float(raw_def) if raw_def is not None else 0.5,
             unit=str(raw.get("unit", "") or ""),
+            curve=curve,
         )
 
 
