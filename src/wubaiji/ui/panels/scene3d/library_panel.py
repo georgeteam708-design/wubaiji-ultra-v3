@@ -7,6 +7,7 @@ toggle, specs/DMX quick-assign drawer, and click/double-click placement to stage
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any, override
 
 from PySide6.QtCore import QSize, Qt
@@ -65,6 +66,7 @@ class Scene3DLibraryPanel(QWidget):
         self.setObjectName("workspace_scene3d_library")
         set_widget_semantic_props(self, role="panel", repolish=False)
         self._ctx = ctx
+        self.stage_placement: Callable[[str], None] | None = None
         self._vm = Scene3DViewModel(ctx)
         self.destroyed.connect(self._vm.close)
         self._shelf_filter: str = "all"
@@ -326,6 +328,9 @@ class Scene3DLibraryPanel(QWidget):
             return
         pid = item.data(Qt.ItemDataRole.UserRole)
         if pid:
+            if self.stage_placement is not None and not self._specs_btn.isChecked():
+                self.stage_placement("fixture:" + str(pid))
+                return
             try:
                 self._vm.spawn_fixture_from_profile(
                     str(pid),
@@ -342,7 +347,9 @@ class Scene3DLibraryPanel(QWidget):
         spec = self._comp_cards.get(str(item.data(Qt.ItemDataRole.UserRole)))
         if spec is None:
             return
-        if spec.op == "import_prompt":
+        if self.stage_placement is not None:
+            self.stage_placement(spec.key)
+        elif spec.op == "import_prompt":
             self._model_file.choose()
         else:
             try:

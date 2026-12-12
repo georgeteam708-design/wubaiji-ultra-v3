@@ -650,6 +650,13 @@ class Dx12ViewportWidget(QWidget):
         )
         self.axis_lock_changed.emit(self._axis_lock)
 
+    def show_edit_tools(self, visible: bool) -> None:
+        self._toolbar.setVisible(visible)
+        self._gizmo_rail.setVisible(visible)
+
+    def camera_preset(self, key: str) -> None:
+        self._activate_camera_preset(key)
+
     def _activate_camera_preset(self, key: str) -> None:
         if key.startswith("bookmark:"):
             slot = key.split(":", 1)[1].strip()

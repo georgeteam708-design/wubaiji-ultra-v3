@@ -437,6 +437,8 @@ def _run_desktop_gui(options: CliOptions, ctx: Any) -> int:
         app.processEvents()
         return 0
 
+    if options.ui_mode is None and options.workspace is None:
+        window.world.enter(home=True, fresh=not options.project)
     window.show()
     if splash is not None:
         splash.begin_exit()

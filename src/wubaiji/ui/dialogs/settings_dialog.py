@@ -84,7 +84,7 @@ class SettingsDialog(QDialog):
         self._notif_chk = QCheckBox("启用状态栏通知提示", page)
         form.addRow(self._notif_chk)
 
-        self._sound_chk = QCheckBox("启用模式切换音效 (默认关闭)", page)
+        self._sound_chk = QCheckBox("模式切换与舞台操作音效（默认关闭）", page)
         form.addRow(self._sound_chk)
         return page
 

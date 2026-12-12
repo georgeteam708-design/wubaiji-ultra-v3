@@ -825,6 +825,11 @@ class DockWorkspaceHost(QObject):
             self._active_switcher_menu.close()
             self._active_switcher_menu.deleteLater()
         self._active_switcher_menu = None
+        # Child widgets in ADS stacks can disappear without receiving a close event.
+        # Release panel listeners before the final playback telemetry is dispatched.
+        for widget in {*self._widgets.values(), *self._classic_widgets.values(), *self._minimal_widgets.values()}:
+            if shiboken6.isValid(widget):
+                widget.close()
         self._docks.clear()
         self._widgets.clear()
         self._mode_stacks.clear()

@@ -116,7 +116,6 @@ class MainWindow(QMainWindow):
         self._dock_host.layout_changed.connect(self._on_layout_changed)
         self._dock_host.panel_visibility_changed.connect(self._on_panel_visibility_changed)
 
-        # 380ms Interruptible FLIP Liquid Glass transition orchestrator
         self._flip = FlipTransitionOrchestrator(self, self._dock_host)
 
         # Chrome: Single 32px v2 Top Workspace Bar, Opt-In Hidden Panel Bar, Slim Status Bar, Menus
@@ -147,22 +146,22 @@ class MainWindow(QMainWindow):
 
         action_map = self._build_action_handlers()
         self._action_handlers = action_map
+        from .world import StageWorld
+
+        self.world = StageWorld(self, action_map)
         self._menu_builder = MenuBarBuilder(self, self._registry, action_map)
         self._menu_builder.build()
 
         self._shortcut_manager = ShortcutManager(self, settings=self._settings)
         self._shortcut_manager.bind_all(action_map)
 
-        # Load any persisted ADS dock layout states
         if self._settings is not None:
             saved_layouts = self._settings.get("dock_layouts", {})
             if isinstance(saved_layouts, dict):
                 self._dock_host.load_saved_states(saved_layouts)
 
-        # Subscribe to EventBus notifications (GUI thread marshaled via QtEventBridge)
         self._subscribe_events()
 
-        # Apply initial workspace layout without startup FLIP animation
         target_mode, target_layout = self._resolve_initial_layout(initial_ui_mode, initial_workspace)
         self._dock_host.apply_workspace_layout(target_layout, restore_saved=False)
         self._sync_chrome_state(target_layout, target_mode)
@@ -689,7 +688,7 @@ class MainWindow(QMainWindow):
         self._sound_player.set_enabled(nxt)
         if self._settings is not None:
             self._settings.set("ui_mode_transition_sound", nxt)
-        self._status_bar.set_status_text("模式切换音效: 开" if nxt else "模式切换音效: 关")
+        self._status_bar.set_status_text("已开启模式切换与舞台操作音效" if nxt else "已关闭模式切换与舞台操作音效")
 
     def _trigger_undo(self) -> None:
         commands = getattr(self._ctx, "commands", None)
@@ -800,6 +799,7 @@ class MainWindow(QMainWindow):
     # ── UI-Only Read-Snapshot Polling (10Hz — NEVER Drives DMX) ───────────
 
     def _refresh_status_snapshot(self, _dt_s: float) -> None:
+        self.world.sync_transport()
         now = time.monotonic()
         delta = max(1e-3, now - self._last_fps_stamp_s)
         self._last_fps_stamp_s = now
@@ -851,7 +851,7 @@ class MainWindow(QMainWindow):
         if self._shutdown_done:
             return
         self._shutdown_done = True
-
+        self.world.leave()
         self._runtime_driver.stop()
 
         if self._status_tick_token is not None:

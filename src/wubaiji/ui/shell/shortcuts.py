@@ -172,6 +172,7 @@ class ShortcutManager:
         self._sub_shortcuts: dict[str, list[Any]] = {}
         self._handlers: dict[str, Callable[[], Any]] = {}
         self._override_filter: Any = None
+        self._world_escape: Any = None
 
     def _load_overrides(self) -> Mapping[str, str]:
         if self._settings is None:
@@ -240,6 +241,10 @@ class ShortcutManager:
         sc.setContext(Qt.ShortcutContext.WindowShortcut)
         sc.setObjectName(object_name)
         handler = self._handlers.get(action_id) or self._handlers.get(fallback_action_id)
+        if action_id == "transport.stop" and sc.key() == QKeySequence(Qt.Key.Key_Escape):
+            # Keep a single Esc binding. A competing child shortcut makes both ambiguous.
+            handler = self._handlers.get("shortcut.escape", handler)
+            sc.setAutoRepeat(False)
         slot = self._make_guarded_slot(action_id, handler)
         if slot is not None:
             sc.activated.connect(slot)
@@ -283,7 +288,24 @@ class ShortcutManager:
                     bucket.append(sc)
                     created += 1
             self._shortcuts[spec.action_id] = bucket
+        self._bind_unassigned_escape()
         return created
+
+    def _bind_unassigned_escape(self) -> None:
+        """Retain stage cancellation if the user moves Stop off Esc."""
+        from PySide6.QtCore import Qt
+        from PySide6.QtGui import QKeySequence, QShortcut
+
+        world = getattr(self._owner, "world", None)
+        if world is None:
+            return
+        esc = QKeySequence(Qt.Key.Key_Escape)
+        if any(sc.key() == esc for bucket in self._shortcuts.values() for sc in bucket):
+            return
+        self._world_escape = QShortcut(esc, world)
+        self._world_escape.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._world_escape.setAutoRepeat(False)
+        self._world_escape.activated.connect(world.escape)
 
     def set_handler(self, action_id: str, handler: Callable[[], Any]) -> None:
         """Attach or replace the handler for an existing bound shortcut."""
@@ -321,6 +343,10 @@ class ShortcutManager:
                     sc.deleteLater()
         self._shortcuts.clear()
         self._sub_shortcuts.clear()
+        if self._world_escape is not None and shiboken6.isValid(self._world_escape):
+            self._world_escape.setEnabled(False)
+            self._world_escape.deleteLater()
+        self._world_escape = None
 
 
 __all__ = [

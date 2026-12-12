@@ -42,6 +42,12 @@ _QUICK_ACTION_ALIASES: dict[str, str] = {
 def resolve_active_timeline_vm(window: Any) -> Any:
     """Return active Classic `TimelineViewModel` (or Minimal fallback) via public panel API."""
     dock_host = window.dock_host
+    world = getattr(window, "world", None)
+    if world is not None and world.active:
+        if world.tool not in ("timeline", "minimal_timeline"):
+            return None
+        panel = dock_host.panel_widget(world.tool)
+        return getattr(panel, "view_model", None)
     if dock_host.ui_mode == UiMode.MINIMAL:
         minimal = dock_host.panel_widget("minimal_timeline")
         if minimal is not None and hasattr(minimal, "view_model"):
@@ -54,6 +60,9 @@ def resolve_active_timeline_vm(window: Any) -> Any:
 
 def _resolve_editing_timeline_vm(window: Any) -> Any:
     vm = resolve_active_timeline_vm(window)
+    world = getattr(window, "world", None)
+    if world is not None and world.active:
+        return vm if hasattr(vm, "delete_selected") else None
     if vm is not None and hasattr(vm, "delete_selected"):
         return vm
     panel = window.dock_host.panel_widget("timeline")
@@ -62,19 +71,30 @@ def _resolve_editing_timeline_vm(window: Any) -> Any:
     return vm
 
 
+def _edit_target(window: Any) -> str | None:
+    world = getattr(window, "world", None)
+    if world is not None and world.active:
+        # ADS still remembers its last dock while the world owns the visible sheet.
+        return world.tool
+    return window.dock_host.focused_panel_id()
+
+
 def _select_all_action(window: Any) -> None:
-    focused_id = window.dock_host.focused_panel_id()
+    focused_id = _edit_target(window)
     if focused_id in ("timeline", "minimal_timeline"):
         vm = _resolve_editing_timeline_vm(window)
         if vm is not None and hasattr(vm, "select_all_clips"):
             clips = vm.select_all_clips()
             window.show_status_message(f"已全选 {len(clips)} 个时间线片段")
             return
+    world = getattr(window, "world", None)
+    if world is not None and world.active and focused_id not in ("scene3d_objects", "scene3d_properties"):
+        return
     window.select_all_fixtures()
 
 
 def _delete_action(window: Any) -> None:
-    focused_id = window.dock_host.focused_panel_id()
+    focused_id = _edit_target(window)
     if focused_id in ("scene3d_objects", "scene3d_view", "scene3d_properties"):
         obj_panel = window.dock_host.panel_widget("scene3d_objects")
         if obj_panel is not None and hasattr(obj_panel, "view_model"):
@@ -166,7 +186,12 @@ def dispatch_timeline_action(window: Any, action_id: str) -> bool:
 
 def handle_point_layout_requested(window: Any) -> None:
     """Focus TopView and enter 2D point-layout placement tool."""
-    window.dock_host.focus_panel("topview")
+    world = getattr(window, "world", None)
+    if world is not None and world.active:
+        if world.tool != "topview":
+            world.show_tool("topview")
+    else:
+        window.dock_host.focus_panel("topview")
     panel = window.dock_host.panel_widget("topview")
     if panel is not None and hasattr(panel, "activate_point_layout_tool"):
         panel.activate_point_layout_tool()

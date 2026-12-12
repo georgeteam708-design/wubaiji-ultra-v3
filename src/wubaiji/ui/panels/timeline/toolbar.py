@@ -66,6 +66,7 @@ class TimelineToolbarWidget(QWidget):
         self._playing: bool | None = None
         self._build_ui()
         self._unsub = vm.subscribe(self._sync_from_vm)
+        self.destroyed.connect(self._unsub)
         self._sync_from_vm()
 
     @override
