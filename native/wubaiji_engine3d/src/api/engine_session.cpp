@@ -11,6 +11,7 @@
 #include <exception>
 #include <limits>
 #include <stdexcept>
+#include <utility>
 
 namespace e3d::dx12 {
 namespace {
@@ -1043,7 +1044,8 @@ WubaijiDx12Status EngineSession::push_input(const WubaijiViewportInput& input) {
     }
 }
 
-void EngineSession::apply_visual_objects_locked(const nlohmann::json& arg) {
+void EngineSession::apply_visual_objects_locked(const nlohmann::json& arg, const VisualSceneData* previous) {
+    const auto& source = previous ? *previous : visual_scene_;
     if (arg.contains("clear_ghost_token") && arg["clear_ghost_token"].is_string()) {
         const auto tok = arg["clear_ghost_token"].get<std::string>();
         if (tok.empty() || tok == library_ghost_token_) {
@@ -1054,7 +1056,7 @@ void EngineSession::apply_visual_objects_locked(const nlohmann::json& arg) {
     }
     if (arg.contains("video_projectors") && arg["video_projectors"].is_array()) {
         std::unordered_map<std::string, uint32_t> prev_proj_tex_ids;
-        for (const auto& existing : visual_scene_.projectors) {
+        for (const auto& existing : source.projectors) {
             if (existing.texture.gpu_tex_id != 0) {
                 prev_proj_tex_ids.emplace(existing.id, existing.texture.gpu_tex_id);
             }
@@ -1141,7 +1143,7 @@ void EngineSession::apply_visual_objects_locked(const nlohmann::json& arg) {
             float height_m = 0.0f;
         };
         std::unordered_map<std::string, PrevWallGpu> prev_walls;
-        for (const auto& existing : visual_scene_.walls) {
+        for (const auto& existing : source.walls) {
             if (existing.texture.gpu_tex_id != 0 || existing.gpu_mesh_id != 0) {
                 prev_walls.emplace(existing.id, PrevWallGpu{
                     existing.texture.gpu_tex_id, existing.gpu_mesh_id, existing.width_m, existing.height_m});
@@ -1238,6 +1240,8 @@ void EngineSession::apply_visual_objects_locked(const nlohmann::json& arg) {
         direct_laser_fans_.clear();
         direct_laser_apertures_.clear();
         direct_laser_surface_rays_.clear();
+        // A supplied empty list clears locators as well as the transient preview.
+        if (arg["laser_points"].empty()) visual_scene_.laser_locators.clear();
         bool has_locators = false;
         for (const auto& row : arg["laser_points"]) {
             if (!row.is_object()) continue;
@@ -1333,15 +1337,44 @@ void EngineSession::apply_visual_objects_locked(const nlohmann::json& arg) {
             visual_scene_.drone_locators.push_back(std::move(dl));
         }
     }
-    if (arg.contains("fill_lights") && arg["fill_lights"].is_array()) {
+    if (arg.contains("fill_lights") && arg["fill_lights"].is_object()) {
         replace_virtual_fill_points(arg["fill_lights"], active_token_, virtual_fill_points_);
     }
-    if (!selected_visual_object_.empty()) {
-        glm::vec3 vp{}, vr{};
-        if (get_visual_object_pose_locked(selected_visual_object_.role, selected_visual_object_.id, vp, vr)) {
-            gizmo_.update_selected_visual_pose(vp, vr);
-        }
+    reconcile_scene_selection_locked();
+}
+
+void EngineSession::reconcile_scene_selection_locked() {
+    const auto exists = [&](const VisualObjectRef& ref) {
+        glm::vec3 pos{}, rot{};
+        return get_visual_object_pose_locked(ref.role, ref.id, pos, rot);
+    };
+    const auto viewable = [&](const std::string& id) {
+        const auto* asset = scene_assets_.find(id);
+        return asset && asset->visible;
+    };
+    if (modal_transform_.active &&
+        ((modal_transform_.asset_mode && !viewable(modal_transform_.asset_id)) ||
+         (modal_transform_.visual_mode && !exists(modal_transform_.visual_ref)))) {
+        cancel_modal_transform_locked();
     }
+    if (!gizmo_.selected_asset().empty() && !viewable(gizmo_.selected_asset())) {
+        cancel_transform_gizmo_locked();
+        gizmo_.set_selected_asset("");
+        emit_event("sceneAssetSelected", nlohmann::json::array({active_token_, ""}));
+    }
+    if (!hovered_visual_object_.empty() && !exists(hovered_visual_object_)) hovered_visual_object_ = {};
+    // A box/circle preview is transient. Recompute on the next pointer sample.
+    preview_selected_visuals_.clear();
+    if (selected_visual_object_.empty()) return;
+    glm::vec3 pos{}, rot{};
+    if (get_visual_object_pose_locked(selected_visual_object_.role, selected_visual_object_.id, pos, rot)) {
+        gizmo_.update_selected_visual_pose(pos, rot);
+        return;
+    }
+    cancel_transform_gizmo_locked();
+    selected_visual_object_ = {};
+    gizmo_.clear_selected_visual();
+    emit_event("visualObjectSelected", nlohmann::json::array({active_token_, "", ""}));
 }
 
 void EngineSession::populate_visual_inputs_locked(double look_t, bool is_cad, FrameRenderInput& fin) {
@@ -2515,6 +2548,22 @@ void EngineSession::process_command_locked(const std::string& method, const nloh
             emit_event("configureFailed", nlohmann::json::array({req_token, active_token_, "Invalid rig JSON"}));
             return;
         }
+        const bool scene_changed = active_token_ != req_token;
+        if (scene_changed) {
+            // Only reset after successful admission. A same-token rig refresh
+            // keeps the model cache and media, and still clears fills below.
+            if (modal_transform_.active && (modal_transform_.asset_mode || modal_transform_.visual_mode)) {
+                cancel_modal_transform_locked();
+            }
+            cancel_transform_gizmo_locked();
+            scene_assets_.clear();
+            visual_scene_ = {};
+            direct_firework_points_.clear();
+            direct_laser_segments_.clear();
+            direct_laser_fans_.clear();
+            direct_laser_apertures_.clear();
+            direct_laser_surface_rays_.clear();
+        }
         preview_control_input_.reset();
         if (arg["rig"].contains("models") && arg["rig"]["models"].is_object()) {
             const auto& layout = arg["rig"]["models"];
@@ -2567,6 +2616,7 @@ void EngineSession::process_command_locked(const std::string& method, const nloh
         hovered_visual_object_ = {};
         selected_visual_object_ = {};
         gizmo_.clear_selected_visual();
+        if (scene_changed) gizmo_.set_selected_asset("");
         clear_live_preselection_locked();
         last_click_stack_.clear();
         last_click_cycle_index_ = 0;
@@ -2635,6 +2685,36 @@ void EngineSession::process_command_locked(const std::string& method, const nloh
         return;
     }
 
+    if (method == "setWireSelection" && arg.is_object()) {
+        // Check at dequeue, after pending configure commands. A stale selection must
+        // not change fixture IDs, mode, isolation, or either kind of scene selection.
+        const auto token = arg.value("token", std::string{});
+        if (!token.empty() && token != active_token_) return;
+        const auto& ids = arg.at("ids");
+        process_command_locked("setSelection", ids);
+        process_command_locked("setSelectionMode", arg.at("mode"));
+        if (arg.contains("visual") || !ids.empty()) {
+            const auto visual = arg.value("visual", nlohmann::json::object());
+            const auto id = visual.value("id", std::string{});
+            const auto role = visual.value("role", std::string{});
+            // Missing visual + no fixture is a mode-only update. An explicit
+            // empty ref has kind Model3D by default and clears both owners.
+            if (modal_transform_.active && (modal_transform_.asset_mode || modal_transform_.visual_mode)) {
+                cancel_modal_transform_locked();
+            }
+            if (id.empty() || role == "model3d") {
+                process_command_locked("setSelectedVisualObject", nullptr);
+                process_command_locked("selectModel", id);
+                if (!gizmo_.selected_asset().empty()) selected_ids_.clear();
+            } else {
+                process_command_locked("selectModel", "");
+                process_command_locked("setSelectedVisualObject", visual);
+            }
+        }
+        if (arg.contains("isolate")) process_command_locked("toggleIsolateSelected", arg.at("isolate"));
+        return;
+    }
+
     if (method == "setSelection" && arg.is_array()) {
         selected_ids_.clear();
         for (const auto& id : arg) if (id.is_string()) selected_ids_.insert(id.get<std::string>());
@@ -2697,8 +2777,13 @@ void EngineSession::process_command_locked(const std::string& method, const nloh
     if (method == "selectModel") {
         const std::string id = arg.is_string() ? arg.get<std::string>() : "";
         if (id != gizmo_.selected_asset()) cancel_transform_gizmo_locked();
-        if (!id.empty()) cancel_imguizmo_locked();
-        gizmo_.set_selected_asset(id);
+        if (!id.empty()) {
+            cancel_imguizmo_locked();
+            selected_visual_object_ = {};
+            gizmo_.clear_selected_visual();
+        }
+        const auto* asset = scene_assets_.find(id);
+        gizmo_.set_selected_asset(asset && asset->visible ? id : "");
         return;
     }
 
@@ -2711,11 +2796,23 @@ void EngineSession::process_command_locked(const std::string& method, const nloh
     }
 
     if (method == "setVirtualFillPoints") {
-        replace_virtual_fill_points(arg, active_token_, virtual_fill_points_);
+        if (replace_virtual_fill_points(arg, active_token_, virtual_fill_points_)) {
+            reconcile_scene_selection_locked();
+            preview_cut_ = true;
+        }
         return;
     }
     if (method == "setSceneAssets") {
-        scene_assets_.sync_rows(arg, !headless_mode_);
+        // One queued command for both vectors. Check the token on the render owner.
+        if (arg.is_object()) {
+            const auto token = arg.value("token", std::string{});
+            if ((!token.empty() && token != active_token_) || !arg.contains("assets")) return;
+            if (arg.contains("points") && !replace_virtual_fill_points(arg, active_token_, virtual_fill_points_)) return;
+            scene_assets_.sync_rows(arg["assets"], !headless_mode_);
+        } else {
+            scene_assets_.sync_rows(arg, !headless_mode_);
+        }
+        reconcile_scene_selection_locked();
         preview_cut_ = true;
         meshes_dirty_ = true;
         if (headless_mode_) {
@@ -2726,7 +2823,31 @@ void EngineSession::process_command_locked(const std::string& method, const nloh
     }
 
     if (method == "setVisualObjects" && arg.is_object()) {
-        apply_visual_objects_locked(arg);
+        const auto token = arg.value("token", std::string{});
+        if (!token.empty() && token != active_token_) return;
+        if (!arg.contains("wireSnapshot")) {
+            apply_visual_objects_locked(arg);
+        } else {
+            // Move old vectors, preserving GPU reuse by ID. No copy of decoded textures.
+            auto previous = std::exchange(visual_scene_, VisualSceneData{});
+            auto segments = std::move(direct_laser_segments_);
+            auto fans = std::move(direct_laser_fans_);
+            auto apertures = std::move(direct_laser_apertures_);
+            auto rays = std::move(direct_laser_surface_rays_);
+            try {
+                apply_visual_objects_locked(arg, &previous);
+            } catch (const nlohmann::json::exception& ex) {
+                visual_scene_ = std::move(previous);
+                direct_laser_segments_ = std::move(segments);
+                direct_laser_fans_ = std::move(fans);
+                direct_laser_apertures_ = std::move(apertures);
+                direct_laser_surface_rays_ = std::move(rays);
+                if (headless_mode_) throw;
+                std::lock_guard<std::mutex> guard(error_mutex_);
+                last_error_ = std::string("Invalid visual snapshot: ") + ex.what();
+                return;
+            }
+        }
         preview_cut_ = true;
         meshes_dirty_ = true;
         if (headless_mode_) {
@@ -4419,6 +4540,7 @@ void EngineSession::dispatch_gizmo_events_locked(const std::vector<GizmoEvent>& 
                 {"position", {ev.asset_pos.x, ev.asset_pos.y, ev.asset_pos.z}},
                 {"rotation_deg", {ev.asset_rot_deg.x, ev.asset_rot_deg.y, ev.asset_rot_deg.z}},
             };
+            if (const auto* a = scene_assets_.find(ev.asset_id)) pose["scale"] = a->scale;
             emit_event("sceneAssetPose", nlohmann::json::array({active_token_, ev.asset_id, pose.dump()}));
         } else if (ev.kind == GizmoEvent::Kind::VisualObjectPose) {
             apply_visual_object_pose_locked(ev.visual_role, ev.visual_id, ev.asset_pos, ev.asset_rot_deg);
@@ -6048,6 +6170,7 @@ nlohmann::json EngineSession::build_inspect_json_locked() const {
             {"circleRadius", circle_select_.radius},
             {"transformSpace", default_local_space_ ? "local" : "world"},
             {"modalActive", modal_transform_.active},
+            {"selectedAsset", gizmo_.selected_asset()},
             {"selectedVisual", {{"role", selected_visual_object_.role}, {"id", selected_visual_object_.id}}},
             {"hoveredVisual", {{"role", hovered_visual_object_.role}, {"id", hovered_visual_object_.id}}},
             {"overlays", {

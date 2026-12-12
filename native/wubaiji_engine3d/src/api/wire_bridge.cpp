@@ -9,6 +9,8 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cctype>
+#include <unordered_set>
 #include <cmath>
 #include <cstring>
 #include <string>
@@ -144,9 +146,9 @@ const char* upscale_mode_wire_name(wire::UpscaleMode mode, uint8_t xess_quality 
 }
 
 wire::VisualMediaKind parse_visual_media_kind(const std::string& role) {
-    if (role == "drone") return wire::VisualMediaKind::DroneSwarm;
-    if (role == "firework" || role == "firework-locator") return wire::VisualMediaKind::Firework;
-    if (role == "laser" || role == "laser-locator") return wire::VisualMediaKind::LaserPreview;
+    if (role == "drone" || role == "drone-point") return wire::VisualMediaKind::DroneSwarm;
+    if (role == "firework" || role == "firework-locator" || role == "firework-point") return wire::VisualMediaKind::Firework;
+    if (role == "laser" || role == "laser-locator" || role == "laser-point") return wire::VisualMediaKind::LaserPreview;
     if (role == "video" || role == "video-projector" || role == "video-wall" ||
         role == "projector" || role == "wall" || role == "led-wall") {
         return wire::VisualMediaKind::VideoWaterscreen;
@@ -180,6 +182,43 @@ const char* visual_media_role(wire::VisualMediaKind kind) {
         case wire::VisualMediaKind::VirtualFillLight: return "fill_light";
         default: return "model3d";
     }
+}
+
+std::string selection_role(const wire::VisualObjectRef& ref) {
+    auto role = fb_str(ref.role());
+    if (role.empty()) role = visual_media_role(ref.kind());
+    if (role == "drone") return "drone-point";
+    if (role == "firework" || role == "firework-locator") return "firework-point";
+    if (role == "laser" || role == "laser-locator") return "laser-point";
+    if (role == "fill_light") return "fill-light";
+    if (role == "wall" || role == "led-wall") return "video-wall";
+    if (role == "projector" || role == "video") return "video-projector";
+    return role;
+}
+
+// Native scene instances have one scale factor. Reject nonuniform edits before any mutation.
+bool append_model(const wire::SceneAssetEntry& a, nlohmann::json& rows,
+                  std::unordered_set<std::string>& seen) {
+    const auto id = fb_str(a.id());
+    const auto path = fb_str(a.asset_path());
+    const auto dot = path.rfind('.');
+    if (id.empty() || id.find('\0') != std::string::npos || !seen.insert(id).second ||
+        dot == std::string::npos || path.find('\0') != std::string::npos) return false;
+    auto format = path.substr(dot + 1);
+    for (auto& c : format) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    if (format != "glb" && format != "gltf" && format != "obj" && format != "fbx") return false;
+    const auto* s = a.scale();
+    const float scale = s ? s->x() : 1.0f;
+    if (s && (!(scale >= 0.0001f && scale <= 10000.0f) || s->y() != scale || s->z() != scale)) return false;
+    for (const auto* v : {a.position(), a.rotation_deg()}) {
+        if (v && (!std::isfinite(v->x()) || !std::isfinite(v->y()) || !std::isfinite(v->z()))) return false;
+    }
+    rows.push_back({
+        {"id", id}, {"name", fb_str(a.name())}, {"url", path}, {"format", format},
+        {"position", vec3_to_json(a.position())}, {"rotation_deg", vec3_to_json(a.rotation_deg())},
+        {"scale", scale}, {"visible", a.visible()}, {"locked", a.locked()},
+    });
+    return true;
 }
 
 const char* offline_action_name(wire::OfflineAction action) {
@@ -641,21 +680,15 @@ WubaijiDx12Status dispatch_command_fb(
             if (const auto* fids = c->fixture_ids()) {
                 for (const auto* s : *fids) ids.push_back(fb_str(s));
             }
-            auto st = invoke("setSelection", ids);
-            if (st != WUBAIJI_DX12_OK) return st;
-            st = invoke("setSelectionMode", nlohmann::json(selection_mode_name(c->selection_mode())));
-            if (st != WUBAIJI_DX12_OK) return st;
+            nlohmann::json selection{
+                {"token", fb_str(cmd->token())}, {"ids", std::move(ids)},
+                {"mode", selection_mode_name(c->selection_mode())},
+            };
             if (const auto* vo = c->visual_object()) {
-                st = invoke("setSelectedVisualObject", {
-                    {"role", fb_str(vo->role()).empty() ? visual_media_role(vo->kind()) : fb_str(vo->role())},
-                    {"id", fb_str(vo->id())},
-                });
-                if (st != WUBAIJI_DX12_OK) return st;
+                selection["visual"] = {{"role", selection_role(*vo)}, {"id", fb_str(vo->id())}};
             }
-            if (c->has_isolate_flag()) {
-                return invoke("toggleIsolateSelected", nlohmann::json(c->isolate_selected()));
-            }
-            return WUBAIJI_DX12_OK;
+            if (c->has_isolate_flag()) selection["isolate"] = c->isolate_selected();
+            return invoke("setWireSelection", selection);
         }
 
         case wire::CommandPayload::CmdBoxSelect: {
@@ -846,42 +879,42 @@ WubaijiDx12Status dispatch_command_fb(
 
         case wire::CommandPayload::CmdSetSceneAssets: {
             const auto* c = cmd->payload_as_CmdSetSceneAssets();
+            const auto token = fb_str(cmd->token());
+            nlohmann::json snapshot{{"token", token}};
             if (c->has_assets()) {
-                nlohmann::json rows = nlohmann::json::array();
-                if (const auto* avec = c->assets()) {
-                    for (const auto* a : *avec) {
-                        if (!a) continue;
-                        rows.push_back({
-                            {"id", fb_str(a->id())},
-                            {"name", fb_str(a->name())},
-                            {"url", fb_str(a->asset_path())},
-                            {"position", vec3_to_json(a->position())},
-                            {"rotation_deg", vec3_to_json(a->rotation_deg())},
-                            {"scale", vec3_to_json(a->scale())},
-                            {"visible", a->visible()},
-                            {"locked", a->locked()},
-                        });
+                auto& rows = snapshot["assets"] = nlohmann::json::array();
+                std::unordered_set<std::string> seen;
+                if (const auto* assets = c->assets()) {
+                    for (const auto* asset : *assets) {
+                        if (!asset || !append_model(*asset, rows, seen)) {
+                            out_error = "Invalid scene asset ID, path or uniform transform";
+                            return WUBAIJI_DX12_ERR_INVALID_ARG;
+                        }
                     }
                 }
-                auto st = invoke("setSceneAssets", rows);
-                if (st != WUBAIJI_DX12_OK) return st;
             }
             if (c->has_virtual_fills()) {
-                nlohmann::json pts = nlohmann::json::array();
-                if (const auto* pvec = c->virtual_fill_points()) {
-                    for (const auto* p : *pvec) {
-                        if (!p) continue;
+                auto& pts = snapshot["points"] = nlohmann::json::array();
+                if (const auto* points = c->virtual_fill_points()) {
+                    for (const auto* p : *points) {
+                        if (!p || !p->enabled()) continue;
+                        // The lowest accepted decimal range rounds below 0.01 in float32.
+                        const double range = p->range_m() == 0.01f ? 0.01 : p->range_m();
                         pts.push_back({
-                            {"id", fb_str(p->id())},
-                            {"position", vec3_to_json(p->position())},
-                            {"color", color_to_json(p->color())},
-                            {"intensity", p->intensity()},
-                            {"range_m", p->range_m()},
-                            {"enabled", p->enabled()},
+                            {"id", fb_str(p->id())}, {"position", vec3_to_json(p->position())},
+                            {"colorLinear", color_to_json(p->color())}, {"intensity", p->intensity()},
+                            {"rangeMeters", range},
                         });
                     }
                 }
-                auto st = invoke("setVirtualFillPoints", pts);
+                std::vector<VirtualFillPoint> checked;
+                if (!replace_virtual_fill_points(snapshot, token, checked)) {
+                    out_error = "Invalid scene token or virtual fill batch";
+                    return WUBAIJI_DX12_ERR_INVALID_ARG;
+                }
+            }
+            if (c->has_assets() || c->has_virtual_fills()) {
+                const auto st = invoke(c->has_assets() ? "setSceneAssets" : "setVirtualFillPoints", snapshot);
                 if (st != WUBAIJI_DX12_OK) return st;
             }
             if (c->point_layout_json() && c->point_layout_json()->size() > 0) {
@@ -913,15 +946,27 @@ WubaijiDx12Status dispatch_command_fb(
                 nlohmann::json walls = nlohmann::json::array();
                 nlohmann::json fireworks = nlohmann::json::array();
                 nlohmann::json lasers = nlohmann::json::array();
+                nlohmann::json drones = nlohmann::json::array();
+                std::unordered_set<std::string> seen;
                 if (const auto* ovec = c->objects()) {
                     for (const auto* o : *ovec) {
-                        if (!o || !o->ref()) continue;
+                        if (!o || !o->ref()) {
+                            out_error = "Missing visual object reference";
+                            return WUBAIJI_DX12_ERR_INVALID_ARG;
+                        }
+                        const auto id = fb_str(o->ref()->id());
+                        if (id.empty() || id.find('\0') != std::string::npos ||
+                            id.find_first_not_of(" \r\n\t") == std::string::npos || !seen.insert(id).second) {
+                            out_error = "Missing or duplicate visual object ID";
+                            return WUBAIJI_DX12_ERR_INVALID_ARG;
+                        }
+                        if (!o->visible()) continue;
                         nlohmann::json item = nlohmann::json::object();
                         if (o->params_json() && o->params_json()->size() > 0) {
-                            try {
-                                auto parsed = nlohmann::json::parse(o->params_json()->c_str());
-                                if (parsed.is_object()) item = std::move(parsed);
-                            } catch (...) {
+                            item = nlohmann::json::parse(fb_str(o->params_json()), nullptr, false);
+                            if (!item.is_object() || (item.contains("brightness") && !item["brightness"].is_number())) {
+                                out_error = "Invalid visual object parameters";
+                                return WUBAIJI_DX12_ERR_INVALID_ARG;
                             }
                         }
                         const std::string role = fb_str(o->ref()->role()).empty()
@@ -950,11 +995,14 @@ WubaijiDx12Status dispatch_command_fb(
                             if (o->scale()) item["scale"] = vec3_to_json(o->scale());
                             projectors.push_back(std::move(item));
                         } else if (o->ref()->kind() == wire::VisualMediaKind::Firework ||
-                                   role == "firework" || role == "firework-locator") {
+                                   role == "firework" || role == "firework-locator" || role == "firework-point") {
                             fireworks.push_back(std::move(item));
                         } else if (o->ref()->kind() == wire::VisualMediaKind::LaserPreview ||
-                                   role == "laser" || role == "laser-locator") {
+                                   role == "laser" || role == "laser-locator" || role == "laser-point") {
                             lasers.push_back(std::move(item));
+                        } else if (o->ref()->kind() == wire::VisualMediaKind::DroneSwarm ||
+                                   role == "drone" || role == "drone-point") {
+                            drones.push_back(std::move(item));
                         }
                     }
                 }
@@ -962,6 +1010,8 @@ WubaijiDx12Status dispatch_command_fb(
                     {"video_projectors", std::move(projectors)},
                     {"video_walls", std::move(walls)},
                     {"firework_locators", std::move(fireworks)},
+                    {"token", fb_str(cmd->token())}, {"wireSnapshot", true},
+                    {"drone_locators", std::move(drones)},
                     {"laser_points", std::move(lasers)},
                 });
                 if (st != WUBAIJI_DX12_OK) return st;

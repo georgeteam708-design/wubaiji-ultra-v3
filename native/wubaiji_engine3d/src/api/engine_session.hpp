@@ -221,7 +221,8 @@ private:
     nlohmann::json build_capabilities_json_locked() const;
     void publish_native_names_change_locked();
     nlohmann::json build_name_labels_json_locked() const;
-    void apply_visual_objects_locked(const nlohmann::json& arg);
+    void apply_visual_objects_locked(const nlohmann::json& arg, const VisualSceneData* previous = nullptr);
+    void reconcile_scene_selection_locked();
     void populate_visual_inputs_locked(double look_t, bool is_cad, FrameRenderInput& fin);
     VisualObjectRef pick_visual_object_locked(float x, float y, float cw, float ch, bool ortho) const;
     nlohmann::json hit_test_locked(float x, float y, bool include_asset) const;
