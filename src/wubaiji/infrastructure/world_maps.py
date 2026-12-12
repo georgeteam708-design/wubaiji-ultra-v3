@@ -7,6 +7,7 @@ from typing import Any
 
 import msgspec
 
+from wubaiji.application.landscape import MODELS
 from wubaiji.domain.project import ProjectDocument
 
 from .native_adapters import resolve_engine3d_resource_root
@@ -29,6 +30,15 @@ def with_world(doc: ProjectDocument, key: str) -> ProjectDocument:
         art.pop("world_map", None)
     updated = msgspec.structs.replace(state, environment_art=art)
     return msgspec.structs.replace(doc, substores=msgspec.structs.replace(doc.substores, engine3d_state=updated))
+
+
+def piece_uri(piece: str) -> str:
+    if piece not in MODELS:
+        raise ValueError("unknown-landscape-piece")
+    root = resolve_engine3d_resource_root()
+    if not root:
+        raise FileNotFoundError("缺少地形模型目录")
+    return (Path(root) / "assets" / "worlds" / "brush" / f"{piece}.glb").resolve(strict=True).as_uri()
 
 
 def scenery(key: str) -> dict[str, Any]:

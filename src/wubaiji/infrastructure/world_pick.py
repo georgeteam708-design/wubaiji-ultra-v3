@@ -50,9 +50,11 @@ class StageView(msgspec.Struct, frozen=True):
     viewport: _Viewport = msgspec.field(name="viewportUx")
     environment: _Environment = msgspec.field(name="environmentState")
 
-    def project(self, x_px: float, y_px: float, width_px: int, height_px: int) -> Point | None:
+    def project(
+        self, x_px: float, y_px: float, width_px: int, height_px: int, *, allow_dry: bool = False
+    ) -> Point | None:
         """Match CameraState::view_matrix/projection_matrix without a DPI-dependent hit test."""
-        if not _inside(x_px, y_px, width_px, height_px) or not self.environment.water:
+        if not _inside(x_px, y_px, width_px, height_px) or not (self.environment.water or allow_dry):
             return None
         c = self.camera
         if not (0 < c.vertical_fov_radians < math.pi and c.distance > 0 and 0 < c.near_plane < c.far_plane):

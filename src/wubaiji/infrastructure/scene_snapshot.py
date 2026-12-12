@@ -13,7 +13,7 @@ import msgspec
 
 from wubaiji.domain.project import ProjectDocument
 from wubaiji.infrastructure._wb3d_wire import Wb3dWireCodec
-from wubaiji.infrastructure.world_maps import scenery, world_key
+from wubaiji.infrastructure.world_maps import piece_uri, scenery, world_key
 
 type Row = dict[str, Any]
 type Rows = tuple[Row, ...]
@@ -234,7 +234,15 @@ def _project_assets(rows: Rows, project_file: str | None) -> tuple[Rows, Rows, t
                 "rotation_deg": _vector(row.get("rotation_deg", _ORIGIN)),
                 "visible": _flag(row, "visible"),
             }
-            if component == "scene_model":
+            if component == "landscape":
+                piece = _text(row.get("piece"), 32)
+                asset = "landscape:" + piece
+                if asset not in paths:
+                    paths[asset] = piece_uri(piece)
+                models.append(
+                    {**item, "asset_path": paths[asset], "scale": _scale(row.get("scale", 1)), "locked": True}
+                )
+            elif component == "scene_model":
                 models.append({**item, **_model(row, project_file, paths)})
             elif isinstance(component, str) and component in roles:
                 kind, role = roles[component]
