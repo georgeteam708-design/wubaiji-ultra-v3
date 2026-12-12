@@ -37,7 +37,9 @@ from .cards import (
     build_device_card_pixmap,
 )
 from .catalog import AUX_CATEGORIES, SHELF_CATEGORIES, AuxiliaryComponentCard, Scene3DDeviceCard
+from .model_file import ModelFilePrompt
 from .viewmodel import Scene3DViewModel
+from .world_builder import MAX_UNIVERSE
 
 
 def _configure_card_grid(view: QListWidget, *, compact: bool) -> None:
@@ -64,6 +66,7 @@ class Scene3DLibraryPanel(QWidget):
         set_widget_semantic_props(self, role="panel", repolish=False)
         self._ctx = ctx
         self._vm = Scene3DViewModel(ctx)
+        self.destroyed.connect(self._vm.close)
         self._shelf_filter: str = "all"
         self._compact_shelf: bool = False
         self._device_cards: dict[str, Scene3DDeviceCard] = {}
@@ -126,6 +129,7 @@ class Scene3DLibraryPanel(QWidget):
         top.addWidget(self._specs_btn)
 
         place_btn = QPushButton("放入场景", self)
+        place_btn.setObjectName("scene3dPlaceSelected")
         set_widget_semantic_props(place_btn, role="pill", variant="primary", repolish=False)
         place_btn.clicked.connect(self._on_spawn_selected)
         top.addWidget(place_btn)
@@ -191,8 +195,10 @@ class Scene3DLibraryPanel(QWidget):
         self._component_list.setObjectName("scene3dComponentLibraryList")
         _configure_card_grid(self._component_list, compact=False)
         self._component_list.currentItemChanged.connect(self._on_component_selected)
-        self._component_list.itemDoubleClicked.connect(lambda _it: self._on_spawn_component())
+        self._component_list.itemDoubleClicked.connect(self._on_spawn_component)
         lay.addWidget(self._component_list, 1)
+        self._model_file = ModelFilePrompt(self._vm, page)
+        lay.addWidget(self._model_file)
         return page
 
     def _build_specs_drawer(self) -> QFrame:
@@ -222,7 +228,7 @@ class Scene3DLibraryPanel(QWidget):
         dmx_row.setSpacing(4)
         dmx_row.addWidget(QLabel("宇宙", drawer))
         self._uni_spin = QSpinBox(drawer)
-        self._uni_spin.setRange(1, 64)
+        self._uni_spin.setRange(1, MAX_UNIVERSE)
         self._uni_spin.setValue(1)
         dmx_row.addWidget(self._uni_spin)
 
@@ -257,7 +263,7 @@ class Scene3DLibraryPanel(QWidget):
         set_widget_semantic_props(self._shelf_btn, active=self._compact_shelf)
         _configure_card_grid(self._device_list, compact=self._compact_shelf)
         _configure_card_grid(self._component_list, compact=self._compact_shelf)
-        self._refresh()
+        self._refresh(force_icons=True)
 
     def _on_specs_toggled(self, checked: bool) -> None:
         set_widget_semantic_props(self._specs_btn, active=bool(checked))
@@ -266,8 +272,24 @@ class Scene3DLibraryPanel(QWidget):
     def _on_suggest_dmx(self) -> None:
         item = self._device_list.currentItem()
         card = self._device_cards.get(str(item.data(Qt.ItemDataRole.UserRole))) if item is not None else None
-        width = card.channel_count if card is not None else 8
-        uni, ch = self._vm.suggest_next_dmx_address(width, self._uni_spin.value())
+        if card is not None:
+            self._suggest_address(card)
+
+    def _placement_error(self, message: str) -> None:
+        self._specs_btn.setChecked(True)
+        self._spec_desc.setText(message)
+        self._status_badge.setText("未放置")
+        self._status_badge.set_variant("warning")
+
+    def _suggest_address(self, card: Scene3DDeviceCard) -> None:
+        try:
+            uni, ch = self._vm.suggest_next_dmx_address(card.channel_count, self._uni_spin.value())
+        except ValueError as exc:
+            self._placement_error(str(exc))
+            return
+        self._spec_desc.setText(card.description)
+        self._status_badge.setText(card.status_badge)
+        self._status_badge.set_variant("success" if card.status_badge == "实景" else "info")
         self._uni_spin.setValue(uni)
         self._ch_spin.setValue(ch)
 
@@ -279,12 +301,7 @@ class Scene3DLibraryPanel(QWidget):
             return
         self._preview_thumb.setPixmap(build_device_card_pixmap(card, size=60))
         self._spec_title.setText(f"{card.name}  ({card.family_label} · {card.channel_count} CH)")
-        self._spec_desc.setText(card.description)
-        self._status_badge.setText(card.status_badge)
-        self._status_badge.set_variant("success" if card.status_badge == "实景" else "info")
-        uni, ch = self._vm.suggest_next_dmx_address(card.channel_count, self._uni_spin.value())
-        self._uni_spin.setValue(uni)
-        self._ch_spin.setValue(ch)
+        self._suggest_address(card)
 
     def _on_component_selected(self, current: QListWidgetItem | None, _prev: QListWidgetItem | None) -> None:
         if current is None:
@@ -309,50 +326,71 @@ class Scene3DLibraryPanel(QWidget):
             return
         pid = item.data(Qt.ItemDataRole.UserRole)
         if pid:
-            self._vm.spawn_fixture_from_profile(
-                str(pid),
-                universe=self._uni_spin.value(),
-                start_channel=self._ch_spin.value(),
-            )
+            try:
+                self._vm.spawn_fixture_from_profile(
+                    str(pid),
+                    universe=self._uni_spin.value(),
+                    start_channel=self._ch_spin.value() if self._specs_btn.isChecked() else None,
+                )
+            except ValueError as exc:
+                self._placement_error(str(exc))
 
-    def _on_spawn_component(self) -> None:
-        item = self._component_list.currentItem()
+    def _on_spawn_component(self, item: QListWidgetItem | None = None) -> None:
+        item = item if item is not None else self._component_list.currentItem()
         if item is None:
             return
-        key = item.data(Qt.ItemDataRole.UserRole)
-        if key:
-            self._vm.spawn_component_card(str(key))
+        spec = self._comp_cards.get(str(item.data(Qt.ItemDataRole.UserRole)))
+        if spec is None:
+            return
+        if spec.op == "import_prompt":
+            self._model_file.choose()
+        else:
+            try:
+                self._vm.spawn_component_card(spec.key)
+            except ValueError as exc:
+                self._placement_error(str(exc))
 
     def _on_new_profile(self) -> None:
         dlg = FixtureProfileDialog(parent=self)
         if dlg.exec():
             self._vm.add_fixture_profile(dlg.build_profile())
 
-    def _refresh(self) -> None:
+    def _refresh(self, *, force_icons: bool = False) -> None:
+        self._model_file.reset()
         query = self._search.text()
-        icon_side = 56 if self._compact_shelf else 76
         cards = self._vm.list_device_cards(query, shelf=self._shelf_filter)
-        self._device_cards = {c.card_id: c for c in cards}
+        if force_icons or cards != tuple(self._device_cards.values()):
+            self._refresh_devices(cards)
+        self._refresh_components(force_icons=force_icons)
+        total = len(cards) + self._component_list.count()
+        self._search.set_count(total, suffix=" 项")
 
+    def _refresh_devices(self, cards: tuple[Scene3DDeviceCard, ...]) -> None:
+        icon_side = 56 if self._compact_shelf else 76
+        current = self._device_list.currentItem()
+        selected = current.data(Qt.ItemDataRole.UserRole) if current is not None else None
+        self._device_cards = {c.card_id: c for c in cards}
         self._device_list.blockSignals(True)
         self._device_list.clear()
         for card in cards:
             item = QListWidgetItem(build_device_card_icon(card, size=icon_side), card.name, self._device_list)
             item.setData(Qt.ItemDataRole.UserRole, card.card_id)
             item.setToolTip(f"{card.name} ({card.family_label} · {card.channel_count} CH)\n{card.description}")
-        if self._device_list.count() > 0:
+            if card.card_id == selected:
+                self._device_list.setCurrentItem(item)
+        if self._device_list.count() > 0 and self._device_list.currentItem() is None:
             self._device_list.setCurrentRow(0)
         self._device_list.blockSignals(False)
 
-        self._refresh_components()
-        total = len(cards) + self._component_list.count()
-        self._search.set_count(total, suffix=" 项")
-
-    def _refresh_components(self) -> None:
+    def _refresh_components(self, *, force_icons: bool = False) -> None:
         query = self._search.text()
         cat = str(self._aux_cat_combo.currentData() or "all")
         icon_side = 56 if self._compact_shelf else 76
         comps = self._vm.list_component_cards(query, category=cat, shelf=self._shelf_filter)
+        if not force_icons and comps == tuple(self._comp_cards.values()):
+            return
+        current = self._component_list.currentItem()
+        selected = current.data(Qt.ItemDataRole.UserRole) if current is not None else None
         self._comp_cards = {c.key: c for c in comps}
 
         self._component_list.blockSignals(True)
@@ -361,10 +399,13 @@ class Scene3DLibraryPanel(QWidget):
             item = QListWidgetItem(build_component_card_icon(spec, size=icon_side), spec.label, self._component_list)
             item.setData(Qt.ItemDataRole.UserRole, spec.key)
             item.setToolTip(f"{spec.label} ({spec.category_label})\n{spec.tooltip}")
+            if spec.key == selected:
+                self._component_list.setCurrentItem(item)
         self._component_list.blockSignals(False)
 
     @override
     def closeEvent(self, event: object) -> None:
+        self._model_file.reset()
         self._unsub()
         self._vm.close()
         super().closeEvent(event)  # type: ignore[arg-type]

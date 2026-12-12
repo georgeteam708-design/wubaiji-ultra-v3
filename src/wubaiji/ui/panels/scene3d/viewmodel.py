@@ -13,6 +13,7 @@ from wubaiji.application.commands import get_document_tracks
 from wubaiji.domain.enums import TrackKind, Visual3DMode
 from wubaiji.domain.fixtures import FixtureInstance, FixtureProfile, resolve_fixture_position_m
 from wubaiji.domain.project import ProjectDocument
+from wubaiji.infrastructure.scene_snapshot import import_model
 
 from .catalog import (
     AUXILIARY_BY_KEY,
@@ -24,6 +25,7 @@ from .catalog import (
     Scene3DDeviceCard,
     load_builtin_device_cards,
 )
+from .world_builder import UnknownProfileError, WorldBuilder, library_profiles, plan_addresses
 
 LIGHTING_SOURCES: Final[tuple[tuple[str, str], ...]] = (
     ("legacy_compat", "旧版兼容"),
@@ -71,6 +73,7 @@ class Scene3DObjectRow:
     locked: bool = False
     icon_name: str = "cube"
     filter_group: str = "fixture"
+    is_model: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -318,6 +321,7 @@ class Scene3DViewModel:
                     locked=aid in self._locked_ids,
                     icon_name=spec.icon_name if spec else "cube",
                     filter_group=grp,
+                    is_model=comp_key == "scene_model",
                 )
             )
 
@@ -475,16 +479,9 @@ class Scene3DViewModel:
 
     def list_library_profiles(self, query: str = "") -> tuple[FixtureProfile, ...]:
         q = query.strip().lower()
-        doc = self._doc()
-        merged: list[FixtureProfile] = list(doc.fixture_profiles)
-        seen = {p.id for p in merged}
-        if self._effects is not None and hasattr(self._effects, "list_fixture_profiles"):
-            for prof in self._effects.list_fixture_profiles():
-                if prof.id not in seen:
-                    seen.add(prof.id)
-                    merged.append(prof)
+        merged = library_profiles(self._doc(), self._effects)
         if not q:
-            return tuple(merged)
+            return merged
         return tuple(p for p in merged if q in p.name.lower() or q in p.id.lower() or q in p.family.lower())
 
     def add_fixture_profile(self, profile: FixtureProfile) -> None:
@@ -494,19 +491,7 @@ class Scene3DViewModel:
         self._replace_doc(new_doc, label=f"添加设备类型: {profile.name}", bump_patch_rev=True)
 
     def suggest_next_dmx_address(self, channel_count: int = 8, universe: int = 1) -> tuple[int, int]:
-        doc = self._doc()
-        uni = max(1, int(universe))
-        width = max(1, int(channel_count))
-        used_end = 0
-        for fx in doc.fixtures:
-            if fx.universe == uni:
-                p_def = doc.get_fixture_profile(fx.def_id)
-                w = p_def.effective_channel_count() if p_def is not None else 1
-                used_end = max(used_end, fx.start_channel + w - 1)
-        next_ch = used_end + 1
-        if next_ch + width - 1 > 512:
-            return (uni + 1, 1)
-        return (uni, next_ch)
+        return plan_addresses(self._doc(), channel_count, universe=universe)[0]
 
     def spawn_fixture_from_profile(
         self,
@@ -515,61 +500,49 @@ class Scene3DViewModel:
         universe: int | None = None,
         start_channel: int | None = None,
     ) -> FixtureInstance | None:
-        doc = self._doc()
-        prof = next((p for p in self.list_library_profiles() if p.id == profile_id), None)
-        if prof is None:
-            card = next((c for c in load_builtin_device_cards() if c.card_id == profile_id), None)
-            if card is None:
-                return None
-            prof = FixtureProfile(
-                id=card.card_id,
-                name=card.name,
-                family=card.family_id,
-                channel_count=card.channel_count,
-                channels=card.channels,
+        if self._session is None:
+            return None
+        try:
+            (inst,) = WorldBuilder(self._ctx).place_fixtures(
+                profile_id,
+                ((len(self._doc().fixtures) * 1.2, 0.0, 0.0),),
+                universe=universe if universe is not None else 1,
+                start_channel=start_channel,
             )
-        next_idx = len(doc.fixtures) + 1
-        auto_uni, auto_ch = self.suggest_next_dmx_address(prof.effective_channel_count(), universe or 1)
-        uni = max(1, int(universe)) if universe is not None else auto_uni
-        ch = max(1, min(512, int(start_channel))) if start_channel is not None else auto_ch
-        inst = FixtureInstance(
-            id=f"fx_{uuid.uuid4().hex[:8]}",
-            def_id=prof.id,
-            name=f"{prof.name} #{next_idx}",
-            universe=uni,
-            start_channel=ch,
-            pos_x=float((next_idx - 1) * 120.0),
-            pos_y=0.0,
-            pos_z=0.0,
-        )
-        profiles = (
-            doc.fixture_profiles if doc.get_fixture_profile(prof.id) is not None else (*doc.fixture_profiles, prof)
-        )
-        new_doc = msgspec.structs.replace(doc, fixture_profiles=profiles, fixtures=(*doc.fixtures, inst))
-        self._replace_doc(new_doc, label=f"舞台放置设备: {inst.name}", bump_patch_rev=True)
+        except UnknownProfileError:
+            return None
         self.select_fixtures((inst.id,))
         return inst
 
-    def spawn_component_card(self, component_key: str) -> Scene3DObjectRow | None:
-        spec = AUXILIARY_BY_KEY.get(str(component_key or ""))
-        if spec is None:
+    def import_model_file(self, source: str, *, replace_id: str | None = None) -> str | None:
+        """Record one local model reference. Geometry loading belongs to the scene runtime."""
+        if not source:
             return None
+        if self._session is None or not hasattr(self._session, "replace_document"):
+            raise RuntimeError("no-project")
+        if replace_id in self._locked_ids:
+            raise ValueError("uneditable-model")
         doc = self._doc()
         env = doc.substores.engine3d_state
-        aid = f"aux_{spec.key}_{uuid.uuid4().hex[:6]}"
-        idx = len(env.scene_assets) + len(env.virtual_fill_points) + 1
-        entry = {
-            "id": aid,
-            "component": spec.key,
-            "name": f"{spec.label} #{idx}",
-            "position": [float((idx - 1) * 1.5), 1.2 if spec.key == "camera" else 0.0, 0.0],
-        }
-        if spec.key == "fill":
-            new_env = msgspec.structs.replace(env, virtual_fill_points=(*env.virtual_fill_points, entry))
-        else:
-            new_env = msgspec.structs.replace(env, scene_assets=(*env.scene_assets, entry))
-        new_sub = msgspec.structs.replace(doc.substores, engine3d_state=new_env)
-        self._replace_doc(msgspec.structs.replace(doc, substores=new_sub), label=f"添加配套组件: {entry['name']}")
+        key = replace_id if replace_id is not None else f"aux_scene_model_{uuid.uuid4().hex}"
+        new_doc = import_model(
+            doc,
+            source=source,
+            project_file=self._session.file_path,
+            identity=key,
+            position=(1.5 * (len(env.scene_assets) + len(env.virtual_fill_points)), 0.0, 0.0),
+            replace=replace_id is not None,
+        )
+        self._replace_doc(new_doc, label="重新链接三维模型" if replace_id is not None else "导入三维模型")
+        return key
+
+    def spawn_component_card(self, component_key: str) -> Scene3DObjectRow | None:
+        spec = AUXILIARY_BY_KEY.get(str(component_key or ""))
+        if spec is None or spec.op == "import_prompt" or self._session is None:
+            return None
+        env = self._doc().substores.engine3d_state
+        x = 1.5 * (len(env.scene_assets) + len(env.virtual_fill_points))
+        (aid,) = WorldBuilder(self._ctx).place(spec.key, ((x, 1.2 if spec.key == "camera" else 0.0, 0.0),))
         self._active_item_id = aid
         self._notify()
         return next((r for r in self.list_hierarchy_rows() if r.item_id == aid), None)

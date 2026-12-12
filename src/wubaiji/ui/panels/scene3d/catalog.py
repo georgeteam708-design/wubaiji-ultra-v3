@@ -229,7 +229,7 @@ AUXILIARY_COMPONENTS: Final[tuple[AuxiliaryComponentCard, ...]] = (
         "cube",
         "模型",
         "muted",
-        "拖放或双击从本地导入 .glb / .gltf / .fbx / .obj 舞台 3D 模型",
+        "双击或点「放入场景」选择本地 GLB、glTF、FBX 或 OBJ 文件。工程保存模型引用。",
     ),
     AuxiliaryComponentCard(
         "camera",

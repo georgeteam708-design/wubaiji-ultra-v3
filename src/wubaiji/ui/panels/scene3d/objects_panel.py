@@ -25,6 +25,7 @@ from wubaiji.ui.theme.icons import load_tabler_icon
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 from wubaiji.ui.widgets.common_chrome import SearchFilterBar
 
+from .model_file import ModelFilePrompt
 from .viewmodel import OBJECT_FILTER_CATEGORIES, Scene3DViewModel
 
 
@@ -36,6 +37,7 @@ class Scene3DObjectsPanel(QWidget):
         self.setObjectName("workspace_scene3d_objects")
         set_widget_semantic_props(self, role="panel", repolish=False)
         self._vm = Scene3DViewModel(ctx)
+        self.destroyed.connect(self._vm.close)
         self._syncing = False
 
         self._build_ui()
@@ -105,11 +107,25 @@ class Scene3DObjectsPanel(QWidget):
         self._tree.itemSelectionChanged.connect(self._on_selection_changed)
         self._tree.itemClicked.connect(self._on_item_clicked)
         root.addWidget(self._tree, 1)
+        self._relink = QPushButton("重新链接模型…", self)
+        self._relink.setObjectName("scene3dRelinkModel")
+        self._relink.setToolTip("更换本地模型文件，保留对象名称、位置和变换")
+        self._relink.clicked.connect(self._on_relink)
+        set_widget_semantic_props(self._relink, role="tool", repolish=False)
+        root.addWidget(self._relink)
+        self._model_file = ModelFilePrompt(self._vm, self)
+        root.addWidget(self._model_file)
+
+    def _on_relink(self) -> None:
+        selected = self._tree.selectedItems()
+        if len(selected) == 1 and selected[0].data(0, Qt.ItemDataRole.UserRole + 2):
+            self._model_file.choose(replace_id=str(selected[0].data(0, Qt.ItemDataRole.UserRole)))
 
     def _on_selection_changed(self) -> None:
         if self._syncing:
             return
         selected = self._tree.selectedItems()
+        self._relink.setVisible(len(selected) == 1 and bool(selected[0].data(0, Qt.ItemDataRole.UserRole + 2)))
         fixture_ids: list[str] = []
         active_id = ""
         for item in selected:
@@ -149,6 +165,7 @@ class Scene3DObjectsPanel(QWidget):
         self._vm.delete_selected_fixtures()
 
     def _refresh(self) -> None:
+        self._model_file.reset()
         self._syncing = True
         try:
             cat = str(self._cat_combo.currentData() or "all")
@@ -167,14 +184,17 @@ class Scene3DObjectsPanel(QWidget):
                 node.setToolTip(0, f"{row.label}\n{row.detail}")
                 node.setData(0, Qt.ItemDataRole.UserRole, row.item_id)
                 node.setData(0, Qt.ItemDataRole.UserRole + 1, row.kind)
+                node.setData(0, Qt.ItemDataRole.UserRole + 2, row.is_model)
                 if row.selected:
                     node.setSelected(True)
+            self._relink.setVisible(any(row.selected and row.is_model for row in rows))
             self._summary.setText(f"共 {len(rows)} 个三维对象")
         finally:
             self._syncing = False
 
     @override
     def closeEvent(self, event: object) -> None:
+        self._model_file.reset()
         self._unsub()
         self._vm.close()
         super().closeEvent(event)  # type: ignore[arg-type]
