@@ -20,7 +20,7 @@ from typing import Any
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QCloseEvent, QShowEvent
-from PySide6.QtWidgets import QDialog, QFileDialog, QMainWindow, QWidget
+from PySide6.QtWidgets import QDialog, QFileDialog, QMainWindow, QMessageBox, QWidget
 
 from wubaiji.domain.enums import InterlockState, PlaybackState, RecordState, UiMode, Visual3DMode
 from wubaiji.ui.dialogs import (
@@ -90,6 +90,7 @@ class MainWindow(QMainWindow):
         self._registry = registry if registry is not None else WorkspaceRegistry()
         self._settings = getattr(ctx, "settings", None)
         self._shutdown_done: bool = False
+        self._confirming_project_change = False
         self._win32_chrome_applied: bool = False
         self._dx12_viewport: Dx12ViewportWidget | None = None
         self._last_fps_stamp_s: float = time.monotonic()
@@ -169,6 +170,7 @@ class MainWindow(QMainWindow):
 
         # Start 40Hz (25ms) show runtime driver (playback tick, hardware DMX flush, 3D scene/frame sync)
         self._runtime_driver = MainWindowRuntimeDriver(ctx, parent=self)
+        self._runtime_driver.scene_notice.connect(self.show_status_message)
         if self._dx12_viewport is not None:
             self._dx12_viewport.native_bridge_activated.connect(self._runtime_driver.sync_scene_now)
 
@@ -434,7 +436,36 @@ class MainWindow(QMainWindow):
 
     # ── Wired File / Edit / Output / Dialog Actions ───────────────────────
 
+    def _can_leave_project(self) -> bool:
+        # Modal dialogs run a nested event loop that can also receive open_path.
+        if self._confirming_project_change:
+            return False
+        session = getattr(self._ctx, "session", None)
+        if session is None or not getattr(session, "is_dirty", False):
+            return True
+        document = session.document
+        name = Path(session.file_path).name if session.file_path else "未命名工程"
+        button = QMessageBox.StandardButton
+        self._confirming_project_change = True
+        try:
+            choice = QMessageBox.warning(
+                self,
+                "工程尚未保存",
+                f"是否保存“{name}”的修改？\n放弃后将无法撤销。",
+                button.Save | button.Discard | button.Cancel,
+                button.Save,
+            )
+            if document is not session.document:
+                return False
+            if choice == button.Save:
+                return self._action_file_save() and not session.is_dirty
+            return choice == button.Discard
+        finally:
+            self._confirming_project_change = False
+
     def _action_file_new(self) -> None:
+        if not self._can_leave_project():
+            return
         session = getattr(self._ctx, "session", None)
         new_fn = getattr(session, "new_project", None)
         if callable(new_fn):
@@ -453,7 +484,7 @@ class MainWindow(QMainWindow):
             return False
         session = getattr(self._ctx, "session", None)
         open_fn = getattr(session, "open_file", None)
-        if not callable(open_fn):
+        if not callable(open_fn) or not self._can_leave_project():
             return False
         try:
             open_fn(path_str)
@@ -475,33 +506,42 @@ class MainWindow(QMainWindow):
         if path:
             self._open_project_path(path)
 
-    def _action_file_save(self) -> None:
+    def _action_file_save(self) -> bool:
         session = getattr(self._ctx, "session", None)
         save_fn = getattr(session, "save", None)
         file_path = getattr(session, "file_path", None) if session is not None else None
         if callable(save_fn) and file_path:
-            save_fn()
-            self._sync_title()
-            self._status_bar.set_status_text(f"已保存: {file_path}")
-            return
-        self._action_file_save_as()
+            codecs = getattr(self._ctx, "codecs", None)
+            if codecs is None or codecs.find_by_extension(Path(file_path).suffix, for_export=True):
+                return self._try_save(save_fn, f"已保存: {file_path}")
+        return self._action_file_save_as()
 
-    def _action_file_save_as(self) -> None:
+    def _action_file_save_as(self) -> bool:
         session = getattr(self._ctx, "session", None)
         save_as_fn = getattr(session, "save_as", None)
         if not callable(save_as_fn):
             self._emit_ui_action("file.save_as")
-            return
+            return False
+        suggested = Path(getattr(session, "file_path", None) or "untitled.dmxt").with_suffix(".dmxt")
         path, _ = QFileDialog.getSaveFileName(
             self,
             "另存为项目",
-            getattr(session, "file_path", None) or "untitled.dmxt",
+            str(suggested),
             "Wubaiji Project (*.dmxt);;All Files (*)",
         )
-        if path:
-            save_as_fn(path)
-            self._sync_title()
-            self._status_bar.set_status_text(f"已另存为: {path}")
+        return bool(path) and self._try_save(lambda: save_as_fn(path), f"已另存为: {path}")
+
+    def _try_save(self, save: Callable[[], Any], message: str) -> bool:
+        try:
+            save()
+        except (OSError, ValueError, LookupError, TypeError, RuntimeError, OverflowError) as exc:
+            _LOG.exception("Project save failed")
+            self._status_bar.set_status_text(f"保存失败: {exc}")
+            QMessageBox.critical(self, "保存失败", f"工程尚未保存，请检查文件类型和保存位置。\n{exc}")
+            return False
+        self._sync_title()
+        self._status_bar.set_status_text(message)
+        return True
 
     def _action_select_all_fixtures(self) -> None:
         session = getattr(self._ctx, "session", None)
@@ -845,6 +885,11 @@ class MainWindow(QMainWindow):
         self._dock_host.shutdown()
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
+        if not self._shutdown_done:
+            event.ignore()
+            if not self._can_leave_project():
+                return
+            event.accept()
         self.shutdown()
         super().closeEvent(event)
 

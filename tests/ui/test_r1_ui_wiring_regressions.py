@@ -302,6 +302,7 @@ def test_bug_ui_03_selection_store_canonical_api_cross_panel_sync(gui: Any, tmp_
     finally:
         for vm in (scene3d_vm, prog_vm, eff_vm, top_vm, spatial_vm, tl_vm, cs_vm, mod_vm, studio_vm, min_vm):
             vm.dispose()
+        win.shutdown()
         win.close()
         ctx.close()
 
