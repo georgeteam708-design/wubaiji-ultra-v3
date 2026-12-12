@@ -576,6 +576,8 @@ class AudioEngine:
         self._anchor_mono_s: float = 0.0
 
         self._features: AudioFeatures | None = None
+        self._feature_lock = threading.Lock()
+        self._source_generation = 0
         self._bpm_detector = BPMDetector()
         self._prev_mag: NDArray[np.float64] | None = None
         self._capture_session: ILiveCaptureSession | None = None
@@ -597,17 +599,24 @@ class AudioEngine:
     def duration_s(self) -> float:
         return self._duration_s
 
+    @property
+    def loaded_path(self) -> str:
+        with self._feature_lock:
+            return self._loaded_path
+
     def load_file(self, path: str) -> float:
         """Load an audio file using `soundfile` + `soxr` and return total duration in seconds."""
         samples, sr, duration_s = load_mono_audio(path, target_sr=self._target_sr)
-        self._loaded_path = str(path)
+        with self._feature_lock:
+            self._loaded_path = str(path)
+            self._source_generation += 1
+            self._features = None
         self._samples = samples
         self._sample_rate = sr
         self._duration_s = duration_s
         self._playing = False
         self._anchor_pos_s = 0.0
         self._anchor_mono_s = self._now_s()
-        self._features = None
         self._prev_mag = None
         self._last_event = None
         self._bpm_detector.reset_timeline()
@@ -660,13 +669,18 @@ class AudioEngine:
         return self._playing
 
     def extract_features(self, path: str, *, use_neural: bool = True) -> AudioFeatures:
-        """Run consolidated offline MIR extraction (disk-cached) and attach resulting BeatGrid."""
+        """Keep offline results available to the caller, attaching only the active source's grid."""
+        with self._feature_lock:
+            generation = self._source_generation
         features = self._mir.analyze_file(path, use_neural=use_neural)
-        self._features = features
+        with self._feature_lock:
+            if generation == self._source_generation and (not self._loaded_path or self._loaded_path == str(path)):
+                self._features = features
         return features
 
     def beat_grid(self) -> BeatGrid | None:
-        return self._features.beat_grid() if self._features is not None else None
+        features = self._features
+        return features.beat_grid() if features is not None else None
 
     # ── Live Capture Supervision ─────────────────────────────────────────────
     def enumerate_capture_devices(self) -> tuple[AudioDeviceInfo, ...]:
@@ -748,7 +762,8 @@ class AudioEngine:
         self._prev_mag = mag
 
         is_beat = self._bpm_detector.update(t, onset)
-        bpm = self._features.bpm if self._features is not None else self._bpm_detector.bpm
+        features = self._features
+        bpm = features.bpm if features is not None else self._bpm_detector.bpm
         beat_phase = self._bpm_detector.beat_phase
         b_list = tuple(float(v) for v in bands.tolist())
         instruments = {

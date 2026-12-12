@@ -137,6 +137,7 @@ class AudioSourceViewModel:
         self._selected_device_id: str = "default_in"
         self._wasapi_loopback: bool = False
         self._loaded_path: str = ""
+        self._source_generation = 0
         self._duration_s: float = 0.0
         self._gain_db: float = 0.0
         self._vu_level: float = 0.0
@@ -224,6 +225,11 @@ class AudioSourceViewModel:
         return self._loaded_path
 
     @property
+    def source_generation(self) -> int:
+        """Identify one successful file load, including reloads at the same path."""
+        return self._source_generation
+
+    @property
     def duration_s(self) -> float:
         return self._duration_s
 
@@ -282,13 +288,29 @@ class AudioSourceViewModel:
         clean = path.strip()
         if not clean:
             return 0.0
-        self._loaded_path = clean
         if self._audio is not None and hasattr(self._audio, "load_file"):
             self._duration_s = float(self._audio.load_file(clean))
         else:
             self._duration_s = 0.0
+        self._loaded_path = clean
+        self._source_generation += 1
+        self._features = None
+        self._beat_grid = None
+        self._last_polled_event = None
+        self._analyzing = False
+        self._bpm = 120.0
+        if self._session is not None and hasattr(self._session, "document"):
+            self._sync_bpm_from_doc(self._session.document)
+        self._section_label = "unknown"
+        self._beat_phase = 0.0
+        self._vu_level = self._vu_peak = 0.0
+        self._fft_bands = (0.0,) * len(FFT_BAND_NAMES)
         self._mode = AudioSourceMode.FILE
+        self._wasapi_loopback = False
         self._status_text = f"已加载 ({self._duration_s:.1f}s)"
+        if self._events is not None and hasattr(self._events, "publish"):
+            self._events.publish("audio.features_cleared", None)
+        self._notify()
         return self._duration_s
 
     def begin_analysis(self, status_text: str = "正在运行 beat_this 节拍与乐段分析…") -> None:

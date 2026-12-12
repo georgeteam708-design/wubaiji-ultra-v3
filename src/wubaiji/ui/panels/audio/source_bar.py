@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 from wubaiji.ui.panels.audio.viewmodel import (
     AudioSourceMode,
     AudioSourceViewModel,
+    apply_audio_bus_event,
     make_audio_bus_handler,
 )
 from wubaiji.ui.qt_bridge import QtEventBridge
@@ -76,30 +77,32 @@ class VuMeterWidget(QWidget):
 
 
 class _AnalyzeSignals(QObject):
-    done = Signal(object, str)
+    done = Signal(int, object, str)
+    received = Signal(int, object)
 
 
 class _BeatThisTask(QRunnable):
     """Background MIR runner; emits features back to GUI thread without mutating VM or EventBus."""
 
-    def __init__(self, audio_engine: Any, path: str, signals: _AnalyzeSignals) -> None:
+    def __init__(self, audio_engine: Any, path: str, signals: _AnalyzeSignals, *, generation: int = 0) -> None:
         super().__init__()
         self._audio = audio_engine
         self._path = path
         self._signals = signals
+        self._generation = generation
 
     def run(self) -> None:
         if not self._path or self._audio is None or not hasattr(self._audio, "extract_features"):
             if shiboken6.isValid(self._signals):
-                self._signals.done.emit(None, "未指定音频文件或音频引擎不可用")
+                self._signals.done.emit(self._generation, None, "未指定音频文件或音频引擎不可用")
             return
         try:
             feats = self._audio.extract_features(self._path, use_neural=True)
             if shiboken6.isValid(self._signals):
-                self._signals.done.emit(feats, "")
+                self._signals.done.emit(self._generation, feats, "")
         except (OSError, RuntimeError, ValueError, TypeError) as exc:
             if shiboken6.isValid(self._signals):
-                self._signals.done.emit(None, f"beat_this 分析失败: {exc}")
+                self._signals.done.emit(self._generation, None, f"beat_this 分析失败: {exc}")
 
 
 class GlobalAudioSourceBar(QWidget):
@@ -118,6 +121,7 @@ class GlobalAudioSourceBar(QWidget):
         self._closed = False
         self._signals = _AnalyzeSignals(self)
         self._signals.done.connect(self._on_analyze_done)
+        self._signals.received.connect(self._on_features_received)
         self._event_bridge = QtEventBridge(getattr(ctx, "events", None), parent=self)
         self._event_unsubs: list[Callable[[], None]] = []
         self._poll_timer = QTimer(self)
@@ -134,9 +138,21 @@ class GlobalAudioSourceBar(QWidget):
         return self._vm
 
     def _bind_event_bus(self) -> None:
-        for topic in ("audio.structure_event", "audio.structure_events", "audio.features_ready", "playback.telemetry"):
+        for topic in ("audio.structure_event", "audio.structure_events", "playback.telemetry"):
             unsub = self._event_bridge.subscribe(topic, make_audio_bus_handler(self._vm, topic))
             self._event_unsubs.append(unsub)
+        bus = self._event_bridge.event_bus
+        if bus is not None:
+            self._event_unsubs.append(bus.subscribe("audio.features_ready", self._forward_features))
+
+    def _forward_features(self, payload: object) -> None:
+        # Stamp incoming results before crossing the GUI queue, including our own publication.
+        if not self._closed and shiboken6.isValid(self._signals):
+            self._signals.received.emit(self._vm.source_generation, payload)
+
+    def _on_features_received(self, generation: int, payload: object) -> None:
+        if not self._closed and generation == self._vm.source_generation:
+            apply_audio_bus_event(self._vm, "audio.features_ready", payload)
 
     def _poll_live_audio(self) -> None:
         if self._closed:
@@ -225,6 +241,7 @@ class GlobalAudioSourceBar(QWidget):
         lay.addWidget(self._status_lbl)
 
     def refresh(self) -> None:
+        self._analyze_btn.setEnabled(not self._vm.analyzing)
         self._vu.set_levels(self._vm.vu_level, self._vm.vu_peak)
         self._bpm_lbl.setText(f"{self._vm.bpm:.1f} BPM · {self._vm.section_label}")
         self._status_lbl.setText(self._vm.status_text)
@@ -256,21 +273,21 @@ class GlobalAudioSourceBar(QWidget):
         )
         if path:
             self._vm.load_audio_file(path)
-            self.refresh()
+            self._mode_combo.setCurrentIndex(self._mode_combo.findData(self._vm.mode))
 
     def _run_beat_this(self) -> None:
         if not self._vm.loaded_path:
             self._choose_file()
         if not self._vm.loaded_path:
             return
-        self._analyze_btn.setEnabled(False)
         self._vm.begin_analysis("正在运行 beat_this 节拍与乐段分析…")
-        QThreadPool.globalInstance().start(_BeatThisTask(self._vm.audio_engine, self._vm.loaded_path, self._signals))
+        task = _BeatThisTask(
+            self._vm.audio_engine, self._vm.loaded_path, self._signals, generation=self._vm.source_generation
+        )
+        QThreadPool.globalInstance().start(task)
 
-    def _on_analyze_done(self, feats: Any, error_message: str) -> None:
-        if self._closed:
+    def _on_analyze_done(self, generation: int, feats: Any, error_message: str) -> None:
+        if self._closed or generation != self._vm.source_generation:
             return
-        self._analyze_btn.setEnabled(True)
         self._vm.apply_analyzed_features(feats, error_message=error_message)
-        self.refresh()
         self.analysis_finished.emit(self._vm.status_text)
