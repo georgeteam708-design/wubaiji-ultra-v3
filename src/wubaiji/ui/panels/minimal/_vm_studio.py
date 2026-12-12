@@ -9,9 +9,10 @@ from typing import Any, Final
 
 import msgspec
 
-from wubaiji.application.commands import get_document_tracks, with_document_tracks
+from wubaiji.application.commands import find_clip_in_tracks, get_document_tracks, with_document_tracks
 from wubaiji.domain.ai import AIModeRequest
 from wubaiji.domain.dmx import DMX_CHANNELS_PER_UNIVERSE, DmxMixRequest
+from wubaiji.domain.effects import CurveMapping, CurvePoint
 from wubaiji.domain.enums import DmxLayerId
 from wubaiji.domain.project import ProjectDocument
 from wubaiji.domain.timeline import Clip, Track
@@ -132,6 +133,10 @@ class UnifiedStudioViewModel:
             "macro_2": 0.5,
             "macro_3": 0.5,
         }
+        self._curve: CurveMapping = CurveMapping(points=(CurvePoint(0.0, 0.0), CurvePoint(1.0, 1.0)))
+        self._active_curve_key: str = "macro_1"
+        self._focused_clip_id: str = ""
+        self._pending_focus_request: str = ""
         self._micro_sculpt_preview: MicroSculptPreview | None = None
         self._lock_base_pose: bool = False
         self._highlight_enabled: bool = False
@@ -150,14 +155,55 @@ class UnifiedStudioViewModel:
                 self._unsubs.append(unsub)
         sel = getattr(self.ctx, "selection", None)
         if sel is not None and hasattr(sel, "subscribe"):
-            unsub = sel.subscribe(lambda _s: self._notify())
+            unsub = sel.subscribe(self._on_selection_changed)
             if callable(unsub):
                 self._unsubs.append(unsub)
+        events = getattr(self.ctx, "events", None)
+        if events is not None and hasattr(events, "subscribe"):
+            for topic, handler in (
+                ("minimal.radial.studio", self._on_radial_studio_event),
+                ("minimal.radial.post", self._on_radial_post_event),
+            ):
+                unsub = events.subscribe(topic, handler)
+                if callable(unsub):
+                    self._unsubs.append(unsub)
+        self._sync_curve_from_selection()
+
+    def _on_selection_changed(self, _sel: Any) -> None:
+        self._sync_curve_from_selection()
+        self._notify()
+
+    def _on_radial_studio_event(self, payload: Any) -> None:
+        clip_id = str(payload.get("clip_id", "")) if isinstance(payload, Mapping) else ""
+        if clip_id:
+            self.open_clip_for_studio(clip_id, mode="studio")
+
+    def _on_radial_post_event(self, payload: Any) -> None:
+        clip_id = str(payload.get("clip_id", "")) if isinstance(payload, Mapping) else ""
+        if clip_id:
+            self.open_clip_for_studio(clip_id, mode="post")
+
+    def _sync_curve_from_selection(self) -> None:
+        sel_ids = self.selected_clip_ids
+        if not sel_ids:
+            return
+        _, clip = find_clip_in_tracks(get_document_tracks(_active_doc(self.ctx)), sel_ids[0])
+        if clip is None:
+            return
+        self._focused_clip_id = clip.id
+        envs = clip.effect.macro_envelopes
+        if self._active_curve_key in envs:
+            self._curve = envs[self._active_curve_key]
+        elif envs:
+            first_key = next(iter(envs))
+            self._active_curve_key = first_key
+            self._curve = envs[first_key]
 
     def _on_session_changed(self, _doc: ProjectDocument) -> None:
         if self._in_self_commit:
             return
         self._micro_sculpt_preview = None
+        self._sync_curve_from_selection()
         self._notify()
 
     def dispose(self) -> None:
@@ -263,6 +309,110 @@ class UnifiedStudioViewModel:
     @property
     def active_starter(self) -> str:
         return self._active_starter
+
+    @property
+    def envelope_curve(self) -> CurveMapping:
+        return self._curve
+
+    @property
+    def active_curve_key(self) -> str:
+        return self._active_curve_key
+
+    @property
+    def focused_clip_id(self) -> str:
+        return self._focused_clip_id
+
+    @property
+    def pending_focus_request(self) -> str:
+        return self._pending_focus_request
+
+    def consume_focus_request(self) -> str:
+        req = self._pending_focus_request
+        self._pending_focus_request = ""
+        return req
+
+    def open_clip_for_studio(self, clip_id: str, *, mode: str = "studio") -> bool:
+        """Bind `clip_id` into UnifiedStudio (invoked by Minimal radial `studio` / `post`)."""
+        _, clip = find_clip_in_tracks(get_document_tracks(_active_doc(self.ctx)), clip_id)
+        if clip is None:
+            return False
+        self._focused_clip_id = clip.id
+        self._pending_focus_request = mode
+        sel = getattr(self.ctx, "selection", None)
+        if sel is not None and clip.id not in self.selected_clip_ids:
+            if hasattr(sel, "set_clips"):
+                sel.set_clips((clip.id,))
+            elif hasattr(sel, "selected_clip_ids"):
+                sel.selected_clip_ids = (clip.id,)
+        for mkey, mval in clip.effect.macro_values.items():
+            if mkey in self._macro_values:
+                self._macro_values[mkey] = clamp01(mval)
+        envs = clip.effect.macro_envelopes
+        if self._active_curve_key in envs:
+            self._curve = envs[self._active_curve_key]
+        elif envs:
+            first_key = next(iter(envs))
+            self._active_curve_key = first_key
+            self._curve = envs[first_key]
+        label = clip.metadata.label or clip.id
+        self._status_text = f"已进入片段「{label}」AI 后处理" if mode == "post" else f"已在创作台载入片段「{label}」"
+        self._notify()
+        return True
+
+    def set_envelope_curve(
+        self,
+        curve: CurveMapping,
+        *,
+        macro_key: str | None = None,
+        commit: bool = True,
+    ) -> CurveMapping:
+        """Persist edited Bezier envelope curve to selected clip(s) and live macro state."""
+        key = str(macro_key or self._active_curve_key or "macro_1")
+        self._active_curve_key = key
+        self._curve = curve
+        if key in self._macro_values:
+            self._macro_values[key] = clamp01(curve.evaluate(0.5))
+
+        sel_ids = self.selected_clip_ids
+        if commit and sel_ids:
+            doc = _active_doc(self.ctx)
+            tracks = get_document_tracks(doc)
+            sel_set = set(sel_ids)
+            changed = False
+            updated_tracks: list[Track] = []
+            for tr in tracks:
+                new_clips: list[Clip] = []
+                for cl in tr.clips:
+                    updated_cl = cl
+                    if cl.id in sel_set:
+                        new_envs = {**cl.effect.macro_envelopes, key: curve}
+                        updated_cl = msgspec.structs.replace(
+                            cl,
+                            effect=msgspec.structs.replace(cl.effect, macro_envelopes=new_envs),
+                        )
+                        changed = True
+                    new_clips.append(updated_cl)
+                updated_tracks.append(msgspec.structs.replace(tr, clips=tuple(new_clips)))
+            if changed:
+                self._in_self_commit = True
+                try:
+                    _commit_doc(
+                        self.ctx,
+                        with_document_tracks(doc, updated_tracks),
+                        label=f"编辑创作台轨迹曲线: {key}",
+                    )
+                finally:
+                    self._in_self_commit = False
+
+        self._status_text = f"轨迹包络已更新（{len(curve.points)} 控制点）"
+        events = getattr(self.ctx, "events", None)
+        if events is not None and hasattr(events, "publish"):
+            events.publish(
+                "minimal.studio.curve_changed",
+                {"key": key, "point_count": len(curve.points), "clip_ids": sel_ids},
+            )
+        self._notify()
+        return curve
 
     def set_lock_base_pose(self, locked: bool) -> None:
         self._lock_base_pose = bool(locked)

@@ -7,14 +7,19 @@ with ZERO hardcoded `#RRGGBB` literals, ZERO QGraphicsView, and ZERO DMX timers.
 
 from __future__ import annotations
 
+import json
 import math
-from typing import override
+from typing import Any, override
 
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QMimeData, QPointF, QRectF, Qt
 from PySide6.QtGui import (
     QBrush,
     QColor,
     QContextMenuEvent,
+    QDragEnterEvent,
+    QDragLeaveEvent,
+    QDragMoveEvent,
+    QDropEvent,
     QFont,
     QMouseEvent,
     QPainter,
@@ -39,7 +44,28 @@ from .atmosphere_paint import (
     format_score_tooltip,
     paint_clip_with_atmosphere_blend,
 )
-from .viewmodel import TimelineViewModel, TrackLaneRow
+from .viewmodel import DISPATCH_SCENE_MIME, SCENE_VAULT_MIME, TimelineViewModel, TrackLaneRow
+
+
+def _parse_scene_drop_mime(mime: QMimeData | None) -> dict[str, Any] | None:
+    """Extract normalized scene payload from Dispatch or SceneVault MIME data."""
+    if mime is None:
+        return None
+    for fmt in (DISPATCH_SCENE_MIME, SCENE_VAULT_MIME):
+        if not mime.hasFormat(fmt):
+            continue
+        raw = bytes(mime.data(fmt).data()).decode("utf-8", errors="ignore").strip()
+        if not raw:
+            return None
+        if raw.startswith("{"):
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, dict):
+                    return parsed
+            except ValueError:
+                return None
+        return {"scene_id": raw}
+    return None
 
 
 class TimelineCanvasWidget(QWidget):
@@ -56,7 +82,9 @@ class TimelineCanvasWidget(QWidget):
         self._hover_clip_id: str | None = None
         self._hover_u: float | None = None
         self._cursor_pos: QPointF | None = None
+        self._drop_preview: tuple[str, float, float, str] | None = None
         self.setObjectName("timelineCanvas")
+        self.setAcceptDrops(True)
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self._unsub = vm.subscribe(self.update)
@@ -292,6 +320,82 @@ class TimelineCanvasWidget(QWidget):
                 return
         super().mouseReleaseEvent(event)
 
+    # ── Scene Drag-and-Drop Target (Dispatch & SceneVault Cards) ─────────────
+
+    def _resolve_drop_track_id(self, y_px: float) -> tuple[str | None, bool]:
+        """Return `(target_track_id, allowed)` for a scene drop at vertical coordinate `y_px`."""
+        row = self._vm.row_at_y(y_px)
+        if row is not None:
+            if row.kind == TrackKind.DMX and not row.locked:
+                return (row.track.id, True)
+            return (None, False)
+        fallback = next(
+            (t for t in self._vm.tracks if t.kind == TrackKind.DMX and not self._vm.is_track_locked(t.id)), None
+        )
+        if fallback is not None:
+            return (fallback.id, True)
+        # Allow drop onto empty canvas (auto-creates a DMX track on commit)
+        return (None, True)
+
+    @override
+    def dragEnterEvent(self, event: QDragEnterEvent) -> None:
+        if _parse_scene_drop_mime(event.mimeData()) is not None:
+            event.acceptProposedAction()
+            return
+        super().dragEnterEvent(event)
+
+    @override
+    def dragMoveEvent(self, event: QDragMoveEvent) -> None:
+        payload = _parse_scene_drop_mime(event.mimeData())
+        if payload is None:
+            event.ignore()
+            return
+        pos = event.position()
+        target_tid, allowed = self._resolve_drop_track_id(pos.y())
+        if not allowed:
+            self._drop_preview = None
+            self.update()
+            event.ignore()
+            return
+        bypass = bool(event.modifiers() & Qt.KeyboardModifier.AltModifier)
+        start_s = self._vm.snap_time(self._vm.px_to_time(pos.x()), bypass=bypass).snapped_s
+        raw_dur = payload.get("duration_s", 4.0)
+        dur_s = float(raw_dur) if isinstance(raw_dur, (int, float)) and raw_dur > 0 else 4.0
+        label = str(payload.get("name") or payload.get("scene_id") or "场景")
+        self._drop_preview = (target_tid or "", start_s, dur_s, label)
+        self.update()
+        event.acceptProposedAction()
+
+    @override
+    def dragLeaveEvent(self, event: QDragLeaveEvent) -> None:
+        if self._drop_preview is not None:
+            self._drop_preview = None
+            self.update()
+        super().dragLeaveEvent(event)
+
+    @override
+    def dropEvent(self, event: QDropEvent) -> None:
+        payload = _parse_scene_drop_mime(event.mimeData())
+        self._drop_preview = None
+        if payload is None:
+            self.update()
+            event.ignore()
+            return
+        pos = event.position()
+        target_tid, allowed = self._resolve_drop_track_id(pos.y())
+        if not allowed:
+            self.update()
+            event.ignore()
+            return
+        bypass = bool(event.modifiers() & Qt.KeyboardModifier.AltModifier)
+        start_s = self._vm.snap_time(self._vm.px_to_time(pos.x()), bypass=bypass).snapped_s
+        clip = self._vm.drop_scene_payload(payload, track_id=target_tid, start_time_s=start_s)
+        self.update()
+        if clip is not None:
+            event.acceptProposedAction()
+        else:
+            event.ignore()
+
     # ── HiDPI Clipped Warm-Ivory QPainter Rendering ──────────────────────────
 
     @override
@@ -347,10 +451,26 @@ class TimelineCanvasWidget(QWidget):
         if not rows and w >= 220.0 and h >= 72.0:
             self._paint_empty_hint(painter, w, h)
 
+        self._paint_drop_preview(painter, rows, scroll_y)
         self._paint_snap_guide(painter, h)
         self._paint_playhead(painter, w, h)
         self._paint_marquee(painter)
         painter.end()
+
+    def _paint_drop_preview(self, painter: QPainter, rows: tuple[TrackLaneRow, ...], scroll_y: float) -> None:
+        if self._drop_preview is None:
+            return
+        tid, start_s, dur_s, label = self._drop_preview
+        row = next((r for r in rows if r.track.id == tid), rows[0] if rows else None)
+        y0 = (float(row.y_top) - scroll_y) if row is not None else 4.0
+        h_box = (float(row.base_height) - 6.0) if row is not None else 46.0
+        x0 = self._vm.time_to_px(start_s)
+        w_box = max(18.0, dur_s * self._vm.viewport.px_per_sec)
+        rect = QRectF(x0, y0 + 3.0, w_box, h_box)
+        painter.setBrush(qcolor("hold_bg", 220))
+        painter.setPen(QPen(qcolor("accent"), 1.4, Qt.PenStyle.DashLine))
+        painter.drawRoundedRect(rect, 5.0, 5.0)
+        self._paint_clip_label(painter, rect, label)
 
     def _paint_empty_hint(self, painter: QPainter, w: float, h: float) -> None:
         pill_w = min(280.0, w - 32.0)

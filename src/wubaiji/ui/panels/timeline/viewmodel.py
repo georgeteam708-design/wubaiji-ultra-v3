@@ -17,11 +17,13 @@ from __future__ import annotations
 
 import math
 import uuid
+from collections.abc import Mapping
+from typing import Any
 
 import msgspec
 
 from wubaiji.application.commands import find_clip_in_tracks, with_document_tracks
-from wubaiji.domain.enums import HoldMode, PlaybackState, TrackKind
+from wubaiji.domain.enums import HoldMode, PlaybackState, RecordState, TrackKind
 from wubaiji.domain.timeline import (
     PROJECT_END_US,
     Clip,
@@ -41,11 +43,13 @@ from ._vm_types import (
     DEFAULT_MAGNETIC_TARGETS,
     DEFAULT_PX_PER_SEC,
     DEFAULT_TRIM_MIN_S,
+    DISPATCH_SCENE_MIME,
     MAGNET_PX,
     MAGNETIC_TARGET_LABELS,
     MAX_PX_PER_SEC,
     MIN_CLIP_DURATION_S,
     MIN_PX_PER_SEC,
+    SCENE_VAULT_MIME,
     SECOND_INTERVALS,
     SNAP_BAR,
     SNAP_FRAME,
@@ -61,6 +65,7 @@ from ._vm_types import (
     SubLaneDescriptor,
     TimelineViewport,
     TrackLaneRow,
+    build_clip_from_scene_payload,
     format_mmss_ff,
     format_ruler_tick,
     grid_snap_time,
@@ -493,6 +498,39 @@ class TimelineViewModel(_TimelineViewModelBase):
         )
         return bound
 
+    def drop_scene_payload(
+        self,
+        payload: Mapping[str, Any],
+        *,
+        track_id: str | None = None,
+        start_time_s: float = 0.0,
+    ) -> Clip | None:
+        """Insert a Dispatch / SceneVault card dropped onto Classic Timeline as a real DMX clip."""
+        target: Track | None = None
+        if track_id:
+            cand = next((t for t in self.tracks if t.id == track_id), None)
+            if cand is None or cand.kind != TrackKind.DMX or self.is_track_locked(cand.id):
+                return None
+            target = cand
+        else:
+            target = next((t for t in self.tracks if t.kind == TrackKind.DMX and not self.is_track_locked(t.id)), None)
+            if target is None:
+                target = self.add_track(TrackKind.DMX, "DMX 轨道")
+
+        clip = build_clip_from_scene_payload(
+            self.document,
+            payload,
+            track_id=target.id,
+            start_time_s=start_time_s,
+            default_universes=target.universes or (1,),
+        )
+        if clip is None:
+            return None
+        placed = self.add_clip(target.id, clip)
+        if placed is not None:
+            self.select_clip(placed.id)
+        return placed
+
     def cycle_clip_hold_mode(self, clip_id: str) -> HoldMode | None:
         track, clip = find_clip_in_tracks(self.tracks, clip_id)
         if track is None or clip is None or self.is_track_locked(track.id):
@@ -598,6 +636,9 @@ class TimelineViewModel(_TimelineViewModelBase):
 
     @property
     def is_recording(self) -> bool:
+        recorder = getattr(self.ctx, "recorder", None)
+        if recorder is not None and hasattr(recorder, "state"):
+            return bool(recorder.state != RecordState.IDLE)
         return self._recording
 
     def formatted_playhead(self) -> str:
@@ -642,7 +683,79 @@ class TimelineViewModel(_TimelineViewModelBase):
             self.play()
         return self._playback_state
 
+    def _resolve_record_target(self) -> tuple[str, tuple[int, ...]]:
+        tracks = self.tracks
+        target = next(
+            (
+                t
+                for t in tracks
+                if t.id in self._armed_track_ids and t.kind == TrackKind.DMX and not self.is_track_locked(t.id)
+            ),
+            None,
+        )
+        if target is None:
+            target = next(
+                (
+                    t
+                    for t in tracks
+                    if t.id in self._selected_track_ids and t.kind == TrackKind.DMX and not self.is_track_locked(t.id)
+                ),
+                None,
+            )
+        if target is None:
+            target = next((t for t in tracks if t.kind == TrackKind.DMX and not self.is_track_locked(t.id)), None)
+        if target is not None and target.universes:
+            return (target.id, target.universes)
+        doc_unis = tuple(sorted({fx.universe for fx in self.document.fixtures if fx.universe >= 1})) or (1,)
+        return (target.id if target is not None else "", doc_unis)
+
+    def _commit_recorded_clip(self, clip: Clip) -> Clip:
+        target_id = clip.track_id or self._record_track_id
+        target = next(
+            (
+                t
+                for t in self.tracks
+                if t.id == target_id and t.kind == TrackKind.DMX and not self.is_track_locked(t.id)
+            ),
+            None,
+        )
+        if target is None:
+            target = next((t for t in self.tracks if t.kind == TrackKind.DMX and not self.is_track_locked(t.id)), None)
+        if target is None:
+            target = self.add_track(TrackKind.DMX, "录制 DMX")
+        dur = max(MIN_CLIP_DURATION_S, float(clip.timing.duration))
+        normalized = msgspec.structs.replace(
+            clip,
+            track_id=target.id,
+            timing=msgspec.structs.replace(
+                clip.timing, duration=dur, source_duration=max(dur, clip.timing.source_duration)
+            ),
+        )
+        placed = self.add_clip(target.id, normalized)
+        result = placed if placed is not None else normalized
+        self.select_clip(result.id)
+        return result
+
+    def _finish_recording(self) -> Clip | None:
+        recorder = getattr(self.ctx, "recorder", None)
+        self._recording = False
+        if recorder is None:
+            return None
+        active = (
+            bool(recorder.state != RecordState.IDLE)
+            if hasattr(recorder, "state")
+            else bool(getattr(recorder, "is_recording", False))
+        )
+        if not active:
+            return None
+        if getattr(recorder, "recorded_frame_count", 0) <= 1 and hasattr(recorder, "capture_sample"):
+            recorder.capture_sample(force=True)
+        clip = recorder.stop(start_time_s=self._record_start_s)
+        return self._commit_recorded_clip(clip) if isinstance(clip, Clip) else None
+
     def stop(self) -> None:
+        if self.is_recording:
+            self._finish_recording()
         playback = getattr(self.ctx, "playback", None)
         if playback is not None and hasattr(playback, "stop"):
             playback.stop()
@@ -652,15 +765,28 @@ class TimelineViewModel(_TimelineViewModelBase):
         self._notify()
 
     def toggle_record(self) -> bool:
-        self._recording = not self._recording
+        recorder = getattr(self.ctx, "recorder", None)
+        if recorder is None:
+            self._recording = not self._recording
+        elif self.is_recording:
+            self._finish_recording()
+        else:
+            tid, universes = self._resolve_record_target()
+            self._record_start_s = self._playhead_s
+            self._record_track_id = tid
+            recorder.start(universes=universes, track_id=tid, label=f"录制 {self.formatted_playhead()}")
+            if hasattr(recorder, "capture_sample"):
+                recorder.capture_sample(timestamp_s=0.0, force=True)
+            self._recording = True
+        recording_now = self.is_recording
         events = getattr(self.ctx, "events", None)
         if events is not None and hasattr(events, "publish"):
             events.publish(
                 "timeline.record_toggled",
-                {"recording": self._recording, "armed_tracks": tuple(sorted(self._armed_track_ids))},
+                {"recording": recording_now, "armed_tracks": tuple(sorted(self._armed_track_ids))},
             )
         self._notify()
-        return self._recording
+        return recording_now
 
 
 __all__ = [
@@ -670,11 +796,13 @@ __all__ = [
     "DEFAULT_MAGNETIC_TARGETS",
     "DEFAULT_PX_PER_SEC",
     "DEFAULT_TRIM_MIN_S",
+    "DISPATCH_SCENE_MIME",
     "MAGNETIC_TARGET_LABELS",
     "MAGNET_PX",
     "MAX_PX_PER_SEC",
     "MIN_CLIP_DURATION_S",
     "MIN_PX_PER_SEC",
+    "SCENE_VAULT_MIME",
     "SECOND_INTERVALS",
     "SNAP_BAR",
     "SNAP_FRAME",

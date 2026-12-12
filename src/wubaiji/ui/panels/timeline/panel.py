@@ -60,6 +60,10 @@ class TimelinePanel(QWidget):
         return self._canvas
 
     @property
+    def ruler(self) -> TimelineRulerWidget:
+        return self._ruler
+
+    @property
     def toolbar(self) -> TimelineToolbarWidget:
         return self._toolbar
 

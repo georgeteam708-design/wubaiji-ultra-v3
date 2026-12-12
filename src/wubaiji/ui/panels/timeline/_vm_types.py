@@ -4,16 +4,29 @@ from __future__ import annotations
 
 import math
 import re
+import uuid
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Final
 
+from wubaiji.domain.dmx import DMX_CHANNELS_PER_UNIVERSE, DmxFrame
 from wubaiji.domain.enums import TrackKind
 from wubaiji.domain.project import ProjectDocument
-from wubaiji.domain.timeline import Track
+from wubaiji.domain.timeline import (
+    Clip,
+    ClipEffectRef,
+    ClipMetadata,
+    ClipSequentialConfig,
+    ClipTiming,
+    Track,
+)
 from wubaiji.plugins.tracks.builtin_tracks import BUILTIN_TRACK_KINDS, BuiltinTrackPlugin
 from wubaiji.ui.theme.tokens import RHINE_PALETTE
 
 # ── Single-source Timeline Constants & Palette Tokens ────────────────────────
+
+DISPATCH_SCENE_MIME: Final[str] = "application/x-wubaiji-scene"
+SCENE_VAULT_MIME: Final[str] = "application/x-wubaiji-dispatch-scene"
 
 DEFAULT_BPM: Final[float] = 120.0
 DEFAULT_FPS: Final[float] = 25.0
@@ -372,3 +385,98 @@ def _default_sublanes_for_track(track: Track) -> tuple[SubLaneDescriptor, ...]:
             rows.append(SubLaneDescriptor(f"{track.id}:curve", "parameter_curve", "参数曲线", 34))
         return tuple(rows)
     return ()
+
+
+def _find_cached_scene_entry(doc: ProjectDocument, scene_id: str) -> Mapping[str, Any] | None:
+    if not scene_id:
+        return None
+    for entry in doc.substores.dispatch_state.effect_cache.entries:
+        if isinstance(entry, Mapping):
+            eid = str(entry.get("id") or entry.get("scene_id") or "").strip()
+            if eid == scene_id:
+                return entry
+    return None
+
+
+def _build_scene_drop_frames(
+    doc: ProjectDocument,
+    merged: Mapping[str, Any],
+    fixture_ids: tuple[str, ...],
+) -> tuple[tuple[DmxFrame, ...], dict[int, tuple[int, ...]]]:
+    by_uni: dict[int, bytearray] = {}
+    active_chs: dict[int, set[int]] = {}
+
+    raw_triples = merged.get("channels")
+    if isinstance(raw_triples, Sequence) and not isinstance(raw_triples, (str, bytes)):
+        for row in raw_triples:
+            if isinstance(row, Sequence) and not isinstance(row, (str, bytes)) and len(row) == 3:
+                uni, ch, val = int(row[0]), int(row[1]), max(0, min(255, int(row[2])))
+                if uni >= 1 and 1 <= ch <= DMX_CHANNELS_PER_UNIVERSE:
+                    buf = by_uni.setdefault(uni, bytearray(DMX_CHANNELS_PER_UNIVERSE))
+                    buf[ch - 1] = max(buf[ch - 1], val)
+                    active_chs.setdefault(uni, set()).add(ch)
+
+    raw_ch_vals = merged.get("channel_values")
+    if isinstance(raw_ch_vals, Mapping) and raw_ch_vals:
+        fx_map = {fx.id: fx for fx in doc.fixtures}
+        prof_map = {fp.id: fp for fp in doc.fixture_profiles}
+        targets = tuple(fid for fid in fixture_ids if fid in fx_map) or tuple(fx_map.keys())
+        for fid in targets:
+            fx = fx_map.get(fid)
+            prof = prof_map.get(fx.def_id) if fx is not None else None
+            if fx is None or prof is None:
+                continue
+            offsets = {cd.channel_code: cd.offset for cd in prof.build_channel_defs()}
+            for code, raw_val in raw_ch_vals.items():
+                off = offsets.get(str(code))
+                if off is None or not isinstance(raw_val, (int, float)) or isinstance(raw_val, bool):
+                    continue
+                addr = fx.start_channel + off
+                if 1 <= addr <= DMX_CHANNELS_PER_UNIVERSE:
+                    buf = by_uni.setdefault(fx.universe, bytearray(DMX_CHANNELS_PER_UNIVERSE))
+                    buf[addr - 1] = max(buf[addr - 1], 0, min(255, round(float(raw_val))))
+                    active_chs.setdefault(fx.universe, set()).add(addr)
+
+    frames = tuple(DmxFrame(universe=u, timestamp=0.0, data=bytes(by_uni[u])) for u in sorted(by_uni))
+    active_by_uni = {u: tuple(sorted(chs)) for u, chs in active_chs.items() if chs}
+    return frames, active_by_uni
+
+
+def build_clip_from_scene_payload(
+    doc: ProjectDocument,
+    payload: Mapping[str, Any],
+    *,
+    track_id: str,
+    start_time_s: float,
+    default_universes: tuple[int, ...] = (1,),
+) -> Clip | None:
+    """Materialize a playable DMX `Clip` from a Dispatch or SceneVault drag payload."""
+    scene_id = str(payload.get("scene_id") or payload.get("id") or "").strip()
+    cached = _find_cached_scene_entry(doc, scene_id)
+    merged: dict[str, Any] = dict(cached) if cached is not None else {}
+    for k, v in payload.items():
+        if v not in (None, "", [], {}):
+            merged[k] = v
+
+    name = str(merged.get("name") or "").strip()
+    if not scene_id and not name:
+        return None
+    label = name or scene_id
+    raw_dur = merged.get("duration_s", 4.0)
+    dur = max(MIN_CLIP_DURATION_S, float(raw_dur) if isinstance(raw_dur, (int, float)) and raw_dur > 0 else 4.0)
+    fixture_ids = tuple(str(fid) for fid in (merged.get("fixture_ids") or ()) if fid)
+    preset_id = str(merged.get("preset_id") or "").strip()
+    frames, active_by_uni = _build_scene_drop_frames(doc, merged, fixture_ids)
+    universes = tuple(sorted(active_by_uni)) if active_by_uni else (default_universes or (1,))
+
+    return Clip(
+        id=f"clip_{uuid.uuid4().hex[:10]}",
+        track_id=track_id,
+        frames=frames,
+        clip_universes=universes,
+        active_channels_by_universe=active_by_uni,
+        timing=ClipTiming(start_time=max(0.0, float(start_time_s)), duration=dur, source_duration=dur),
+        sequential=ClipSequentialConfig(base_order_fixture_ids=fixture_ids),
+        effect=ClipEffectRef(preset_name=preset_id or label, is_preset_clip=bool(preset_id)),
+        metadata=ClipMetadata(label=label, scene_id=scene_id),
+    )

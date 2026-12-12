@@ -123,6 +123,10 @@ class UnifiedStudioPanel(QWidget):
     def view_model(self) -> UnifiedStudioViewModel:
         return self._vm
 
+    @property
+    def curve_editor(self) -> BezierCurveEditorWidget:
+        return self._curve_editor
+
     def closeEvent(self, event: object) -> None:  # noqa: N802
         self._unsub()
         if self._owns_vm:
@@ -374,7 +378,13 @@ class UnifiedStudioPanel(QWidget):
         hint = QLabel("拖动贝塞尔点或手柄实时塑形效果包络（右键删除内点，双击切换手柄）", page)
         set_widget_semantic_props(hint, role="muted", repolish=False)
         lay.addWidget(hint)
-        self._curve_editor = BezierCurveEditorWidget(x_max=1.0, y_max=1.0, parent=page)
+        self._curve_editor = BezierCurveEditorWidget(
+            self._vm.envelope_curve,
+            x_max=1.0,
+            y_max=1.0,
+            parent=page,
+        )
+        self._curve_editor.curve_changed.connect(self._on_curve_changed)
         lay.addWidget(self._curve_editor, 1)
         return page
 
@@ -412,6 +422,10 @@ class UnifiedStudioPanel(QWidget):
         self._vm.set_quick_param("motor_x", round(x * 255.0))
         self._vm.set_quick_param("motor_y", round(y * 255.0))
 
+    def _on_curve_changed(self, curve: Any) -> None:
+        if not self._syncing:
+            self._vm.set_envelope_curve(curve)
+
     def _sync_ui(self) -> None:
         self._syncing = True
         try:
@@ -432,6 +446,10 @@ class UnifiedStudioPanel(QWidget):
                 set_widget_semantic_props(btn, active=active)
             if self._vm.status_text:
                 self._status.setText(self._vm.status_text)
+            req = self._vm.consume_focus_request()
+            if req in ("studio", "post") and self.isVisible():
+                self.raise_()
+                self._sculpt_input.setFocus()
         finally:
             self._syncing = False
 
@@ -472,6 +490,9 @@ class UnifiedStudioPanel(QWidget):
         self._dimmer_fader.set_value(float(params.get("dimmer", 0)))
         self._color_wheel.set_rgbw(params.get("R", 255), params.get("G", 255), params.get("B", 255), 0)
         self._joystick.set_position(params.get("motor_x", 128) / 255.0, params.get("motor_y", 128) / 255.0)
+        vm_curve = self._vm.envelope_curve
+        if self._curve_editor.curve() != vm_curve:
+            self._curve_editor.set_curve(vm_curve, emit_signal=False)
 
 
 __all__ = ["UnifiedStudioPanel"]

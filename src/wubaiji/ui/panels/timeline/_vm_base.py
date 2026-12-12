@@ -11,7 +11,7 @@ import msgspec
 
 from wubaiji.application.commands import get_document_tracks, with_document_tracks
 from wubaiji.domain.audio import AudioFeatures, BeatGrid, MusicStructureEvent
-from wubaiji.domain.enums import PlaybackState, TrackKind
+from wubaiji.domain.enums import PlaybackState, RecordState, TrackKind
 from wubaiji.domain.project import ProjectDocument
 from wubaiji.domain.timeline import (
     Clip,
@@ -54,6 +54,8 @@ class _TimelineViewModelBase:
         self._magnetic_targets: set[str] = set(DEFAULT_MAGNETIC_TARGETS)
         self._show_grid: bool = True
         self._recording: bool = False
+        self._record_start_s: float = 0.0
+        self._record_track_id: str = ""
         self._precharge_global: bool = False
         self._playhead_s: float = 0.0
         self._playback_state: PlaybackState = PlaybackState.IDLE
@@ -90,6 +92,7 @@ class _TimelineViewModelBase:
         if events is not None and hasattr(events, "subscribe"):
             for topic, handler in (
                 ("playback.telemetry", self._on_playback_telemetry),
+                ("recorder.state_changed", self._on_recorder_state_changed),
                 ("audio.beat_grid", self._on_beat_grid_event),
                 ("audio.structure_events", self._on_structure_events),
                 ("selection.changed", self._on_selection_event),
@@ -112,6 +115,9 @@ class _TimelineViewModelBase:
 
         self._pull_selection_from_store()
         self._sync_playback_telemetry()
+        recorder = getattr(self.ctx, "recorder", None)
+        if recorder is not None and hasattr(recorder, "state"):
+            self._recording = bool(recorder.state != RecordState.IDLE)
 
     def dispose(self) -> None:
         for unsub in self._unsubscribers:
@@ -153,6 +159,13 @@ class _TimelineViewModelBase:
             if isinstance(state, PlaybackState):
                 self._playback_state = state
             self._notify()
+
+    def _on_recorder_state_changed(self, state: Any) -> None:
+        if isinstance(state, RecordState):
+            self._recording = state != RecordState.IDLE
+        else:
+            self._recording = bool(state)
+        self._notify()
 
     def _on_beat_grid_event(self, payload: Any) -> None:
         if isinstance(payload, BeatGrid):

@@ -28,12 +28,21 @@ from wubaiji.application.commands import (
     get_document_tracks,
     with_document_tracks,
 )
-from wubaiji.domain.enums import PlaybackState, TrackKind
+from wubaiji.domain.enums import PlaybackState, RecordState, TrackKind
 from wubaiji.domain.project import ProjectDocument
 from wubaiji.domain.timeline import Clip, ClipEffectRef, ClipMetadata, ClipTiming, Track
 from wubaiji.plugins.tracks.builtin_tracks import BUILTIN_TRACK_KINDS, BuiltinTrackPlugin
 from wubaiji.ui.theme.tokens import clamp01
 
+from ._vm_actions import (
+    build_default_post_program,
+    compile_clip_post_program,
+    delete_minimal_clip,
+    duplicate_minimal_clip,
+    split_minimal_clip,
+    start_minimal_recorder,
+    stop_and_commit_minimal_recorder,
+)
 from ._vm_curves import (
     ParameterLaneRow,
     ParameterLanesViewModel,
@@ -147,9 +156,12 @@ class MinimalTimelineViewModel:
         self._playhead_s: float = 0.0
         self._playback_state: PlaybackState = PlaybackState.IDLE
         self._recording: bool = False
+        self._record_start_s: float = 0.0
+        self._record_track_id: str = ""
         self._armed_track_ids: set[str] = set()
         self._drop_preview: tuple[str, float, float, str] | None = None
         self._status_message: str = ""
+        self._last_post_compile_result: tuple[str, int, bool, str] | None = None
         self._listeners: list[Callable[[], None]] = []
         self._unsubs: list[Callable[[], Any]] = []
         self._bind_services()
@@ -162,9 +174,13 @@ class MinimalTimelineViewModel:
                 self._unsubs.append(unsub)
         events = getattr(self.ctx, "events", None)
         if events is not None and hasattr(events, "subscribe"):
-            unsub = events.subscribe("playback.telemetry", self._on_playback_telemetry)
-            if callable(unsub):
-                self._unsubs.append(unsub)
+            for topic, handler in (
+                ("playback.telemetry", self._on_playback_telemetry),
+                ("recorder.state_changed", self._on_recorder_state_changed),
+            ):
+                unsub = events.subscribe(topic, handler)
+                if callable(unsub):
+                    self._unsubs.append(unsub)
         playback = getattr(self.ctx, "playback", None)
         if playback is not None and hasattr(playback, "telemetry"):
             telem = playback.telemetry()
@@ -173,6 +189,9 @@ class MinimalTimelineViewModel:
                 state = getattr(telem, "state", PlaybackState.IDLE)
                 if isinstance(state, PlaybackState):
                     self._playback_state = state
+        recorder = getattr(self.ctx, "recorder", None)
+        if recorder is not None and hasattr(recorder, "state"):
+            self._recording = bool(recorder.state != RecordState.IDLE)
 
     def dispose(self) -> None:
         for unsub in self._unsubs:
@@ -193,6 +212,10 @@ class MinimalTimelineViewModel:
             self._playhead_s = max(0.0, float(pos))
         if isinstance(state, PlaybackState):
             self._playback_state = state
+        self._notify()
+
+    def _on_recorder_state_changed(self, state: Any) -> None:
+        self._recording = bool(state != RecordState.IDLE) if isinstance(state, RecordState) else bool(state)
         self._notify()
 
     def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
@@ -236,6 +259,9 @@ class MinimalTimelineViewModel:
 
     @property
     def is_recording(self) -> bool:
+        recorder = getattr(self.ctx, "recorder", None)
+        if recorder is not None and hasattr(recorder, "state"):
+            return bool(recorder.state != RecordState.IDLE)
         return self._recording
 
     def formatted_playhead(self) -> str:
@@ -270,7 +296,24 @@ class MinimalTimelineViewModel:
         else:
             self.play()
 
+    def _finish_recording(self) -> Clip | None:
+        self._recording = False
+        if self.parameter_lanes.is_recording_take:
+            self.parameter_lanes.finish_take()
+        clip = stop_and_commit_minimal_recorder(
+            self.ctx,
+            self.document,
+            start_time_s=self._record_start_s,
+            preferred_track_id=self._record_track_id,
+        )
+        if clip is not None:
+            self._select_clip(clip.id)
+            self._status_message = f"已停止录制并写入片段「{clip.metadata.label or clip.id}」"
+        return clip
+
     def stop(self) -> None:
+        if self.is_recording:
+            self._finish_recording()
         playback = getattr(self.ctx, "playback", None)
         if playback is not None and hasattr(playback, "stop"):
             playback.stop()
@@ -280,9 +323,30 @@ class MinimalTimelineViewModel:
         self._notify()
 
     def toggle_record(self) -> bool:
-        self._recording = not self._recording
+        recorder = getattr(self.ctx, "recorder", None)
+        if recorder is None:
+            self._recording = not self._recording
+        elif self.is_recording:
+            self._finish_recording()
+        else:
+            self._record_start_s = self._playhead_s
+            tid, started = start_minimal_recorder(
+                self.ctx,
+                self.document,
+                self._armed_track_ids,
+                f"录制 {self.formatted_playhead()}",
+            )
+            self._record_track_id = tid
+            self._recording = started
+            if started:
+                self.parameter_lanes.begin_take()
+                self._status_message = "正在录制实时 DMX 片段…"
+        recording_now = self.is_recording
+        events = getattr(self.ctx, "events", None)
+        if events is not None and hasattr(events, "publish"):
+            events.publish("minimal.record_toggled", {"recording": recording_now})
         self._notify()
-        return self._recording
+        return recording_now
 
     def set_edit_tool(self, tool: str) -> None:
         self.edit_tool = str(tool or "select")
@@ -357,6 +421,10 @@ class MinimalTimelineViewModel:
     @property
     def status_message(self) -> str:
         return self._status_message
+
+    @property
+    def last_post_compile_result(self) -> tuple[str, int, bool, str] | None:
+        return self._last_post_compile_result
 
     @property
     def drop_preview(self) -> tuple[str, float, float, str] | None:
@@ -483,6 +551,78 @@ class MinimalTimelineViewModel:
         self._notify()
         return new_clip
 
+    def split_clip(self, clip_id: str, split_time_s: float | None = None) -> tuple[Clip, Clip] | None:
+        """Split `clip_id` at `split_time_s` (default playhead inside clip, else midpoint)."""
+        res = split_minimal_clip(self.ctx, self.document, clip_id, self._playhead_s, split_time_s)
+        if res is None:
+            return None
+        left_clip, right_clip = res
+        self._status_message = f"已切分片段「{left_clip.metadata.label or left_clip.id}」"
+        self._select_clip(right_clip.id)
+        self._notify()
+        return res
+
+    def duplicate_clip(self, clip_id: str) -> Clip | None:
+        """Duplicate `clip_id` immediately after its end time."""
+        dup = duplicate_minimal_clip(self.ctx, self.document, clip_id)
+        if dup is None:
+            return None
+        self._status_message = f"已复制片段「{dup.metadata.label or dup.id}」"
+        self._select_clip(dup.id)
+        self._notify()
+        return dup
+
+    def delete_clip(self, clip_id: str) -> bool:
+        """Delete `clip_id` cleanly via CommandBus."""
+        removed = delete_minimal_clip(self.ctx, self.document, clip_id)
+        if removed is None:
+            return False
+        self._status_message = f"已删除片段「{removed.metadata.label or removed.id}」"
+        self._notify()
+        return True
+
+    def _execute_radial_studio_or_post(self, clip_id: str, action_id: str) -> bool:
+        _, clip = find_clip_in_tracks(self.tracks, clip_id)
+        if clip is None:
+            return False
+        self._select_clip(clip_id)
+        label = clip.metadata.label or clip.id
+        if action_id == "post":
+            if not clip.post.post_process_programs:
+                default_prog = build_default_post_program()
+                self._mutate_clip(
+                    clip_id,
+                    label="添加 AI 后处理",
+                    transform=lambda c: msgspec.structs.replace(
+                        c,
+                        post=msgspec.structs.replace(
+                            c.post,
+                            post_process_programs=(*c.post.post_process_programs, default_prog),
+                        ),
+                    ),
+                )
+            self.parameter_lanes.open_for_clip(clip_id)
+            self._status_message = f"已为片段「{label}」开启 AI 后处理与参数轨"
+        else:
+            self._status_message = f"已在统一效果创作台载入片段「{label}」"
+        events = getattr(self.ctx, "events", None)
+        if events is not None and hasattr(events, "publish"):
+            events.publish(f"minimal.radial.{action_id}", {"clip_id": clip_id})
+        self._notify()
+        return True
+
+    def _execute_radial_edit(self, clip_id: str) -> bool:
+        _, clip = find_clip_in_tracks(self.tracks, clip_id)
+        if clip is None:
+            return False
+        split_res = self.split_clip(clip_id)
+        if split_res is None and self.duplicate_clip(clip_id) is None:
+            return False
+        events = getattr(self.ctx, "events", None)
+        if events is not None and hasattr(events, "publish"):
+            events.publish("minimal.radial.edit", {"clip_id": clip_id, "op": "split" if split_res else "duplicate"})
+        return True
+
     def execute_radial_action(
         self,
         clip_id: str,
@@ -553,11 +693,11 @@ class MinimalTimelineViewModel:
         if action_id == "lanes":
             return self.parameter_lanes.toggle_for_clip(clip_id)
 
-        if action_id in ("studio", "post", "edit"):
-            events = getattr(self.ctx, "events", None)
-            if events is not None and hasattr(events, "publish"):
-                events.publish(f"minimal.radial.{action_id}", {"clip_id": clip_id})
-            return True
+        if action_id in ("studio", "post"):
+            return self._execute_radial_studio_or_post(clip_id, action_id)
+
+        if action_id == "edit":
+            return self._execute_radial_edit(clip_id)
 
         return False
 
@@ -589,9 +729,37 @@ class MinimalTimelineViewModel:
                 )
 
             return self._mutate_clip(clip_id, label="移除后处理", transform=_remove) is not None
+        if action == "compile":
+            return self._compile_post_program(clip_id, program_index)
+        return self._open_post_capsule_menu(clip_id, program_index)
+
+    def _compile_post_program(self, clip_id: str, program_index: int) -> bool:
+        _, clip = find_clip_in_tracks(self.tracks, clip_id)
+        if clip is None:
+            return False
+        ok, name, detail = compile_clip_post_program(clip, program_index)
+        if not name and detail == "索引越界":
+            return False
+        self._last_post_compile_result = (clip_id, program_index, ok, detail)
+        self._status_message = f"后处理「{name}」编译校验通过" if ok else f"后处理「{name}」编译失败: {detail}"
+        if ok:
+            events = getattr(self.ctx, "events", None)
+            if events is not None and hasattr(events, "publish"):
+                events.publish("minimal.post_capsule.compile", {"clip_id": clip_id, "index": program_index, "ok": True})
+        self._notify()
+        return ok
+
+    def _open_post_capsule_menu(self, clip_id: str, program_index: int) -> bool:
+        _, clip = find_clip_in_tracks(self.tracks, clip_id)
+        if clip is None:
+            return False
+        self._select_clip(clip_id)
+        self.parameter_lanes.open_for_clip(clip_id)
+        self._status_message = f"已展开片段「{clip.metadata.label or clip.id}」后处理菜单与参数轨"
         events = getattr(self.ctx, "events", None)
         if events is not None and hasattr(events, "publish"):
-            events.publish(f"minimal.post_capsule.{action}", {"clip_id": clip_id, "index": program_index})
+            events.publish("minimal.post_capsule.menu", {"clip_id": clip_id, "index": program_index})
+        self._notify()
         return True
 
 

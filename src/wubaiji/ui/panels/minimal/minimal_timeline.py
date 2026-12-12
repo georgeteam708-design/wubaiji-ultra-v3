@@ -10,10 +10,11 @@ Pure PySide6 + QPainter (ZERO inline QSS, ZERO hardcoded hexes, ZERO QGraphicsVi
 
 from __future__ import annotations
 
+import json
 import math
 from typing import Any
 
-from PySide6.QtCore import QPointF, QRect, QRectF, Qt, QTimer
+from PySide6.QtCore import QMimeData, QPoint, QPointF, QRect, QRectF, Qt, QTimer
 from PySide6.QtGui import (
     QColor,
     QDragEnterEvent,
@@ -68,7 +69,34 @@ from .viewmodel import (
     PRESS_HOLD_OPEN_MS,
     SCENE_MIME,
     MinimalTimelineViewModel,
+    SceneVaultViewModel,
 )
+
+_DISPATCH_SCENE_MIME = "application/x-wubaiji-scene"
+
+
+def _extract_minimal_scene_id(mime: QMimeData | None) -> str:
+    if mime is None:
+        return ""
+    if mime.hasFormat(SCENE_MIME):
+        raw = bytes(mime.data(SCENE_MIME).data()).decode("utf-8", errors="ignore").strip()
+        if raw.startswith("{"):
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, dict):
+                    return str(parsed.get("scene_id") or parsed.get("id") or "").strip()
+            except ValueError:
+                return ""
+        return raw
+    if mime.hasFormat(_DISPATCH_SCENE_MIME):
+        raw = bytes(mime.data(_DISPATCH_SCENE_MIME).data()).decode("utf-8", errors="ignore").strip()
+        try:
+            parsed = json.loads(raw)
+            if isinstance(parsed, dict):
+                return str(parsed.get("scene_id") or parsed.get("id") or "").strip()
+        except ValueError:
+            return raw
+    return ""
 
 
 class _MinimalCanvas(QWidget):
@@ -151,7 +179,8 @@ class _MinimalCanvas(QWidget):
 
         if event.button() == Qt.MouseButton.LeftButton:
             if hit is not None:
-                self._handle_left_clip_press(hit[1], hit[2], pos)
+                shift = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
+                self._handle_left_clip_press(hit[1], hit[2], pos, shift=shift)
                 event.accept()
                 return
             if self._try_begin_pen_draw(pos, bool(event.modifiers() & Qt.KeyboardModifier.AltModifier)):
@@ -163,9 +192,12 @@ class _MinimalCanvas(QWidget):
 
         super().mousePressEvent(event)
 
-    def _handle_left_clip_press(self, clip: Clip, rect: QRectF, pos: QPointF) -> None:
+    def _handle_left_clip_press(self, clip: Clip, rect: QRectF, pos: QPointF, *, shift: bool = False) -> None:
         if clip.post.post_process_programs and pos.x() >= rect.right() - 34.0 and pos.y() <= rect.top() + 18.0:
-            self._vm.handle_post_capsule_action(clip.id, "toggle", program_index=0)
+            if shift:
+                self._open_post_capsule_context_menu(clip, self.mapToGlobal(pos.toPoint()))
+            else:
+                self._vm.handle_post_capsule_action(clip.id, "toggle", program_index=0)
             return
         has_lanes = bool(
             clip.effect.effect_program_v3 or clip.post.post_process_programs or clip.effect.macro_envelopes
@@ -175,6 +207,23 @@ class _MinimalCanvas(QWidget):
             return
         self._vm._select_clip(clip.id)
         self.update()
+
+    def _open_post_capsule_context_menu(self, clip: Clip, global_pos: QPoint) -> None:
+        menu = QMenu(self)
+        act_toggle = menu.addAction("切换启用状态")
+        act_compile = menu.addAction("编译校验后处理")
+        act_lanes = menu.addAction("展开参数轨")
+        menu.addSeparator()
+        act_remove = menu.addAction("移除后处理")
+        chosen = menu.exec(global_pos)
+        if chosen is act_toggle:
+            self._vm.handle_post_capsule_action(clip.id, "toggle", program_index=0)
+        elif chosen is act_compile:
+            self._vm.handle_post_capsule_action(clip.id, "compile", program_index=0)
+        elif chosen is act_lanes:
+            self._vm.handle_post_capsule_action(clip.id, "menu", program_index=0)
+        elif chosen is act_remove:
+            self._vm.handle_post_capsule_action(clip.id, "remove", program_index=0)
 
     def _try_begin_pen_draw(self, pos: QPointF, alt_modifier: bool) -> bool:
         track = self._track_at_y(pos.y())
@@ -309,17 +358,15 @@ class _MinimalCanvas(QWidget):
     # ── SceneVault Drag-and-Drop Target (`SCENE_MIME`) ───────────────────────
 
     def dragEnterEvent(self, event: QDragEnterEvent) -> None:  # noqa: N802
-        mime = event.mimeData()
-        if mime is not None and mime.hasFormat(SCENE_MIME):
+        if _extract_minimal_scene_id(event.mimeData()):
             event.acceptProposedAction()
             return
         super().dragEnterEvent(event)
 
     def dragMoveEvent(self, event: QDragMoveEvent) -> None:  # noqa: N802
-        mime = event.mimeData()
-        if mime is None or not mime.hasFormat(SCENE_MIME):
+        scene_id = _extract_minimal_scene_id(event.mimeData())
+        if not scene_id:
             return
-        scene_id = bytes(mime.data(SCENE_MIME).data()).decode("utf-8", errors="ignore")
         pos = event.position()
         track = self._track_at_y(pos.y())
         if track is not None and track.kind == TrackKind.DMX:
@@ -334,15 +381,17 @@ class _MinimalCanvas(QWidget):
         super().dragLeaveEvent(event)
 
     def dropEvent(self, event: QDropEvent) -> None:  # noqa: N802
-        mime = event.mimeData()
-        if mime is None or not mime.hasFormat(SCENE_MIME):
+        scene_id = _extract_minimal_scene_id(event.mimeData())
+        if not scene_id:
             return
-        scene_id = bytes(mime.data(SCENE_MIME).data()).decode("utf-8", errors="ignore")
         pos = event.position()
         track = self._track_at_y(pos.y())
         if track is not None and track.kind == TrackKind.DMX:
-            self._vm.drop_scene(scene_id, track.id, self._px_to_time(pos.x()))
-            event.acceptProposedAction()
+            clip = self._vm.drop_scene(scene_id, track.id, self._px_to_time(pos.x()))
+            if clip is not None:
+                event.acceptProposedAction()
+                return
+        event.ignore()
 
     # ── HiDPI Warm-Ivory QPainter Rendering ──────────────────────────────────
 
@@ -540,12 +589,13 @@ class MinimalTimelinePanel(QWidget):
         ctx: Any,
         *,
         view_model: MinimalTimelineViewModel | None = None,
+        scene_vault: SceneVaultViewModel | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.setObjectName("minimal_timeline")
         set_widget_semantic_props(self, role="panel", repolish=False)
-        self._vm = view_model if view_model is not None else MinimalTimelineViewModel(ctx)
+        self._vm = view_model if view_model is not None else MinimalTimelineViewModel(ctx, scene_vault=scene_vault)
         self._owns_vm = view_model is None
         self._build_ui()
         self._unsub = self._vm.subscribe(self._sync_header)
@@ -554,6 +604,10 @@ class MinimalTimelinePanel(QWidget):
     @property
     def view_model(self) -> MinimalTimelineViewModel:
         return self._vm
+
+    @property
+    def canvas(self) -> _MinimalCanvas:
+        return self._canvas
 
     def closeEvent(self, event: object) -> None:  # noqa: N802
         self._unsub()

@@ -12,7 +12,6 @@ Features:
 
 from __future__ import annotations
 
-import uuid
 from typing import Any
 
 from PySide6.QtCore import QMimeData, QPoint, QPointF, QRectF, Qt, QTimer
@@ -469,14 +468,7 @@ class SceneVaultWidget(QWidget):
         return foot
 
     def _capture_new_scene(self) -> None:
-        idx = len(self._vm.all_scenes()) + 1
-        item = SceneVaultItem(
-            scene_id=f"vault_{uuid.uuid4().hex[:8]}",
-            name=f"混合场景 {idx:02d}",
-            category="场景",
-            trigger_mode="latch",
-        )
-        self._vm.register_scene(item)
+        item = self._vm.capture_scene()
         self._footer_hint.setText(f"已捕获「{item.name}」到存储台")
 
     def _sync_ui(self) -> None:

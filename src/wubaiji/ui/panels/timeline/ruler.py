@@ -8,9 +8,21 @@ from __future__ import annotations
 from typing import Final, override
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QLinearGradient, QMouseEvent, QPainter, QPaintEvent, QPen, QPolygonF
+from PySide6.QtGui import (
+    QColor,
+    QFont,
+    QHideEvent,
+    QKeyEvent,
+    QLinearGradient,
+    QMouseEvent,
+    QPainter,
+    QPaintEvent,
+    QPen,
+    QPolygonF,
+)
 from PySide6.QtWidgets import QWidget
 
+from wubaiji.domain.timeline import TimelineMarker
 from wubaiji.ui.theme.painting import qcolor
 
 from .viewmodel import TimelineViewModel, format_ruler_tick, pick_ruler_interval
@@ -30,17 +42,68 @@ class TimelineRulerWidget(QWidget):
         self._vm = vm
         self._drag_mode: str = ""
         self._drag_marker_index: int = -1
+        self._drag_marker_orig: TimelineMarker | None = None
+        self._preview_marker_t: float | None = None
+        self._drag_loop_orig: tuple[float, float, bool] | None = None
+        self._preview_loop: tuple[float, float, bool] | None = None
         self.setObjectName("timelineRuler")
         self.setFixedHeight(RULER_HEIGHT_PX)
         self.setMouseTracking(True)
         self._unsub = vm.subscribe(self.update)
 
+    @property
+    def preview_marker_time(self) -> float | None:
+        return self._preview_marker_t
+
+    @property
+    def preview_loop_region(self) -> tuple[float, float, bool] | None:
+        return self._preview_loop
+
+    def cancel_drag(self) -> None:
+        """Discard any in-flight ruler marker/loop preview cleanly without committing Undo."""
+        if self._drag_mode:
+            self._drag_mode = ""
+            self._drag_marker_index = -1
+            self._drag_marker_orig = None
+            self._preview_marker_t = None
+            self._drag_loop_orig = None
+            self._preview_loop = None
+            self.update()
+
+    @override
+    def hideEvent(self, event: QHideEvent) -> None:
+        self.cancel_drag()
+        super().hideEvent(event)
+
     @override
     def closeEvent(self, event: object) -> None:
+        self.cancel_drag()
         self._unsub()
         super().closeEvent(event)  # type: ignore[arg-type]
 
+    @override
+    def keyPressEvent(self, event: QKeyEvent) -> None:
+        if event.key() == Qt.Key.Key_Escape and self._drag_mode:
+            self.cancel_drag()
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
     # ── Mouse Interactions ───────────────────────────────────────────────────
+
+    def _resolve_drag_marker_index(
+        self,
+        orig_idx: int,
+        orig_marker: TimelineMarker | None,
+    ) -> int:
+        markers = self._vm.markers
+        if orig_marker is not None:
+            if 0 <= orig_idx < len(markers) and markers[orig_idx] == orig_marker:
+                return orig_idx
+            for idx, item in enumerate(markers):
+                if item == orig_marker:
+                    return idx
+        return orig_idx if 0 <= orig_idx < len(markers) else -1
 
     @override
     def mousePressEvent(self, event: QMouseEvent) -> None:
@@ -56,7 +119,10 @@ class TimelineRulerWidget(QWidget):
                 if abs(x - mx) <= MARKER_HIT_PX:
                     self._drag_mode = "marker"
                     self._drag_marker_index = idx
+                    self._drag_marker_orig = marker
+                    self._preview_marker_t = marker.t
                     self._vm.scrub_to(marker.t)
+                    self.update()
                     event.accept()
                     return
 
@@ -66,10 +132,16 @@ class TimelineRulerWidget(QWidget):
             lx1 = self._vm.time_to_px(loop.end)
             if abs(x - lx0) <= LOOP_HANDLE_HIT_PX:
                 self._drag_mode = "loop_in"
+                self._drag_loop_orig = (loop.start, loop.end, loop.enabled)
+                self._preview_loop = (loop.start, loop.end, loop.enabled)
+                self.update()
                 event.accept()
                 return
             if abs(x - lx1) <= LOOP_HANDLE_HIT_PX:
                 self._drag_mode = "loop_out"
+                self._drag_loop_orig = (loop.start, loop.end, loop.enabled)
+                self._preview_loop = (loop.start, loop.end, loop.enabled)
+                self.update()
                 event.accept()
                 return
 
@@ -92,22 +164,46 @@ class TimelineRulerWidget(QWidget):
         if self._drag_mode == "scrub":
             self._vm.scrub_to(t)
         elif self._drag_mode == "marker" and self._drag_marker_index >= 0:
-            self._vm.move_marker(self._drag_marker_index, t)
-        elif self._drag_mode == "loop_in" and self._vm.loop_region is not None:
-            end = self._vm.loop_region.end
+            self._preview_marker_t = max(0.0, t)
+            self.update()
+        elif self._drag_mode == "loop_in" and self._preview_loop is not None:
+            _cur_start, end, enabled = self._preview_loop
             if t < end - 0.05:
-                self._vm.set_loop_region(t, end, enabled=self._vm.loop_region.enabled)
-        elif self._drag_mode == "loop_out" and self._vm.loop_region is not None:
-            start = self._vm.loop_region.start
+                self._preview_loop = (max(0.0, t), end, enabled)
+                self.update()
+        elif self._drag_mode == "loop_out" and self._preview_loop is not None:
+            start, _cur_end, enabled = self._preview_loop
             if t > start + 0.05:
-                self._vm.set_loop_region(start, t, enabled=self._vm.loop_region.enabled)
+                self._preview_loop = (start, t, enabled)
+                self.update()
         event.accept()
 
     @override
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
         if event.button() == Qt.MouseButton.LeftButton and self._drag_mode:
+            mode = self._drag_mode
+            orig_idx = self._drag_marker_index
+            orig_marker = self._drag_marker_orig
+            preview_t = self._preview_marker_t
+            orig_loop = self._drag_loop_orig
+            preview_loop = self._preview_loop
+
             self._drag_mode = ""
             self._drag_marker_index = -1
+            self._drag_marker_orig = None
+            self._preview_marker_t = None
+            self._drag_loop_orig = None
+            self._preview_loop = None
+
+            if mode == "marker" and preview_t is not None:
+                resolved = self._resolve_drag_marker_index(orig_idx, orig_marker)
+                if resolved >= 0 and (orig_marker is None or abs(preview_t - orig_marker.t) > 1e-6):
+                    self._vm.move_marker(resolved, preview_t)
+            elif mode in ("loop_in", "loop_out") and preview_loop is not None and orig_loop is not None:
+                start_s, end_s, enabled = preview_loop
+                if abs(start_s - orig_loop[0]) > 1e-6 or abs(end_s - orig_loop[1]) > 1e-6:
+                    self._vm.set_loop_region(start_s, end_s, enabled=enabled)
+            self.update()
             event.accept()
             return
         super().mouseReleaseEvent(event)
@@ -160,18 +256,22 @@ class TimelineRulerWidget(QWidget):
         painter.end()
 
     def _paint_loop_region(self, painter: QPainter, w: float, h: float) -> None:
-        loop = self._vm.loop_region
-        if loop is None:
-            return
-        x0 = self._vm.time_to_px(loop.start)
-        x1 = self._vm.time_to_px(loop.end)
+        if self._drag_mode in ("loop_in", "loop_out") and self._preview_loop is not None:
+            loop_start, loop_end, loop_enabled = self._preview_loop
+        else:
+            loop = self._vm.loop_region
+            if loop is None:
+                return
+            loop_start, loop_end, loop_enabled = loop.start, loop.end, loop.enabled
+        x0 = self._vm.time_to_px(loop_start)
+        x1 = self._vm.time_to_px(loop_end)
         if x1 < 0.0 or x0 > w:
             return
         cx0 = max(0.0, x0)
         cx1 = min(w, x1)
-        base = qcolor("SELECT_BLUE" if loop.enabled else "muted")
+        base = qcolor("SELECT_BLUE" if loop_enabled else "muted")
         fill = QColor(base)
-        fill.setAlpha(46 if loop.enabled else 24)
+        fill.setAlpha(46 if loop_enabled else 24)
         painter.fillRect(QRectF(cx0, float(MARKER_STRIP_H), max(1.0, cx1 - cx0), h - MARKER_STRIP_H), fill)
         painter.setPen(QPen(base, 2.0))
         painter.drawLine(QPointF(cx0, float(MARKER_STRIP_H) + 1.0), QPointF(cx1, float(MARKER_STRIP_H) + 1.0))
@@ -262,21 +362,30 @@ class TimelineRulerWidget(QWidget):
         font = QFont(self.font())
         font.setPixelSize(9)
         painter.setFont(font)
-        for marker in self._vm.markers:
-            x = self._vm.time_to_px(marker.t)
-            if x < -100.0 or x > w + 20.0:
+        dragged: tuple[TimelineMarker, float] | None = None
+        for idx, marker in enumerate(self._vm.markers):
+            if self._drag_mode == "marker" and idx == self._drag_marker_index and self._preview_marker_t is not None:
+                dragged = (marker, self._preview_marker_t)
                 continue
-            color = QColor(marker.color) if marker.color else qcolor("rhine_amber")
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(color)
-            flag = QRectF(x, 1.0, min(92.0, max(24.0, len(marker.text) * 7.0 + 10.0)), float(MARKER_STRIP_H) - 2.0)
-            painter.drawRoundedRect(flag, 3.0, 3.0)
-            painter.setPen(qcolor("glass_top"))
-            painter.drawText(
-                flag.adjusted(3.0, 0.0, -2.0, 0.0),
-                Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                marker.text or "Cue",
-            )
+            self._paint_single_marker(painter, w, marker, marker.t)
+        if dragged is not None:
+            self._paint_single_marker(painter, w, dragged[0], dragged[1])
+
+    def _paint_single_marker(self, painter: QPainter, w: float, marker: TimelineMarker, t_s: float) -> None:
+        x = self._vm.time_to_px(t_s)
+        if x < -100.0 or x > w + 20.0:
+            return
+        color = QColor(marker.color) if marker.color else qcolor("rhine_amber")
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(color)
+        flag = QRectF(x, 1.0, min(92.0, max(24.0, len(marker.text) * 7.0 + 10.0)), float(MARKER_STRIP_H) - 2.0)
+        painter.drawRoundedRect(flag, 3.0, 3.0)
+        painter.setPen(qcolor("glass_top"))
+        painter.drawText(
+            flag.adjusted(3.0, 0.0, -2.0, 0.0),
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+            marker.text or "Cue",
+        )
 
     def _paint_playhead(self, painter: QPainter, w: float, h: float) -> None:
         x = self._vm.time_to_px(self._vm.playhead_s)
