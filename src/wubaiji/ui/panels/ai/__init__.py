@@ -34,6 +34,8 @@ def register_panels(registry: Any, ctx: Any = None) -> tuple[str, ...]:
                 session=svc.get("session"),
                 undo=svc.get("undo"),
                 settings=svc.get("settings"),
+                selection=svc.get("selection"),
+                mixer=svc.get("mixer"),
             ),
             widget_factory=AIAssistantPanel,
         ),

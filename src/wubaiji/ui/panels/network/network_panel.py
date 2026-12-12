@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import socket
 import subprocess
+from collections.abc import Callable, Sequence
 from typing import Any
 
-from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
+from PySide6.QtCore import QObject, QRunnable, QSignalBlocker, QThreadPool, QTimer, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -28,6 +29,7 @@ from PySide6.QtWidgets import (
 )
 
 from wubaiji.domain.enums import DmxProtocol, InterlockState
+from wubaiji.ui.panels.network._artpoll import DEFAULT_ARTNET_PORT, discover_artnet_nodes
 from wubaiji.ui.panels.network.viewmodel import (
     ArtPollNodeInfo,
     NetworkViewModel,
@@ -37,6 +39,49 @@ from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 
 class _ProbeSignals(QObject):
     finished = Signal(str)
+
+
+class _ArtPollSignals(QObject):
+    discovered = Signal(int, object)
+    failed = Signal(int, str)
+
+
+class _ArtPollDiscoveryTask(QRunnable):
+    """Non-blocking Art-Net 4 ArtPoll UDP discovery worker running on QThreadPool."""
+
+    def __init__(
+        self,
+        *,
+        request_id: int,
+        discoverer: Callable[..., Sequence[ArtPollNodeInfo]],
+        bind_ip: str,
+        target_ip: str,
+        port: int,
+        timeout_s: float,
+        signals: _ArtPollSignals,
+    ) -> None:
+        super().__init__()
+        self._request_id = request_id
+        self._discoverer = discoverer
+        self._bind_ip = bind_ip
+        self._target_ip = target_ip
+        self._port = port
+        self._timeout_s = timeout_s
+        self._signals = signals
+
+    def run(self) -> None:
+        try:
+            nodes = tuple(
+                self._discoverer(
+                    bind_ip=self._bind_ip,
+                    target_ip=self._target_ip,
+                    port=self._port,
+                    timeout_s=self._timeout_s,
+                )
+            )
+            self._signals.discovered.emit(self._request_id, nodes)
+        except OSError as exc:
+            self._signals.failed.emit(self._request_id, str(exc))
 
 
 class _FirewallProbeTask(QRunnable):
@@ -72,16 +117,44 @@ class _FirewallProbeTask(QRunnable):
 class NetworkPanel(QWidget):
     """DMX network control, ArtPoll discovery, MVR-xchange, SNTC 8405, and Interlock controls."""
 
-    def __init__(self, ctx: Any = None, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        ctx: Any = None,
+        parent: QWidget | None = None,
+        *,
+        artpoll_discoverer: Callable[..., Sequence[ArtPollNodeInfo]] | None = None,
+        artpoll_port: int = DEFAULT_ARTNET_PORT,
+        artpoll_timeout_s: float = 0.35,
+        pacing_interval_ms: int = 250,
+    ) -> None:
         super().__init__(parent)
         self._vm = NetworkViewModel(
             session=getattr(ctx, "session", None),
             mixer=getattr(ctx, "mixer", None),
             transport=getattr(ctx, "dmx_transport", None),
             settings=getattr(ctx, "settings", None),
+            playback=getattr(ctx, "playback", None),
+            clock=getattr(ctx, "clock", None),
         )
+        self._artpoll_discoverer: Callable[..., Sequence[ArtPollNodeInfo]] = (
+            artpoll_discoverer if artpoll_discoverer is not None else discover_artnet_nodes
+        )
+        self._artpoll_port = int(artpoll_port)
+        self._artpoll_timeout_s = float(artpoll_timeout_s)
+        self._artpoll_req_id: int = 0
+        self._disposed: bool = False
+        self._nic_broadcast_by_ip: dict[str, str] = {}
+
         self._probe_signals = _ProbeSignals(self)
         self._probe_signals.finished.connect(self._on_firewall_probed)
+        self._artpoll_signals = _ArtPollSignals(self)
+        self._artpoll_signals.discovered.connect(self._on_artpoll_discovered)
+        self._artpoll_signals.failed.connect(self._on_artpoll_failed)
+
+        self._pacing_timer = QTimer(self)
+        self._pacing_timer.setInterval(max(50, int(pacing_interval_ms)))
+        self._pacing_timer.timeout.connect(self._poll_pacing_stats)
+
         self.setObjectName("workspace_network")
         self.setWindowTitle("控制接入")
         set_widget_semantic_props(self, role="panel", repolish=False)
@@ -89,7 +162,23 @@ class NetworkPanel(QWidget):
         self._unsub = self._vm.subscribe(self.refresh)
         self.refresh()
 
+    @property
+    def view_model(self) -> NetworkViewModel:
+        return self._vm
+
+    def showEvent(self, event: Any) -> None:  # noqa: N802
+        super().showEvent(event)
+        if not self._disposed:
+            self._poll_pacing_stats()
+            self._pacing_timer.start()
+
+    def hideEvent(self, event: Any) -> None:  # noqa: N802
+        self._pacing_timer.stop()
+        super().hideEvent(event)
+
     def closeEvent(self, event: Any) -> None:  # noqa: N802
+        self._disposed = True
+        self._pacing_timer.stop()
         self._unsub()
         self._vm.dispose()
         super().closeEvent(event)
@@ -150,6 +239,7 @@ class NetworkPanel(QWidget):
         self._nic_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self._nic_combo.setMinimumContentsLength(14)
         for nic in self._vm.list_nics():
+            self._nic_broadcast_by_ip[nic.ip] = nic.broadcast_ip
             self._nic_combo.addItem(f"{nic.name} ({nic.ip})", nic.ip)
         form.addRow("绑定网卡:", self._nic_combo)
 
@@ -181,10 +271,12 @@ class NetworkPanel(QWidget):
         sntc_lay.addWidget(self._sntc_chk)
         self._sntc_ip = QLineEdit("127.0.0.1", sntc_box)
         self._sntc_ip.setMinimumWidth(80)
+        self._sntc_ip.editingFinished.connect(self._on_sntc_params_changed)
         sntc_lay.addWidget(self._sntc_ip)
         self._sntc_fps = QSpinBox(sntc_box)
         self._sntc_fps.setRange(1, 255)
         self._sntc_fps.setValue(30)
+        self._sntc_fps.valueChanged.connect(self._on_sntc_params_changed)
         sntc_lay.addWidget(self._sntc_fps)
         lay.addWidget(sntc_box)
         scroll.setWidget(page)
@@ -195,11 +287,13 @@ class NetworkPanel(QWidget):
         lay = QVBoxLayout(page)
 
         bar = QHBoxLayout()
-        poll_btn = QPushButton("发送 ArtPoll 发现节点", page)
-        set_widget_semantic_props(poll_btn, role="pill", repolish=False)
-        poll_btn.clicked.connect(self._run_artpoll_probe)
-        bar.addWidget(poll_btn)
-        bar.addStretch(1)
+        self._poll_btn = QPushButton("发送 ArtPoll 发现节点", page)
+        set_widget_semantic_props(self._poll_btn, role="pill", repolish=False)
+        self._poll_btn.clicked.connect(self._run_artpoll_probe)
+        bar.addWidget(self._poll_btn)
+        self._artpoll_status_lbl = QLabel("未探测", page)
+        set_widget_semantic_props(self._artpoll_status_lbl, role="status_label", repolish=False)
+        bar.addWidget(self._artpoll_status_lbl, 1)
         lay.addLayout(bar)
 
         self._node_table = QTableWidget(0, 4, page)
@@ -210,9 +304,10 @@ class NetworkPanel(QWidget):
         mvr_box = QGroupBox("MVR-xchange 协同", page)
         mvr_lay = QHBoxLayout(mvr_box)
         self._mvr_chk = QCheckBox("启用 MVR-xchange 站点发现", mvr_box)
-        self._mvr_chk.toggled.connect(lambda on: self._vm.set_mvr_xchange_enabled(on, self._mvr_station_edit.text()))
+        self._mvr_chk.toggled.connect(self._on_mvr_changed)
         mvr_lay.addWidget(self._mvr_chk)
         self._mvr_station_edit = QLineEdit("Wubaiji ULTRA", mvr_box)
+        self._mvr_station_edit.editingFinished.connect(self._on_mvr_station_edited)
         mvr_lay.addWidget(self._mvr_station_edit)
         lay.addWidget(mvr_box)
         return page
@@ -255,12 +350,31 @@ class NetworkPanel(QWidget):
 
     def refresh(self) -> None:
         cfg = self._vm.network_config
-        idx = self._proto_combo.findData(cfg.protocol)
-        if idx >= 0:
-            self._proto_combo.setCurrentIndex(idx)
-        self._mode_combo.setCurrentText(cfg.output_mode)
-        self._ip_edit.setText(cfg.output_ip)
-        self._prio_spin.setValue(cfg.sacn_priority)
+        with (
+            QSignalBlocker(self._proto_combo),
+            QSignalBlocker(self._mode_combo),
+            QSignalBlocker(self._ip_edit),
+            QSignalBlocker(self._prio_spin),
+            QSignalBlocker(self._sntc_chk),
+            QSignalBlocker(self._sntc_ip),
+            QSignalBlocker(self._sntc_fps),
+            QSignalBlocker(self._mvr_chk),
+            QSignalBlocker(self._mvr_station_edit),
+        ):
+            idx = self._proto_combo.findData(cfg.protocol)
+            if idx >= 0:
+                self._proto_combo.setCurrentIndex(idx)
+            self._mode_combo.setCurrentText(cfg.output_mode)
+            self._ip_edit.setText(cfg.output_ip)
+            self._prio_spin.setValue(cfg.sacn_priority)
+
+            sntc_ip, _sntc_port, sntc_fps = self._vm.sntc_target
+            self._sntc_chk.setChecked(self._vm.sntc_enabled)
+            self._sntc_ip.setText(sntc_ip)
+            self._sntc_fps.setValue(sntc_fps)
+
+            self._mvr_chk.setChecked(self._vm.mvr_xchange_enabled)
+            self._mvr_station_edit.setText(self._vm.mvr_station_name)
 
         routes = self._vm.routes
         self._route_table.setRowCount(len(routes))
@@ -271,13 +385,23 @@ class NetworkPanel(QWidget):
             self._route_table.setItem(r, 3, QTableWidgetItem(route.target_ip))
             self._route_table.setItem(r, 4, QTableWidgetItem(str(route.port)))
 
-        stats = self._vm.pacing_stats
         self._status_title.setText(f"{cfg.protocol.value.upper()} · {cfg.output_mode}")
         self._status_sub.setText(f"目标 {cfg.output_ip}:{cfg.output_port} · 共 {len(routes)} 个宇宙路由")
+        self._refresh_pacing_label()
+        self._refresh_interlock_label()
+
+    def _refresh_pacing_label(self) -> None:
+        stats = self._vm.pacing_stats
         self._pacing_lbl.setText(
             f"输出节奏: {stats.actual_hz:.1f}/{stats.target_hz:.0f} Hz · "
             f"抖动 {stats.mean_jitter_us:.1f} µs · 丢帧 {stats.overruns}"
         )
+
+    def _poll_pacing_stats(self) -> None:
+        if self._disposed:
+            return
+        self._vm.sample_live_pacing_stats()
+        self._refresh_pacing_label()
         self._refresh_interlock_label()
 
     def _apply_config(self) -> None:
@@ -301,15 +425,64 @@ class NetworkPanel(QWidget):
             fps=self._sntc_fps.value(),
         )
 
-    def _run_artpoll_probe(self) -> None:
-        local_node = ArtPollNodeInfo(
-            ip=self._nic_combo.currentData() or "127.0.0.1",
-            short_name="Wubaiji-Local",
-            long_name="Wubaiji ULTRA DMX Node",
-            universes=tuple(r.universe for r in self._vm.routes),
+    def _on_sntc_params_changed(self) -> None:
+        self._vm.set_sntc_preview_clock(
+            self._sntc_chk.isChecked(),
+            ip=self._sntc_ip.text(),
+            fps=self._sntc_fps.value(),
         )
-        self._vm.set_artpoll_nodes([local_node])
-        nodes = self._vm.artpoll_nodes
+
+    def _on_mvr_changed(self, enabled: bool) -> None:
+        self._vm.set_mvr_xchange_enabled(enabled, self._mvr_station_edit.text())
+
+    def _on_mvr_station_edited(self) -> None:
+        self._vm.set_mvr_xchange_enabled(self._mvr_chk.isChecked(), self._mvr_station_edit.text())
+
+    def _resolve_artpoll_endpoints(self) -> tuple[str, str]:
+        nic_ip = str(self._nic_combo.currentData() or "0.0.0.0").strip() or "0.0.0.0"
+        if nic_ip == "127.0.0.1":
+            return "127.0.0.1", "127.0.0.1"
+        target_ip = self._nic_broadcast_by_ip.get(nic_ip, "255.255.255.255")
+        return nic_ip, target_ip
+
+    def _run_artpoll_probe(self) -> None:
+        self._artpoll_req_id += 1
+        req_id = self._artpoll_req_id
+        bind_ip, target_ip = self._resolve_artpoll_endpoints()
+        self._poll_btn.setEnabled(False)
+        self._artpoll_status_lbl.setText(f"正在向 {target_ip}:{self._artpoll_port} 广播 ArtPoll…")
+        task = _ArtPollDiscoveryTask(
+            request_id=req_id,
+            discoverer=self._artpoll_discoverer,
+            bind_ip=bind_ip,
+            target_ip=target_ip,
+            port=self._artpoll_port,
+            timeout_s=self._artpoll_timeout_s,
+            signals=self._artpoll_signals,
+        )
+        QThreadPool.globalInstance().start(task)
+
+    def _on_artpoll_discovered(self, request_id: int, raw_nodes: object) -> None:
+        if self._disposed or request_id != self._artpoll_req_id:
+            return
+        self._poll_btn.setEnabled(True)
+        nodes = tuple(raw_nodes) if isinstance(raw_nodes, Sequence) else ()
+        self._vm.set_artpoll_nodes(nodes)
+        self._populate_node_table(self._vm.artpoll_nodes)
+        if nodes:
+            self._artpoll_status_lbl.setText(f"已发现 {len(nodes)} 个 Art-Net 节点")
+        else:
+            self._artpoll_status_lbl.setText("未发现响应的 Art-Net 节点")
+
+    def _on_artpoll_failed(self, request_id: int, message: str) -> None:
+        if self._disposed or request_id != self._artpoll_req_id:
+            return
+        self._poll_btn.setEnabled(True)
+        self._vm.set_artpoll_nodes(())
+        self._populate_node_table(())
+        self._artpoll_status_lbl.setText(f"ArtPoll 探测失败: {message}")
+
+    def _populate_node_table(self, nodes: Sequence[ArtPollNodeInfo]) -> None:
         self._node_table.setRowCount(len(nodes))
         for r, node in enumerate(nodes):
             self._node_table.setItem(r, 0, QTableWidgetItem(node.ip))

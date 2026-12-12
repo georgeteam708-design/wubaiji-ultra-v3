@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from wubaiji.infrastructure.ai.providers import AIProviderError
 from wubaiji.ui.panels.ai.viewmodel import AIViewModel
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 
@@ -124,10 +125,14 @@ class AIConnectionWidget(QWidget):
             self._bundle_status.setText(status.summary)
 
     def _apply_custom(self) -> None:
-        opt = self._vm.configure_custom_endpoint(
-            self._endpoint_edit.text(),
-            self._model_edit.text(),
-            self._key_edit.text(),
-        )
+        try:
+            opt = self._vm.configure_custom_endpoint(
+                self._endpoint_edit.text(),
+                self._model_edit.text(),
+                self._key_edit.text(),
+            )
+        except (AIProviderError, ValueError) as exc:
+            self._bundle_status.setText(f"自定义端点配置无效: {exc}")
+            return
         self.refresh()
         self.provider_changed.emit(opt.provider_id)

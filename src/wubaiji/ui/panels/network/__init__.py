@@ -33,6 +33,8 @@ def register_panels(registry: Any, ctx: Any = None) -> tuple[str, ...]:
                 mixer=svc.get("mixer"),
                 transport=svc.get("dmx_transport"),
                 settings=svc.get("settings"),
+                playback=svc.get("playback"),
+                clock=svc.get("clock"),
             ),
             widget_factory=NetworkPanel,
         ),

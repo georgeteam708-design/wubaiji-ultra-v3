@@ -31,17 +31,24 @@ class AIAssistantPanel(QWidget):
 
     def __init__(self, ctx: Any = None, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self._ctx = ctx
         self._vm = AIViewModel(
             ai_registry=getattr(ctx, "ai_registry", None),
             ai_service=getattr(ctx, "ai", None),
             session=getattr(ctx, "session", None),
             undo=getattr(ctx, "undo", None),
             settings=getattr(ctx, "settings", None),
+            selection=getattr(ctx, "selection", None),
+            mixer=getattr(ctx, "mixer", None),
         )
         self.setObjectName("workspace_ai_chat")
         self.setWindowTitle("AI 助手")
         set_widget_semantic_props(self, role="panel", repolish=False)
         self._build_ui()
+
+    @property
+    def view_model(self) -> AIViewModel:
+        return self._vm
 
     def closeEvent(self, event: Any) -> None:  # noqa: N802
         self._vm.dispose()
@@ -132,13 +139,29 @@ class AIAssistantPanel(QWidget):
         self._prompt_edit.setText(prompt)
         self._send_prompt()
 
+    def _read_live_selection(self) -> tuple[tuple[str, ...], str, str]:
+        sel = getattr(self._ctx, "selection", None)
+        if sel is None:
+            return (), "", ""
+        fids = tuple(str(x) for x in (getattr(sel, "fixture_ids", None) or ()))
+        cids = tuple(str(x) for x in (getattr(sel, "clip_ids", None) or ()))
+        tids = tuple(str(x) for x in (getattr(sel, "track_ids", None) or ()))
+        return fids, (cids[0] if cids else ""), (tids[0] if tids else "")
+
     def _send_prompt(self) -> None:
         text = self._prompt_edit.text().strip()
         if not text:
             return
         self._prompt_edit.clear()
         mode_id = str(self._mode_combo.currentData() or "effect_v3_create")
-        self._vm.submit_prompt(text, mode_id=mode_id)
+        fixture_ids, clip_id, track_id = self._read_live_selection()
+        self._vm.submit_prompt(
+            text,
+            mode_id=mode_id,
+            target_fixture_ids=fixture_ids,
+            target_clip_id=clip_id,
+            target_track_id=track_id,
+        )
         self._refresh_views()
 
     def _rollback_selected(self) -> None:
