@@ -622,8 +622,11 @@ BRAND_FAMILIES: Final[tuple[str, ...]] = (
     "HYWenHei-HEW",
 )
 
+BRAND_BUNDLED_FAMILY: Final[str] = "Resource Han Rounded CN"
+_BRAND_STACK: Final = (*BRAND_FAMILIES, BRAND_BUNDLED_FAMILY, f"{BRAND_BUNDLED_FAMILY} Medium")
+
 UI_FONT_FAMILIES: Final[tuple[str, ...]] = (
-    *BRAND_FAMILIES,
+    *_BRAND_STACK,
     "Source Han Sans SC",
     "Microsoft YaHei UI",
     "Segoe UI",
@@ -631,7 +634,7 @@ UI_FONT_FAMILIES: Final[tuple[str, ...]] = (
 )
 
 MONO_FONT_FAMILIES: Final[tuple[str, ...]] = (
-    *BRAND_FAMILIES,
+    *_BRAND_STACK,
     "Source Han Sans SC",
     "Consolas",
     "DejaVu Sans Mono",
@@ -639,7 +642,7 @@ MONO_FONT_FAMILIES: Final[tuple[str, ...]] = (
 )
 
 DISPLAY_FONT_FAMILIES: Final[tuple[str, ...]] = (
-    *BRAND_FAMILIES,
+    *_BRAND_STACK,
     "Georgia",
     "Noto Serif CJK SC",
     "SimSun",
@@ -769,6 +772,7 @@ __all__ = [
     "ACCENT_RAIL_WIDTH_PX",
     "BLENDER_DARK_CANVAS_TOKENS",
     "BLENDER_DARK_SURFACE_PALETTE",
+    "BRAND_BUNDLED_FAMILY",
     "BRAND_FAMILIES",
     "BRAND_ORANGE",
     "BRAND_ORANGE_INK",

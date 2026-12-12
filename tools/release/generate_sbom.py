@@ -18,7 +18,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -33,6 +32,8 @@ from uuid import uuid4
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CYCLONEDX_SCHEMA_1_5 = "http://cyclonedx.org/schema/bom-1.5.schema.json"
+_ROUNDED_FONT = Path("assets/brand/fonts/ResourceHanRoundedCN-Medium.ttf")
+_ROUNDED_LICENSE = _ROUNDED_FONT.with_name("ResourceHanRounded-LICENSE.txt")
 
 # Matches GPL / AGPL tokens while NOT matching LGPL (because of the preceding 'L').
 _FORBIDDEN_GPL_RE = re.compile(r"(?<![A-Za-z])A?GPL(?:[-_ ]?[0-9.]+)?(?![A-Za-z])", re.IGNORECASE)
@@ -484,8 +485,7 @@ def _scan_rust_dependencies(repo_root: Path) -> tuple[list[dict[str, object]], l
                 [cargo_exe, "metadata", "--manifest-path", str(manifest), "--format-version", "1", "--locked"],
                 check=True,
                 capture_output=True,
-                text=True,
-                env=dict(os.environ, PYTHONUTF8="1"),
+                encoding="utf-8",
             )
             meta = json.loads(proc.stdout)
             for pkg in meta.get("packages", []):
@@ -603,6 +603,25 @@ def _scan_engine3d_third_party(repo_root: Path, *, has_xess3: bool, has_fsr3: bo
 def _scan_bundled_assets_notices(internal_dir: Path) -> list[dict[str, object]]:
     """Record third-party font, audio, icon, and shader assets actually present in `_internal/`."""
     assets: list[dict[str, object]] = []
+    rounded = internal_dir / _ROUNDED_FONT
+    if rounded.is_file():
+        assets.append(
+            {
+                "bom-ref": "asset:resource-han-rounded-cn-medium@0.990",
+                "type": "data",
+                "name": "Resource Han Rounded CN Medium",
+                "version": "0.990",
+                "licenses": [_license_entry("OFL-1.1")],
+                "hashes": [{"alg": "SHA-256", "content": _sha256_file(rounded)}],
+                "externalReferences": [
+                    {
+                        "type": "distribution",
+                        "url": "https://github.com/CyanoHao/Resource-Han-Rounded/releases/tag/v0.990",
+                    }
+                ],
+                "properties": [{"name": "wubaiji:origin", "value": "frozen-asset"}],
+            }
+        )
     if (internal_dir / "assets" / "brand" / "fonts" / "SourceHanSans-LICENSE.txt").is_file():
         assets.append(
             {
@@ -685,6 +704,8 @@ def generate_sbom(
     asset_components = _scan_bundled_assets_notices(internal_dir)
 
     all_violations = [*dist_violations, *bin_violations, *rust_violations]
+    if (internal_dir / _ROUNDED_FONT).is_file() and not (internal_dir / _ROUNDED_LICENSE).is_file():
+        all_violations.append(f"Resource Han Rounded CN requires {_ROUNDED_LICENSE.as_posix()} in the bundle")
     if enforce_compliance and all_violations:
         raise SbomComplianceError(
             f"SBOM compliance check failed ({len(all_violations)} violations):\n  - "

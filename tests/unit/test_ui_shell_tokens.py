@@ -134,7 +134,12 @@ def test_theme_tokens_match_golden_parity_manifest() -> None:
     assert tm["warm_ivory_and_glass"]["EDITOR_IVORY"] == EDITOR_IVORY
     assert tm["warm_ivory_and_glass"]["GLASS_TOKENS"] == GLASS_TOKENS
     assert tm["blender_dark_canvas_tokens"] == BLENDER_DARK_CANVAS_TOKENS
-    assert tm["fonts"]["FONT_MAIN"] == FONT_MAIN
+    # Keep the frozen v2 local-brand priority and system fallbacks intact.
+    # Qt exposes the new OFL face under both family and weight-specific names.
+    expected_main = tm["fonts"]["FONT_MAIN"].replace(
+        "'Source Han Sans SC'", "'Resource Han Rounded CN','Resource Han Rounded CN Medium','Source Han Sans SC'", 1
+    )
+    assert expected_main == FONT_MAIN
 
     assert tuple(tm["dpi_targets_percent"]) == DPI_TARGETS_PERCENT == (100, 150, 200)
     assert tm["motion_fps_target_hz"] == MOTION_FPS_TARGET_HZ == 120

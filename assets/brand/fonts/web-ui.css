@@ -1,4 +1,4 @@
-:root{--web-ui-font:"HYWenHei-85W","汉仪文黑-85W","汉仪文黑 85W","HYWenHei 85W","HYWenHei-HEW","Source Han Sans SC"}
+:root{--web-ui-font:"HYWenHei-85W","汉仪文黑-85W","汉仪文黑 85W","HYWenHei 85W","HYWenHei-HEW","Resource Han Rounded CN","Source Han Sans SC",sans-serif}
 
 /* The release may supply a licensed face alongside this sheet. All sources are local. */
 @font-face {
@@ -7,6 +7,14 @@
        url("./HYWenHei-85W.ttf") format("truetype"),
        url("./HYWenHei-85W.otf") format("opentype"),
        url("./HYWenHei-85W.ttc");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Resource Han Rounded CN";
+  src: url("./ResourceHanRoundedCN-Medium.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 500;
   font-display: swap;
 }
 

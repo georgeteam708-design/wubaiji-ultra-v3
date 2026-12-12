@@ -127,9 +127,10 @@ Statically compiled into `_wubaiji_core*.pyd` and verified by `cargo-deny` (`cra
 
 | Asset | License | Attribution / Location |
 |---|---|---|
+| [Resource Han Rounded CN Medium v0.990](https://github.com/CyanoHao/Resource-Han-Rounded/releases/tag/v0.990) | `SIL Open Font License 1.1` (`OFL-1.1`) | `assets/brand/fonts/ResourceHanRounded-LICENSE.txt` |
 | `Source Han Sans SC Bold` (`2.005R`) | `SIL Open Font License 1.1` (`OFL-1.1`) | `assets/brand/fonts/SourceHanSans-LICENSE.txt` |
 | `Tabler Icons` (pruned 737 SVGs) | `MIT` | `resources/icons/tabler/LICENSE` |
-| `Kenney Interface Sounds` (`click_001.ogg` / `.wav`) | `CC0-1.0` | `assets/ui_mode_audio/Kenney-Interface-Sounds/License.txt` |
+| [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) (mode click and five edited stage cues) | `CC0-1.0` | [License](assets/ui_mode_audio/Kenney-Interface-Sounds/License.txt) and [cue sources](assets/ui_mode_audio/Kenney-Interface-Sounds/world/NOTICE.md) |
 | `Bootstrap Icons` / `Open Doodles` / `Kenney Pattern Pack` / `Poly Haven` / `Met Open Access` | `MIT` / Free Commercial / `CC0-1.0` | `resources/icons/art_assets/LICENSES.md` |
 | `game-icons.net` (14 icons by `lorc`, `delapouite`) | `CC-BY-3.0` | Attributed in `resources/icons/art_assets/LICENSES.md` |
 | `Hero Patterns` (12 patterns by Steve Schoger) | `CC-BY-4.0` | Attributed in `resources/icons/art_assets/LICENSES.md` |

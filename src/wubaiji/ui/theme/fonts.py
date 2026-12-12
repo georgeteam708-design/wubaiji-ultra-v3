@@ -1,12 +1,12 @@
-"""Brand typography discovery (`HYWenHei-85W` + bundled `SourceHanSansSC-Bold.otf`) and QPalette.
+"""Local brand typography, bundled open fonts and the editor QPalette.
 
-Matches frozen v2.0.0 `src/ui/brand_font.py` discovery chain strictly on PySide6:
+Font preference order:
 1. Environment variables `WUBAIJI_UI_FONT_FILE` / `QASCADE_UI_FONT_FILE`
 2. User setting `display.brand_font_file`
 3. Repo `assets/brand/fonts/` & `assets/fonts/` (`HYWenHei-85W.{otf,ttf,ttc}`)
 4. `%LOCALAPPDATA%\\WubaijiUltra\\fonts\\`
 5. Windows Fonts registry (`HKCU` & `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts`)
-6. Bundled fallback `assets/brand/fonts/SourceHanSansSC-Bold.otf`
+6. Bundled Resource Han Rounded CN Medium, then Source Han Sans SC Bold
 """
 
 from __future__ import annotations
@@ -21,13 +21,15 @@ from pathlib import Path
 from typing import Any, Final
 
 from .icons import resolve_repo_root
-from .tokens import BRAND_FAMILIES, EDITOR_IVORY, UI_FONT_FAMILIES
+from .tokens import BRAND_BUNDLED_FAMILY, BRAND_FAMILIES, EDITOR_IVORY, UI_FONT_FAMILIES
 
 _LOG = logging.getLogger(__name__)
 
-BRAND_BUNDLED_FAMILY: Final[str] = "Source Han Sans SC"
 _FONT_SUFFIXES: Final[frozenset[str]] = frozenset({".otf", ".ttf", ".ttc"})
-_BUNDLED_FALLBACK_FILE: Final[str] = "SourceHanSansSC-Bold.otf"
+_BUNDLED_FONTS: Final = (
+    ("ResourceHanRoundedCN-Medium.ttf", BRAND_BUNDLED_FAMILY),
+    ("SourceHanSansSC-Bold.otf", "Source Han Sans SC"),
+)
 _MAX_FONT_BYTES: Final[int] = 64 * 1024 * 1024
 
 
@@ -144,19 +146,30 @@ def discover_brand_font_paths(
 
 
 def _register_font_file(path: Path) -> tuple[str, ...]:
-    from PySide6.QtGui import QFontDatabase
+    from PySide6.QtGui import QFontDatabase, QGuiApplication
 
     if not path.is_file():
         return ()
     try:
-        size = path.stat().st_size
+        stat = path.stat()
     except OSError:
         return ()
-    if size <= 0 or size > _MAX_FONT_BYTES:
+    if stat.st_size <= 0 or stat.st_size > _MAX_FONT_BYTES:
         return ()
+    # The application and a stand-alone shell both bootstrap typography. Reuse
+    # successful registrations only for this Qt application and file revision.
+    app = QGuiApplication.instance()
+    registered = (app.property("_wubaiji_font_ids") if app else None) or {}
+    key = f"{path.resolve()}|{stat.st_mtime_ns}|{stat.st_size}"
+    if key in registered:
+        names = QFontDatabase.applicationFontFamilies(registered[key])
+        if names:
+            return tuple(names)
     font_id = QFontDatabase.addApplicationFont(str(path))
     if font_id < 0:
         return ()
+    if app:
+        app.setProperty("_wubaiji_font_ids", {**registered, key: font_id})
     return tuple(QFontDatabase.applicationFontFamilies(font_id))
 
 
@@ -166,8 +179,8 @@ def install_brand_fonts(
     settings: Any = None,
     repo_root: Path | None = None,
 ) -> BrandFaceInfo:
-    """Register `HYWenHei-85W` (if present) + bundled `SourceHanSansSC-Bold.otf` and set app font."""
-    from PySide6.QtGui import QFont, QFontDatabase
+    """Prefer licensed local brand faces and use one bundled CJK face for fallback."""
+    from PySide6.QtGui import QFont, QFontDatabase, QFontInfo
 
     root = repo_root if repo_root is not None else resolve_repo_root()
     chosen_family = ""
@@ -196,25 +209,29 @@ def install_brand_fonts(
                 is_brand = True
                 break
 
-    # 3. Always register bundled fallback `SourceHanSansSC-Bold.otf` (and other assets/brand/fonts)
-    bundled_path = root / "assets" / "brand" / "fonts" / _BUNDLED_FALLBACK_FILE
-    if bundled_path.is_file():
+    for filename, family in _BUNDLED_FONTS:
+        bundled_path = root / "assets" / "brand" / "fonts" / filename
         fams = _register_font_file(bundled_path)
-        if not chosen_family and fams:
-            chosen_family = BRAND_BUNDLED_FAMILY if BRAND_BUNDLED_FAMILY in fams else fams[0]
+        if not fams:
+            continue
+        if not chosen_family:
+            chosen_family = family if family in fams else fams[0]
             chosen_path = bundled_path.resolve()
             bundled = True
+        break
 
     primary = chosen_family or UI_FONT_FAMILIES[0]
     app_font = QFont()
     ordered = (primary, *(name for name in UI_FONT_FAMILIES if name.casefold() != primary.casefold()))
     app_font.setFamilies(list(ordered))
-    app_font.setPointSize(9)
+    app_font.setPointSizeF(9.5)
+    app_font.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
     app_font.setStyleStrategy(QFont.StyleStrategy.PreferAntialias)
     if app is not None and hasattr(app, "setFont"):
         app.setFont(app_font)
-    _LOG.debug("Installed UI font family=%s is_brand=%s bundled=%s", primary, is_brand, bundled)
-    return BrandFaceInfo(family=primary, path=chosen_path, is_brand=is_brand, bundled=bundled)
+    resolved = QFontInfo(app_font)
+    _LOG.debug("Resolved UI font %s %s, bundled=%s", resolved.family(), resolved.styleName(), bundled)
+    return BrandFaceInfo(family=resolved.family(), path=chosen_path, is_brand=is_brand, bundled=bundled)
 
 
 def build_editor_ivory_palette() -> Any:
