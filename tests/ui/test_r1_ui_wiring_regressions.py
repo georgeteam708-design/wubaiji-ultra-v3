@@ -6,6 +6,7 @@ Runs against real `create_application_context()` and both bundled `.dmxt` showfi
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 from typing import Any
 
@@ -165,26 +166,37 @@ def test_bug_ui_02_show_open_play_drives_dx12_scene_and_live_dmx(gui: Any, tmp_p
         assert win.runtime_driver.is_running is True
         assert win.runtime_driver.interval_ms == 25
 
+        def wait_for_scene() -> None:
+            deadline = time.monotonic() + 10
+            while win.runtime_driver.scene_pending and time.monotonic() < deadline:
+                QTest.qWait(10)
+            assert not win.runtime_driver.scene_pending
+
         # 1. Open to_the_moon_fountain.dmxt -> CmdConfigureScene pushed to render3d
         initial_cmds = len(ctx.render3d.submitted_commands_fb)
         ctx.session.open_file(SHOW_MOON)
+        wait_for_scene()
         assert len(ctx.render3d.submitted_commands_fb) > initial_cmds
         decoded_moon = Wb3dWireCodec.decode_envelope(ctx.render3d.submitted_commands_fb[-1])
         assert decoded_moon.inner_kind == CommandPayloadKind.CMD_CONFIGURE_SCENE
         assert decoded_moon.data.get("scene_token") == "main"
+        assert len(decoded_moon.data["fixtures"]) == 1356
         assert len(ctx.render3d.published_clocks) >= 1
 
         # 2. Open waterscreen_arc_cinema.dmxt -> fresh CmdConfigureScene pushed
         after_moon_cmds = len(ctx.render3d.submitted_commands_fb)
         ctx.session.open_file(SHOW_WATERSCREEN)
+        wait_for_scene()
         assert len(ctx.render3d.submitted_commands_fb) > after_moon_cmds
         decoded_ws = Wb3dWireCodec.decode_envelope(ctx.render3d.submitted_commands_fb[-1])
         assert decoded_ws.inner_kind == CommandPayloadKind.CMD_CONFIGURE_SCENE
+        assert len(decoded_ws.data["fixtures"]) == 64
 
         # 3. DX12 bridge activation / render host attach re-pushes CmdConfigureScene
         assert win.dx12_viewport is not None
         before_attach = len(ctx.render3d.submitted_commands_fb)
         win.dx12_viewport.attach_render_host(ctx.render3d)
+        wait_for_scene()
         assert len(ctx.render3d.submitted_commands_fb) > before_attach
 
         # 4. Play advances playhead via 40Hz runtime driver, flushes hardware DMX, pushes 3D frames & clock

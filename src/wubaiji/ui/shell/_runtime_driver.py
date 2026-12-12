@@ -13,15 +13,19 @@ from __future__ import annotations
 import logging
 import time
 from collections.abc import Callable
+from dataclasses import dataclass, field
+from threading import Event
 from typing import Any, Final
 
-from PySide6.QtCore import QObject, QTimer
+from PySide6.QtCore import QObject, QRunnable, QThreadPool, QTimer, Signal, Slot
 
 from wubaiji.application.commands import get_document_tracks
 from wubaiji.domain.dmx import DmxUniverseFrame
-from wubaiji.domain.enums import PlaybackState
+from wubaiji.domain.enums import PlaybackState, RenderBackendKind
 from wubaiji.domain.project import ProjectDocument
 from wubaiji.infrastructure._wb3d_wire import Wb3dWireCodec
+from wubaiji.infrastructure.native_adapters import Dx12Render3DHost
+from wubaiji.infrastructure.scene_rig import build_scene_fixtures
 
 _LOG = logging.getLogger(__name__)
 
@@ -30,6 +34,101 @@ MIN_DT_S: Final[float] = 1e-4
 MAX_DT_S: Final[float] = 0.1
 MAX_DOMAIN_UNIVERSES: Final[int] = 96
 DEFAULT_SCENE_TOKEN: Final[str] = "main"
+_INLINE_FIXTURES: Final[int] = 32
+
+
+@dataclass(frozen=True, slots=True)
+class _SceneRequest:
+    document: ProjectDocument
+    token: str
+    generation: int
+    domain: tuple[int, ...]
+    cancelled: Event = field(default_factory=Event)
+
+    def encode(self) -> bytes | None:
+        try:
+            return Wb3dWireCodec.encode_cmd_configure_scene(
+                token=self.token,
+                document_revision=max(0, self.document.revision),
+                generation=self.generation,
+                domain_universes=self.domain,
+                fixtures=build_scene_fixtures(self.document),
+                command_id=self.generation,
+            )
+        except (RuntimeError, ValueError, OSError, LookupError, TypeError, ArithmeticError):
+            # A malformed preview must release the queue and leave live playback running.
+            _LOG.exception("Could not build 3D scene generation %d", self.generation)
+            return None
+
+
+def _send_scene(submit: Callable[[bytes], object], payload: bytes) -> bool:
+    try:
+        submit(payload)
+    except (RuntimeError, ValueError, OSError):
+        _LOG.warning("Skipping CmdConfigureScene push on unavailable render host", exc_info=True)
+        return False
+    return True
+
+
+class _SceneEvents(QObject):
+    """Outlive the window while a worker or a session notification still holds a reference."""
+
+    document_changed = Signal(object)
+    completed = Signal(int, object, bool)
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.closed = False
+        self.building: _SceneRequest | None = None
+        self.queued: _SceneRequest | None = None
+        self.unsubscribe: Callable[[], Any] | None = None
+
+    def forward_document(self, doc: ProjectDocument) -> None:
+        if not self.closed:
+            self.document_changed.emit(doc)
+
+    @Slot()
+    def close(self) -> None:
+        self.closed = True
+        if self.building is not None:
+            self.building.cancelled.set()
+        self.queued = None
+        if self.unsubscribe is not None:
+            try:
+                self.unsubscribe()
+            except (RuntimeError, ValueError, KeyError):
+                _LOG.debug("Ignoring session unsubscribe during runtime driver stop", exc_info=True)
+            self.unsubscribe = None
+
+    @Slot()
+    def owner_destroyed(self) -> None:
+        self.close()
+        # Qt disconnects the completion slot when it destroys the driver.
+        self.building = None
+
+
+class _BuildScene(QRunnable):
+    """Serialize native uploads off the GUI thread. Other hosts keep their thread affinity."""
+
+    def __init__(self, request: _SceneRequest, events: _SceneEvents, native: Dx12Render3DHost | None) -> None:
+        super().__init__()
+        self.request = request
+        self.events = events
+        self.native = native
+
+    def run(self) -> None:
+        payload = None
+        sent = False
+        try:
+            if self.request.cancelled.is_set():
+                return
+            payload = self.request.encode()
+            if self.native is not None and payload is not None:
+                if not self.request.cancelled.is_set():
+                    sent = _send_scene(self.native.submit_command_fb, payload)
+                payload = None
+        finally:
+            self.events.completed.emit(self.request.generation, payload, sent)
 
 
 def compute_scene_domain_universes(document: ProjectDocument) -> tuple[int, ...]:
@@ -71,24 +170,25 @@ class MainWindowRuntimeDriver(QObject):
         super().__init__(parent)
         self._ctx = ctx
         self._scene_token: str = str(scene_token or DEFAULT_SCENE_TOKEN)
-        self._stopped: bool = False
         self._in_tick: bool = False
         self._last_tick_mono_s: float = time.monotonic()
         self._scene_generation: int = 0
-        self._command_seq: int = 0
+        self._scene_events = _SceneEvents()
+        self._scene_events.completed.connect(self._scene_completed)
+        self._scene_events.document_changed.connect(self._on_document_changed)
+        self.destroyed.connect(self._scene_events.owner_destroyed)
         self._render_tick: int = 0
         self._render_seq: int = 0
         self._clock_dirty: bool = True
         self._last_scene_sig: tuple[Any, ...] | None = None
         self._domain_universes: tuple[int, ...] = (1,)
         self._last_pushed_sig: tuple[tuple[int, int, bytes], ...] = ()
-        self._session_unsub: Callable[[], Any] | None = None
 
         session = getattr(ctx, "session", None)
         if session is not None and hasattr(session, "subscribe_changes"):
-            unsub = session.subscribe_changes(self._on_document_changed)
+            unsub = session.subscribe_changes(self._scene_events.forward_document)
             if callable(unsub):
-                self._session_unsub = unsub
+                self._scene_events.unsubscribe = unsub
 
         self.sync_scene(force=True)
 
@@ -99,7 +199,7 @@ class MainWindowRuntimeDriver(QObject):
 
     @property
     def is_running(self) -> bool:
-        return (not self._stopped) and self._timer.isActive()
+        return not self._scene_events.closed and self._timer.isActive()
 
     @property
     def interval_ms(self) -> int:
@@ -108,6 +208,10 @@ class MainWindowRuntimeDriver(QObject):
     @property
     def scene_generation(self) -> int:
         return self._scene_generation
+
+    @property
+    def scene_pending(self) -> bool:
+        return self._scene_events.building is not None or self._scene_events.queued is not None
 
     @property
     def domain_universes(self) -> tuple[int, ...]:
@@ -129,26 +233,43 @@ class MainWindowRuntimeDriver(QObject):
         file_path = str(getattr(session, "file_path", "") or "") if session is not None else ""
         prog = doc.active_program()
         prog_id = prog.id if prog is not None else doc.metadata.current_program_id
-        first_fx = doc.fixtures[0].id if doc.fixtures else ""
-        last_fx = doc.fixtures[-1].id if doc.fixtures else ""
-        return (file_path, doc.patch_rev, len(doc.fixtures), first_fx, last_fx, domain, prog_id)
+        env = doc.substores.engine3d_state
+        # Unrelated edits share the immutable collections. Middle fixture changes and
+        # calibrated poses can both change independently of patch_rev.
+        return (
+            file_path,
+            doc.patch_rev,
+            domain,
+            prog_id,
+            doc.fixtures,
+            doc.fixture_profiles,
+            env.owned_positions,
+            env.owned_orientations,
+        )
 
+    @Slot(object)
     def _on_document_changed(self, doc: ProjectDocument) -> None:
-        if self._stopped:
+        if self._scene_events.closed:
             return
         self._clock_dirty = True
-        self.sync_scene(document=doc, force=False)
+        # A queued notification can arrive after a newer GUI edit.
+        if doc is self._active_document():
+            self.sync_scene(document=doc)
 
     def sync_scene_now(self) -> bool:
-        """Force immediate `CmdConfigureScene` sync (e.g. after DX12 native bridge activation)."""
+        """Request a fresh scene after DX12 native bridge activation."""
         return self.sync_scene(force=True)
 
     def sync_scene(self, *, document: ProjectDocument | None = None, force: bool = False) -> bool:
         """Push `CmdConfigureScene` FlatBuffer to `ctx.render3d` when scene/patch/bridge changes."""
-        if self._stopped:
+        if self._scene_events.closed:
             return False
         doc = document if document is not None else self._active_document()
         if doc is None:
+            return False
+        render3d = getattr(self._ctx, "render3d", None)
+        # The lazy native host accepts but discards commands until the viewport attaches.
+        if isinstance(render3d, Dx12Render3DHost) and render3d.backend_kind == RenderBackendKind.HEADLESS_NULL:
             return False
         domain = compute_scene_domain_universes(doc)
         self._domain_universes = domain
@@ -156,34 +277,57 @@ class MainWindowRuntimeDriver(QObject):
         if not force and sig == self._last_scene_sig:
             return False
 
-        render3d = getattr(self._ctx, "render3d", None)
         if render3d is None or not getattr(render3d, "is_ready", False):
             return False
         submit_fn = getattr(render3d, "submit_command_fb", None) or getattr(render3d, "submit_command", None)
         if not callable(submit_fn):
             return False
 
-        self._scene_generation += 1
-        self._command_seq += 1
-        fb_bytes = Wb3dWireCodec.encode_cmd_configure_scene(
-            token=self._scene_token,
-            document_revision=max(0, int(doc.revision)),
-            generation=self._scene_generation,
-            domain_universes=domain,
-            show_idle=True,
-            ordered_control_delivery=False,
-            rig_models_json="",
-            command_id=self._command_seq,
-        )
-        try:
-            submit_fn(fb_bytes)
-        except (RuntimeError, ValueError, OSError):
-            _LOG.debug("Skipping CmdConfigureScene push on unavailable render host", exc_info=True)
-            return False
-
         self._last_scene_sig = sig
+        self._scene_generation += 1
+        request = _SceneRequest(doc, self._scene_token, self._scene_generation, domain)
+        if self._scene_events.building is not None:
+            self._scene_events.building.cancelled.set()
+            self._scene_events.queued = request
+            return True
+        return self._start_scene(request)
+
+    def _start_scene(self, request: _SceneRequest) -> bool:
+        if len(request.document.fixtures) <= _INLINE_FIXTURES:
+            return self._finish_scene(request.encode(), sent=False)
+        self._scene_events.building = request
+        host = self._ctx.render3d
+        native = host if isinstance(host, Dx12Render3DHost) else None
+        QThreadPool.globalInstance().start(_BuildScene(request, self._scene_events, native))
+        return True
+
+    @Slot(int, object, bool)
+    def _scene_completed(self, generation: int, payload: bytes | None, sent: bool) -> None:
+        self._scene_events.building = None
+        queued, self._scene_events.queued = self._scene_events.queued, None
+        if self._scene_events.closed:
+            return
+        if queued is not None:
+            self._start_scene(queued)
+        elif generation == self._scene_generation:
+            self._finish_scene(payload, sent=sent)
+
+    def _finish_scene(self, payload: bytes | None, *, sent: bool) -> bool:
+        render3d = getattr(self._ctx, "render3d", None)
+        if not getattr(render3d, "is_ready", False):
+            self._last_scene_sig = None
+            return False
+        if not sent:
+            submit = getattr(render3d, "submit_command_fb", None) or getattr(render3d, "submit_command", None)
+            if payload is None or not callable(submit) or not _send_scene(submit, payload):
+                self._last_scene_sig = None
+                return False
+
+        self._last_pushed_sig = ()
         self._clock_dirty = True
-        self._push_clock_snapshot(render3d, doc)
+        doc = self._active_document()
+        if doc is not None:
+            self._push_clock_snapshot(render3d, doc)
         return True
 
     def _push_clock_snapshot(self, render3d: Any, doc: ProjectDocument) -> None:
@@ -240,6 +384,8 @@ class MainWindowRuntimeDriver(QObject):
         if render3d is None or not getattr(render3d, "is_ready", False):
             return
 
+        if self.scene_pending or self._last_scene_sig is None:
+            return
         frames = self._collect_mixed_frames(mixer, playback_frames)
         sig = tuple((f.universe, f.revision, f.channels) for f in frames)
         should_push_dmx = bool(frames) and (playing or flushed > 0 or sig != self._last_pushed_sig)
@@ -273,7 +419,7 @@ class MainWindowRuntimeDriver(QObject):
 
     def tick(self, *, dt_s: float | None = None) -> None:
         """Advance playback (when playing), flush mixer DMX, and push live state to 3D."""
-        if self._stopped or self._in_tick:
+        if self._scene_events.closed or self._in_tick:
             return
         self._in_tick = True
         try:
@@ -317,16 +463,11 @@ class MainWindowRuntimeDriver(QObject):
 
     def stop(self) -> None:
         """Idempotently stop the 40Hz timer and unsubscribe from `ctx.session`."""
-        if self._stopped:
+        if self._scene_events.closed:
             return
-        self._stopped = True
+        self._scene_events.close()
+        self._last_scene_sig = None
         self._timer.stop()
-        if self._session_unsub is not None:
-            try:
-                self._session_unsub()
-            except (RuntimeError, ValueError, KeyError):
-                _LOG.debug("Ignoring session unsubscribe during runtime driver stop", exc_info=True)
-            self._session_unsub = None
 
 
 __all__ = [

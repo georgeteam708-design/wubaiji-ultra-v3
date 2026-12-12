@@ -442,10 +442,12 @@ class TopViewWgpuOwner(QObject):
     def request_surface_sync(self) -> None:
         if not self.closed and not self.sync_pending:
             self.sync_pending = True
-            QTimer.singleShot(0, self.sync_surface)
+            QTimer.singleShot(0, self, self.sync_surface)
 
     def sync_surface(self) -> None:
         self.sync_pending = False
+        if self.closed:
+            return
         if self.eligibility() is not None:
             self.decline("ineligible")
             return
