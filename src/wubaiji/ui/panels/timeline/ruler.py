@@ -5,9 +5,11 @@ Pure PySide6 + QPainter (zero PyQt6, zero QGraphicsView, zero hardcoded colors).
 
 from __future__ import annotations
 
+import math
+from html import escape
 from typing import Final, override
 
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QEvent, QLineF, QPointF, QRectF, Qt
 from PySide6.QtGui import (
     QColor,
     QFont,
@@ -25,10 +27,11 @@ from PySide6.QtWidgets import QWidget
 from wubaiji.domain.timeline import TimelineMarker
 from wubaiji.ui.theme.painting import qcolor
 
-from .viewmodel import TimelineViewModel, format_ruler_tick, pick_ruler_interval
+from .viewmodel import TimelineViewModel, format_mmss_ff, format_ruler_tick, pick_ruler_interval
 
-RULER_HEIGHT_PX: Final[int] = 36
-MARKER_STRIP_H: Final[int] = 12
+RULER_HEIGHT_PX: Final[int] = 40
+MARKER_STRIP_H: Final[int] = 16
+MARKER_MAX_WIDTH: Final[float] = 128.0
 SUB_TICKS: Final[int] = 4
 LOOP_HANDLE_HIT_PX: Final[float] = 7.0
 MARKER_HIT_PX: Final[float] = 8.0
@@ -40,6 +43,7 @@ class TimelineRulerWidget(QWidget):
     def __init__(self, vm: TimelineViewModel, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._vm = vm
+        self._hover_x: float | None = None
         self._drag_mode: str = ""
         self._drag_marker_index: int = -1
         self._drag_marker_orig: TimelineMarker | None = None
@@ -72,8 +76,22 @@ class TimelineRulerWidget(QWidget):
 
     @override
     def hideEvent(self, event: QHideEvent) -> None:
+        self._hover_x = None
         self.cancel_drag()
         super().hideEvent(event)
+
+    @override
+    def leaveEvent(self, event: QEvent) -> None:
+        self._set_hover(None)
+        super().leaveEvent(event)
+
+    def _set_hover(self, x: float | None) -> None:
+        if self._hover_x == x:
+            return
+        for position in (self._hover_x, x):
+            if position is not None:
+                self.update(int(position) - 120, 0, 241, self.height())
+        self._hover_x = x
 
     @override
     def closeEvent(self, event: object) -> None:
@@ -103,7 +121,7 @@ class TimelineRulerWidget(QWidget):
             for idx, item in enumerate(markers):
                 if item == orig_marker:
                     return idx
-        return orig_idx if 0 <= orig_idx < len(markers) else -1
+        return -1
 
     @override
     def mousePressEvent(self, event: QMouseEvent) -> None:
@@ -112,19 +130,20 @@ class TimelineRulerWidget(QWidget):
             return
         pos = event.position()
         x, y = pos.x(), pos.y()
+        self._set_hover(None)
 
         if y <= MARKER_STRIP_H + 2:
-            for idx, marker in enumerate(self._vm.markers):
-                mx = self._vm.time_to_px(marker.t)
-                if abs(x - mx) <= MARKER_HIT_PX:
-                    self._drag_mode = "marker"
-                    self._drag_marker_index = idx
-                    self._drag_marker_orig = marker
-                    self._preview_marker_t = marker.t
-                    self._vm.scrub_to(marker.t)
-                    self.update()
-                    event.accept()
-                    return
+            idx = self._vm.marker_at(x, MARKER_HIT_PX)
+            if idx is not None:
+                marker = self._vm.markers[idx]
+                self._drag_mode = "marker"
+                self._drag_marker_index = idx
+                self._drag_marker_orig = marker
+                self._preview_marker_t = marker.t
+                self._vm.scrub_to(marker.t)
+                self.update()
+                event.accept()
+                return
 
         loop = self._vm.loop_region
         if loop is not None:
@@ -218,6 +237,15 @@ class TimelineRulerWidget(QWidget):
         super().mouseDoubleClickEvent(event)
 
     def _update_hover_cursor(self, x: float, y: float) -> None:
+        self._set_hover(x if y > MARKER_STRIP_H + 2 else None)
+        marker_idx = self._vm.marker_at(x, MARKER_HIT_PX) if y <= MARKER_STRIP_H + 2 else None
+        if marker_idx is not None:
+            marker = self._vm.markers[marker_idx]
+            self.setToolTip(f"<b>{marker.t:.2f} s</b> · {escape(marker.text or 'Cue')}")
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
+            return
+        if self.toolTip():
+            self.setToolTip("")
         loop = self._vm.loop_region
         if loop is not None and (
             abs(x - self._vm.time_to_px(loop.start)) <= LOOP_HANDLE_HIT_PX
@@ -245,15 +273,33 @@ class TimelineRulerWidget(QWidget):
         painter.fillRect(QRectF(0.0, 0.0, w, h), grad)
         painter.fillRect(QRectF(0.0, 0.0, w, float(MARKER_STRIP_H)), qcolor("surface_elevated"))
 
+        self._paint_beat_and_section_ticks(painter)
         self._paint_loop_region(painter, w, h)
-        self._paint_beat_and_section_ticks(painter, w)
         self._paint_second_ticks(painter, w, h)
         self._paint_markers(painter, w)
+        if self._hover_x is not None:
+            self._paint_hover(painter, w, h, self._hover_x)
         self._paint_playhead(painter, w, h)
 
         painter.setPen(QPen(qcolor("border"), 1.0))
         painter.drawLine(QPointF(0.0, h - 0.5), QPointF(w, h - 0.5))
         painter.end()
+
+    def _paint_hover(self, painter: QPainter, w: float, h: float, x: float) -> None:
+        label = format_mmss_ff(self._vm.px_to_time(x), self._vm.timecode_fps)
+        font = QFont(self.font())
+        font.setPixelSize(10)
+        painter.setFont(font)
+        width = painter.fontMetrics().horizontalAdvance(label) + 14.0
+        left = max(0.0, min(w - width, x - width * 0.5))
+        painter.setPen(QPen(qcolor("rhine_code"), 1.0, Qt.PenStyle.DotLine))
+        painter.drawLine(QPointF(x, MARKER_STRIP_H), QPointF(x, h))
+        badge = QRectF(left, 0.0, width, float(MARKER_STRIP_H))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(qcolor("rhine_code"))
+        painter.drawRoundedRect(badge, 3.0, 3.0)
+        painter.setPen(qcolor("glass_top"))
+        painter.drawText(badge, Qt.AlignmentFlag.AlignCenter, label)
 
     def _paint_loop_region(self, painter: QPainter, w: float, h: float) -> None:
         if self._drag_mode in ("loop_in", "loop_out") and self._preview_loop is not None:
@@ -271,7 +317,7 @@ class TimelineRulerWidget(QWidget):
         cx1 = min(w, x1)
         base = qcolor("SELECT_BLUE" if loop_enabled else "muted")
         fill = QColor(base)
-        fill.setAlpha(46 if loop_enabled else 24)
+        fill.setAlpha(26 if loop_enabled else 16)
         painter.fillRect(QRectF(cx0, float(MARKER_STRIP_H), max(1.0, cx1 - cx0), h - MARKER_STRIP_H), fill)
         painter.setPen(QPen(base, 2.0))
         painter.drawLine(QPointF(cx0, float(MARKER_STRIP_H) + 1.0), QPointF(cx1, float(MARKER_STRIP_H) + 1.0))
@@ -279,120 +325,87 @@ class TimelineRulerWidget(QWidget):
         painter.setPen(Qt.PenStyle.NoPen)
         for hx in (x0, x1):
             if -6.0 <= hx <= w + 6.0:
-                painter.drawRoundedRect(QRectF(hx - 3.0, float(MARKER_STRIP_H), 6.0, 10.0), 2.0, 2.0)
+                painter.drawRoundedRect(QRectF(hx - 3.0, float(MARKER_STRIP_H), 6.0, 7.0), 2.0, 2.0)
 
-    def _paint_beat_and_section_ticks(self, painter: QPainter, w: float) -> None:
-        grid = self._vm.beat_grid
-        t0, t1 = self._vm.viewport.visible_time_range()
-        beat_pen = QPen(qcolor("border"), 1.0)
-        bar_pen = QPen(qcolor("SELECT_BLUE"), 1.2)
-        if grid is not None and grid.beat_times:
-            downbeats = set(grid.downbeat_times)
-            for bt in grid.beat_times:
-                if bt < t0 - 1.0 or bt > t1 + 1.0:
-                    continue
-                x = self._vm.time_to_px(bt)
-                if 0.0 <= x <= w:
-                    is_bar = bt in downbeats
-                    painter.setPen(bar_pen if is_bar else beat_pen)
-                    painter.drawLine(
-                        QPointF(x, float(MARKER_STRIP_H)),
-                        QPointF(x, float(MARKER_STRIP_H) + (7.0 if is_bar else 4.0)),
-                    )
-        else:
-            beat_step = 60.0 / self._vm.bpm
-            if beat_step * self._vm.viewport.px_per_sec >= 8.0:
-                start_k = max(0, int(t0 / beat_step))
-                end_k = int(t1 / beat_step) + 1
-                for k in range(start_k, min(end_k + 1, start_k + 400)):
-                    x = self._vm.time_to_px(k * beat_step)
-                    if 0.0 <= x <= w:
-                        is_bar = k % 4 == 0
-                        painter.setPen(bar_pen if is_bar else beat_pen)
-                        painter.drawLine(
-                            QPointF(x, float(MARKER_STRIP_H)),
-                            QPointF(x, float(MARKER_STRIP_H) + (6.0 if is_bar else 3.0)),
-                        )
-
-        sec_pen = QPen(qcolor("rhine_amber"), 1.5)
-        for evt in self._vm.structure_events:
-            if evt.t < t0 - 1.0 or evt.t > t1 + 1.0:
-                continue
-            if evt.event_type in ("section", "section_change", "boundary") or evt.prev_section:
-                x = self._vm.time_to_px(evt.t)
-                if 0.0 <= x <= w:
-                    painter.setPen(sec_pen)
-                    painter.drawLine(QPointF(x, float(MARKER_STRIP_H)), QPointF(x, float(RULER_HEIGHT_PX)))
+    def _paint_beat_and_section_ticks(self, painter: QPainter) -> None:
+        lines = self._vm.visible_grid()
+        top = float(MARKER_STRIP_H)
+        for positions, token, length, width in (
+            (lines.beats, "border", 3.0, 1.0),
+            (lines.bars, "SELECT_BLUE", 6.0, 1.4),
+            (lines.sections, "rhine_amber", 7.0, 2.5),
+        ):
+            if positions:
+                painter.setPen(QPen(qcolor(token), width))
+                painter.drawLines([QLineF(x, top, x, top + length) for x in positions])
 
     def _paint_second_ticks(self, painter: QPainter, w: float, h: float) -> None:
-        scale = self._vm.viewport.px_per_sec
-        interval = pick_ruler_interval(scale)
-        t0, t1 = self._vm.viewport.visible_time_range()
-        first = int(t0 / interval) * interval
-        major_pen = QPen(qcolor("lane_major"), 1.0)
-        sub_pen = QPen(qcolor("lane_grid"), 1.0)
-        ink = qcolor("muted")
+        view = self._vm.viewport
+        interval = pick_ruler_interval(view.px_per_sec)
+        t0, t1 = view.visible_time_range()
+        font = QFont(self.font())
+        font.setPixelSize(11)
+        painter.setFont(font)
+        painter.setPen(qcolor("muted_selected"))
+        majors: list[QLineF] = []
+        minors: list[QLineF] = []
+        step_px = interval * view.px_per_sec / SUB_TICKS
+        for i in range(math.floor(t0 / interval), math.floor(t1 / interval) + 1):
+            t = i * interval
+            x = view.time_to_px(t)
+            majors.append(QLineF(x, h - 11.0, x, h))
+            painter.drawText(QPointF(x + 4.0, h - 6.0), format_ruler_tick(t, interval))
+            for k in range(1, SUB_TICKS):
+                sx = x + k * step_px
+                if 0.0 <= sx <= w:
+                    minors.append(QLineF(sx, h - 4.0, sx, h))
+        painter.setPen(QPen(qcolor("lane_major"), 1.0))
+        painter.drawLines(majors)
+        if minors:
+            painter.setPen(QPen(qcolor("lane_grid"), 1.0))
+            painter.drawLines(minors)
+
+    def _paint_markers(self, painter: QPainter, w: float) -> None:
+        markers = self._vm.markers
+        if not markers:
+            return
+        visible = self._vm.visible_marker_indices(MARKER_MAX_WIDTH)
+        cues = [(self._vm.time_to_px(markers[i].t), i) for i in visible]
+        if self._preview_marker_t is not None:
+            idx = self._resolve_drag_marker_index(self._drag_marker_index, self._drag_marker_orig)
+            if idx >= 0:
+                cues = [cue for cue in cues if cue[1] != idx]
+                cues.append((self._vm.time_to_px(self._preview_marker_t), idx))
+                cues.sort()
         font = QFont(self.font())
         font.setPixelSize(10)
         painter.setFont(font)
-
-        t = first
-        steps = 0
-        while t <= t1 + interval and steps < 500:
-            x = self._vm.time_to_px(t)
-            if -80.0 <= x <= w + 80.0:
-                painter.setPen(major_pen)
-                painter.drawLine(QPointF(x, h - 11.0), QPointF(x, h))
-                painter.setPen(ink)
-                painter.drawText(
-                    QRectF(x + 3.0, float(MARKER_STRIP_H), 74.0, h - MARKER_STRIP_H - 4.0),
-                    Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                    format_ruler_tick(t, interval),
-                )
-                sub = interval / float(SUB_TICKS)
-                for k in range(1, SUB_TICKS):
-                    sx = self._vm.time_to_px(t + k * sub)
-                    if 0.0 <= sx <= w:
-                        painter.setPen(sub_pen)
-                        painter.drawLine(QPointF(sx, h - 5.0), QPointF(sx, h))
-            t = round(t + interval, 9)
-            steps += 1
-
-    def _paint_markers(self, painter: QPainter, w: float) -> None:
-        font = QFont(self.font())
-        font.setPixelSize(9)
-        painter.setFont(font)
-        dragged: tuple[TimelineMarker, float] | None = None
-        for idx, marker in enumerate(self._vm.markers):
-            if self._drag_mode == "marker" and idx == self._drag_marker_index and self._preview_marker_t is not None:
-                dragged = (marker, self._preview_marker_t)
+        painter.setPen(qcolor("ink"))
+        metrics = painter.fontMetrics()
+        for n, (x, idx) in enumerate(cues):
+            right = cues[n + 1][0] if n + 1 < len(cues) else w
+            space = min(MARKER_MAX_WIDTH, right - x - 3.0)
+            marker = markers[idx]
+            color = QColor(marker.color)
+            if not color.isValid():
+                color = qcolor("rhine_amber")
+            painter.fillRect(QRectF(x, 2.0, 3.0, MARKER_STRIP_H - 4.0), color)
+            if space < 26.0:
                 continue
-            self._paint_single_marker(painter, w, marker, marker.t)
-        if dragged is not None:
-            self._paint_single_marker(painter, w, dragged[0], dragged[1])
-
-    def _paint_single_marker(self, painter: QPainter, w: float, marker: TimelineMarker, t_s: float) -> None:
-        x = self._vm.time_to_px(t_s)
-        if x < -100.0 or x > w + 20.0:
-            return
-        color = QColor(marker.color) if marker.color else qcolor("rhine_amber")
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(color)
-        flag = QRectF(x, 1.0, min(92.0, max(24.0, len(marker.text) * 7.0 + 10.0)), float(MARKER_STRIP_H) - 2.0)
-        painter.drawRoundedRect(flag, 3.0, 3.0)
-        painter.setPen(qcolor("glass_top"))
-        painter.drawText(
-            flag.adjusted(3.0, 0.0, -2.0, 0.0),
-            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-            marker.text or "Cue",
-        )
+            text = metrics.elidedText(marker.text or "Cue", Qt.TextElideMode.ElideRight, int(space - 11.0))
+            if not text.strip("… "):
+                continue
+            width = min(space, metrics.horizontalAdvance(text) + 11.0)
+            color.setAlpha(34)
+            painter.fillRect(QRectF(x + 3.0, 2.0, width - 3.0, MARKER_STRIP_H - 4.0), color)
+            painter.drawText(QPointF(x + 6.0, MARKER_STRIP_H - 4.0), text)
 
     def _paint_playhead(self, painter: QPainter, w: float, h: float) -> None:
         x = self._vm.time_to_px(self._vm.playhead_s)
         if x < -10.0 or x > w + 10.0:
             return
         color = qcolor("warm_amber")
-        halo = qcolor("brand_orange")
+        halo = qcolor("fl_playhead")
         painter.setPen(QPen(halo, 1.0))
         painter.setBrush(color)
         tri = QPolygonF(

@@ -10,6 +10,7 @@ from typing import Any
 import msgspec
 
 from wubaiji.application.commands import get_document_tracks, with_document_tracks
+from wubaiji.application.project_session import TOPIC_PROJECT_CREATED, TOPIC_PROJECT_OPENED
 from wubaiji.domain.audio import AudioFeatures, BeatGrid, MusicStructureEvent
 from wubaiji.domain.enums import PlaybackState, RecordState, TrackKind
 from wubaiji.domain.project import ProjectDocument
@@ -21,6 +22,7 @@ from wubaiji.domain.timeline import (
     normalize_lead_seconds,
 )
 
+from ._landmarks import AudioGrid, ClipEdges, GridLines, MarkerIndex, nearest
 from ._vm_types import (
     DEFAULT_BPM,
     DEFAULT_FPS,
@@ -68,7 +70,11 @@ class _TimelineViewModelBase:
 
         self._beat_grid: BeatGrid | None = None
         self._structure_events: tuple[MusicStructureEvent, ...] = ()
-        self._audio_features: AudioFeatures | None = None
+        self._audio_duration_s = 0.0
+        self._section_boundaries: tuple[float, ...] = ()
+        self._audio_grid = AudioGrid()
+        self._marker_index = MarkerIndex(())
+        self._clip_edges = ClipEdges(())
         self._waveform_peaks: dict[str, tuple[float, ...]] = {}
 
         self._drag: DragSession | None = None
@@ -93,8 +99,12 @@ class _TimelineViewModelBase:
             for topic, handler in (
                 ("playback.telemetry", self._on_playback_telemetry),
                 ("recorder.state_changed", self._on_recorder_state_changed),
+                ("audio.features_ready", self._on_features_ready),
+                ("audio.features_cleared", self._reset_audio_grid),
                 ("audio.beat_grid", self._on_beat_grid_event),
                 ("audio.structure_events", self._on_structure_events),
+                (TOPIC_PROJECT_CREATED, self._reset_audio_grid),
+                (TOPIC_PROJECT_OPENED, self._reset_audio_grid),
                 ("selection.changed", self._on_selection_event),
             ):
                 unsub = events.subscribe(topic, handler)
@@ -105,7 +115,7 @@ class _TimelineViewModelBase:
         if audio is not None and hasattr(audio, "beat_grid"):
             grid = audio.beat_grid()
             if grid is not None:
-                self._beat_grid = grid
+                self.set_beat_grid(grid)
 
         sel = getattr(self.ctx, "selection", None)
         if sel is not None and hasattr(sel, "subscribe"):
@@ -148,6 +158,8 @@ class _TimelineViewModelBase:
         self._notify()
 
     def _on_document_changed(self, _doc: ProjectDocument) -> None:
+        if self._clip_edges.tracks is not get_document_tracks(_doc):
+            self._clip_edges = ClipEdges(())
         self._notify()
 
     def _on_playback_telemetry(self, payload: Any) -> None:
@@ -167,15 +179,21 @@ class _TimelineViewModelBase:
             self._recording = bool(state)
         self._notify()
 
+    def _on_features_ready(self, payload: object) -> None:
+        if isinstance(payload, AudioFeatures):
+            self.set_audio_features(payload)
+
+    def _reset_audio_grid(self, _payload: object) -> None:
+        self._structure_events = ()
+        self.set_audio_features(None)
+
     def _on_beat_grid_event(self, payload: Any) -> None:
         if isinstance(payload, BeatGrid):
-            self._beat_grid = payload
-            self._notify()
+            self.set_beat_grid(payload)
 
     def _on_structure_events(self, payload: Any) -> None:
         if isinstance(payload, Sequence):
-            self._structure_events = tuple(e for e in payload if isinstance(e, MusicStructureEvent))
-            self._notify()
+            self.set_structure_events(tuple(e for e in payload if isinstance(e, MusicStructureEvent)))
 
     def _on_selection_event(self, _payload: Any) -> None:
         self._pull_selection_from_store()
@@ -215,6 +233,28 @@ class _TimelineViewModelBase:
     @property
     def markers(self) -> tuple[TimelineMarker, ...]:
         return self.document.markers
+
+    @property
+    def _indexed_markers(self) -> MarkerIndex:
+        markers = self.markers
+        if self._marker_index.markers is not markers:
+            self._marker_index = MarkerIndex(markers)
+        return self._marker_index
+
+    def visible_marker_indices(self, left_margin_px: float = 0.0) -> tuple[int, ...]:
+        return self._indexed_markers.between(
+            self.px_to_time(-left_margin_px), self.px_to_time(self.viewport.viewport_width_px)
+        )
+
+    def marker_at(self, x_px: float, radius_px: float) -> int | None:
+        return self._indexed_markers.hit(self.px_to_time(x_px), radius_px / self.viewport.px_per_sec)
+
+    @property
+    def _indexed_edges(self) -> ClipEdges:
+        tracks = self.tracks
+        if self._clip_edges.tracks is not tracks:
+            self._clip_edges = ClipEdges(tracks)
+        return self._clip_edges
 
     @property
     def loop_region(self) -> LoopRegion | None:
@@ -295,17 +335,17 @@ class _TimelineViewModelBase:
         self._notify()
 
     def content_duration_s(self) -> float:
-        end_s = 10.0
-        for track in self.tracks:
-            for clip in track.clips:
-                end_s = max(end_s, clip.end_time)
-        for marker in self.markers:
-            end_s = max(end_s, marker.t)
+        end_s = max(10.0, self._indexed_edges.end)
+        marker_times = self._indexed_markers.times
+        if marker_times:
+            end_s = max(end_s, marker_times[-1])
         if self.loop_region is not None:
             end_s = max(end_s, self.loop_region.end)
-        if self._audio_features is not None and self._audio_features.duration > 0.0:
-            end_s = max(end_s, self._audio_features.duration)
-        return end_s
+        guide = getattr(self.ctx, "music_guide", None)
+        index = guide.index if guide is not None else None
+        if index is not None:
+            end_s = max(end_s, index.duration_s + self.document.substores.audio_clip_state.start_time)
+        return max(end_s, self._audio_duration_s)
 
     def zoom_fit(self, *, padding_ratio: float = 1.06) -> float:
         duration = max(1.0, self.content_duration_s()) * max(1.0, float(padding_ratio))
@@ -333,17 +373,22 @@ class _TimelineViewModelBase:
 
     def set_beat_grid(self, grid: BeatGrid | None) -> None:
         self._beat_grid = grid
+        self._audio_grid.set_beats(grid)
         self._notify()
 
     def set_structure_events(self, events: Sequence[MusicStructureEvent]) -> None:
         self._structure_events = tuple(events)
+        self._audio_grid.set_sections(self._section_boundaries, self._structure_events)
         self._notify()
 
     def set_audio_features(self, features: AudioFeatures | None) -> None:
-        self._audio_features = features
-        if features is not None:
-            self._beat_grid = features.beat_grid()
-        self._notify()
+        self._audio_duration_s = features.duration if features else 0.0
+        self._section_boundaries = features.section_boundaries if features else ()
+        self._audio_grid.set_sections(self._section_boundaries, self._structure_events)
+        self.set_beat_grid(features.beat_grid() if features else None)
+
+    def visible_grid(self) -> GridLines:
+        return self._audio_grid.project(self._viewport, self.bpm)
 
     def set_waveform_peaks(self, track_id: str, peaks: Sequence[float]) -> None:
         self._waveform_peaks[str(track_id)] = tuple(max(0.0, min(1.0, float(v))) for v in peaks)
@@ -412,36 +457,31 @@ class _TimelineViewModelBase:
             candidates.append((self.loop_region.end, "loop"))
 
         if "marker" in self._magnetic_targets:
-            for marker in self.markers:
-                candidates.append((max(0.0, marker.t), "marker"))
+            marker_t = nearest(self._indexed_markers.times, raw_time_s)
+            if marker_t is not None:
+                candidates.append((max(0.0, marker_t), "marker"))
 
         if "clip_edge" in self._magnetic_targets:
-            for track in self.tracks:
-                for clip in track.clips:
-                    if clip.id in exclude_clip_ids:
-                        continue
-                    candidates.append((max(0.0, clip.start_time), "clip_edge"))
-                    candidates.append((max(0.0, clip.end_time), "clip_edge"))
+            edge = self._indexed_edges.closest(raw_time_s, MAGNET_PX / self.viewport.px_per_sec, exclude_clip_ids)
+            if edge is not None:
+                candidates.append((edge, "clip_edge"))
 
         if "beat" in self._magnetic_targets:
-            if self._beat_grid is not None and self._beat_grid.beat_times:
-                for bt in self._beat_grid.beat_times:
-                    candidates.append((max(0.0, bt), "beat"))
-                for dbt in self._beat_grid.downbeat_times:
-                    candidates.append((max(0.0, dbt), "beat"))
+            if self._audio_grid.beats or self._audio_grid.bars:
+                for times in (self._audio_grid.beats, self._audio_grid.bars):
+                    if (beat := nearest(times, raw_time_s)) is not None:
+                        candidates.append((beat, "beat"))
             else:
                 beat_step = 60.0 / self.bpm
                 k = max(0, round(max(0.0, raw_time_s) / beat_step))
                 for offset in (-1, 0, 1):
                     candidates.append((max(0.0, (k + offset) * beat_step), "beat"))
 
-        if "section" in self._magnetic_targets:
-            if self._audio_features is not None:
-                for sec_t in self._audio_features.section_boundaries:
-                    candidates.append((max(0.0, sec_t), "section"))
-            for evt in self._structure_events:
-                if evt.event_type in ("section", "section_change", "boundary") or evt.prev_section:
-                    candidates.append((max(0.0, evt.t), "section"))
+        if (
+            "section" in self._magnetic_targets
+            and (section := nearest(self._audio_grid.sections, raw_time_s)) is not None
+        ):
+            candidates.append((section, "section"))
 
         return candidates
 

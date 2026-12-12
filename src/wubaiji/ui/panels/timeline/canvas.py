@@ -11,7 +11,7 @@ import json
 import math
 from typing import Any, override
 
-from PySide6.QtCore import QMimeData, QPointF, QRectF, Qt
+from PySide6.QtCore import QLineF, QMimeData, QPointF, QRectF, Qt
 from PySide6.QtGui import (
     QBrush,
     QColor,
@@ -428,7 +428,7 @@ class TimelineCanvasWidget(QWidget):
             painter.drawLine(QPointF(0.0, y0 + row.total_height - 0.5), QPointF(w, y0 + row.total_height - 0.5))
 
         if self._vm.show_grid:
-            self._paint_grid(painter, w, h, t_vis_0, t_vis_1)
+            self._paint_grid(painter, h)
 
         if self._atmosphere is not None and self._atmosphere.progress() > 0.02:
             paint_ambient_dot_lattice(
@@ -483,36 +483,16 @@ class TimelineCanvasWidget(QWidget):
         painter.setFont(font)
         painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, "点击「+ 轨道」添加 DMX / 视觉轨开始编排")
 
-    def _paint_grid(self, painter: QPainter, w: float, h: float, t0: float, t1: float) -> None:
-        grid = self._vm.beat_grid
-        beat_pen = QPen(qcolor("lane_grid"), 1.0)
-        bar_pen = QPen(qcolor("lane_major"), 1.0)
-        if grid is not None and grid.beat_times:
-            downbeats = set(grid.downbeat_times)
-            for bt in grid.beat_times:
-                if bt < t0 - 1.0 or bt > t1 + 1.0:
-                    continue
-                x = self._vm.time_to_px(bt)
-                if 0.0 <= x <= w:
-                    painter.setPen(bar_pen if bt in downbeats else beat_pen)
-                    painter.drawLine(QPointF(x, 0.0), QPointF(x, h))
-        else:
-            beat_step = 60.0 / self._vm.bpm
-            if beat_step * self._vm.viewport.px_per_sec >= 12.0:
-                start_k = max(0, int(t0 / beat_step))
-                end_k = int(t1 / beat_step) + 1
-                for k in range(start_k, min(end_k + 1, start_k + 300)):
-                    x = self._vm.time_to_px(k * beat_step)
-                    if 0.0 <= x <= w:
-                        painter.setPen(bar_pen if k % 4 == 0 else beat_pen)
-                        painter.drawLine(QPointF(x, 0.0), QPointF(x, h))
-
-        sec_pen = QPen(qcolor("rhine_amber"), 1.0, Qt.PenStyle.DashLine)
-        for evt in self._vm.structure_events:
-            if t0 <= evt.t <= t1 and (evt.event_type in ("section", "section_change", "boundary") or evt.prev_section):
-                x = self._vm.time_to_px(evt.t)
-                painter.setPen(sec_pen)
-                painter.drawLine(QPointF(x, 0.0), QPointF(x, h))
+    def _paint_grid(self, painter: QPainter, h: float) -> None:
+        lines = self._vm.visible_grid()
+        for positions, pen in (
+            (lines.beats, QPen(qcolor("lane_grid"), 1.0)),
+            (lines.bars, QPen(qcolor("lane_major"), 1.0)),
+            (lines.sections, QPen(qcolor("rhine_amber"), 1.0, Qt.PenStyle.DashLine)),
+        ):
+            if positions:
+                painter.setPen(pen)
+                painter.drawLines([QLineF(x, 0.0, x, h) for x in positions])
 
     def _paint_row_clips(
         self,
