@@ -26,6 +26,7 @@ from wubaiji.domain.project import ProjectDocument
 from wubaiji.infrastructure._wb3d_wire import Wb3dWireCodec
 from wubaiji.infrastructure.native_adapters import Dx12Render3DHost
 from wubaiji.infrastructure.scene_rig import build_scene_fixtures
+from wubaiji.infrastructure.scene_snapshot import SceneSnapshotSync
 
 _LOG = logging.getLogger(__name__)
 
@@ -43,9 +44,40 @@ class _SceneRequest:
     token: str
     generation: int
     domain: tuple[int, ...]
+    project: str | None
+    configure: bool
+    snapshot: SceneSnapshotSync | None
+    refresh: bool
     cancelled: Event = field(default_factory=Event)
 
+    def send(self, submit: Callable[[bytes], object], payload: bytes) -> bool:
+        if self.cancelled.is_set() or (self.configure and not _send_scene(submit, payload)):
+            return False
+        if self.snapshot is None:
+            return True
+
+        def guarded(packet: bytes) -> object:
+            return False if self.cancelled.is_set() else submit(packet)
+
+        try:
+            self.snapshot.push(
+                self.document,
+                project_file=self.project,
+                token=self.token,
+                command_id=self.generation,
+                submit=guarded,
+                configured=self.configure,
+                force=self.refresh,
+            )
+            return True
+        except (ValueError, RuntimeError, OSError, TypeError, ArithmeticError, LookupError):
+            if not self.cancelled.is_set():
+                _LOG.exception("3D object upload failed at generation %d", self.generation)
+            return False
+
     def encode(self) -> bytes | None:
+        if not self.configure:
+            return b""
         try:
             return Wb3dWireCodec.encode_cmd_configure_scene(
                 token=self.token,
@@ -63,11 +95,10 @@ class _SceneRequest:
 
 def _send_scene(submit: Callable[[bytes], object], payload: bytes) -> bool:
     try:
-        submit(payload)
+        return submit(payload) is not False
     except (RuntimeError, ValueError, OSError):
         _LOG.warning("Skipping CmdConfigureScene push on unavailable render host", exc_info=True)
         return False
-    return True
 
 
 class _SceneEvents(QObject):
@@ -125,7 +156,7 @@ class _BuildScene(QRunnable):
             payload = self.request.encode()
             if self.native is not None and payload is not None:
                 if not self.request.cancelled.is_set():
-                    sent = _send_scene(self.native.submit_command_fb, payload)
+                    sent = self.request.send(self.native.submit_command_fb, payload)
                 payload = None
         finally:
             self.events.completed.emit(self.request.generation, payload, sent)
@@ -160,6 +191,8 @@ def compute_scene_domain_universes(document: ProjectDocument) -> tuple[int, ...]
 class MainWindowRuntimeDriver(QObject):
     """40Hz playback/DMX/3D runtime driver & scene-config synchronizer owned by `MainWindow`."""
 
+    scene_notice = Signal(str)
+
     def __init__(
         self,
         ctx: Any,
@@ -173,6 +206,9 @@ class MainWindowRuntimeDriver(QObject):
         self._in_tick: bool = False
         self._last_tick_mono_s: float = time.monotonic()
         self._scene_generation: int = 0
+        self._objects = SceneSnapshotSync()
+        self._sources: tuple[object, object] | None = None
+        self._last_issues: tuple[str, ...] = ()
         self._scene_events = _SceneEvents()
         self._scene_events.completed.connect(self._scene_completed)
         self._scene_events.document_changed.connect(self._on_document_changed)
@@ -274,7 +310,11 @@ class MainWindowRuntimeDriver(QObject):
         domain = compute_scene_domain_universes(doc)
         self._domain_universes = domain
         sig = self._scene_signature(doc, domain)
-        if not force and sig == self._last_scene_sig:
+        env = doc.substores.engine3d_state
+        assets, lights = env.scene_assets, env.virtual_fill_points
+        changed = self._sources is None or assets is not self._sources[0] or lights is not self._sources[1]
+        configure = force or sig != self._last_scene_sig
+        if not configure and not changed:
             return False
 
         if render3d is None or not getattr(render3d, "is_ready", False):
@@ -283,9 +323,18 @@ class MainWindowRuntimeDriver(QObject):
         if not callable(submit_fn):
             return False
 
+        previous = self._scene_events.queued or self._scene_events.building
+        if previous is not None:
+            configure = configure or previous.configure
+            force = force or previous.refresh
+        project = str(getattr(self._ctx.session, "file_path", "") or "") or None
+        sync = self._objects if assets or lights or (self._sources and any(self._sources)) else None
+        if previous is not None and previous.snapshot is not None:
+            sync = self._objects
+        self._sources = (assets, lights)
         self._last_scene_sig = sig
         self._scene_generation += 1
-        request = _SceneRequest(doc, self._scene_token, self._scene_generation, domain)
+        request = _SceneRequest(doc, self._scene_token, self._scene_generation, domain, project, configure, sync, force)
         if self._scene_events.building is not None:
             self._scene_events.building.cancelled.set()
             self._scene_events.queued = request
@@ -293,8 +342,8 @@ class MainWindowRuntimeDriver(QObject):
         return self._start_scene(request)
 
     def _start_scene(self, request: _SceneRequest) -> bool:
-        if len(request.document.fixtures) <= _INLINE_FIXTURES:
-            return self._finish_scene(request.encode(), sent=False)
+        if request.snapshot is None and len(request.document.fixtures) <= _INLINE_FIXTURES:
+            return self._finish_scene(request, request.encode(), sent=False)
         self._scene_events.building = request
         host = self._ctx.render3d
         native = host if isinstance(host, Dx12Render3DHost) else None
@@ -303,25 +352,31 @@ class MainWindowRuntimeDriver(QObject):
 
     @Slot(int, object, bool)
     def _scene_completed(self, generation: int, payload: bytes | None, sent: bool) -> None:
-        self._scene_events.building = None
+        request, self._scene_events.building = self._scene_events.building, None
         queued, self._scene_events.queued = self._scene_events.queued, None
         if self._scene_events.closed:
             return
         if queued is not None:
             self._start_scene(queued)
-        elif generation == self._scene_generation:
-            self._finish_scene(payload, sent=sent)
+        elif generation == self._scene_generation and request is not None:
+            self._finish_scene(request, payload, sent=sent)
 
-    def _finish_scene(self, payload: bytes | None, *, sent: bool) -> bool:
+    def _finish_scene(self, request: _SceneRequest, payload: bytes | None, *, sent: bool) -> bool:
         render3d = getattr(self._ctx, "render3d", None)
         if not getattr(render3d, "is_ready", False):
             self._last_scene_sig = None
             return False
         if not sent:
             submit = getattr(render3d, "submit_command_fb", None) or getattr(render3d, "submit_command", None)
-            if payload is None or not callable(submit) or not _send_scene(submit, payload):
-                self._last_scene_sig = None
+            if payload is None or not callable(submit) or not request.send(submit, payload):
+                self._last_scene_sig = self._sources = None
+                self.scene_notice.emit("三维场景同步失败。请检查模型路径与渲染引擎。")
                 return False
+        issues = self._objects.issues
+        if issues and issues != self._last_issues:
+            self.scene_notice.emit(f"{len(issues)} 个三维对象无法显示，请在对象树检查或重新链接。")
+            _LOG.warning("3D object diagnostics %s", issues[:8])
+        self._last_issues = issues
 
         self._last_pushed_sig = ()
         self._clock_dirty = True

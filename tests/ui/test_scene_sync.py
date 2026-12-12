@@ -181,3 +181,29 @@ def test_native_upload_runs_outside_gui_and_keeps_clock_on_main_thread(gui: Any)
             release.set()
             driver.stop()
             host.close()
+
+
+def test_objects_follow_edits_and_clear_on_new_project_without_rebuilding_fixture_data(gui: Any) -> None:
+    doc = _show(4)
+    with ScenarioHarness(load_builtins=False, initial_document=doc) as h:
+        driver = MainWindowRuntimeDriver(h.ctx)
+        try:
+            commands = h.render3d.submitted_commands_fb
+            assert len(commands) == 1
+            env = Environment3DDoc(scene_assets=({"component": "wall", "id": "wall-1"},))
+            placed = msgspec.structs.replace(doc, substores=ProjectSubstores(engine3d_state=env))
+            h.ctx.session.new_project(document=placed)
+            _wait(driver, gui)
+            assert len(commands) == 3
+            assert b"wall-1" in commands[-1]
+            assert b"fx0" not in commands[-1]
+            h.ctx.session.new_project(document=msgspec.structs.replace(placed, revision=12))
+            assert not driver.scene_pending
+            assert len(commands) == 3
+            h.ctx.session.new_project(document=doc)
+            _wait(driver, gui)
+            assert len(commands) == 4
+            assert b"wall-1" not in commands[-1]
+            assert not h.dmx.sent_frames
+        finally:
+            driver.stop()
