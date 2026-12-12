@@ -9,10 +9,11 @@ from typing import Any
 
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QKeyEvent
-from PySide6.QtWidgets import QGridLayout, QLabel, QScrollBar, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QGridLayout, QScrollBar, QToolButton, QVBoxLayout, QWidget
 
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 
+from ._music_assistant import MusicAssistant
 from .atmosphere_mode import TimelineAtmosphereController
 from .canvas import TimelineCanvasWidget
 from .ruler import RULER_HEIGHT_PX, TimelineRulerWidget
@@ -36,6 +37,9 @@ class TimelinePanel(QWidget):
         set_widget_semantic_props(self, role="panel", repolish=False)
         self._vm = view_model if view_model is not None else TimelineViewModel(ctx)
         self._owns_vm = view_model is None
+        # ADS can delete a dock's children without sending them a close event.
+        if self._owns_vm:
+            self.destroyed.connect(self._vm.dispose)
         self._atmosphere = TimelineAtmosphereController(self._vm, self)
         self._build_ui()
         self._toolbar.bind_atmosphere_controller(self._atmosphere)
@@ -76,6 +80,8 @@ class TimelinePanel(QWidget):
         self._atmosphere.set_unit(unit)
 
     def closeEvent(self, event: object) -> None:  # noqa: N802
+        if self._music is not None:
+            self._music.cancel()
         self._unsub()
         if self._owns_vm:
             self._vm.dispose()
@@ -94,34 +100,55 @@ class TimelinePanel(QWidget):
         grid.setContentsMargins(0, 0, 0, 0)
         grid.setSpacing(0)
 
-        self._corner = QLabel("轨道", grid_host)
+        self._music: MusicAssistant | None = None
+        self._grid = grid
+        self._corner = QToolButton(grid_host)
+        self._corner.setObjectName("timelineMusicToggle")
+        self._corner.setText("轨道    /    音符卷帘  ▾")
+        self._corner.setCheckable(True)
+        self._corner.setEnabled(getattr(self._vm.ctx, "music_guide", None) is not None)
         self._corner.setFixedSize(HEADER_WIDTH_PX, RULER_HEIGHT_PX)
-        self._corner.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        set_widget_semantic_props(self._corner, role="zone-header", repolish=False)
+        self._corner.setToolTip("展开音符卷帘 · 本机转录、MIDI 和 Qwen4 辅助编排")
+        self._corner.toggled.connect(self._toggle_music)
+        set_widget_semantic_props(self._corner, role="tool", repolish=False)
         grid.addWidget(self._corner, 0, 0)
 
         self._ruler = TimelineRulerWidget(self._vm, grid_host)
         grid.addWidget(self._ruler, 0, 1)
 
         self._headers = TrackHeaderWidget(self._vm, grid_host)
-        grid.addWidget(self._headers, 1, 0)
+        grid.addWidget(self._headers, 2, 0)
 
         self._canvas = TimelineCanvasWidget(self._vm, grid_host)
-        grid.addWidget(self._canvas, 1, 1)
+        grid.addWidget(self._canvas, 2, 1)
 
         self._vscroll = QScrollBar(Qt.Orientation.Vertical, grid_host)
         self._vscroll.valueChanged.connect(lambda v: self._vm.set_scroll(scroll_y_px=float(v)))
-        grid.addWidget(self._vscroll, 1, 2)
+        grid.addWidget(self._vscroll, 2, 2)
 
         self._hscroll = QScrollBar(Qt.Orientation.Horizontal, grid_host)
         self._hscroll.valueChanged.connect(lambda v: self._vm.set_scroll(scroll_x_px=float(v)))
-        grid.addWidget(self._hscroll, 2, 1)
+        grid.addWidget(self._hscroll, 3, 1)
 
         grid.setColumnStretch(1, 1)
-        grid.setRowStretch(1, 1)
+        grid.setRowStretch(2, 1)
         root.addWidget(grid_host, 1)
 
+    def _toggle_music(self, visible: bool) -> None:
+        if self._music is None:
+            self._music = MusicAssistant(self._vm, self)
+            self._music.preview_changed.connect(self._canvas.set_phrase_preview)
+            self._grid.addWidget(self._music, 1, 0, 1, 2)
+        self._corner.setText("收起音符卷帘  ▴" if visible else "轨道    /    音符卷帘  ▾")
+        if not visible:
+            self._music.discard_preview()
+        self._music.setVisible(visible)
+        if visible:
+            self._music.sync()
+
     def _sync_scrollbars(self) -> None:
+        if self._music is not None and not self._music.isHidden():
+            self._music.sync()
         vp = self._vm.viewport
         total_w = max(0, int(self._vm.content_duration_s() * vp.px_per_sec + 240.0 - vp.viewport_width_px))
         total_h = max(0, self._vm.total_content_height_px() - int(vp.viewport_height_px))

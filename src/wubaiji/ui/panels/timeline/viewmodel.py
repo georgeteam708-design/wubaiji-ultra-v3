@@ -35,6 +35,7 @@ from wubaiji.domain.timeline import (
 )
 from wubaiji.ui.theme.tokens import RHINE_PALETTE
 
+from ._phrase import PhrasePlan
 from ._vm_base import _TimelineViewModelBase
 from ._vm_types import (
     ALL_CANONICAL_TRACK_KINDS,
@@ -306,6 +307,27 @@ class TimelineViewModel(_TimelineViewModelBase):
         self._commit_document(with_document_tracks(self.document, updated_tracks), label="切分片段")
         self.select_clip(right_clip.id)
         return (left_clip, right_clip)
+
+    def can_place_phrase(self, plan: PhrasePlan) -> bool:
+        return (
+            self.document is plan.document
+            and not self.is_playing
+            and not self.is_recording
+            and self.drag_session is None
+            and self.ctx.music_guide.index is plan.index
+            and not self.ctx.music_guide.busy
+            and self.selected_clip_ids == plan.selected
+            and not any(self.is_track_locked(tid) for tid in plan.additions)
+        )
+
+    def place_phrase(self, plan: PhrasePlan) -> int:
+        if not plan.starts or not self.can_place_phrase(plan):
+            return 0
+        self._commit_document(plan.updated_document(), label="按起音复用片段")
+        self._selected_clip_ids = [c.id for clips in plan.additions.values() for c in clips]
+        self._push_selection_to_store()
+        self._notify()
+        return len(self._selected_clip_ids)
 
     def duplicate_selected(self, *, gap_s: float = 0.0) -> tuple[Clip, ...]:
         """Duplicate selected clips immediately after each clip's end time."""

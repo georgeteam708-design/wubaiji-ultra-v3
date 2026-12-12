@@ -83,6 +83,7 @@ class TimelineCanvasWidget(QWidget):
         self._hover_u: float | None = None
         self._cursor_pos: QPointF | None = None
         self._drop_preview: tuple[str, float, float, str] | None = None
+        self._phrase_preview: dict[str, tuple[Clip, ...]] = {}
         self.setObjectName("timelineCanvas")
         self.setAcceptDrops(True)
         self.setMouseTracking(True)
@@ -445,6 +446,8 @@ class TimelineCanvasWidget(QWidget):
             if y0 + row.total_height < 0.0 or y0 > h:
                 continue
             self._paint_row_clips(painter, row, y0, w, t_vis_0, t_vis_1, selected_ids)
+            if self._phrase_preview:
+                self._paint_phrase(painter, row, y0, w)
             if row.sublanes:
                 self._paint_sublanes(painter, row, y0, w)
 
@@ -456,6 +459,24 @@ class TimelineCanvasWidget(QWidget):
         self._paint_playhead(painter, w, h)
         self._paint_marquee(painter)
         painter.end()
+
+    def set_phrase_preview(self, additions: dict[str, tuple[Clip, ...]]) -> None:
+        self._phrase_preview = additions
+        self.update()
+
+    def _paint_phrase(self, painter: QPainter, row: TrackLaneRow, y0: float, width: float) -> None:
+        painter.save()
+        painter.setBrush(qcolor("accent", 34))
+        painter.setPen(QPen(qcolor("accent"), 1.25, Qt.PenStyle.DashLine))
+        for clip in self._phrase_preview.get(row.track.id, ()):
+            x0, x1 = self._vm.time_to_px(clip.start_time), self._vm.time_to_px(clip.end_time)
+            if x1 < 0 or x0 > width:
+                continue
+            rect = QRectF(x0, y0 + 4, max(1.0, x1 - x0), row.base_height - 8)
+            painter.drawRoundedRect(rect, 3.0, 3.0)
+            if rect.width() > 54:
+                painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, f"{clip.start_time:.2f}s")
+        painter.restore()
 
     def _paint_drop_preview(self, painter: QPainter, rows: tuple[TrackLaneRow, ...], scroll_y: float) -> None:
         if self._drop_preview is None:

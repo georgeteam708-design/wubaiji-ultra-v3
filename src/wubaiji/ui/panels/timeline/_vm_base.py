@@ -71,6 +71,7 @@ class _TimelineViewModelBase:
         self._beat_grid: BeatGrid | None = None
         self._structure_events: tuple[MusicStructureEvent, ...] = ()
         self._audio_duration_s = 0.0
+        self._audio_start_s: float | None = None
         self._section_boundaries: tuple[float, ...] = ()
         self._audio_grid = AudioGrid()
         self._marker_index = MarkerIndex(())
@@ -158,6 +159,7 @@ class _TimelineViewModelBase:
         self._notify()
 
     def _on_document_changed(self, _doc: ProjectDocument) -> None:
+        self._audio_start_s = None
         if self._clip_edges.tracks is not get_document_tracks(_doc):
             self._clip_edges = ClipEdges(())
         self._notify()
@@ -221,6 +223,24 @@ class _TimelineViewModelBase:
     @property
     def tracks(self) -> tuple[Track, ...]:
         return get_document_tracks(self.document)
+
+    @property
+    def audio_start_s(self) -> float:
+        """Place source-relative notes once per document, preserving an explicit zero."""
+        if self._audio_start_s is None:
+            doc = self.document
+            program = doc.active_program()
+            start = doc.substores.audio_clip_state.start_time
+            # MCP can replace the root audio before the programme has adopted its new path.
+            if program is not None and (
+                not program.audio_path or not doc.metadata.audio_path or program.audio_path == doc.metadata.audio_path
+            ):
+                start = program.audio_clip_state.get("start_time", start)
+            try:
+                self._audio_start_s = 0.0 if isinstance(start, bool) else _positive_or(start, 0.0)
+            except OverflowError:
+                self._audio_start_s = 0.0
+        return self._audio_start_s
 
     @property
     def bpm(self) -> float:
@@ -343,9 +363,8 @@ class _TimelineViewModelBase:
             end_s = max(end_s, self.loop_region.end)
         guide = getattr(self.ctx, "music_guide", None)
         index = guide.index if guide is not None else None
-        if index is not None:
-            end_s = max(end_s, index.duration_s + self.document.substores.audio_clip_state.start_time)
-        return max(end_s, self._audio_duration_s)
+        audio_duration = max(self._audio_duration_s, index.duration_s if index is not None else 0.0)
+        return max(end_s, self.audio_start_s + audio_duration) if audio_duration > 0.0 else end_s
 
     def zoom_fit(self, *, padding_ratio: float = 1.06) -> float:
         duration = max(1.0, self.content_duration_s()) * max(1.0, float(padding_ratio))
