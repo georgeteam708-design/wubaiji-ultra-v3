@@ -1349,8 +1349,7 @@ void EngineSession::reconcile_scene_selection_locked() {
         return get_visual_object_pose_locked(ref.role, ref.id, pos, rot);
     };
     const auto viewable = [&](const std::string& id) {
-        const auto* asset = scene_assets_.find(id);
-        return asset && asset->visible;
+        return scene_assets_.find_interactive(id) != nullptr;
     };
     if (modal_transform_.active &&
         ((modal_transform_.asset_mode && !viewable(modal_transform_.asset_id)) ||
@@ -2782,13 +2781,12 @@ void EngineSession::process_command_locked(const std::string& method, const nloh
             selected_visual_object_ = {};
             gizmo_.clear_selected_visual();
         }
-        const auto* asset = scene_assets_.find(id);
-        gizmo_.set_selected_asset(asset && asset->visible ? id : "");
+        gizmo_.set_selected_asset(scene_assets_.find_interactive(id) ? id : "");
         return;
     }
 
     if (method == "frameModel" && arg.is_string()) {
-        if (const auto* a = scene_assets_.find(arg.get<std::string>())) {
+        if (const auto* a = scene_assets_.find_interactive(arg.get<std::string>())) {
             const float aspect = static_cast<float>(physical_w_) / static_cast<float>(std::max(1u, physical_h_));
             navigator_.frame_bounds(a->world_bounds, aspect, true);
         }
@@ -3198,7 +3196,7 @@ void EngineSession::process_command_locked(const std::string& method, const nloh
         } else if (!selected_ids_.empty()) {
             navigator_.frame_fixtures(rig_, selected_ids_, true, aspect, true);
         } else if (!gizmo_.selected_asset().empty()) {
-            if (const auto* a = scene_assets_.find(gizmo_.selected_asset())) {
+            if (const auto* a = scene_assets_.find_interactive(gizmo_.selected_asset())) {
                 navigator_.frame_bounds(a->world_bounds, aspect, true);
             }
         } else {
@@ -4168,7 +4166,7 @@ bool EngineSession::begin_modal_transform_locked(const std::string& operation, f
     st.start_y = cy;
 
     if (!gizmo_.selected_asset().empty()) {
-        if (const auto* a = scene_assets_.find(gizmo_.selected_asset())) {
+        if (const auto* a = scene_assets_.find_interactive(gizmo_.selected_asset())) {
             st.asset_mode = true;
             st.asset_id = gizmo_.selected_asset();
             st.asset_orig_pos = a->position;
@@ -4380,7 +4378,7 @@ void EngineSession::commit_modal_transform_locked() {
     modal_transform_ = {};
 
     if (finished.asset_mode) {
-        if (const auto* a = scene_assets_.find(finished.asset_id)) {
+        if (const auto* a = scene_assets_.find_interactive(finished.asset_id)) {
             nlohmann::json pose{
                 {"position", {a->position.x, a->position.y, a->position.z}},
                 {"rotation_deg", {a->rotation_deg.x, a->rotation_deg.y, a->rotation_deg.z}},

@@ -175,6 +175,7 @@ struct ImportedSceneAsset {
     std::string url;
     std::string local_path;
     bool visible = true;
+    bool locked = false;
     glm::vec3 position{0.0f};
     glm::vec3 rotation_deg{0.0f};
     float scale = 1.0f;
@@ -182,6 +183,12 @@ struct ImportedSceneAsset {
     bool lights_enabled = true;
     uint64_t palette_serial = 0;
     std::unordered_map<std::string, SurfaceOverride> surface_overrides;
+
+    // World geometry surrounds the build area. Its AABB must never become a tool target.
+    bool is_world_backdrop() const {
+        return locked && (id == "wbj.world/tide" || id == "wbj.world/cloud" || id == "wbj.world/aurora");
+    }
+    bool interactive() const { return visible && !is_world_backdrop(); }
 
     const SurfaceOverride* find_surface_override(const ImportedSceneSubMesh& sm) const {
         if (surface_overrides.empty()) return nullptr;
@@ -226,7 +233,7 @@ public:
     void set_asset_pose(const std::string& id, const glm::vec3& position, const glm::vec3& rotation_deg);
     bool set_asset_scale(const std::string& id, float scale) {
         auto* a = find(id);
-        if (!a) return false;
+        if (!a || a->is_world_backdrop()) return false;
         a->scale = std::clamp(scale, 0.01f, 100.0f);
         a->update_transform();
         ++revision_;
@@ -258,6 +265,10 @@ public:
     std::string pick(const Ray& ray, float max_distance = 5000.0f) const;
     const ImportedSceneAsset* find(const std::string& id) const;
     ImportedSceneAsset* find(const std::string& id);
+    const ImportedSceneAsset* find_interactive(const std::string& id) const {
+        const auto* asset = find(id);
+        return asset && asset->interactive() ? asset : nullptr;
+    }
     const std::unordered_map<std::string, ImportedSceneAsset>& entries() const { return entries_; }
     std::unordered_map<std::string, ImportedSceneAsset>& entries() { return entries_; }
     const std::vector<std::string>& palette_order() const { return palette_order_; }

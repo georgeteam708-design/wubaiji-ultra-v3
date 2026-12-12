@@ -44,11 +44,15 @@ def _inspect(host: Dx12Render3DHost) -> dict[str, Any]:
     return dict(json.loads(reply.data["json_utf8"]))
 
 
-def _hit(host: Dx12Render3DHost) -> dict[str, Any] | None:
-    request = Wb3dWireCodec.encode_query(QueryPayloadKind.QUERY_HIT_TEST, params={"x": 96, "y": 54})
+def _query_center(host: Dx12Render3DHost, kind: QueryPayloadKind) -> dict[str, Any]:
+    request = Wb3dWireCodec.encode_query(kind, params={"x": 96, "y": 54})
     reply = Wb3dWireCodec.decode_envelope(host.query_fb(request))
     assert reply.ok, reply.error_message
-    ref = reply.data["visual_object"]
+    return dict(reply.data)
+
+
+def _hit(host: Dx12Render3DHost) -> dict[str, Any] | None:
+    ref = _query_center(host, QueryPayloadKind.QUERY_HIT_TEST)["visual_object"]
     return dict(ref) if ref else None
 
 
@@ -117,6 +121,37 @@ def model(tmp_path: Path) -> dict[str, Any]:
     mesh = tmp_path / "样板 %23 #1.OBJ"
     mesh.write_text("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n", encoding="ascii")
     return {"id": "shell", "asset_path": mesh.as_uri(), "position": (-4.0, 2.0, 5.0), "scale": (2.0, 2.0, 2.0)}
+
+
+def test_world_backdrops_render_without_blocking_model_interaction(
+    scene_host: Dx12Render3DHost, model: dict[str, Any]
+) -> None:
+    assets = Wb3dWireCodec.encode_cmd_set_scene_assets
+    camera = Wb3dWireCodec.encode_cmd_set_camera
+    user = dict(model, id="wbj.world/tide-user", position=(-1.0, 3.0, 0.0))
+    empty_point = _query_center(scene_host, QueryPayloadKind.QUERY_SCENE_POINT)
+    for key in ("tide", "cloud", "aurora"):
+        backdrop = dict(model, id=f"wbj.world/{key}", position=(-1.0, 3.0, 5.0), locked=True)
+        scene_host.submit_command_fb(assets(token=_TOKEN, assets=[backdrop]))
+        state = _inspect(scene_host)["sceneAssets"]
+        assert state["models"] == state["triangles"] == 1
+        assert not _query_center(scene_host, QueryPayloadKind.QUERY_HIT_TEST)["hit"]
+        assert _query_center(scene_host, QueryPayloadKind.QUERY_SCENE_POINT) == empty_point
+        assert not _select(scene_host, kind=0, id=backdrop["id"])["selectedAsset"]
+        before = _query_center(scene_host, QueryPayloadKind.QUERY_CAMERA_STATE)
+        scene_host.submit_command_fb(camera(token=_TOKEN, frame_model_id=backdrop["id"]))
+        assert _query_center(scene_host, QueryPayloadKind.QUERY_CAMERA_STATE) == before
+        scene_host.submit_command_fb(assets(token=_TOKEN, assets=[backdrop, user]))
+        hit = _query_center(scene_host, QueryPayloadKind.QUERY_HIT_TEST)
+        assert hit["asset_id"] == user["id"]
+        assert hit["world_point"] == pytest.approx(_POSITION, abs=1e-3)
+        assert _select(scene_host, kind=0, id=user["id"])["selectedAsset"] == user["id"]
+    # A matching name or a lock on its own cannot turn a project mesh into a world.
+    for other in (dict(user, id="wbj.world/tide"), dict(user, locked=True)):
+        scene_host.submit_command_fb(assets(token=_TOKEN, assets=[other]))
+        assert _query_center(scene_host, QueryPayloadKind.QUERY_HIT_TEST)["asset_id"] == other["id"]
+    scene_host.submit_command_fb(camera(token=_TOKEN, frame_model_id=user["id"]))
+    assert _query_center(scene_host, QueryPayloadKind.QUERY_CAMERA_STATE)["moving"]
 
 
 def test_scene_selection_owners_and_same_token_refresh(scene_host: Dx12Render3DHost, model: dict[str, Any]) -> None:

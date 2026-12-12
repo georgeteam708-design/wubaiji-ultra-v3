@@ -1277,6 +1277,7 @@ void SceneAssetManager::sync_rows(const nlohmann::json& rows_json, bool defer_ge
             asset.url = r.value("url", "");
             asset.local_path = DeviceModelLibrary::url_to_local_path(asset.url);
             asset.visible = r.value("visible", true);
+            asset.locked = r.value("locked", false);
             asset.position = json_v3(r.value("position", nlohmann::json::array()), glm::vec3(0.0f));
             asset.rotation_deg = json_v3(r.value("rotation_deg", nlohmann::json::array()), glm::vec3(0.0f));
             asset.scale = r.value("scale", 1.0f);
@@ -1304,6 +1305,7 @@ void SceneAssetManager::sync_rows(const nlohmann::json& rows_json, bool defer_ge
             auto& asset = it->second;
             asset.name = r.value("name", asset.name);
             asset.visible = r.value("visible", asset.visible);
+            asset.locked = r.value("locked", asset.locked);
             asset.position = json_v3(r.value("position", nlohmann::json::array()), asset.position);
             asset.rotation_deg = json_v3(r.value("rotation_deg", nlohmann::json::array()), asset.rotation_deg);
             asset.scale = r.value("scale", asset.scale);
@@ -1485,7 +1487,7 @@ bool SceneAssetManager::update_animations(double show_seconds) {
 
 void SceneAssetManager::set_asset_pose(const std::string& id, const glm::vec3& position, const glm::vec3& rotation_deg) {
     auto it = entries_.find(id);
-    if (it == entries_.end()) return;
+    if (it == entries_.end() || it->second.is_world_backdrop()) return;
     it->second.position = position;
     it->second.rotation_deg = rotation_deg;
     it->second.update_transform();
@@ -1496,7 +1498,7 @@ std::string SceneAssetManager::pick(const Ray& ray, float max_distance) const {
     float best_t = max_distance;
     std::string best_id;
     for (const auto& [id, asset] : entries_) {
-        if (!asset.visible || !asset.loaded || !asset.world_bounds.valid()) continue;
+        if (!asset.interactive() || !asset.loaded || !asset.world_bounds.valid()) continue;
         float t = 0.0f;
         if (ray_intersects_aabb(ray, asset.world_bounds.min_pt, asset.world_bounds.max_pt, t) && t < best_t) {
             best_t = t;

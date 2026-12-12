@@ -398,7 +398,7 @@ std::optional<glm::vec3> CameraNavigator::scene_point(
     }
     for (const auto& [_, a] : assets.entries()) {
         float t = 0.0f;
-        if (a.visible && a.loaded && a.world_bounds.valid() &&
+        if (a.interactive() && a.loaded && a.world_bounds.valid() &&
             ray_intersects_aabb(ray, a.world_bounds.min_pt, a.world_bounds.max_pt, t) &&
             t < best_t) {
             best_t = t;
