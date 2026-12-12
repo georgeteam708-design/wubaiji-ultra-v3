@@ -9,13 +9,15 @@ import os
 import tempfile
 import threading
 import time
-from collections.abc import Callable, Mapping
+import uuid
+from collections.abc import Callable, Collection, Mapping
 from pathlib import Path
 from typing import Any, Final
 
 import msgspec
 
 from wubaiji.domain.project import ProjectDocument, ProjectMetadata
+from wubaiji.domain.timeline import TimelineProgram
 from wubaiji.ports.registries import CodecExportResult, CodecImportResult, IFormatCodec, IFormatCodecRegistry
 from wubaiji.ports.services import IClock, IEventBus, IUndoService, UnsubscribeFn
 
@@ -61,6 +63,63 @@ def _merge_by_id[T](existing: tuple[T, ...], incoming: tuple[T, ...], key_fn: Ca
     return tuple(merged)
 
 
+def _promote_root_tracks(doc: ProjectDocument, *, reserved_ids: Collection[str] = ()) -> ProjectDocument:
+    """Keep an existing root-only arrangement when entering programme mode.
+
+    Once any programme exists the root tracks are only the active programme's
+    mirror. Reuse the immutable track tuple, including its original DMX frames.
+    """
+    if doc.programs or not doc.tracks:
+        return doc
+    meta = doc.metadata
+    program_id = meta.current_program_id
+    if not program_id or program_id in reserved_ids:
+        seed = f"wubaiji:draft:{meta.created_at}:{doc.tracks[0].id}"
+        prefix = f"prog_{uuid.uuid5(uuid.NAMESPACE_URL, seed).hex}"
+        program_id = prefix
+        suffix = 1
+        while program_id in reserved_ids:
+            suffix += 1
+            program_id = f"{prefix}_{suffix}"
+    draft = TimelineProgram(
+        id=program_id,
+        name=meta.name if meta.name and meta.name != ProjectMetadata().name else "节目 1",
+        tracks=doc.tracks,
+        audio_path=meta.audio_path,
+        created_at=meta.created_at,
+        updated_at=meta.created_at,
+    )
+    return msgspec.structs.replace(
+        doc, programs=(draft,), metadata=msgspec.structs.replace(meta, current_program_id=program_id)
+    )
+
+
+def programmes_with_current_tracks(doc: ProjectDocument) -> tuple[TimelineProgram, ...]:
+    """Flush the outgoing arrangement before a switch, duplicate or new programme."""
+    active = doc.active_program()
+    if active is None:
+        return doc.programs
+    tracks = doc.tracks or active.tracks
+    audio_path = active.audio_path or doc.metadata.audio_path
+    if tracks == active.tracks and audio_path == active.audio_path:
+        return doc.programs
+    updated = msgspec.structs.replace(active, tracks=tracks, audio_path=audio_path)
+    return tuple(updated if p.id == active.id else p for p in doc.programs)
+
+
+def create_programme(doc: ProjectDocument, name: str = "") -> ProjectDocument:
+    """Append and select a blank programme in a single undoable document mutation."""
+    doc = _promote_root_tracks(doc)
+    programs = programmes_with_current_tracks(doc)
+    prog = TimelineProgram(
+        id=f"prog_{uuid.uuid4().hex[:8]}",
+        name=name.strip() or f"节目 {len(programs) + 1}",
+        audio_path="" if programs else doc.metadata.audio_path,
+    )
+    meta = msgspec.structs.replace(doc.metadata, current_program_id=prog.id, audio_path=prog.audio_path)
+    return msgspec.structs.replace(doc, metadata=meta, programs=(*programs, prog), tracks=())
+
+
 def merge_project_documents(base: ProjectDocument, incoming: ProjectDocument) -> ProjectDocument:
     """Pure deterministic merge combining `incoming` entities into `base` without losing existing items."""
     merged_markers = tuple(
@@ -71,15 +130,30 @@ def merge_project_documents(base: ProjectDocument, incoming: ProjectDocument) ->
     )
     merged_unknown = dict(base.unknown_fields)
     merged_unknown.update(incoming.unknown_fields)
+    if base.programs or incoming.programs:
+        base = _promote_root_tracks(base, reserved_ids={p.id for p in incoming.programs})
+        incoming = _promote_root_tracks(incoming, reserved_ids={p.id for p in base.programs})
+        programs = _merge_by_id(
+            programmes_with_current_tracks(base), programmes_with_current_tracks(incoming), lambda p: p.id
+        )
+        active_id = (base if base.programs else incoming).metadata.current_program_id
+        active = next((p for p in programs if p.id == active_id), programs[0])
+        metadata = msgspec.structs.replace(base.metadata, current_program_id=active.id, audio_path=active.audio_path)
+        tracks = active.tracks
+    else:
+        metadata = base.metadata
+        programs = ()
+        tracks = _merge_by_id(base.tracks, incoming.tracks, lambda t: t.id)
     return msgspec.structs.replace(
         base,
+        metadata=metadata,
         fixture_profiles=_merge_by_id(base.fixture_profiles, incoming.fixture_profiles, lambda p: p.id),
         fixtures=_merge_by_id(base.fixtures, incoming.fixtures, lambda f: f.id),
         fixture_groups=_merge_by_id(base.fixture_groups, incoming.fixture_groups, lambda g: g.id),
         logical_devices=_merge_by_id(base.logical_devices, incoming.logical_devices, lambda d: d.id),
         splines=_merge_by_id(base.splines, incoming.splines, lambda s: s.id),
-        tracks=_merge_by_id(base.tracks, incoming.tracks, lambda t: t.id),
-        programs=_merge_by_id(base.programs, incoming.programs, lambda p: p.id),
+        tracks=tracks,
+        programs=programs,
         markers=merged_markers,
         loop=incoming.loop if incoming.loop is not None else base.loop,
         unknown_fields=merged_unknown,
@@ -576,5 +650,7 @@ __all__ = [
     "TOPIC_PROJECT_OPENED",
     "TOPIC_PROJECT_SAVED",
     "ProjectSession",
+    "create_programme",
     "merge_project_documents",
+    "programmes_with_current_tracks",
 ]

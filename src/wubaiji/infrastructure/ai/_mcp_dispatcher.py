@@ -12,12 +12,13 @@ from typing import Any, Final
 
 import msgspec
 
+from wubaiji.application.project_session import create_programme, programmes_with_current_tracks
 from wubaiji.domain.dmx import DMX_CHANNELS_PER_UNIVERSE, DmxFrame, DmxMixRequest
 from wubaiji.domain.effects import CurveMapping, CurvePoint
 from wubaiji.domain.enums import DmxLayerId, HoldMode, TrackKind
 from wubaiji.domain.fixtures import FixtureGroup, FixtureInstance, FixtureProfile
 from wubaiji.domain.project import ProjectDocument
-from wubaiji.domain.timeline import Clip, ClipTiming, TimelineProgram, Track
+from wubaiji.domain.timeline import Clip, ClipTiming, Track
 
 from ._mcp_types import EXPECTED_MCP_TOOL_NAMES, McpRuntimeServices
 from .grammars import (
@@ -1244,26 +1245,20 @@ class _McpDispatcher:
         request_id: str | None,
     ) -> dict[str, Any]:
         def _apply() -> dict[str, Any]:
-            progs = list(self.doc.programs)
             prev_active = self.doc.metadata.current_program_id
             if action == "create":
                 if not name or not name.strip():
                     raise ValueError("programme_edit create requires non-empty name")
-                pid = f"prog_{uuid.uuid4().hex[:8]}"
-                prog = TimelineProgram(id=pid, name=name.strip())
-                progs.append(prog)
-                new_meta = msgspec.structs.replace(self.doc.metadata, current_program_id=pid)
-                self._svc.session.replace_document(
-                    msgspec.structs.replace(self.doc, metadata=new_meta, programs=tuple(progs), tracks=()),
-                    label="mcp:create_programme",
-                    record_undo=True,
-                )
+                updated = create_programme(self.doc, name)
+                pid = updated.metadata.current_program_id
+                self._svc.session.replace_document(updated, label="mcp:create_programme", record_undo=True)
                 return {
                     "action": action,
                     "previous_active_id": prev_active,
                     "active_programme_id": pid,
                     "programme_id": pid,
                 }
+            progs = list(programmes_with_current_tracks(self.doc))
             target = next((p for p in progs if p.id == programme_id), None)
             if target is None:
                 raise ValueError(f"Programme not found: {programme_id!r}")
@@ -1290,9 +1285,11 @@ class _McpDispatcher:
                 )
                 return {"action": action, "programme_id": new_id, "source_id": target.id}
             if action == "activate":
-                new_meta = msgspec.structs.replace(self.doc.metadata, current_program_id=target.id)
+                new_meta = msgspec.structs.replace(
+                    self.doc.metadata, current_program_id=target.id, audio_path=target.audio_path
+                )
                 self._svc.session.replace_document(
-                    msgspec.structs.replace(self.doc, metadata=new_meta, tracks=target.tracks),
+                    msgspec.structs.replace(self.doc, metadata=new_meta, programs=tuple(progs), tracks=target.tracks),
                     label="mcp:activate_programme",
                     record_undo=True,
                 )

@@ -305,18 +305,14 @@ class SelectionStore:
             all_tracks.extend(prog.tracks)
         valid_tracks = {tr.id for tr in all_tracks}
         valid_clips = {cl.id for tr in all_tracks for cl in tr.clips}
-        valid_programmes = {prog.id for prog in document.programs}
+        active = document.active_program()
+        new_prog = active.id if active is not None else ""
 
         with self._lock:
             cur = self._snapshot
             new_fx = tuple(fid for fid in cur.fixture_ids if fid in valid_fixtures)
             new_tr = tuple(tid for tid in cur.track_ids if tid in valid_tracks)
             new_cl = tuple(cid for cid in cur.clip_ids if cid in valid_clips)
-            new_prog = cur.active_programme_id
-            if valid_programmes and (not new_prog or new_prog not in valid_programmes):
-                active = document.active_program()
-                new_prog = active.id if active is not None else ""
-
             topics: list[str] = []
             if new_fx != cur.fixture_ids:
                 topics.append(TOPIC_FIXTURES_CHANGED)

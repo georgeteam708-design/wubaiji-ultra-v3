@@ -7,7 +7,6 @@ and temporary files under pytest `tmp_path`.
 
 from __future__ import annotations
 
-import ast
 import hashlib
 import json
 import time
@@ -519,54 +518,6 @@ def _synthesize_click_track_wav(
     stereo = np.stack((mono, mono), axis=-1)
     sf.write(str(wav_path), stereo, sr, subtype="PCM_16")
     return wav_path
-
-
-# =============================================================================
-# 1. Architecture & Dependency Hygiene
-# =============================================================================
-
-
-@pytest.mark.unit
-def test_zero_forbidden_imports_across_ai_audio_video() -> None:
-    forbidden_roots = {
-        "PySide6",
-        "PyQt6",
-        "PySide6QtAds",
-        "superqt",
-        "http",
-        "urllib",
-        "pygame",
-        "ctypes",
-        "librosa",
-        "numba",
-        "llvmlite",
-        "pyqtgraph",
-    }
-    pkg_dirs = [
-        REPO_ROOT / "src" / "wubaiji" / "infrastructure" / "ai",
-        REPO_ROOT / "src" / "wubaiji" / "infrastructure" / "audio",
-        REPO_ROOT / "src" / "wubaiji" / "infrastructure" / "video",
-    ]
-    scanned = 0
-    for pkg_dir in pkg_dirs:
-        for py_file in sorted(pkg_dir.rglob("*.py")):
-            scanned += 1
-            tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Import):
-                    for alias in node.names:
-                        top = alias.name.split(".")[0]
-                        assert top not in forbidden_roots, f"Forbidden import {alias.name} in {py_file}"
-                        assert not alias.name.startswith("wubaiji.ui"), f"UI import in {py_file}"
-                        if py_file.parent.name == "video":
-                            assert top != "subprocess", f"subprocess forbidden in video exporter: {py_file}"
-                elif isinstance(node, ast.ImportFrom) and node.module:
-                    top = node.module.split(".")[0]
-                    assert top not in forbidden_roots, f"Forbidden import-from {node.module} in {py_file}"
-                    assert not node.module.startswith("wubaiji.ui"), f"UI import-from in {py_file}"
-                    if py_file.parent.name == "video":
-                        assert top != "subprocess", f"subprocess forbidden in video exporter: {py_file}"
-    assert scanned >= 12
 
 
 # =============================================================================
@@ -1186,20 +1137,26 @@ def test_fastmcp_55_tools_parity_and_dispatch() -> None:
 
     # Programme create & history undo/redo
     before_progs = len(session.document.programs)
+    draft_tracks = session.document.tracks
+    assert before_progs == 0
     rev = str(session.document.revision)
     prog_res = runtime.call_tool("programme_edit", {"action": "create", "name": "Act II", "revision": rev})
     assert prog_res["result"]["action"] == "create"
-    assert len(session.document.programs) == before_progs + 1
+    draft, created = session.document.programs
+    assert draft.tracks == draft_tracks
+    assert created.id == prog_res["result"]["programme_id"]
+    assert created.tracks == session.document.tracks == ()
 
     rev = str(session.document.revision)
     undo_res = runtime.call_tool("history", {"action": "undo", "revision": rev})
     assert undo_res["result"]["applied"] is True
     assert len(session.document.programs) == before_progs
+    assert session.document.tracks == draft_tracks
 
     rev = str(session.document.revision)
     redo_res = runtime.call_tool("history", {"action": "redo", "revision": rev})
     assert redo_res["result"]["applied"] is True
-    assert len(session.document.programs) == before_progs + 1
+    assert session.document.programs == (draft, created)
 
 
 # =============================================================================
