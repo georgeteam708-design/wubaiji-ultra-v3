@@ -13,6 +13,7 @@ import msgspec
 
 from wubaiji.domain.project import ProjectDocument
 from wubaiji.infrastructure._wb3d_wire import Wb3dWireCodec
+from wubaiji.infrastructure.world_maps import scenery, world_key
 
 type Row = dict[str, Any]
 type Rows = tuple[Row, ...]
@@ -254,6 +255,7 @@ def _project_assets(rows: Rows, project_file: str | None) -> tuple[Rows, Rows, t
 class _State:
     token: str
     project: str | None
+    world: str
     scene_rows: Rows
     light_rows: Rows
     models: Rows
@@ -290,7 +292,8 @@ class SceneSnapshotSync:
         env = document.substores.engine3d_state
         prev = self._last
         reset = force or prev is None or prev.project != project_file or prev.token != token
-        same_assets = prev is not None and env.scene_assets is prev.scene_rows
+        world = world_key(document)
+        same_assets = prev is not None and env.scene_assets is prev.scene_rows and world == prev.world
         same_fills = prev is not None and env.virtual_fill_points is prev.light_rows
         if not reset and not configured and same_assets and same_fills:
             return 0
@@ -298,6 +301,15 @@ class SceneSnapshotSync:
             models, visuals, asset_issues = prev.models, prev.visuals, prev.asset_issues
         else:
             models, visuals, asset_issues = _project_assets(env.scene_assets, project_file)
+            if world:
+                try:
+                    backdrop = scenery(world)
+                    if any(m["id"] == backdrop["id"] for m in models):
+                        asset_issues += ("world-id-conflict",)
+                    else:
+                        models = (backdrop, *models)
+                except OSError:
+                    asset_issues += ("missing-world",)
         if prev is not None and not reset and same_fills:
             fills, light_issues = prev.fills, prev.light_issues
         else:
@@ -327,6 +339,7 @@ class SceneSnapshotSync:
         self._last = _State(
             token,
             project_file,
+            world,
             env.scene_assets,
             env.virtual_fill_points,
             models,

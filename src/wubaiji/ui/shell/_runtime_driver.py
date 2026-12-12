@@ -27,6 +27,8 @@ from wubaiji.infrastructure._wb3d_wire import Wb3dWireCodec
 from wubaiji.infrastructure.native_adapters import Dx12Render3DHost
 from wubaiji.infrastructure.scene_rig import build_scene_fixtures
 from wubaiji.infrastructure.scene_snapshot import SceneSnapshotSync
+from wubaiji.infrastructure.world_environments import apply_world, restore_world
+from wubaiji.infrastructure.world_maps import world_key
 
 _LOG = logging.getLogger(__name__)
 
@@ -192,6 +194,8 @@ class MainWindowRuntimeDriver(QObject):
     """40Hz playback/DMX/3D runtime driver & scene-config synchronizer owned by `MainWindow`."""
 
     scene_notice = Signal(str)
+    world_changing = Signal()
+    world_changed = Signal(str)
 
     def __init__(
         self,
@@ -207,7 +211,9 @@ class MainWindowRuntimeDriver(QObject):
         self._last_tick_mono_s: float = time.monotonic()
         self._scene_generation: int = 0
         self._objects = SceneSnapshotSync()
-        self._sources: tuple[object, object] | None = None
+        self._sources: tuple[object, object, str] | None = None
+        self._world: str = ""
+        self._baseline: dict[str, Any] | None = None
         self._last_issues: tuple[str, ...] = ()
         self._scene_events = _SceneEvents()
         self._scene_events.completed.connect(self._scene_completed)
@@ -312,7 +318,13 @@ class MainWindowRuntimeDriver(QObject):
         sig = self._scene_signature(doc, domain)
         env = doc.substores.engine3d_state
         assets, lights = env.scene_assets, env.virtual_fill_points
-        changed = self._sources is None or assets is not self._sources[0] or lights is not self._sources[1]
+        world = world_key(doc)
+        changed = (
+            self._sources is None
+            or assets is not self._sources[0]
+            or lights is not self._sources[1]
+            or world != self._sources[2]
+        )
         configure = force or sig != self._last_scene_sig
         if not configure and not changed:
             return False
@@ -328,10 +340,10 @@ class MainWindowRuntimeDriver(QObject):
             configure = configure or previous.configure
             force = force or previous.refresh
         project = str(getattr(self._ctx.session, "file_path", "") or "") or None
-        sync = self._objects if assets or lights or (self._sources and any(self._sources)) else None
+        sync = self._objects if world or assets or lights or (self._sources and any(self._sources)) else None
         if previous is not None and previous.snapshot is not None:
             sync = self._objects
-        self._sources = (assets, lights)
+        self._sources = (assets, lights, world)
         self._last_scene_sig = sig
         self._scene_generation += 1
         request = _SceneRequest(doc, self._scene_token, self._scene_generation, domain, project, configure, sync, force)
@@ -377,6 +389,7 @@ class MainWindowRuntimeDriver(QObject):
             self.scene_notice.emit(f"{len(issues)} 个三维对象无法显示，请在对象树检查或重新链接。")
             _LOG.warning("3D object diagnostics %s", issues[:8])
         self._last_issues = issues
+        self._apply_map(render3d, request)
 
         self._last_pushed_sig = ()
         self._clock_dirty = True
@@ -384,6 +397,26 @@ class MainWindowRuntimeDriver(QObject):
         if doc is not None:
             self._push_clock_snapshot(render3d, doc)
         return True
+
+    def _apply_map(self, host: Any, request: _SceneRequest) -> None:
+        world = world_key(request.document)
+        if (self._world == world and not request.refresh) or not hasattr(host, "set_environment_state"):
+            return
+        try:
+            # Release the preview before a new map snapshots or replaces the environment.
+            self.world_changing.emit()
+            if world:
+                previous = apply_world(host, world)
+                if self._baseline is None:
+                    self._baseline = previous
+            elif self._baseline is not None:
+                restore_world(host, self._baseline)
+                self._baseline = None
+            self._world = world
+            self.world_changed.emit(world)
+        except (RuntimeError, ValueError, OSError, KeyError, TypeError):
+            _LOG.warning("World lighting unavailable", exc_info=True)
+            self.scene_notice.emit("地图光照未载入，请检查三维引擎。")
 
     def _push_clock_snapshot(self, render3d: Any, doc: ProjectDocument) -> None:
         publish_clock = getattr(render3d, "publish_programme_clock", None)
