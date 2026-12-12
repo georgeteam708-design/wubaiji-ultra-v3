@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QPointF, QRectF, QSignalBlocker, Qt
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPaintEvent, QPen
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -104,6 +104,7 @@ class TrackLinkerPanel(QWidget):
         super().__init__(parent)
         self._vm = vm if vm is not None else LinkerViewModel()
         self._param_widgets: dict[str, QDoubleSpinBox] = {}
+        self._editing_rule_id: str = ""
         self._build_ui()
         self.refresh()
 
@@ -150,6 +151,7 @@ class TrackLinkerPanel(QWidget):
 
         self._form = QFormLayout()
         self._group_edit = QLineEdit(editor)
+        self._group_edit.editingFinished.connect(self._on_group_edited)
         self._form.addRow("规则分组:", self._group_edit)
 
         self._pairing_lbl = QLabel("-", editor)
@@ -169,20 +171,32 @@ class TrackLinkerPanel(QWidget):
         splitter.setSizes([300, 400])
         root.addWidget(splitter, 1)
 
-    def refresh(self) -> None:
-        self._master_enable.blockSignals(True)
-        self._master_enable.setChecked(self._vm.linker_enabled)
-        self._master_enable.blockSignals(False)
+    def refresh(self, *, select_rule_id: str | None = None) -> None:
+        target_id = select_rule_id if select_rule_id is not None else self._current_rule_id()
+        with QSignalBlocker(self._master_enable):
+            self._master_enable.setChecked(self._vm.linker_enabled)
 
-        self._rule_list.clear()
-        for rule in self._vm.list_link_rules():
-            state = "●" if rule.enabled else "○"
-            src = ",".join(rule.src_channels)
-            dst = ",".join(rule.dst_channels)
-            item = QListWidgetItem(f"{state} [{rule.group_label}] {rule.name} ({src}→{dst})")
-            item.setData(Qt.ItemDataRole.UserRole, rule.id)
-            self._rule_list.addItem(item)
-        if not self._rule_list.currentItem():
+        matched_row = -1
+        with QSignalBlocker(self._rule_list):
+            self._rule_list.clear()
+            for idx, rule in enumerate(self._vm.list_link_rules()):
+                state = "●" if rule.enabled else "○"
+                src = ",".join(rule.src_channels)
+                dst = ",".join(rule.dst_channels)
+                item = QListWidgetItem(f"{state} [{rule.group_label}] {rule.name} ({src}→{dst})")
+                item.setData(Qt.ItemDataRole.UserRole, rule.id)
+                self._rule_list.addItem(item)
+                if target_id and rule.id == target_id:
+                    matched_row = idx
+            if matched_row >= 0:
+                self._rule_list.setCurrentRow(matched_row)
+
+        if matched_row >= 0:
+            self._load_rule_into_editor(self._rule_list.item(matched_row))
+        else:
+            self._clear_param_rows()
+            self._editing_rule_id = ""
+            self._pairing_lbl.setText("-")
             self._on_preset_combo_changed()
 
     def _on_preset_combo_changed(self) -> None:
@@ -196,41 +210,58 @@ class TrackLinkerPanel(QWidget):
 
     def _add_rule(self) -> None:
         pid = str(self._preset_combo.currentData() or "passthrough")
-        self._vm.add_link_rule(pid, group_label=self._group_edit.text().strip() or "默认分组")
-        self.refresh()
+        rule = self._vm.add_link_rule(pid, group_label=self._group_edit.text().strip() or "默认分组")
+        self.refresh(select_rule_id=rule.id)
 
     def _remove_selected(self) -> None:
         rid = self._current_rule_id()
         if rid and self._vm.remove_link_rule(rid):
-            self.refresh()
+            self._editing_rule_id = ""
+            self.refresh(select_rule_id="")
 
     def _on_rule_toggled(self, checked: bool) -> None:
         rid = self._current_rule_id()
         if rid:
             self._vm.toggle_link_rule(rid, checked)
-            self.refresh()
+            self.refresh(select_rule_id=rid)
+
+    def _on_group_edited(self) -> None:
+        rid = self._editing_rule_id or self._current_rule_id()
+        if not rid:
+            return
+        if self._vm.update_link_rule_group(rid, self._group_edit.text()):
+            self._group_edit.setModified(False)
+            self.refresh(select_rule_id=self._current_rule_id() or rid)
 
     def _on_param_changed(self, rule_id: str, preset_id: str, key: str, val: float) -> None:
         self._vm.update_link_rule_params(rule_id, {key: val})
         rule = next((r for r in self._vm.list_link_rules() if r.id == rule_id), None)
         self._curve_preview.set_curve(preset_id, rule.params if rule else None)
 
-    def _on_rule_selected(self, current: QListWidgetItem | None, _prev: QListWidgetItem | None) -> None:
-        for child in self._params_box.findChildren(QWidget):
-            child.deleteLater()
+    def _clear_param_rows(self) -> None:
+        while self._params_layout.rowCount():
+            self._params_layout.removeRow(0)
         self._param_widgets.clear()
+
+    def _load_rule_into_editor(self, current: QListWidgetItem | None) -> None:
+        self._clear_param_rows()
         if current is None:
+            self._editing_rule_id = ""
+            self._pairing_lbl.setText("-")
             self._on_preset_combo_changed()
             return
         rid = str(current.data(Qt.ItemDataRole.UserRole) or "")
         rule = next((r for r in self._vm.list_link_rules() if r.id == rid), None)
         if rule is None:
+            self._editing_rule_id = ""
             return
-        self._group_edit.setText(rule.group_label)
+        self._editing_rule_id = rule.id
+        with QSignalBlocker(self._group_edit):
+            self._group_edit.setText(rule.group_label)
+        self._group_edit.setModified(False)
         self._pairing_lbl.setText(f"{', '.join(rule.src_channels)} → {', '.join(rule.dst_channels)}")
-        self._rule_enable.blockSignals(True)
-        self._rule_enable.setChecked(rule.enabled)
-        self._rule_enable.blockSignals(False)
+        with QSignalBlocker(self._rule_enable):
+            self._rule_enable.setChecked(rule.enabled)
         self._curve_preview.set_curve(rule.preset_id, rule.params)
 
         preset = LINK_PRESET_BY_ID.get(rule.preset_id)
@@ -245,3 +276,20 @@ class TrackLinkerPanel(QWidget):
             )
             self._params_layout.addRow(pspec.label, spin)
             self._param_widgets[pspec.key] = spin
+
+    def _on_rule_selected(self, current: QListWidgetItem | None, _prev: QListWidgetItem | None) -> None:
+        if self._editing_rule_id and self._group_edit.isModified():
+            self._vm.update_link_rule_group(self._editing_rule_id, self._group_edit.text())
+            self._group_edit.setModified(False)
+            prev_id = self._editing_rule_id
+            prev_rule = next((r for r in self._vm.list_link_rules() if r.id == prev_id), None)
+            if prev_rule is not None:
+                for i in range(self._rule_list.count()):
+                    it = self._rule_list.item(i)
+                    if it is not None and str(it.data(Qt.ItemDataRole.UserRole) or "") == prev_id:
+                        state = "●" if prev_rule.enabled else "○"
+                        src = ",".join(prev_rule.src_channels)
+                        dst = ",".join(prev_rule.dst_channels)
+                        it.setText(f"{state} [{prev_rule.group_label}] {prev_rule.name} ({src}→{dst})")
+                        break
+        self._load_rule_into_editor(current)

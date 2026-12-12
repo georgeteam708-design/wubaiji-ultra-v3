@@ -255,6 +255,26 @@ class LinkerViewModel:
         self._save_linker_doc(msgspec.structs.replace(self.linker_doc, links=tuple(updated)), "更新关联规则参数")
         return True
 
+    def update_link_rule_group(self, rule_id: str, group_label: str) -> bool:
+        clean_group = group_label.strip() or "默认分组"
+        updated: list[dict[str, Any]] = []
+        found = False
+        changed = False
+        for raw in self.linker_doc.links:
+            row = dict(raw)
+            if str(row.get("id", "")) == rule_id:
+                found = True
+                if str(row.get("group_label", "默认分组")) != clean_group:
+                    row["group_label"] = clean_group
+                    changed = True
+            updated.append(row)
+        if not found:
+            return False
+        if not changed:
+            return True
+        self._save_linker_doc(msgspec.structs.replace(self.linker_doc, links=tuple(updated)), "更新关联规则分组")
+        return True
+
     def add_selfmap_rule(
         self,
         preset_id: str,

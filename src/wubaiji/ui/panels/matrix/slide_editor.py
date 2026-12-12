@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, override
 
+from PySide6.QtCore import QSignalBlocker
 from PySide6.QtWidgets import (
     QComboBox,
     QDoubleSpinBox,
@@ -23,7 +24,6 @@ from .viewmodel import (
     SLIDE_SUPPORTED_CHANNELS,
     SLIDE_TRANSITION_MODES,
     MatrixSlideshowViewModel,
-    MatrixSlideStep,
 )
 
 
@@ -120,8 +120,10 @@ class MatrixSlideEditor(QWidget):
         form.addRow("过渡 (s)", self._trans_spin)
         root.addLayout(form)
 
+        self._rendered_playlist_sig: tuple[tuple[str, str, float], ...] = ()
         self._refresh_presets()
         self._unsub = vm.add_listener(self._sync_playlist)
+        self._sync_playlist()
 
     @override
     def closeEvent(self, event: Any) -> None:
@@ -146,35 +148,52 @@ class MatrixSlideEditor(QWidget):
             self.vm.generate_slides_from_preset(name)
 
     def _sync_playlist(self) -> None:
-        self._playlist.blockSignals(True)
-        self._playlist.clear()
-        for idx, sl in enumerate(self.vm.slides):
-            self._playlist.addItem(f"{idx + 1}. {sl.name} ({sl.hold_s:.2f}s)")
-        if 0 <= self.vm.active_slide_index < self._playlist.count():
-            self._playlist.setCurrentRow(self.vm.active_slide_index)
-        self._playlist.blockSignals(False)
+        sig = tuple((sl.slide_id, sl.name, round(sl.hold_s, 3)) for sl in self.vm.slides)
+        if sig != self._rendered_playlist_sig:
+            with QSignalBlocker(self._playlist):
+                self._playlist.clear()
+                for idx, sl in enumerate(self.vm.slides):
+                    self._playlist.addItem(f"{idx + 1}. {sl.name} ({sl.hold_s:.2f}s)")
+            self._rendered_playlist_sig = sig
+        if (
+            0 <= self.vm.active_slide_index < self._playlist.count()
+            and self._playlist.currentRow() != self.vm.active_slide_index
+        ):
+            with QSignalBlocker(self._playlist):
+                self._playlist.setCurrentRow(self.vm.active_slide_index)
+        self._sync_timing_widgets()
 
-    def _on_slide_selected(self, row: int) -> None:
-        if 0 <= row < len(self.vm.slides):
-            self.vm.active_slide_index = row
-            sl = self.vm.slides[row]
-            self.vm.current_levels = list(sl.levels[: len(self.vm.cells)])
-            self.vm.apply_levels_to_cells()
-
-    def _apply_slide_timing(self) -> None:
+    def _sync_timing_widgets(self) -> None:
+        with QSignalBlocker(self._play_mode):
+            p_idx = self._play_mode.findData(self.vm.play_mode)
+            if p_idx >= 0:
+                self._play_mode.setCurrentIndex(p_idx)
+        with QSignalBlocker(self._channel_combo):
+            c_idx = self._channel_combo.findData(self.vm.channel_type)
+            if c_idx >= 0:
+                self._channel_combo.setCurrentIndex(c_idx)
         idx = self.vm.active_slide_index
         if not 0 <= idx < len(self.vm.slides):
             return
         sl = self.vm.slides[idx]
-        self.vm.slides[idx] = MatrixSlideStep(
-            slide_id=sl.slide_id,
-            name=sl.name,
-            levels=sl.levels,
+        with QSignalBlocker(self._hold_spin), QSignalBlocker(self._trans_spin), QSignalBlocker(self._trans_mode):
+            self._hold_spin.setValue(sl.hold_s)
+            self._trans_spin.setValue(sl.transition_s)
+            t_idx = self._trans_mode.findData(sl.transition_mode)
+            if t_idx >= 0:
+                self._trans_mode.setCurrentIndex(t_idx)
+
+    def _on_slide_selected(self, row: int) -> None:
+        if self.vm.select_slide(row):
+            self._sync_timing_widgets()
+
+    def _apply_slide_timing(self) -> None:
+        idx = self.vm.active_slide_index
+        self.vm.update_slide_timing(
+            idx,
             hold_s=self._hold_spin.value(),
             transition_s=self._trans_spin.value(),
             transition_mode=str(self._trans_mode.currentData() or "fade"),
-            on_value=sl.on_value,
-            off_value=sl.off_value,
         )
 
 

@@ -93,7 +93,12 @@ class MatrixSlideshowPanel(QWidget):
         self._timer.timeout.connect(self._on_tick)
 
     def _on_tab_changed(self, idx: int) -> None:
-        self.vm.source_mode = "slide" if idx == 0 else "pixel"
+        if idx == 0:
+            self.vm.source_mode = "slide"
+        elif self.pixel_params.current_media_kind() != "none":
+            self.vm.source_mode = "media"
+        else:
+            self.vm.source_mode = "pixel"
 
     def _on_play_toggled(self, playing: bool) -> None:
         self.vm.playing = bool(playing)
@@ -105,6 +110,8 @@ class MatrixSlideshowPanel(QWidget):
 
     def _on_tick(self) -> None:
         if self.vm.playing:
+            if self.vm.source_mode == "media" and self.vm.media_input.kind in ("screen_capture", "video"):
+                self.pixel_params.sample_current_media()
             self.vm.step(1.0 / max(1.0, self.vm.fps))
 
     @override

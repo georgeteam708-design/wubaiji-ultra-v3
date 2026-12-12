@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any
+from collections.abc import Callable
+from typing import Any, override
 
-from PySide6.QtCore import QObject, QRectF, QRunnable, Qt, QThreadPool, Signal
-from PySide6.QtGui import QColor, QPainter, QPaintEvent, QPen
+import shiboken6
+from PySide6.QtCore import QObject, QRectF, QRunnable, Qt, QThreadPool, QTimer, Signal
+from PySide6.QtGui import QColor, QHideEvent, QPainter, QPaintEvent, QPen, QShowEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -17,7 +19,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from wubaiji.ui.panels.audio.viewmodel import AudioSourceMode, AudioSourceViewModel
+from wubaiji.ui.panels.audio.viewmodel import (
+    AudioSourceMode,
+    AudioSourceViewModel,
+    make_audio_bus_handler,
+)
+from wubaiji.ui.qt_bridge import QtEventBridge
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 from wubaiji.ui.theme.tokens import GLASS_TOKENS, RHINE_PALETTE
 
@@ -30,6 +37,14 @@ class VuMeterWidget(QWidget):
         self._level = 0.0
         self._peak = 0.0
         self.setFixedSize(96, 14)
+
+    @property
+    def level(self) -> float:
+        return self._level
+
+    @property
+    def peak(self) -> float:
+        return self._peak
 
     def set_levels(self, level: float, peak: float) -> None:
         self._level = max(0.0, min(1.0, float(level)))
@@ -61,19 +76,30 @@ class VuMeterWidget(QWidget):
 
 
 class _AnalyzeSignals(QObject):
-    done = Signal(str)
+    done = Signal(object, str)
 
 
 class _BeatThisTask(QRunnable):
-    def __init__(self, vm: AudioSourceViewModel, path: str, signals: _AnalyzeSignals) -> None:
+    """Background MIR runner; emits features back to GUI thread without mutating VM or EventBus."""
+
+    def __init__(self, audio_engine: Any, path: str, signals: _AnalyzeSignals) -> None:
         super().__init__()
-        self._vm = vm
+        self._audio = audio_engine
         self._path = path
         self._signals = signals
 
     def run(self) -> None:
-        self._vm.analyze_beat_this(self._path, use_neural=True)
-        self._signals.done.emit(self._vm.status_text)
+        if not self._path or self._audio is None or not hasattr(self._audio, "extract_features"):
+            if shiboken6.isValid(self._signals):
+                self._signals.done.emit(None, "未指定音频文件或音频引擎不可用")
+            return
+        try:
+            feats = self._audio.extract_features(self._path, use_neural=True)
+            if shiboken6.isValid(self._signals):
+                self._signals.done.emit(feats, "")
+        except (OSError, RuntimeError, ValueError, TypeError) as exc:
+            if shiboken6.isValid(self._signals):
+                self._signals.done.emit(None, f"beat_this 分析失败: {exc}")
 
 
 class GlobalAudioSourceBar(QWidget):
@@ -89,14 +115,57 @@ class GlobalAudioSourceBar(QWidget):
             session=getattr(ctx, "session", None),
             events=getattr(ctx, "events", None),
         )
+        self._closed = False
         self._signals = _AnalyzeSignals(self)
         self._signals.done.connect(self._on_analyze_done)
+        self._event_bridge = QtEventBridge(getattr(ctx, "events", None), parent=self)
+        self._event_unsubs: list[Callable[[], None]] = []
+        self._poll_timer = QTimer(self)
+        self._poll_timer.setInterval(50)
+        self._poll_timer.timeout.connect(self._poll_live_audio)
         self.setObjectName("global_audio_source_bar")
         self._build_ui()
         self._unsub = self._vm.subscribe(self.refresh)
+        self._bind_event_bus()
         self.refresh()
 
-    def closeEvent(self, event: Any) -> None:  # noqa: N802
+    @property
+    def view_model(self) -> AudioSourceViewModel:
+        return self._vm
+
+    def _bind_event_bus(self) -> None:
+        for topic in ("audio.structure_event", "audio.structure_events", "audio.features_ready", "playback.telemetry"):
+            unsub = self._event_bridge.subscribe(topic, make_audio_bus_handler(self._vm, topic))
+            self._event_unsubs.append(unsub)
+
+    def _poll_live_audio(self) -> None:
+        if self._closed:
+            return
+        audio = self._vm.audio_engine
+        is_live_mode = self._vm.mode in (AudioSourceMode.MICROPHONE, AudioSourceMode.WASAPI_LOOPBACK)
+        is_playing = bool(audio is not None and hasattr(audio, "is_playing") and audio.is_playing())
+        if is_live_mode or is_playing:
+            self._vm.poll_live_structure()
+
+    @override
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        if not self._closed and not self._poll_timer.isActive():
+            self._poll_timer.start()
+
+    @override
+    def hideEvent(self, event: QHideEvent) -> None:
+        self._poll_timer.stop()
+        super().hideEvent(event)
+
+    @override
+    def closeEvent(self, event: Any) -> None:
+        self._closed = True
+        self._poll_timer.stop()
+        for unsub in self._event_unsubs:
+            unsub()
+        self._event_unsubs.clear()
+        self._event_bridge.close()
         self._unsub()
         self._vm.dispose()
         super().closeEvent(event)
@@ -195,10 +264,13 @@ class GlobalAudioSourceBar(QWidget):
         if not self._vm.loaded_path:
             return
         self._analyze_btn.setEnabled(False)
-        self._status_lbl.setText("正在运行 beat_this 节拍与乐段分析…")
-        QThreadPool.globalInstance().start(_BeatThisTask(self._vm, self._vm.loaded_path, self._signals))
+        self._vm.begin_analysis("正在运行 beat_this 节拍与乐段分析…")
+        QThreadPool.globalInstance().start(_BeatThisTask(self._vm.audio_engine, self._vm.loaded_path, self._signals))
 
-    def _on_analyze_done(self, status: str) -> None:
+    def _on_analyze_done(self, feats: Any, error_message: str) -> None:
+        if self._closed:
+            return
         self._analyze_btn.setEnabled(True)
+        self._vm.apply_analyzed_features(feats, error_message=error_message)
         self.refresh()
-        self.analysis_finished.emit(status)
+        self.analysis_finished.emit(self._vm.status_text)

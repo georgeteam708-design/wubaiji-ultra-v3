@@ -47,7 +47,11 @@ def register_panels(registry: Any, ctx: Any = None) -> tuple[str, ...]:
                 order=51,
             ),
             ctx,
-            vm_factory=lambda svc: AudioBridgeViewModel(session=svc.get("session")),
+            vm_factory=lambda svc: AudioBridgeViewModel(
+                session=svc.get("session"),
+                events=svc.get("events"),
+                audio_engine=svc.get("audio"),
+            ),
             widget_factory=AudioBridgePanel,
         ),
     )

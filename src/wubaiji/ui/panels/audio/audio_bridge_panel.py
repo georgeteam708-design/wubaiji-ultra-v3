@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Any
+from collections.abc import Callable, Sequence
+from typing import Any, override
 
-from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QColor, QPainter, QPaintEvent, QPen
+from PySide6.QtCore import QRectF, QSignalBlocker, QSize, Qt, QTimer
+from PySide6.QtGui import QColor, QHideEvent, QPainter, QPaintEvent, QPen, QShowEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -25,10 +26,45 @@ from wubaiji.ui.panels.audio.viewmodel import (
     BRIDGE_DOMAINS,
     FFT_BAND_NAMES,
     AudioBridgeViewModel,
+    make_audio_bus_handler,
 )
+from wubaiji.ui.qt_bridge import QtEventBridge
 from wubaiji.ui.theme.painting import paint_canvas_bed, ui_font
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 from wubaiji.ui.theme.tokens import BRAND_ORANGE, BRAND_ORANGE_SELECTED, RHINE_PALETTE
+
+
+def _populate_mapping_list(
+    list_widget: QListWidget,
+    rows: Sequence[tuple[str, str]],
+    on_delete: Callable[[str], None],
+) -> None:
+    """Populate a QListWidget with semantic Warm-Ivory rows carrying per-mapping delete buttons."""
+    list_widget.clear()
+    for row_id, label_text in rows:
+        item = QListWidgetItem()
+        item.setData(Qt.ItemDataRole.UserRole, row_id)
+        item.setToolTip(label_text)
+
+        row_w = QWidget(list_widget)
+        set_widget_semantic_props(row_w, role="channel_row", repolish=False)
+        row_lay = QHBoxLayout(row_w)
+        row_lay.setContentsMargins(6, 2, 4, 2)
+        row_lay.setSpacing(6)
+
+        lbl = QLabel(label_text, row_w)
+        set_widget_semantic_props(lbl, role="channel_name", repolish=False)
+        row_lay.addWidget(lbl, 1)
+
+        del_btn = QPushButton("删除", row_w)
+        set_widget_semantic_props(del_btn, role="pill", variant="danger", repolish=False)
+        del_btn.setProperty("mapping_id", row_id)
+        del_btn.clicked.connect(lambda _checked=False, mid=row_id: on_delete(mid))
+        row_lay.addWidget(del_btn)
+
+        item.setSizeHint(row_w.sizeHint().expandedTo(QSize(0, 28)))
+        list_widget.addItem(item)
+        list_widget.setItemWidget(item, row_w)
 
 
 class _FftBandPreviewStrip(QWidget):
@@ -38,6 +74,10 @@ class _FftBandPreviewStrip(QWidget):
         super().__init__(parent)
         self._energies: tuple[float, ...] = (0.0,) * len(FFT_BAND_NAMES)
         self.setFixedHeight(44)
+
+    @property
+    def energies(self) -> tuple[float, ...]:
+        return self._energies
 
     def set_energies(self, energies: tuple[float, ...]) -> None:
         self._energies = energies
@@ -131,22 +171,25 @@ class _DomainBridgeTab(QWidget):
         self._onset_list = QListWidget(self)
         lay.addWidget(self._onset_list, 1)
 
+    def set_fft_energies(self, energies: tuple[float, ...]) -> None:
+        self._fft_strip.set_energies(energies)
+
     def refresh(self) -> None:
-        self._enable_chk.blockSignals(True)
-        self._enable_chk.setChecked(self._vm.is_domain_enabled(self._domain))
-        self._enable_chk.blockSignals(False)
+        with QSignalBlocker(self._enable_chk):
+            self._enable_chk.setChecked(self._vm.is_domain_enabled(self._domain))
 
-        self._band_list.clear()
-        for r in self._vm.list_band_routes(self._domain):
-            it = QListWidgetItem(f"{r.band_name} → {r.target_param} (gain={r.gain:.2f})")
-            it.setData(Qt.ItemDataRole.UserRole, r.route_id)
-            self._band_list.addItem(it)
+        band_rows = [
+            (r.route_id, f"{r.band_name} → {r.target_param} (gain={r.gain:.2f})")
+            for r in self._vm.list_band_routes(self._domain)
+        ]
+        _populate_mapping_list(self._band_list, band_rows, self._remove_band)
 
-        self._onset_list.clear()
-        for t in self._vm.list_onset_triggers(self._domain):
-            it = QListWidgetItem(f"{t.instrument} → {t.action} (sens={t.sensitivity:.2f})")
-            it.setData(Qt.ItemDataRole.UserRole, t.trigger_id)
-            self._onset_list.addItem(it)
+        onset_rows = [
+            (t.trigger_id, f"{t.instrument} → {t.action} (sens={t.sensitivity:.2f})")
+            for t in self._vm.list_onset_triggers(self._domain)
+        ]
+        _populate_mapping_list(self._onset_list, onset_rows, self._remove_onset)
+        self._fft_strip.set_energies(self._vm.fft_energies)
 
     def _add_band(self) -> None:
         idx = int(self._band_combo.currentData() or 0)
@@ -157,6 +200,10 @@ class _DomainBridgeTab(QWidget):
         )
         self.refresh()
 
+    def _remove_band(self, route_id: str) -> None:
+        if self._vm.remove_band_route(route_id):
+            self.refresh()
+
     def _add_onset(self) -> None:
         self._vm.add_onset_trigger(
             instrument=self._inst_combo.currentText(),
@@ -165,23 +212,79 @@ class _DomainBridgeTab(QWidget):
         )
         self.refresh()
 
+    def _remove_onset(self, trigger_id: str) -> None:
+        if self._vm.remove_onset_trigger(trigger_id):
+            self.refresh()
+
 
 class AudioBridgePanel(QWidget):
     """Music-to-Effect Bridge & Audio Modulation assignments panel."""
 
     def __init__(self, ctx: Any = None, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self._vm = AudioBridgeViewModel(session=getattr(ctx, "session", None))
+        self._vm = AudioBridgeViewModel(
+            session=getattr(ctx, "session", None),
+            events=getattr(ctx, "events", None),
+            audio_engine=getattr(ctx, "audio", None),
+        )
+        self._closed = False
         self._domain_tabs: list[_DomainBridgeTab] = []
+        self._event_bridge = QtEventBridge(getattr(ctx, "events", None), parent=self)
+        self._event_unsubs: list[Callable[[], None]] = []
+        self._poll_timer = QTimer(self)
+        self._poll_timer.setInterval(50)
+        self._poll_timer.timeout.connect(self._poll_live_audio)
         self.setObjectName("workspace_audio_mod_editor")
         self.setWindowTitle("音频调制编辑")
         set_widget_semantic_props(self, role="panel", repolish=False)
         self._build_ui()
         self._unsub = self._vm.subscribe(self.refresh)
+        self._meter_unsub = self._vm.subscribe_meters(self._refresh_meters)
+        self._bind_event_bus()
         self.refresh()
 
-    def closeEvent(self, event: Any) -> None:  # noqa: N802
+    @property
+    def view_model(self) -> AudioBridgeViewModel:
+        return self._vm
+
+    def _bind_event_bus(self) -> None:
+        for topic in ("audio.structure_event", "audio.structure_events", "audio.features_ready", "playback.telemetry"):
+            unsub = self._event_bridge.subscribe(topic, make_audio_bus_handler(self._vm, topic))
+            self._event_unsubs.append(unsub)
+
+    def _poll_live_audio(self) -> None:
+        if self._closed:
+            return
+        audio = self._vm.audio_engine
+        if audio is not None and hasattr(audio, "is_playing") and audio.is_playing():
+            self._vm.poll_live_structure()
+
+    def _refresh_meters(self) -> None:
+        energies = self._vm.fft_energies
+        for tab in self._domain_tabs:
+            tab.set_fft_energies(energies)
+
+    @override
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        if not self._closed and not self._poll_timer.isActive():
+            self._poll_timer.start()
+
+    @override
+    def hideEvent(self, event: QHideEvent) -> None:
+        self._poll_timer.stop()
+        super().hideEvent(event)
+
+    @override
+    def closeEvent(self, event: Any) -> None:
+        self._closed = True
+        self._poll_timer.stop()
+        for unsub in self._event_unsubs:
+            unsub()
+        self._event_unsubs.clear()
+        self._event_bridge.close()
         self._unsub()
+        self._meter_unsub()
         self._vm.dispose()
         super().closeEvent(event)
 
@@ -228,9 +331,11 @@ class AudioBridgePanel(QWidget):
     def refresh(self) -> None:
         for tab in self._domain_tabs:
             tab.refresh()
-        self._mod_list.clear()
-        for rule in self._vm.list_modulation_rules():
-            self._mod_list.addItem(f"[{rule.kind}] {rule.source} → {', '.join(rule.targets)} (wet={rule.wet:.2f})")
+        mod_rows = [
+            (rule.id, f"[{rule.kind}] {rule.source} → {', '.join(rule.targets)} (wet={rule.wet:.2f})")
+            for rule in self._vm.list_modulation_rules()
+        ]
+        _populate_mapping_list(self._mod_list, mod_rows, self._remove_mod_rule)
 
     def _add_mod_rule(self) -> None:
         self._vm.add_modulation_rule(
@@ -239,3 +344,7 @@ class AudioBridgePanel(QWidget):
             wet=self._mod_wet.value(),
         )
         self.refresh()
+
+    def _remove_mod_rule(self, rule_id: str) -> None:
+        if self._vm.remove_modulation_rule(rule_id):
+            self.refresh()

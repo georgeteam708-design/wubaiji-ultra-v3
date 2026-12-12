@@ -5,8 +5,6 @@ STRICTLY ZERO PySide6 / Qt imports.
 
 from __future__ import annotations
 
-import itertools
-import math
 import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -26,6 +24,11 @@ from wubaiji.domain.audio import (
 )
 from wubaiji.domain.project import ProjectDocument
 from wubaiji.domain.substores import AudioBridgeDoc, AudioModulationDoc
+from wubaiji.ui.panels.audio._vm_mod_draw import (
+    AudioModDrawViewModel,
+    CurveSamplePoint,
+    simplify_curve_points,
+)
 
 
 class AudioSourceMode(StrEnum):
@@ -65,12 +68,6 @@ class OnsetTriggerRule:
     enabled: bool = True
 
 
-@dataclass(frozen=True, slots=True)
-class CurveSamplePoint:
-    x: float  # normalized 0.0 .. 1.0
-    y: float  # normalized 0.0 .. 1.0
-
-
 FFT_BAND_NAMES: tuple[str, ...] = (
     "Sub (20-60Hz)",
     "Bass (60-250Hz)",
@@ -83,6 +80,46 @@ FFT_BAND_NAMES: tuple[str, ...] = (
 )
 
 BRIDGE_DOMAINS: tuple[str, ...] = ("lighting", "pump", "motor", "valve")
+
+
+def _normalize_fft_bands(bands: Sequence[float] | None, gain_lin: float = 1.0) -> tuple[float, ...]:
+    """Clamp and pad/truncate an audio spectrum band sequence to 8 normalized energies."""
+    n = len(FFT_BAND_NAMES)
+    raw = tuple(bands) if bands else ()
+    return tuple(max(0.0, min(1.0, float(raw[i]) * gain_lin)) if i < len(raw) else 0.0 for i in range(n))
+
+
+def apply_audio_bus_event(vm: Any, topic: str, payload: Any) -> bool:
+    """Dispatch a GUI-thread EventBus payload onto `AudioSourceViewModel` or `AudioBridgeViewModel`."""
+    if topic == "audio.structure_event" and isinstance(payload, MusicStructureEvent):
+        vm.ingest_structure_event(payload)
+        return True
+    if topic == "audio.structure_events" and isinstance(payload, Sequence) and not isinstance(payload, (str, bytes)):
+        latest = next((ev for ev in reversed(payload) if isinstance(ev, MusicStructureEvent)), None)
+        if latest is not None:
+            vm.ingest_structure_event(latest)
+            return True
+        return False
+    if topic == "audio.features_ready" and isinstance(payload, AudioFeatures):
+        if getattr(vm, "features", None) is not payload and hasattr(vm, "ingest_features"):
+            vm.ingest_features(payload)
+            return True
+        return False
+    if topic == "playback.telemetry":
+        audio = getattr(vm, "audio_engine", None)
+        is_playing = bool(audio is not None and hasattr(audio, "is_playing") and audio.is_playing())
+        if is_playing and hasattr(vm, "poll_live_structure"):
+            return vm.poll_live_structure() is not None
+    return False
+
+
+def make_audio_bus_handler(vm: Any, topic: str) -> Callable[[Any], None]:
+    """Create a typed `Callable[[Any], None]` EventBus callback for `QtEventBridge.subscribe`."""
+
+    def _handle(payload: Any) -> None:
+        apply_audio_bus_event(vm, topic, payload)
+
+    return _handle
 
 
 class AudioSourceViewModel:
@@ -104,6 +141,7 @@ class AudioSourceViewModel:
         self._gain_db: float = 0.0
         self._vu_level: float = 0.0
         self._vu_peak: float = 0.0
+        self._fft_bands: tuple[float, ...] = (0.0,) * len(FFT_BAND_NAMES)
         self._bpm: float = 120.0
         self._beat_phase: float = 0.0
         self._section_label: str = "unknown"
@@ -111,6 +149,7 @@ class AudioSourceViewModel:
         self._beat_grid: BeatGrid | None = None
         self._analyzing: bool = False
         self._status_text: str = "就绪"
+        self._last_polled_event: MusicStructureEvent | None = None
         self._listeners: list[Callable[[], None]] = []
         self._unsubs: list[Callable[[], Any]] = []
         if self._session is not None and hasattr(self._session, "document"):
@@ -224,6 +263,14 @@ class AudioSourceViewModel:
         return self._status_text
 
     @property
+    def audio_engine(self) -> Any:
+        return self._audio
+
+    @property
+    def fft_bands(self) -> tuple[float, ...]:
+        return self._fft_bands
+
+    @property
     def features(self) -> AudioFeatures | None:
         return self._features
 
@@ -244,23 +291,46 @@ class AudioSourceViewModel:
         self._status_text = f"已加载 ({self._duration_s:.1f}s)"
         return self._duration_s
 
+    def begin_analysis(self, status_text: str = "正在运行 beat_this 节拍与乐段分析…") -> None:
+        self._analyzing = True
+        self._status_text = status_text
+        self._notify()
+
+    def apply_analyzed_features(
+        self,
+        feats: AudioFeatures | None,
+        *,
+        error_message: str = "",
+        publish: bool = True,
+    ) -> AudioFeatures | None:
+        """Apply analyzed `AudioFeatures` and publish `audio.features_ready` on the caller thread."""
+        self._analyzing = False
+        if feats is None:
+            self._status_text = error_message or "未指定音频文件或音频引擎不可用"
+            self._notify()
+            return None
+        self._features = feats
+        self._beat_grid = feats.beat_grid()
+        self._bpm = float(feats.bpm)
+        self._status_text = f"beat_this 完成: {self._bpm:.1f} BPM · {len(feats.beat_times)} 拍"
+        if publish and self._events is not None and hasattr(self._events, "publish"):
+            self._events.publish("audio.features_ready", feats)
+        self._notify()
+        return feats
+
+    def ingest_features(self, feats: AudioFeatures) -> None:
+        self.apply_analyzed_features(feats, publish=False)
+
     def analyze_beat_this(self, path: str | None = None, *, use_neural: bool = True) -> AudioFeatures | None:
         target = (path or self._loaded_path).strip()
         if not target or self._audio is None or not hasattr(self._audio, "extract_features"):
-            self._status_text = "未指定音频文件或音频引擎不可用"
-            return None
+            return self.apply_analyzed_features(None)
         self._analyzing = True
         try:
             feats: AudioFeatures = self._audio.extract_features(target, use_neural=use_neural)
-            self._features = feats
-            self._beat_grid = feats.beat_grid()
-            self._bpm = float(feats.bpm)
-            self._status_text = f"beat_this 完成: {self._bpm:.1f} BPM · {len(feats.beat_times)} 拍"
-            if self._events is not None and hasattr(self._events, "publish"):
-                self._events.publish("audio.features_ready", feats)
-            return feats
-        finally:
-            self._analyzing = False
+        except (OSError, RuntimeError, ValueError, TypeError) as exc:
+            return self.apply_analyzed_features(None, error_message=f"beat_this 分析失败: {exc}")
+        return self.apply_analyzed_features(feats)
 
     def ingest_structure_event(self, event: MusicStructureEvent) -> None:
         gain_lin = 10.0 ** (self._gain_db / 20.0)
@@ -268,16 +338,30 @@ class AudioSourceViewModel:
         scaled_peak = max(0.0, min(1.0, event.peak * gain_lin))
         self._vu_level = scaled_rms
         self._vu_peak = max(scaled_peak, self._vu_peak * 0.94)
+        self._fft_bands = _normalize_fft_bands(event.bands, gain_lin)
         self._bpm = event.bpm
         self._beat_phase = event.beat_phase
         self._section_label = event.section_label if event.section_label in MUSIC_SECTION_LABELS else "unknown"
+        self._notify()
+
+    def poll_live_structure(self) -> MusicStructureEvent | None:
+        if self._audio is None or not hasattr(self._audio, "current_structure_event"):
+            return None
+        ev = self._audio.current_structure_event()
+        if isinstance(ev, MusicStructureEvent) and ev is not self._last_polled_event:
+            self._last_polled_event = ev
+            self.ingest_structure_event(ev)
+            return ev
+        return None
 
 
 class AudioBridgeViewModel:
     """Headless ViewModel for AudioBridgePanel (FFT band routing, onset triggers, modulation)."""
 
-    def __init__(self, session: Any = None) -> None:
+    def __init__(self, session: Any = None, *, events: Any = None, audio_engine: Any = None) -> None:
         self._session = session
+        self._events = events
+        self._audio = audio_engine
         self._document: ProjectDocument = (
             session.document if session is not None and hasattr(session, "document") else ProjectDocument()
         )
@@ -285,7 +369,12 @@ class AudioBridgeViewModel:
         self._band_routes: list[FftBandRoute] = []
         self._onset_triggers: list[OnsetTriggerRule] = []
         self._mod_rules: list[AudioModulationRule] = []
+        self._fft_energies: tuple[float, ...] = (0.0,) * len(FFT_BAND_NAMES)
+        self._bpm: float = 120.0
+        self._section_label: str = "unknown"
+        self._last_polled_event: MusicStructureEvent | None = None
         self._listeners: list[Callable[[], None]] = []
+        self._meter_listeners: list[Callable[[], None]] = []
         self._unsubs: list[Callable[[], Any]] = []
         self._in_self_commit: bool = False
         self._load_from_document()
@@ -303,8 +392,21 @@ class AudioBridgeViewModel:
 
         return _unsub
 
+    def subscribe_meters(self, listener: Callable[[], None]) -> Callable[[], None]:
+        self._meter_listeners.append(listener)
+
+        def _unsub() -> None:
+            if listener in self._meter_listeners:
+                self._meter_listeners.remove(listener)
+
+        return _unsub
+
     def _notify(self) -> None:
         for fn in list(self._listeners):
+            fn()
+
+    def _notify_meters(self) -> None:
+        for fn in list(self._meter_listeners):
             fn()
 
     def _on_session_changed(self, doc: ProjectDocument) -> None:
@@ -319,6 +421,46 @@ class AudioBridgeViewModel:
             unsub()
         self._unsubs.clear()
         self._listeners.clear()
+        self._meter_listeners.clear()
+
+    @property
+    def audio_engine(self) -> Any:
+        return self._audio
+
+    @property
+    def fft_energies(self) -> tuple[float, ...]:
+        return self._fft_energies
+
+    @property
+    def bpm(self) -> float:
+        return self._bpm
+
+    @property
+    def section_label(self) -> str:
+        return self._section_label
+
+    def ingest_structure_event(self, event: MusicStructureEvent) -> None:
+        self._fft_energies = _normalize_fft_bands(event.bands)
+        self._bpm = float(event.bpm)
+        self._section_label = event.section_label if event.section_label in MUSIC_SECTION_LABELS else "unknown"
+        self._notify_meters()
+
+    def ingest_features(self, features: AudioFeatures) -> None:
+        self._bpm = float(features.bpm)
+        if features.band_energy and not any(self._fft_energies):
+            lo, mid, hi = features.band_energy[0]
+            self._fft_energies = _normalize_fft_bands((lo, lo, mid, mid, mid, hi, hi, hi))
+        self._notify_meters()
+
+    def poll_live_structure(self) -> MusicStructureEvent | None:
+        if self._audio is None or not hasattr(self._audio, "current_structure_event"):
+            return None
+        ev = self._audio.current_structure_event()
+        if isinstance(ev, MusicStructureEvent) and ev is not self._last_polled_event:
+            self._last_polled_event = ev
+            self.ingest_structure_event(ev)
+            return ev
+        return None
 
     @property
     def document(self) -> ProjectDocument:
@@ -329,7 +471,22 @@ class AudioBridgeViewModel:
     def _load_from_document(self) -> None:
         doc = self.document
         bridge: AudioBridgeDoc = doc.substores.audio_bridge_state
-        self._domain_enabled["lighting"] = bridge.enabled
+        raw_domains = bridge.extra.get("domain_enabled")
+        self._domain_enabled = dict.fromkeys(BRIDGE_DOMAINS, False)
+        if isinstance(raw_domains, dict):
+            for dom in BRIDGE_DOMAINS:
+                self._domain_enabled[dom] = bool(raw_domains.get(dom, False))
+        elif bridge.enabled:
+            mapped_domains = {
+                str(row.get("target_domain", ""))
+                for row in bridge.mappings
+                if str(row.get("target_domain", "")) in BRIDGE_DOMAINS
+            }
+            if mapped_domains:
+                for dom in mapped_domains:
+                    self._domain_enabled[dom] = True
+            else:
+                self._domain_enabled["lighting"] = True
         self._band_routes.clear()
         self._onset_triggers.clear()
         for row in bridge.mappings:
@@ -419,10 +576,13 @@ class AudioBridgeViewModel:
             for m in self._mod_rules
         )
         doc = self.document
+        new_extra = dict(doc.substores.audio_bridge_state.extra)
+        new_extra["domain_enabled"] = {dom: bool(self._domain_enabled.get(dom, False)) for dom in BRIDGE_DOMAINS}
         new_bridge = msgspec.structs.replace(
             doc.substores.audio_bridge_state,
             enabled=any(self._domain_enabled.values()),
             mappings=tuple(mappings),
+            extra=new_extra,
         )
         new_mod = msgspec.structs.replace(
             doc.substores.audio_modulation_state,
@@ -552,210 +712,18 @@ class AudioBridgeViewModel:
         return True
 
 
-def simplify_curve_points(points: Sequence[CurveSamplePoint], epsilon: float = 0.015) -> tuple[CurveSamplePoint, ...]:
-    """Pure-Python Ramer-Douglas-Peucker simplification for freehand modulation curves."""
-    n = len(points)
-    if n <= 2:
-        return tuple(points)
-
-    p0 = points[0]
-    p1 = points[-1]
-    dx = p1.x - p0.x
-    dy = p1.y - p0.y
-    seg_len = math.hypot(dx, dy)
-
-    max_dist = -1.0
-    max_idx = 0
-    for i in range(1, n - 1):
-        pt = points[i]
-        if seg_len <= 1e-9:
-            dist = math.hypot(pt.x - p0.x, pt.y - p0.y)
-        else:
-            dist = abs(dy * pt.x - dx * pt.y + p1.x * p0.y - p1.y * p0.x) / seg_len
-        if dist > max_dist:
-            max_dist = dist
-            max_idx = i
-
-    if max_dist > epsilon:
-        left = simplify_curve_points(points[: max_idx + 1], epsilon)
-        right = simplify_curve_points(points[max_idx:], epsilon)
-        return (*left[:-1], *right)
-    return (p0, p1)
-
-
-class AudioModDrawViewModel:
-    """Headless ViewModel for HiDPI QPainter freehand audio modulation curve drawing."""
-
-    def __init__(self, session: Any = None) -> None:
-        self._session = session
-        self._source_key: str = "energy"
-        self._target_channel: str = "dimmer"
-        self._strokes: list[tuple[CurveSamplePoint, ...]] = []
-        self._redo_stack: list[tuple[CurveSamplePoint, ...]] = []
-        self._active_stroke: list[CurveSamplePoint] = []
-        self._dirty: bool = False
-        self._listeners: list[Callable[[], None]] = []
-        self._unsubs: list[Callable[[], Any]] = []
-        self._in_self_commit: bool = False
-        self._load_from_session()
-        if self._session is not None and hasattr(self._session, "subscribe_changes"):
-            unsub = self._session.subscribe_changes(self._on_session_changed)
-            if callable(unsub):
-                self._unsubs.append(unsub)
-
-    def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
-        self._listeners.append(listener)
-
-        def _unsub() -> None:
-            if listener in self._listeners:
-                self._listeners.remove(listener)
-
-        return _unsub
-
-    def _notify(self) -> None:
-        for fn in list(self._listeners):
-            fn()
-
-    def _load_from_session(self) -> None:
-        self._strokes.clear()
-        self._redo_stack.clear()
-        self._active_stroke.clear()
-        self._dirty = False
-        if self._session is None or not hasattr(self._session, "document"):
-            return
-        doc: ProjectDocument = self._session.document
-        key = f"{self._source_key}->{self._target_channel}"
-        raw_pts = doc.substores.audio_modulation_state.envelopes.get(key)
-        if isinstance(raw_pts, Sequence) and raw_pts:
-            pts = tuple(
-                CurveSamplePoint(max(0.0, min(1.0, float(p[0]))), max(0.0, min(1.0, float(p[1]))))
-                for p in raw_pts
-                if isinstance(p, Sequence) and len(p) >= 2
-            )
-            if pts:
-                self._strokes.append(pts)
-
-    def _on_session_changed(self, _doc: ProjectDocument) -> None:
-        if self._in_self_commit:
-            return
-        self._load_from_session()
-        self._notify()
-
-    def dispose(self) -> None:
-        for unsub in self._unsubs:
-            unsub()
-        self._unsubs.clear()
-        self._listeners.clear()
-
-    @property
-    def source_key(self) -> str:
-        return self._source_key
-
-    def set_source_key(self, key: str) -> None:
-        if key in AUDIO_MOD_SOURCE_KEYS:
-            self._source_key = key
-
-    @property
-    def target_channel(self) -> str:
-        return self._target_channel
-
-    def set_target_channel(self, ch: str) -> None:
-        self._target_channel = ch.strip() or "dimmer"
-
-    @property
-    def strokes(self) -> tuple[tuple[CurveSamplePoint, ...], ...]:
-        return tuple(self._strokes)
-
-    @property
-    def active_stroke(self) -> tuple[CurveSamplePoint, ...]:
-        return tuple(self._active_stroke)
-
-    @property
-    def can_undo(self) -> bool:
-        return len(self._strokes) > 0
-
-    @property
-    def can_redo(self) -> bool:
-        return len(self._redo_stack) > 0
-
-    @property
-    def dirty(self) -> bool:
-        return self._dirty
-
-    def begin_stroke(self, norm_x: float, norm_y: float) -> None:
-        self._active_stroke = [CurveSamplePoint(max(0.0, min(1.0, norm_x)), max(0.0, min(1.0, norm_y)))]
-
-    def extend_stroke(self, norm_x: float, norm_y: float) -> None:
-        if not self._active_stroke:
-            self.begin_stroke(norm_x, norm_y)
-            return
-        self._active_stroke.append(CurveSamplePoint(max(0.0, min(1.0, norm_x)), max(0.0, min(1.0, norm_y))))
-
-    def end_stroke(self, *, simplify_epsilon: float = 0.012) -> tuple[CurveSamplePoint, ...]:
-        if not self._active_stroke:
-            return ()
-        sorted_pts = sorted(self._active_stroke, key=lambda p: p.x)
-        simplified = simplify_curve_points(sorted_pts, epsilon=simplify_epsilon)
-        self._strokes.append(simplified)
-        self._redo_stack.clear()
-        self._active_stroke.clear()
-        self._dirty = True
-        return simplified
-
-    def undo(self) -> bool:
-        if not self._strokes:
-            return False
-        self._redo_stack.append(self._strokes.pop())
-        self._dirty = True
-        return True
-
-    def redo(self) -> bool:
-        if not self._redo_stack:
-            return False
-        self._strokes.append(self._redo_stack.pop())
-        self._dirty = True
-        return True
-
-    def clear(self) -> None:
-        self._strokes.clear()
-        self._redo_stack.clear()
-        self._active_stroke.clear()
-        self._dirty = True
-
-    def sample_curve(self, x: float) -> float:
-        """Evaluate latest curve stroke at normalized x in [0, 1]."""
-        if not self._strokes:
-            return max(0.0, min(1.0, x))
-        pts = self._strokes[-1]
-        if len(pts) == 1:
-            return pts[0].y
-        cx = max(0.0, min(1.0, x))
-        if cx <= pts[0].x:
-            return pts[0].y
-        if cx >= pts[-1].x:
-            return pts[-1].y
-        for a, b in itertools.pairwise(pts):
-            if a.x <= cx <= b.x:
-                span = b.x - a.x
-                t = 0.0 if span <= 1e-9 else (cx - a.x) / span
-                return a.y + (b.y - a.y) * t
-        return pts[-1].y
-
-    def commit_to_document(self) -> AudioModulationDoc | None:
-        if self._session is None or not hasattr(self._session, "document"):
-            self._dirty = False
-            return None
-        doc: ProjectDocument = self._session.document
-        curve_payload = [[round(pt.x, 4), round(pt.y, 4)] for pt in (self._strokes[-1] if self._strokes else ())]
-        new_env = dict(doc.substores.audio_modulation_state.envelopes)
-        new_env[f"{self._source_key}->{self._target_channel}"] = curve_payload
-        new_mod = msgspec.structs.replace(doc.substores.audio_modulation_state, enabled=True, envelopes=new_env)
-        new_sub = msgspec.structs.replace(doc.substores, audio_modulation_state=new_mod)
-        new_doc = msgspec.structs.replace(doc, substores=new_sub)
-        self._in_self_commit = True
-        try:
-            self._session.replace_document(new_doc, label="保存手绘音频调制曲线", record_undo=True)
-        finally:
-            self._in_self_commit = False
-        self._dirty = False
-        return new_mod
+__all__ = [
+    "BRIDGE_DOMAINS",
+    "FFT_BAND_NAMES",
+    "AudioBridgeViewModel",
+    "AudioDeviceItem",
+    "AudioModDrawViewModel",
+    "AudioSourceMode",
+    "AudioSourceViewModel",
+    "CurveSamplePoint",
+    "FftBandRoute",
+    "OnsetTriggerRule",
+    "apply_audio_bus_event",
+    "make_audio_bus_handler",
+    "simplify_curve_points",
+]

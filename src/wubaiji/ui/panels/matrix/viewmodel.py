@@ -477,6 +477,51 @@ class MatrixSlideshowViewModel:
 
     # ── Slide Playlist Sequencing & Media Sampling ──────────────────────────
 
+    def notify_changed(self) -> None:
+        """Publicly notify subscribed views to repaint or resynchronize."""
+        self._notify()
+
+    def select_slide(self, index: int) -> bool:
+        """Select slide `index`, project its levels onto cells, sync mixer, and notify views."""
+        if not 0 <= index < len(self.slides):
+            return False
+        self.active_slide_index = index
+        sl = self.slides[index]
+        n = len(self.cells)
+        lvls = list(sl.levels[:n])
+        if len(lvls) < n:
+            lvls.extend([0.0] * (n - len(lvls)))
+        self.current_levels = lvls
+        self._apply_levels_to_cells()
+        self._sync_mixer_if_live()
+        self._notify()
+        return True
+
+    def update_slide_timing(
+        self,
+        index: int,
+        *,
+        hold_s: float,
+        transition_s: float,
+        transition_mode: str,
+    ) -> bool:
+        """Update timing and transition mode for slide `index` and notify listeners."""
+        if not 0 <= index < len(self.slides):
+            return False
+        sl = self.slides[index]
+        self.slides[index] = MatrixSlideStep(
+            slide_id=sl.slide_id,
+            name=sl.name,
+            levels=sl.levels,
+            hold_s=max(0.05, float(hold_s)),
+            transition_s=max(0.0, float(transition_s)),
+            transition_mode=transition_mode or "fade",
+            on_value=sl.on_value,
+            off_value=sl.off_value,
+        )
+        self._notify()
+        return True
+
     def add_slide(self, name: str = "New Slide", levels: Sequence[float] | None = None) -> MatrixSlideStep:
         n = len(self.cells)
         lvls = tuple(float(v) for v in levels[:n]) if levels is not None else tuple([0.0] * n)
@@ -493,7 +538,16 @@ class MatrixSlideshowViewModel:
     def remove_slide(self, index: int) -> None:
         if 0 <= index < len(self.slides):
             self.slides.pop(index)
-            self.active_slide_index = min(self.active_slide_index, max(0, len(self.slides) - 1))
+            if self.slides:
+                self.active_slide_index = min(self.active_slide_index, len(self.slides) - 1)
+                sl = self.slides[self.active_slide_index]
+                n = len(self.cells)
+                self.current_levels = list(sl.levels[:n]) + [0.0] * max(0, n - len(sl.levels))
+            else:
+                self.active_slide_index = 0
+                self.current_levels = [0.0] * len(self.cells)
+            self._apply_levels_to_cells()
+            self._sync_mixer_if_live()
             self._notify()
 
     def move_slide(self, from_idx: int, to_idx: int) -> None:
