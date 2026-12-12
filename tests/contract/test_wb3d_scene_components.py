@@ -130,7 +130,7 @@ def test_world_backdrops_render_without_blocking_model_interaction(
     camera = Wb3dWireCodec.encode_cmd_set_camera
     user = dict(model, id="wbj.world/tide-user", position=(-1.0, 3.0, 0.0))
     empty_point = _query_center(scene_host, QueryPayloadKind.QUERY_SCENE_POINT)
-    for key in ("tide", "cloud", "aurora"):
+    for key in ("tide", "cloud", "aurora", "forest", "ember"):
         backdrop = dict(model, id=f"wbj.world/{key}", position=(-1.0, 3.0, 5.0), locked=True)
         scene_host.submit_command_fb(assets(token=_TOKEN, assets=[backdrop]))
         state = _inspect(scene_host)["sceneAssets"]
@@ -147,7 +147,13 @@ def test_world_backdrops_render_without_blocking_model_interaction(
         assert hit["world_point"] == pytest.approx(_POSITION, abs=1e-3)
         assert _select(scene_host, kind=0, id=user["id"])["selectedAsset"] == user["id"]
     # A matching name or a lock on its own cannot turn a project mesh into a world.
-    for other in (dict(user, id="wbj.world/tide"), dict(user, locked=True)):
+    for other in (
+        dict(user, id="wbj.world/tide"),
+        dict(user, id="wbj.world/forest"),
+        dict(user, id="wbj.world/ember"),
+        dict(user, id="wbj.world/ember-user", locked=True),
+        dict(user, locked=True),
+    ):
         scene_host.submit_command_fb(assets(token=_TOKEN, assets=[other]))
         assert _query_center(scene_host, QueryPayloadKind.QUERY_HIT_TEST)["asset_id"] == other["id"]
     scene_host.submit_command_fb(camera(token=_TOKEN, frame_model_id=user["id"]))

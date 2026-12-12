@@ -11,9 +11,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from tools.generate_worlds import World, aurora, cloud, tide
+from tools.generate_worlds import World, aurora, cloud, ember, forest, tide
 
-from wubaiji.infrastructure.world_environments import world_camera_pose
+from wubaiji.infrastructure.world_environments import WORLDS, world_camera_pose
 
 ROOT = Path(__file__).resolve().parents[2]
 pytestmark = pytest.mark.unit
@@ -94,13 +94,21 @@ def verify_face(a: Row, b: Row, c: Row) -> None:
     assert nx * a[3] + ny * a[4] + nz * a[5] > 0.95 * area
 
 
-@pytest.mark.parametrize("make", [tide, cloud, aurora])
+@pytest.mark.parametrize("make", [tide, cloud, aurora, forest, ember])
 def test_matches_offline_generator(make: Callable[[], World]) -> None:
     shipped = (ROOT / "assets" / "worlds" / f"{make.__name__}.glb").read_bytes()
     assert shipped == make().binary()
 
 
-@pytest.mark.parametrize("key", ["tide", "cloud", "aurora"])
+@pytest.mark.parametrize("key", [world.key for world in WORLDS])
+def test_world_preview_matches_capture_dimensions(key: str) -> None:
+    with (ROOT / "assets" / "worlds" / f"{key}.png").open("rb") as preview:
+        header = preview.read(24)
+    assert header[:8] == b"\x89PNG\r\n\x1a\n"
+    assert struct.unpack_from(">4sII", header, 12) == (b"IHDR", 1280, 720)
+
+
+@pytest.mark.parametrize("key", [world.key for world in WORLDS])
 def test_fountain_clearance_and_materials(key: str) -> None:
     doc, data = read_glb(key)
     assert not {"images", "textures", "animations", "extensions", "cameras"}.intersection(doc)
@@ -117,23 +125,36 @@ def test_fountain_clearance_and_materials(key: str) -> None:
         for i, j, k in batched(ids, 3, strict=True):
             a, b, c = rows[i], rows[j], rows[k]
             verify_face(a, b, c)
-            assert clearance(a, b, c) >= 65, name
+            assert clearance(a, b, c) >= 75, name
     assert 0 < count <= 32000
 
 
 @pytest.mark.parametrize(
-    ("key", "prefix"), [("tide", "Heliostat"), ("cloud", "Sanctuary"), ("aurora", "Sidereal clock")]
+    ("key", "prefix"),
+    [
+        ("tide", "Heliostat"),
+        ("cloud", "Sanctuary"),
+        ("aurora", "Sidereal clock"),
+        ("forest", "Orchard"),
+        ("ember", "Furnace / heart"),
+    ],
 )
 def test_landmark_fits_both_default_cameras_and_world(key: str, prefix: str) -> None:
     rows = [r for name, vertices, _ in read_mesh(*read_glb(key)) if name.startswith(prefix) for r in vertices]
     assert rows
     camera = world_camera_pose()
-    for dist, pitch, target, fov in (
-        (24, 0.12, 0, 45),
-        (math.hypot(6.5, 24), math.atan2(6.5, 24), 1.5, 45),
-        (camera["distance"], camera["pitch"], camera["target"][1], camera["fov_deg"]),
+    # The build view must also include the full skyline above the focal point.
+    crown = {"forest": "Verdant canopy", "ember": "Furnace / broken rim"}.get(key)
+    skyline = []
+    if crown:
+        skyline = [r for name, vertices, _ in read_mesh(*read_glb(key)) if name.startswith(crown) for r in vertices]
+        assert skyline
+    for dist, pitch, target, fov, points in (
+        (24, 0.12, 0, 45, rows),
+        (math.hypot(6.5, 24), math.atan2(6.5, 24), 1.5, 45, rows),
+        (camera["distance"], camera["pitch"], camera["target"][1], camera["fov_deg"], rows + skyline),
     ):
-        for x, y, z, *_ in rows:
+        for x, y, z, *_ in points:
             depth = dist - (y - target) * math.sin(pitch) - z * math.cos(pitch)
             height = (y - target) * math.cos(pitch) - z * math.sin(pitch)
             half = depth * math.tan(math.radians(fov / 2))

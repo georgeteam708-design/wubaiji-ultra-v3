@@ -186,7 +186,8 @@ struct ImportedSceneAsset {
 
     // World geometry surrounds the build area. Its AABB must never become a tool target.
     bool is_world_backdrop() const {
-        return locked && (id == "wbj.world/tide" || id == "wbj.world/cloud" || id == "wbj.world/aurora");
+        return locked && (id == "wbj.world/tide" || id == "wbj.world/cloud" || id == "wbj.world/aurora" ||
+                          id == "wbj.world/forest" || id == "wbj.world/ember");
     }
     bool interactive() const { return visible && !is_world_backdrop(); }
 

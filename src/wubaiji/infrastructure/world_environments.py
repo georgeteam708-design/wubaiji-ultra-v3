@@ -27,6 +27,8 @@ class World:
     wave_scale: float
     aerial_distance_m: float
     aurora: bool = False
+    fog_extinction: float = 0.0
+    stars: bool = False
 
 
 WORLDS: Final = (
@@ -72,6 +74,38 @@ WORLDS: Final = (
         wave_scale=0.37,
         aerial_distance_m=2400.0,
         aurora=True,
+        stars=True,
+    ),
+    World(
+        "forest",
+        "森屿庭",
+        "晨光飞瀑",
+        Visual3DMode.FANTASY_AAA,
+        hour=7.17,
+        azimuth=0.37,
+        light_scale=1.47,
+        water=(0.02, 0.58, 0.32),
+        cloud_cover=0.33,
+        cloud_altitude_km=1.18,
+        wave_scale=0.43,
+        aerial_distance_m=860.0,
+        fog_extinction=0.0018,
+    ),
+    World(
+        "ember",
+        "熔星环",
+        "紫暮熔河",
+        Visual3DMode.FANTASY_AAA,
+        hour=18.56,
+        azimuth=2.12,
+        light_scale=2.55,
+        water=(0.72, 0.19, 0.31),
+        cloud_cover=0.41,
+        cloud_altitude_km=1.37,
+        wave_scale=0.68,
+        aerial_distance_m=1800.0,
+        fog_extinction=0.0012,
+        stars=True,
     ),
 )
 
@@ -94,7 +128,7 @@ def world_environment(key: str) -> dict[str, Any]:
         "atmosphere_enabled": True,
         "water_enabled": True,
         "reflection_enabled": True,
-        "fog_extinction": 0.0,
+        "fog_extinction": world.fog_extinction,
         "rain_mm_h": 0.0,
         "snow_density": 0.0,
         "art": {
@@ -105,7 +139,7 @@ def world_environment(key: str) -> dict[str, Any]:
             "cloud_coverage_bias": 0.0,
             "cloud_altitude_km": world.cloud_altitude_km,
             "wave_scale": world.wave_scale,
-            "stars": world.aurora,
+            "stars": world.stars,
             "aurora": world.aurora,
             "moon": world.aurora,
         },
@@ -139,6 +173,9 @@ def world_camera_pose() -> dict[str, Any]:
     return {"target": (0.0, 0.0, 0.0), "distance": 78.0, "yaw": 0.0, "pitch": 0.084, "fov_deg": 39.0}
 
 
-def focus_world(host: IRender3DHost, *, token: str = "main") -> None:
+def focus_world(host: IRender3DHost, *, token: str = "main", construction: bool = False) -> None:
     """Use once on entry or when the operator requests a reset. Leave free navigation enabled."""
-    host.submit_command_fb(Wb3dWireCodec.encode_cmd_set_camera(pose=world_camera_pose(), token=token))
+    pose = world_camera_pose()
+    if construction:
+        pose.update(distance=62.0, pitch=0.59, fov_deg=42.0)
+    host.submit_command_fb(Wb3dWireCodec.encode_cmd_set_camera(pose=pose, token=token))

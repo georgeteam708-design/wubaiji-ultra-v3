@@ -1,4 +1,4 @@
-"""Build three original Y-up metre panoramas as self-contained glTF 2.0 binaries.
+"""Build original Y-up metre panoramas as self-contained glTF 2.0 binaries.
 
 Offline authoring tool. No image files, third-party code, network or runtime hooks.
 Run with --out assets/worlds. Named nodes remain editable in a glTF editor and
@@ -804,12 +804,279 @@ def aurora() -> World:
     return w
 
 
+def bough(w: World, p: V, width: float, height: float, color: RGB) -> None:
+    """Offset rings break up the silhouette and leave the underside in shade."""
+    phase = w.random.uniform(0, 0.88)
+    rings = []
+    for y, r in ((-0.68, 0.61), (-0.17, 1), (0.51, 0.74)):
+        ring = []
+        for i in range(7):
+            d = direction(phase + i * tau / 7 + 0.35 * y)
+            f = r * width * w.random.uniform(0.82, 1.12)
+            ring.append(add(p, (d[0] * f, (y + w.random.uniform(-0.11, 0.11)) * height, d[2] * f * 0.88)))
+        rings.append(ring)
+    for a, b in itertools.pairwise(rings):
+        w.span(a, b, (ROCK, color), (0.78, 1.04), split=True)
+    for i in range(7):
+        w.face([rings[0][i], rings[0][i - 1], add(p, (0, -height, 0))], (ROCK, tint(color, 0.69)))
+        w.face([rings[2][i - 1], rings[2][i], add(p, (0.15 * width, height, 0))], (ROCK, tint(color, 1.14)))
+
+
+FERN: Paint = ROCK, (33, 127, 80)
+BARK: Paint = ROCK, (121, 72, 50)
+MARBLE: Paint = ROCK, (247, 225, 177)
+MIST: Paint = ("Glacial spray", 0.04, 0.24, (0.16, 0.43, 0.51)), (194, 250, 243)
+
+
+def vine(w: World, p: V, length: float) -> None:
+    """A hanging strand, with leaves on alternating sides."""
+    last = p
+    for i in range(5):
+        q = add(p, (0.33 * sin(1.67 * i), -length * (i + 1) / 5, 0.24 * cos(i)))
+        rod(w, last, q, 0.13, FERN, n=3)
+        tip = add(q, ((-1) ** i * 0.64, -0.67, 0.18))
+        blade(w, q, tip, X, 0.32, 0.14, (ROCK, (121, 190, 57)))
+        last = q
+    if length > 7:
+        blade(w, last, add(last, (0, -1.75, 0)), X, 0.42, 0.42, HONEY, 0.45)
+
+
+def cascade(w: World, p: V, r: float) -> None:
+    """Parallel ribbons flare away from the island before falling into the lake."""
+    for i in range(-4, 5):
+        x, y, z = add(p, (r * 0.079 * i, 0.18, r * 0.47))
+        d = r * (0.31 + 0.024 * cos(i * 2.1))
+        course = [(y, z), (y - 0.24, z + d * 0.64), (y - 1.35, z + d), (y * 0.51, z + 1.32 * d), (-0.4, z + 1.63 * d)]
+        for j, ((hi, near), (lo, far)) in enumerate(itertools.pairwise(course)):
+            a, b = r * 0.041 * (1 + j * 0.04), r * 0.041 * (1 + (j + 1) * 0.04)
+            tone = MIST if i % 3 == 0 or j == 0 else CYAN
+            w.face(
+                [(x - b, lo, far), (x + b, lo, far), (x + a, hi, near), (x - a, hi, near)], tone, (1.2, 1.2, 0.76, 0.76)
+            )
+        lathe(w, (x, -0.42, z + 1.63 * d), [(0, r * 0.106), (0.83, r * 0.102), (1.37 + 0.39 * cos(i), 0.18)], MIST, 6)
+
+
+def grove(w: World, p: V, s: float, *, elder: bool = False) -> None:
+    """A tree with fluted buttress roots, a forked trunk and overlapping crowns."""
+
+    def point(x: float, y: float, z: float) -> V:
+        return add(p, mul((x, y, z), s))
+
+    rod(w, p, point(-2, 11, 0), 5 * s, BARK, 3.3 * s, 9)
+    rod(w, point(-2, 9, 0), point(3, 19, -1), 3.75 * s, BARK, 2.15 * s, 8)
+    if elder:
+        for j in range(11):
+            t = j * tau / 11
+            tip = point(13 * cos(t), -0.3, 10 * sin(t))
+            rod(w, point(-1, 8, 0), tip, 2.8, BARK, 0.8, 6)
+            bough(w, tip, 3.9, 2.65, (65, 150, 70))
+        w.part("Verdant canopy")
+    rod(w, point(3, 18, -1), point(-1, 31, 0), 2.45 * s, BARK, 1.6 * s, 7)
+    palette = ((26, 125, 90), (63, 157, 86), (26, 159, 124), (109, 184, 73), (163, 204, 85))
+    for j in range(11 if elder else 4):
+        angle = 2.4 * j
+        r = (18 if j < 5 else 12) + w.random.uniform(-2, 2)
+        x, z = r * cos(angle), 0.64 * r * sin(angle)
+        end = point(x, 20 + j * 1.14, z)
+        joint = point(x * 0.73, 14 + j * 1.12, z * 0.7)
+        rod(w, point(-1 if j < 4 else 2, 10 + j, 0), joint, 1.85 * s, BARK, 1.18 * s, 6)
+        rod(w, joint, end, 1.27 * s, BARK, 0.8 * s, 5)
+        bough(w, end, 9.3 * s, 5.5 * s, palette[j % 4])
+        if elder:
+            for dx in (-6, 6):
+                bough(w, add(end, (dx, -1.24, 3.8)), 6.15, 3.85, palette[(j + 1) % 5])
+            vine(w, add(end, (2, -3, 3)), 8 + sin(3 * j) * 3)
+    for x, y, z, r in ((-4, 33, 1, 11.2), (6, 32, 1, 8), (-1, 36, -1, 8.4)):
+        bough(w, point(x, y, z), s * r, s * r * 0.52, palette[3 if y < 34 else 4])
+
+
+def colonnade(w: World, p: V, count: int) -> None:
+    """Broken arcade with an ivy ledge and metal collars."""
+    for j in range(count + 1):
+        foot = add(p, ((j - count / 2) * 7, 0, 0))
+        lathe(w, foot, [(-0.65, 1.64), (0.76, 1.64), (1, 1.13), (7.2, 0.94), (7.64, 1.46), (8.1, 1.46)], MARBLE, 7)
+        lathe(w, foot, [(6.36, 1.13), (6.89, 1.13)], GOLD, 7)
+        bough(w, foot, 2.31, 1.61, (39, 127, 75))
+        if j < count:
+            mid = add(foot, (3.5, 7.9, 0))
+            orbit(w, mid, Z, 3.5, 1.28, 1.86, MARBLE, 0, pi, 10)
+            bough(w, add(mid, (0, 3.55, 0)), 3.54, 1.38, (120, 171, 73))
+            vine(w, add(mid, (1.49, 3.7, 1.03)), 5.2)
+
+
+def forest() -> World:
+    w = World(1204)
+    w.part("Orchard / sanctuary")
+    base = (-5, 6, -127)
+    skerry(w, base, 25, 24)
+    lathe(w, base, [(-9, 17), (-2, 18), (0.12, 16)], FERN, 16)
+    grove(w, base, 1, elder=True)
+    w.part("Verdant canopy / hanging fruit")
+    for i in range(17):
+        x = i * 2.5 - 20
+        y = 20 + 3 * cos(i * 3.42)
+        fruit = add(base, (x, y - 8, 10 + 4 * cos(i * 0.52)))
+        rod(w, fruit, add(fruit, (0, 11, 0)), 0.074, FERN, n=3)
+        blade(w, add(fruit, (0, -1.76, 0)), fruit, X, 0.5, 0.57, HONEY, 0.39)
+    cascade(w, add(base, (2, 0.04, 12)), 13)
+    for s in (-1, 1):
+        w.part("Orchard / cloister " + str(s))
+        p = (s * 23, 3, -110)
+        lathe(w, p, [(-5, 14.3), (-0.34, 14.8), (0, 14)], FERN, 11)
+        colonnade(w, p, 3)
+        w.part("Grove / hanging terraces " + str(s))
+        for x, y, z, r in (
+            (41, 21 + 3 * s, -107, 13),
+            (75, 26 - 5 * s, -103, 16),
+            (87, 12, -61, 11),
+            (97, 21, -11, 12),
+        ):
+            p = (s * x, y, z)
+            skerry(w, p, r, 14)
+            cascade(w, p, r)
+            if x == 75:
+                colonnade(w, p, 2)
+            else:
+                grove(w, p, 0.38)
+            for i in (-1, 1):
+                vine(w, add(p, (i * r * 0.62, -0.9, r * 0.48)), y * 0.56)
+        w.part("Grove / lakeside " + str(s))
+        for x, z, r, h in ((59, -95, 12, 5), (72, -79, 19, 6), (87, -56, 16, 4), (97, -34, 15, 8), (96, 3, 14, 4)):
+            p = (x * s, h, z)
+            lathe(w, p, [(-h - 2, r * 0.87), (-1, r), (0, r * 0.91)], FERN, 8)
+            grove(w, p, w.random.uniform(0.48, 0.72))
+            for i in range(6):
+                q = add(p, mul(direction(i * tau / 6), r * 0.83))
+                bough(w, q, 5.4, 3.61, (39 + i * 11, 149, 79))
+        w.part("Grove / far ridge " + str(s))
+        for i in range(9):
+            d = direction(0.31 + i * 0.14)
+            p = (s * d[0] * 146, -3, d[2] * 146)
+            h = 17 + 9 * cos(i * 1.83 + s)
+            lathe(w, p, [(0, 14), (11, 11), (h + 4, 3)], (ROCK, (72, 120, 112)), 7)
+            bough(w, add(p, (0, h + 5, 0)), 11, 5.2, (63, 159, 119))
+    return w
+
+
+OBSIDIAN: Coat = ("Basalt", 0.25, 0.42, (0.036, 0.014, 0.052))
+HOT: Paint = ("Basalt fissure", 0.09, 0.52, (1.0, 0.073, 0.007)), (255, 83, 15)
+CORE: Paint = ("Fire opal", 0.065, 0.34, (1.0, 0.36, 0.019)), (255, 180, 26)
+SHALE: Paint = OBSIDIAN, (68, 44, 71)
+RUST: Paint = GILT, (181, 93, 63)
+
+
+def vent(w: World, p: V, r: float, h: float) -> None:
+    """A faceted crater. Each molten channel shares vertices with the rock banks."""
+    n = 64
+    steps = ((1, -0.15), (0.97, 0.13), (0.73, 0.27), (0.52, 0.58), (0.34, 0.91), (0.28, 1), (0.21, 0.93), (0.17, 0.82))
+    rays = [w.random.uniform(0.89, 1.1) for _ in range(n)]
+    streams = (6, 19, 32, 38, 44, 46, 49, 54, 61)
+    terraces = []
+    for j, (radius, height) in enumerate(steps):
+        rim: Loop = []
+        for i in range(n):
+            drain = i in streams or (i + 1) in streams
+            a = tau * i / n + 0.094 * sin(3 * i / n + 2.9 * j)
+            d = radius * r * rays[i]
+            y = h * (height + (0.0 if drain else w.random.uniform(0.01, 0.108)))
+            rim.append(add(p, (cos(a) * d, y, -sin(a) * d)))
+        terraces.append(rim)
+    grades = ((76, 52, 85), (105, 65, 82), (81, 54, 94), (88, 57, 102), (134, 61, 69), (71, 43, 75), (156, 51, 54))
+    for j, (a, b) in enumerate(itertools.pairwise(terraces)):
+        for i in range(n):
+            pts = [a[i - 1], a[i], b[i], b[i - 1]]
+            if i in streams:
+                left, right = pts[0], pts[3]
+                for t, coat in ((0.29, HOT), (0.65, CORE), (1.0, HOT)):
+                    u = add(pts[0], mul(diff(pts[1], pts[0]), t))
+                    v = add(pts[3], mul(diff(pts[2], pts[3]), t))
+                    w.face((left, u, v), coat)
+                    w.face((left, v, right), coat)
+                    left, right = u, v
+                continue
+            paint = OBSIDIAN, tint(grades[j], w.random.uniform(0.65, 1.27))
+            w.face(pts[:3], paint, (0.83, 0.78, 1))
+            w.face((pts[0], pts[2], pts[3]), paint, (0.83, 1, 1.08))
+    for i in range(n):
+        w.face((add(p, (0, 0.8 * h, 0)), terraces[-1][i - 1], terraces[-1][i]), CORE)
+    for _ in range(19):
+        x, y, z = w.random.uniform(-0.23, 0.23) * r, h * w.random.uniform(1, 1.54), w.random.uniform(-0.16, 0.16) * r
+        blade(w, add(p, (x, y, z)), add(p, (x + 0.22, y + 1.26, z - 0.16)), Z, 0.19, 0.22, CORE, 0.42)
+
+
+def basalt(w: World, p: V, h: float, r: float, tilt: float) -> None:
+    """Leaning hexagonal basalt with offset glowing strata."""
+    axis = (tilt, 1.0, 0.08)
+    belt = w.random.uniform(0.32, 0.81) * h
+    lathe(w, p, [(0, r), (belt, r * 0.96), (h, 0.59 * r), (h + r * 0.96, r * 0.09)], SHALE, 6, axis)
+    if h > 12:
+        lathe(w, p, [(belt - 0.7, r * 0.982), (belt, r * 0.974)], HOT, 6, axis)
+        lathe(w, p, [(h - 0.21, r * 0.65), (h + 0.27, r * 0.60)], RUST, 6, axis)
+        off = -1 if tilt < 0 else 1
+        peak = add(p, (tilt * h + off * r * 0.28, h + r * 0.78, 0.08 * h))
+        tip = add(p, (tilt * belt + off * r * 0.82, belt, 0.08 * belt + r * 0.72))
+        blade(w, tip, peak, X, 0.28 * r, 0.14 * r, RUST, 0.57)
+        blade(w, add(tip, (0, 0, 0.18 * r)), peak, X, 0.083 * r, 0.09 * r, CORE, 0.49)
+
+
+def remnant(w: World) -> None:
+    """A broken mill of concentric orbit segments, torn spokes and a suspended coal."""
+    c = (-5, 16, -134)
+    normal = unit((0.15, 0.19, 1))
+    u = unit(cross(Y, normal))
+    v = cross(normal, u)
+    w.part("Furnace / broken rim")
+    for j, (start, sweep) in enumerate(((0.14, 0.78), (1.11, 0.79), (1.97, 0.31), (2.47, 0.97), (3.76, 2.42))):
+        radius = 24.6 + (j % 2) * 1.8
+        segments = int(17 * sweep)
+        orbit(w, c, normal, radius, 3.8, 4.2, SHALE, start, sweep, segments, bevel=True)
+        for offset, size, coat in ((1.89, 0.49, RUST), (-1.96, 0.44, CORE), (0, 0.69, HOT)):
+            orbit(w, add(c, mul(normal, 2.23)), normal, radius + offset, size, 0.52, coat, start, sweep, segments)
+        for i in range(segments // 3 + 1):
+            d = direction(start + i * sweep / (segments // 3), u, v)
+            height = w.random.uniform(3.6, 8.5)
+            blade(w, add(c, mul(d, radius - 1)), add(c, mul(d, radius + height)), normal, 1.5, 1.03, RUST)
+    w.part("Furnace / heart")
+    h = add(c, (0, 2.1, 7.7))
+    for j in range(8):
+        d = direction(tau * j / 8, X, Y)
+        blade(w, add(h, mul(d, 1.8)), add(h, mul(d, 6.5 if j % 2 else 8.5)), Z, 1.12, 0.81, CORE)
+    lathe(w, h, [(-3, 0.24), (-1, 3.56), (1, 3.56), (3, 0.24)], HOT, 8, Z)
+    orbit(w, h, (0.11, 0.22, 1.0), 5.14, 0.91, 0.81, RUST, n=28)
+
+
+def ember() -> World:
+    w = World(1205)
+    remnant(w)
+    w.part("Vents / central caldera")
+    vent(w, (-5, 0, -115), 28, 13)
+    for s in (-1, 1):
+        w.part("Vents / faults " + str(s))
+        for x, z, r, h in ((59, -118, 30, 25), (94, -67, 27, 20), (115, -19, 27, 14)):
+            vent(w, (s * x, 0, z), r, h * (1.17 if s < 0 else 0.93))
+        w.part("Basalt / colonnade " + str(s))
+        for i in range(46):
+            angle = 0.25 + i * 0.031
+            r = w.random.uniform(86, 99)
+            p = (s * r * sin(angle), -2, -r * cos(angle))
+            h = 2 + 4 * (0.5 + 0.5 * cos(i * 0.86)) + w.random.uniform(-1, 4)
+            if i in (1, 2, 5, 17, 19, 34):
+                h += w.random.uniform(8, 21)
+            basalt(w, p, h, w.random.uniform(1.6, 4.3), s * w.random.uniform(-0.21, 0.24))
+        w.part("Basalt / foothills " + str(s))
+        for i in range(18):
+            a = 0.23 + i * 0.079
+            r = 142 + 6 * sin(2 * i)
+            basalt(w, (s * r * sin(a), -3, -r * cos(a)), w.random.uniform(24, 46), w.random.uniform(6, 10), -0.19 * s)
+    return w
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    for make in (tide, cloud, aurora):
+    for make in (tide, cloud, aurora, forest, ember):
         (args.out / f"{make.__name__}.glb").write_bytes(make().binary())
 
 

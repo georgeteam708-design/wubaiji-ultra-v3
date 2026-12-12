@@ -37,7 +37,7 @@ def test_worlds_are_independent_reversible_wb3d_updates() -> None:
         )
         original = host.environment_state
         packets.clear()
-        assert [world.key for world in WORLDS] == ["tide", "cloud", "aurora"]
+        assert [world.key for world in WORLDS] == ["tide", "cloud", "aurora", "forest", "ember"]
         snapshots = [apply_world(host, world.key) for world in WORLDS]
         assert len(packets) == len(WORLDS)
         for world, packet in zip(WORLDS, packets, strict=True):
@@ -49,12 +49,14 @@ def test_worlds_are_independent_reversible_wb3d_updates() -> None:
             assert command.data["solar_hour"] == pytest.approx(world.hour)
             assert command.data["day_length_seconds"] == 0
             assert command.data["art"]["aurora"] is (world.key == "aurora")
+            assert command.data["art"]["stars"] is (world.key in ("aurora", "ember"))
+            assert command.data["fog_extinction"] == pytest.approx(world.fog_extinction)
             assert not command.data["lighting_policy"]["night_lamp_only"]
             assert command.data["wind_enabled"]
             assert command.data["water_y"] == pytest.approx(1.2)
             assert not command.data["hdr_preview"]
         assert snapshots[0]["solar_hour"] == snapshots[0]["cloud_cover"] == 0
-        assert host.environment_state["art"]["aurora"]
+        assert not host.environment_state["art"]["aurora"]
         host.set_environment_state(water_y=3.25)
         restore_world(host, snapshots[0])
         assert host.environment_state == {**original, "water_y": 3.25}
@@ -85,6 +87,10 @@ def test_world_choice_is_independent_of_the_show_and_camera_navigation() -> None
         assert command.data["pose"]["pitch"] > 0
         for field, expected in world_camera_pose().items():
             assert command.data["pose"][field] == pytest.approx(expected)
+        focus_world(host, construction=True)
+        overhead = Wb3dWireCodec.decode_envelope(host.submitted_commands_fb[-1])
+        assert overhead.data["pose"]["pitch"] > 0.5
+        assert overhead.data["pose"]["distance"] < world_camera_pose()["distance"]
         assert harness.ctx.session.document is original
 
 

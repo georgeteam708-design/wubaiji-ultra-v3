@@ -7,6 +7,7 @@ geometry and the native water simulation stay independent of a brush gesture.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Final, cast
 
@@ -100,9 +101,9 @@ def _row(kind: str, layer: str, cell: Cell, pos: WorldPoint, scale: float, yaw: 
 
 def _read_cell(raw: object) -> Cell | None:
     if isinstance(raw, (list, tuple)):
-        values = cast("list[Any] | tuple[Any, ...]", raw)
+        values = cast("Sequence[object]", raw)
         if len(values) == 2 and all(type(v) is int and abs(v) < 1_000_000 for v in values):
-            return values[0], values[1]
+            return cast("int", values[0]), cast("int", values[1])
     return None
 
 
