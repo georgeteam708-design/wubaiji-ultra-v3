@@ -36,9 +36,21 @@ bool Dx12SwapChain::initialize(
     prefer_hdr_ = prefer_hdr;
     width_ = std::clamp(width, 1u, 8192u);
     height_ = std::clamp(height, 1u, 8192u);
+    return restore_native(dev, out_error, hdr10);
+}
+
+bool Dx12SwapChain::restore_native(Dx12Device& dev, std::string& out_error) {
+    return restore_native(dev, out_error, false);
+}
+
+bool Dx12SwapChain::restore_native(Dx12Device& dev, std::string& out_error, bool hdr10) {
+    // The heap advances monotonically. Drop the old buffers and wait handle,
+    // then overwrite the same views. Only a full shutdown forgets the slots.
+    detach_raw().Reset();
+    headless_target_.resource.Reset();
     headless_ = (hwnd_ == nullptr || !IsWindow(hwnd_));
     hdr_info_ = dev.query_hdr_display(hwnd_);
-    hdr_active_ = prefer_hdr && (headless_ || hdr_info_.enabled);
+    hdr_active_ = prefer_hdr_ && (headless_ || hdr_info_.enabled);
     if (hdr10 && (!hdr_active_ || headless_)) {
         out_error = "The window cannot use an HDR10 swap chain";
         return false;
@@ -108,7 +120,7 @@ bool Dx12SwapChain::initialize(
             if (hdr10) apply_hdr10_metadata(swapchain_.Get(), hdr_info_);
         } else if (hdr10) {
             out_error = "The swap chain cannot present HDR10 BT.2020";
-            shutdown();
+            detach_raw().Reset();
             return false;
         } else {
             hdr_active_ = false;
@@ -203,10 +215,6 @@ ComPtr<IDXGISwapChain4> Dx12SwapChain::detach_raw() {
     release_backbuffers();
     release_latency_waitable();
     return std::move(swapchain_);
-}
-
-bool Dx12SwapChain::restore_native(Dx12Device& dev, std::string& out_error) {
-    return initialize(dev, hwnd_, width_, height_, prefer_hdr_, out_error);
 }
 
 void Dx12SwapChain::wait_for_frame_latency(uint32_t timeout_ms) {

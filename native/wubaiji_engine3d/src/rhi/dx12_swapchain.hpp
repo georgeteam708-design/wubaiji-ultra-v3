@@ -32,7 +32,9 @@ public:
     void wait_for_frame_latency(uint32_t timeout_ms = 16);
     bool adopt_proxy_swapchain(Dx12Device& dev, ComPtr<IDXGISwapChain4> proxy, std::string& out_error,
                                bool owns_latency_waitable = true);
+    // Rebuild on the same idle device without discarding its descriptor slots.
     bool restore_native(Dx12Device& dev, std::string& out_error);
+    bool restore_native(Dx12Device& dev, std::string& out_error, bool hdr10);
     void release_backbuffers();
     bool refresh_after_proxy_resize(Dx12Device& dev, uint32_t width, uint32_t height, DXGI_FORMAT fmt, bool hdr_active, std::string& out_error);
     UINT swapchain_flags() const noexcept;

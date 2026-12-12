@@ -406,6 +406,10 @@ if(BUILD_TESTING)
     target_link_libraries(test_dx12_ocean_spectrum PRIVATE wubaiji_engine3d_core)
     add_test(NAME dx12_ocean_spectrum COMMAND test_dx12_ocean_spectrum)
 
+    add_executable(test_dx12_swapchain_rtvs tests/test_dx12_swapchain_rtvs.cpp)
+    target_link_libraries(test_dx12_swapchain_rtvs PRIVATE wubaiji_engine3d_core)
+    add_test(NAME dx12_swapchain_rtvs COMMAND test_dx12_swapchain_rtvs)
+
     add_executable(test_wubaiji_abi_wire tests/test_wubaiji_abi_wire.cpp)
     target_link_libraries(test_wubaiji_abi_wire PRIVATE wubaiji_engine3d wubaiji_engine3d_core dbghelp)
     if(MSVC)

@@ -960,12 +960,9 @@ bool Dx12Renderer::restore_native_preview(std::string& error) {
     }
     if (!frame_gen_.has_proxy_swapchain()) return true;
     dev_.wait_idle();
-    const auto width = swapchain_.width();
-    const auto height = swapchain_.height();
-    const bool hdr = swapchain_.is_hdr_active();
-    swapchain_.shutdown();
+    swapchain_.detach_raw().Reset();
     frame_gen_.destroy_proxy_swapchain();
-    return swapchain_.initialize(dev_, preview_window_, width, height, hdr, error);
+    return swapchain_.restore_native(dev_, error);
 }
 
 bool Dx12Renderer::sync_preview_frame_generation(bool requires_exact_transparency, std::string& error) {
@@ -1000,14 +997,11 @@ bool Dx12Renderer::sync_preview_frame_generation(bool requires_exact_transparenc
     }
 
     dev_.wait_idle();
-    const auto width = swapchain_.width();
-    const auto height = swapchain_.height();
     const bool hdr = swapchain_.is_hdr_active();
     if (hdr) {
-        swapchain_.shutdown();
-        if (!swapchain_.initialize(dev_, preview_window_, width, height, true, error, true)) {
+        if (!swapchain_.restore_native(dev_, error, true)) {
             std::fprintf(stderr, "DX12 HDR10 preview fallback: %s\n", error.c_str());
-            return swapchain_.initialize(dev_, preview_window_, width, height, true, error);
+            return swapchain_.restore_native(dev_, error);
         }
     }
     auto raw = swapchain_.detach_raw();
@@ -1018,9 +1012,9 @@ bool Dx12Renderer::sync_preview_frame_generation(bool requires_exact_transparenc
     std::fprintf(stderr, "DX12 XeSS-FG preview fallback: %s\n", error.c_str());
     if (!hdr && raw && swapchain_.adopt_proxy_swapchain(dev_, std::move(raw), error)) return true;
     raw.Reset();
-    swapchain_.shutdown();
+    swapchain_.detach_raw().Reset();
     frame_gen_.destroy_proxy_swapchain();
-    return swapchain_.initialize(dev_, preview_window_, width, height, hdr, error);
+    return swapchain_.restore_native(dev_, error);
 }
 
 void Dx12Renderer::sync_meshes(DeviceModelLibrary& models, SceneAssetManager* assets,
