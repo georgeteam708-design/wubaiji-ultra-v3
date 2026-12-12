@@ -154,6 +154,18 @@ https://github.com/user-attachments/assets/89b1f958-2bae-4fa4-9296-8bdb097635e9
 
 ---
 
+## Build a fountain in Stage World
+
+Choose a planet on startup, open the engineering workbench, or use a free save to work with your own geometry. Five original 3D environments keep the central area clear. Use the construction bar for devices, display surfaces and landscape brushes. Open the same timeline and show controls inside the native viewport. [Stage workflow and design notes](docs/engineering/STAGE_WORLD.md) are available in Chinese.
+
+| Tidal sunset | Cloud islands | Aurora bay | Forest garden | Volcanic ring |
+| --- | --- | --- | --- | --- |
+| ![Tide](assets/worlds/tide.png) | ![Cloud](assets/worlds/cloud.png) | ![Aurora](assets/worlds/aurora.png) | ![Forest](assets/worlds/forest.png) | ![Ember](assets/worlds/ember.png) |
+
+## From music to timeline cues
+
+Open **音符卷帘** in the classic timeline to inspect notes alongside the original audio. Select a phrase, ask the local Qwen4 model about the arrangement or preview onset markers and commit them in one undoable edit. See the [workflow guide and model license notes](docs/engineering/CREATIVE_WORKFLOWS.md). Model weights are distributed separately.
+
 ## Why Wubaiji ULTRA — Four Core Pillars
 
 Wubaiji ULTRA is grounded in deterministic real-world DMX512 engineering control, yet intentionally moves beyond rigid industrial parameter grids. Its design centers on four pillars:

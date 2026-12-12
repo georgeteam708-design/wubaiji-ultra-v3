@@ -154,6 +154,20 @@ https://github.com/user-attachments/assets/89b1f958-2bae-4fa4-9296-8bdb097635e9
 
 ---
 
+## 舞台世界与工程工作台
+
+普通启动时先选星球。潮汐原、浮云海、极光湾、森屿庭和熔星环都在中央留出了喷泉建造水域。「自由存档」允许从空场或自己的模型开始。进入舞台世界后，底部建造栏可在舞台组件、设备库和地形画笔之间切换，左侧可打开同一工程的时间线、效果和控制工具。
+
+[建造、留白、切换天气与返回工作台](docs/engineering/STAGE_WORLD.md)
+
+| 潮汐原 | 浮云海 | 极光湾 | 森屿庭 | 熔星环 |
+| --- | --- | --- | --- | --- |
+| ![潮汐原](assets/worlds/tide.png) | ![浮云海](assets/worlds/cloud.png) | ![极光湾](assets/worlds/aurora.png) | ![森屿庭](assets/worlds/forest.png) | ![熔星环](assets/worlds/ember.png) |
+
+## 从原声到时间线
+
+展开经典时间线左上角的「音符卷帘」，对照原声框选乐句。可以请本机 Qwen4 解读选区，也可以预览起音位置，再一次写入可撤销的标记。[体验步骤、环境要求与模型许可](docs/engineering/CREATIVE_WORKFLOWS.md)
+
 ## 四大核心优势与设计特色
 
 雾白纪 ULTRA 扎根于真实 DMX512 演艺工程控制，同时主动跳出传统工业软件的枯燥参数表格。其整体设计围绕四大支柱展开：
