@@ -11,7 +11,7 @@ import msgspec
 
 from wubaiji.application.commands import get_document_tracks
 from wubaiji.domain.enums import TrackKind, Visual3DMode
-from wubaiji.domain.fixtures import FixtureInstance, FixtureProfile
+from wubaiji.domain.fixtures import FixtureInstance, FixtureProfile, resolve_fixture_position_m
 from wubaiji.domain.project import ProjectDocument
 
 from .catalog import (
@@ -277,11 +277,13 @@ class Scene3DViewModel:
 
     def _dynamic_scene_rows(self, doc: ProjectDocument) -> list[Scene3DObjectRow]:
         selected = set(self.selected_fixture_ids())
+        env = doc.substores.engine3d_state
+        families = {profile.id: profile.family for profile in reversed(doc.fixture_profiles)}
         rows: list[Scene3DObjectRow] = []
         for fx in doc.fixtures:
-            detail = f"U{fx.universe}.{fx.start_channel} ({fx.world_x:.2f}, {fx.pos_z / 100.0:.2f}, {fx.world_z:.2f})m"
-            prof = doc.get_fixture_profile(fx.def_id)
-            fam = prof.family if prof is not None else ""
+            x, y, z = resolve_fixture_position_m(fx, env.owned_positions)
+            detail = f"U{fx.universe}.{fx.start_channel} ({x:.2f}, {y:.2f}, {z:.2f})m"
+            fam = families.get(fx.def_id, "")
             rows.append(
                 Scene3DObjectRow(
                     item_id=fx.id,
@@ -297,7 +299,6 @@ class Scene3DViewModel:
                 )
             )
 
-        env = doc.substores.engine3d_state
         for asset in env.scene_assets:
             aid = str(asset.get("id", ""))
             if not aid:
@@ -600,8 +601,7 @@ class Scene3DViewModel:
         fx = doc.get_fixture(selected[0])
         if fx is None:
             return None
-        owned = doc.substores.engine3d_state.owned_positions.get(fx.id)
-        xm, ym, zm = owned if owned is not None else (fx.world_x, fx.pos_z / 100.0, fx.world_z)
+        xm, ym, zm = resolve_fixture_position_m(fx, doc.substores.engine3d_state.owned_positions)
         return Scene3DTransformView(
             fixture_id=fx.id,
             fixture_name=fx.name,

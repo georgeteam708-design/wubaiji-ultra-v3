@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import uuid
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Any, cast
 
 import msgspec
@@ -12,7 +13,7 @@ import msgspec
 from wubaiji.application.commands import get_document_tracks, with_document_tracks
 from wubaiji.domain.dmx import ZERO_UNIVERSE_BYTES, DmxFrame
 from wubaiji.domain.enums import TrackKind
-from wubaiji.domain.fixtures import FixtureInstance
+from wubaiji.domain.fixtures import FixtureInstance, resolve_fixture_position_m
 from wubaiji.domain.project import ProjectDocument
 from wubaiji.domain.timeline import Clip, ClipMetadata, ClipTiming, Track
 from wubaiji.plugins.engines.spatial_motion import (
@@ -70,6 +71,17 @@ def sample_polyline(points: Sequence[Vec3], u: float, *, closed: bool = False) -
     return pos
 
 
+@dataclass(frozen=True, slots=True)
+class _FixtureLayout:
+    fixtures: tuple[FixtureInstance, ...]
+    owned: Mapping[str, Vec3]
+    indices: Mapping[str, int]
+    positions: Mapping[str, Vec3]
+
+    def matches(self, doc: ProjectDocument) -> bool:
+        return self.fixtures is doc.fixtures and self.owned is doc.substores.engine3d_state.owned_positions
+
+
 class SpatialChoreographyViewModel:
     """Headless ViewModel for Boat Oarsmen 2D/3D spatial choreography stage."""
 
@@ -104,6 +116,7 @@ class SpatialChoreographyViewModel:
         self._listeners: list[Callable[[], None]] = []
         self._unsubs: list[Callable[[], Any]] = []
         self._in_self_commit: bool = False
+        self._layout: _FixtureLayout | None = None
         self._load_from_session()
         self._sync_selection_from_ctx()
         self._subscribe_ctx()
@@ -157,6 +170,9 @@ class SpatialChoreographyViewModel:
         self.live_poses = {}
 
     def _on_session_changed(self, _doc: ProjectDocument) -> None:
+        if self._layout is not None and not self._layout.matches(_doc):
+            self._layout = None
+            self.dynamics.reset(())
         if self._in_self_commit:
             return
         self._load_from_session()
@@ -164,6 +180,7 @@ class SpatialChoreographyViewModel:
         self._notify()
 
     def dispose(self) -> None:
+        self._layout = None
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
@@ -202,23 +219,29 @@ class SpatialChoreographyViewModel:
             self.selected_ids = [str(fid) for fid in ids_obj]
             self._notify()
 
-    def active_fixtures(self) -> list[FixtureInstance]:
+    def _fixture_layout(self) -> _FixtureLayout:
+        """Reuse the fixture index and coordinates across playback, painting and baking."""
         doc = self._document()
-        if not self.selected_ids:
-            return list(doc.fixtures)
-        fmap = {fx.id: fx for fx in doc.fixtures}
-        matched = [fmap[fid] for fid in self.selected_ids if fid in fmap]
-        return matched if matched else list(doc.fixtures)
-
-    def fixture_base_positions_m(self) -> dict[str, Vec3]:
-        """Return `{fixture_id: (x_m, y_m, z_m)}` using world meters or cm/100."""
+        if self._layout is not None and self._layout.matches(doc):
+            return self._layout
+        owned = doc.substores.engine3d_state.owned_positions
+        indices: dict[str, int] = {}
         out: dict[str, Vec3] = {}
-        for fx in self._document().fixtures:
-            xm = fx.world_x if (fx.world_x != 0.0 or fx.world_z != 0.0) else fx.pos_x / 100.0
-            ym = fx.world_z if (fx.world_x != 0.0 or fx.world_z != 0.0) else fx.pos_y / 100.0
-            zm = fx.pos_z / 100.0
-            out[fx.id] = (float(xm), float(ym), float(zm))
-        return out
+        for i, fx in enumerate(doc.fixtures):
+            indices[fx.id] = i
+            x, height, depth = resolve_fixture_position_m(fx, owned)
+            out[fx.id] = (x, depth, height)
+        self._layout = _FixtureLayout(doc.fixtures, owned, MappingProxyType(indices), MappingProxyType(out))
+        return self._layout
+
+    def active_fixtures(self) -> list[FixtureInstance]:
+        layout = self._fixture_layout()
+        matched = [layout.fixtures[layout.indices[fid]] for fid in self.selected_ids if fid in layout.indices]
+        return matched if matched else list(layout.fixtures)
+
+    def fixture_base_positions_m(self) -> Mapping[str, Vec3]:
+        """Map the Y-up 3D scene to spatial layout's (X, depth, height) in metres."""
+        return self._fixture_layout().positions
 
     @staticmethod
     def viewport_ratio(total_w: float, total_h: float, *, inspector_w: float = 0.0, toolbar_h: float = 34.0) -> float:
@@ -357,8 +380,7 @@ class SpatialChoreographyViewModel:
         fxs: Sequence[FixtureInstance],
         positions_m: Sequence[Vec3],
     ) -> list[SpatialPoseOverride]:
-        all_fxs = self._document().fixtures
-        index_by_id = {fx.id: idx for idx, fx in enumerate(all_fxs)}
+        index_by_id = self._fixture_layout().indices
         poses: list[SpatialPoseOverride] = []
         for fx, pos in zip(fxs, positions_m, strict=True):
             idx = index_by_id.get(fx.id, 0)

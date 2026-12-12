@@ -10,7 +10,7 @@ from typing import Any, Literal
 import msgspec
 
 from wubaiji.domain.dmx import DMX_CHANNELS_PER_UNIVERSE
-from wubaiji.domain.fixtures import FixtureGroup, FixtureInstance, FixtureProfile
+from wubaiji.domain.fixtures import FixtureGroup, FixtureInstance, FixtureProfile, resolve_fixture_position_m
 from wubaiji.domain.project import ProjectDocument
 from wubaiji.ui.theme.tokens import GROUP_SWATCH_PALETTE as WING_PALETTE
 
@@ -501,18 +501,25 @@ class TopViewViewModel:
         yaw_offset_deg: float = 0.0,
         only_selected: bool = False,
     ) -> ProjectDocument:
-        """Project TopView 2D `(pos_x, pos_y)` cm coordinates into 3D `(world_x, world_z, rot_y)` meters."""
+        """Project TopView into the XZ plane in metres, preserving authored scene heights."""
         doc = self._document()
+        if not doc.fixtures or (only_selected and not self.selected_ids):
+            return doc
+        env = doc.substores.engine3d_state
+        owned = dict(env.owned_positions)
         scale = max(1e-3, float(scale_cm_per_m))
-        sel_set = set(self.selected_ids)
+        sel_set = set(self.selected_ids) if only_selected else None
         sign_y = -1.0 if flip_y else 1.0
         updated: list[FixtureInstance] = []
         for fx in doc.fixtures:
-            if only_selected and sel_set and fx.id not in sel_set:
+            if sel_set is not None and fx.id not in sel_set:
                 updated.append(fx)
                 continue
             wx = (fx.pos_x / scale) + offset_x_m
             wz = (sign_y * fx.pos_y / scale) + offset_z_m
+            # Retain the original calibration fields for v3 callers. The explicit
+            # metre triplet distinguishes these from legacy centimetre fields.
+            owned[fx.id] = (wx, resolve_fixture_position_m(fx, env.owned_positions)[1], wz)
             updated.append(
                 msgspec.structs.replace(
                     fx,
@@ -521,8 +528,10 @@ class TopViewViewModel:
                     rot_y=(fx.rot_y + yaw_offset_deg) % 360.0,
                 )
             )
+        new_env = msgspec.structs.replace(env, owned_positions=owned)
+        new_sub = msgspec.structs.replace(doc.substores, engine3d_state=new_env)
         return self._commit_document(
-            msgspec.structs.replace(doc, fixtures=tuple(updated)),
+            msgspec.structs.replace(doc, fixtures=tuple(updated), substores=new_sub),
             label="Calibrate 2D TopView -> 3D World",
         )
 

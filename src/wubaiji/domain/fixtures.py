@@ -6,6 +6,7 @@ FixtureInstance (15 fields), LogicalDevice (10 fields), and FixtureGroup (6 fiel
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping, Sequence
 from typing import Any, cast
 
@@ -348,6 +349,31 @@ class FixtureInstance(msgspec.Struct, frozen=True):
         )
 
 
+def resolve_fixture_position_m(
+    fixture: FixtureInstance,
+    owned_positions: Mapping[str, tuple[float, float, float]],
+) -> tuple[float, float, float]:
+    """Resolve Y-up scene coordinates in metres, including explicit positions at the origin.
+
+    Scene edits and calibration own a metre triplet. Imported physical metadata can
+    supply one too. Legacy world and local TopView coordinates use centimetres.
+    """
+    owned = owned_positions.get(fixture.id)
+    if owned is not None:
+        return owned
+
+    physical = fixture.preview_physical
+    raw = physical.get("world_position_m")
+    if isinstance(raw, (list, tuple)) and physical.get("world_valid", True):
+        xyz = cast("Sequence[Any]", raw)
+        if len(xyz) == 3 and all(isinstance(v, (int, float)) and math.isfinite(v) for v in xyz):
+            return float(xyz[0]), float(xyz[1]), float(xyz[2])
+
+    if fixture.world_x or fixture.world_z or physical.get("source_world_position_valid"):
+        return fixture.world_x / 100.0, fixture.pos_z / 100.0, fixture.world_z / 100.0
+    return fixture.pos_x / 100.0, fixture.pos_z / 100.0, fixture.pos_y / 100.0
+
+
 class LogicalDevice(msgspec.Struct, frozen=True):
     """Presentation/selection wrapper folding multiple FixtureInstances into one logical node."""
 
@@ -451,4 +477,5 @@ __all__ = [
     "LogicalDevice",
     "motor_8bit_to_16bit_pair",
     "motor_16bit_pair_to_8bit",
+    "resolve_fixture_position_m",
 ]

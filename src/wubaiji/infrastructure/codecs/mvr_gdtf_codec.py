@@ -1,7 +1,7 @@
 """Headless MVR 1.6, GDTF 1.2, and MVR-xchange (DIN SPEC 15801) codecs.
 
 Zero Qt imports, zero UI dialogs. Coordinate round-trip preserves sub-0.1 mm
-precision between Qascade right-handed Y-up (cm) and MVR right-handed Z-up (mm).
+precision between Y-up scene metres, legacy centimetres and MVR Z-up millimetres.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ import numpy as np
 import pygdtf
 from scipy.spatial.transform import Rotation
 
-from wubaiji.domain.fixtures import FixtureInstance, FixtureProfile
+from wubaiji.domain.fixtures import FixtureInstance, FixtureProfile, resolve_fixture_position_m
 from wubaiji.domain.project import ProjectDocument, ProjectMetadata
 from wubaiji.infrastructure.codecs.depence_codec import parse_xml_bytes_safe, validate_zip_member_info
 from wubaiji.ports.registries import CodecDescriptor, CodecExportResult, CodecImportResult
@@ -110,15 +110,14 @@ def _fixture_quaternion(fixture: FixtureInstance) -> tuple[float, float, float, 
     return (float(q[0]), float(q[1]), float(q[2]), float(q[3]))
 
 
-def _fixture_to_mvr_matrix(fixture: FixtureInstance) -> tuple[tuple[float, ...], ...]:
-    if fixture.world_x or fixture.world_z or fixture.preview_physical.get("source_world_position_valid"):
-        x_cm, y_elev_cm, z_depth_cm = fixture.world_x, fixture.pos_z, fixture.world_z
-    else:
-        x_cm, y_elev_cm, z_depth_cm = fixture.pos_x, fixture.pos_z, fixture.pos_y
-
-    tx_mm = float(x_cm) * 10.0
-    ty_mm = -float(z_depth_cm) * 10.0
-    tz_mm = float(y_elev_cm) * 10.0
+def _fixture_to_mvr_matrix(
+    fixture: FixtureInstance,
+    owned_positions: Mapping[str, tuple[float, float, float]],
+) -> tuple[tuple[float, ...], ...]:
+    x_m, height_m, depth_m = resolve_fixture_position_m(fixture, owned_positions)
+    tx_mm = x_m * 1000.0
+    ty_mm = -depth_m * 1000.0
+    tz_mm = height_m * 1000.0
     if not all(math.isfinite(v) for v in (tx_mm, ty_mm, tz_mm)):
         raise ValueError(f"Non-finite fixture position for {fixture.name!r}")
 
@@ -677,13 +676,14 @@ class MvrCodec:
         )
         child_list = ET.SubElement(layer, "ChildList")
 
+        owned = document.substores.engine3d_state.owned_positions
         for idx, fx in enumerate(document.fixtures):
             el = ET.SubElement(
                 child_list,
                 "Fixture",
                 {"name": fx.name, "uuid": _fixture_uuid(fx.id)},
             )
-            ET.SubElement(el, "Matrix").text = matrix_4x4_to_mvr_text(_fixture_to_mvr_matrix(fx))
+            ET.SubElement(el, "Matrix").text = matrix_4x4_to_mvr_text(_fixture_to_mvr_matrix(fx, owned))
             gdtf_spec = spec_by_profile_id.get(fx.def_id, f"Qascade@Layout-{idx + 1}.gdtf")
             ET.SubElement(el, "GDTFSpec").text = gdtf_spec
             ET.SubElement(el, "GDTFMode").text = "Layout Patch"
