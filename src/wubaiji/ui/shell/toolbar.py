@@ -1,30 +1,19 @@
-"""Exact v2.0.0 single-row top workspace chrome (`Main_Work_Areas`) and slim status bar.
-
-Design invariants:
-- ZERO inline `setStyleSheet()` calls; all visual hierarchy uses master QSS semantic
-  properties (`role`, `variant`, `density`, `active`, `segment`).
-- Exact v2 left-to-right top bar (`objectName="Main_Work_Areas"`, height 32px):
-  1. `传统模式 ⇄ 极简模式` capsule pill (`objectName="main_ui_mode"`, `Ctrl+Shift+M`)
-  2. 4 text-only mutually exclusive workspace pills: `3D 建造`, `编曲与时间线`,
-     `控制接入与输出`, `平面编排舞台`
-  3. Conditional `二维点集布置` (`constructionPointLayout`, visible on `construction`/`minimal_studio`)
-  4. Expanding spacer
-  5. 3-segment audio source pill: `[模拟 | 文件 | 麦克风]`
-  6. Live utility pills: `灯光开`/`灯光关`, `关联器关`/`关联器开`, icon-only clear-all (`circle-x`)
-- `PanelToggleToolBar` remains available for opt-in toggle via `视图(&V)` (hidden by default on boot).
-- Slim v2 `WorkbenchStatusBar`: transient left message + clean right `● 网络 | FPS | DMX` readout.
-"""
+"""Adaptive engineering workspace controls, panel toggles and status bar."""
 
 from __future__ import annotations
 
-from typing import Final
+from typing import Final, override
 
-from PySide6.QtCore import QPoint, QSize, Qt, Signal
+from PySide6.QtCore import QPoint, QSignalBlocker, QSize, Qt, Signal
+from PySide6.QtGui import QAction, QResizeEvent
 from PySide6.QtWidgets import (
+    QBoxLayout,
     QButtonGroup,
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLayout,
+    QMenu,
     QPushButton,
     QSizePolicy,
     QStatusBar,
@@ -36,7 +25,7 @@ from PySide6.QtWidgets import (
 from wubaiji.domain.enums import InterlockState, UiMode, Visual3DMode
 from wubaiji.ui.theme.icons import load_tabler_icon, load_toolbar_icon
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
-from wubaiji.ui.theme.tokens import EDITOR_IVORY, RECORD_RED
+from wubaiji.ui.theme.tokens import EDITOR_IVORY, RECORD_RED, RHINE_PALETTE
 
 from .registry import WorkspaceRegistry
 
@@ -78,10 +67,23 @@ VISUAL_MODE_SHORT_LABELS: Final[dict[Visual3DMode, str]] = {
 }
 
 
+class _WorkspaceStrip(QWidget):
+    """Keep live controls outside Qt's trailing overflow menu at every width."""
+
+    width_changed = Signal()
+
+    @override
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            self.width_changed.emit()
+
+
 class WorkspaceToolBar(QToolBar):
-    """Single 32px v2.0.0 `Main_Work_Areas` top bar matching `v2_construction.png`."""
+    """Engineering workspace navigation, audio source and live controls."""
 
     workspace_requested = Signal(str)
+    world_requested = Signal()
     ui_mode_toggle_requested = Signal()
     audio_source_changed = Signal(str)
     clear_all_requested = Signal()
@@ -98,127 +100,220 @@ class WorkspaceToolBar(QToolBar):
         self.setMovable(False)
         self.setFloatable(False)
         self.setIconSize(QSize(14, 14))
-        self.setFixedHeight(34)
         set_widget_semantic_props(self, role="toolbar", density="compact", repolish=False)
 
         self._registry = registry
         self._workspace_buttons: dict[str, QToolButton] = {}
+        self._workspace_actions: dict[str, QAction] = {}
         self._audio_buttons: dict[str, QToolButton] = {}
+        self._audio_actions: dict[str, QAction] = {}
+        self._strip = _WorkspaceStrip(self)
+        self._strip.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        set_widget_semantic_props(self._strip, role="panel", repolish=False)
+        self._rows = QBoxLayout(QBoxLayout.Direction.LeftToRight, self._strip)
+        self._rows.setContentsMargins(0, 0, 0, 0)
+        self._rows.setSpacing(6)
+        self._rows.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
+        self._nav = QHBoxLayout()
+        self._nav.setSpacing(5)
+        self._rows.addLayout(self._nav, 1)
+        self._build_navigation()
+        self._build_audio()
+        self._build_live()
+        self.addWidget(self._strip)
+        self._strip.width_changed.connect(self._reflow)
+        self.sync_active_workspace("construction", UiMode.CLASSIC)
 
-        # 1. Classic <-> Minimal capsule pill FIRST (exact v2 order & objectName)
-        self._mode_toggle_btn = QPushButton("传统模式 ⇄ 极简模式", self)
+    def _button(self, name: str, label: str, tip: str, icon: str = "") -> QToolButton:
+        button = QToolButton(self._strip)
+        button.setObjectName(name)
+        button.setText(label)
+        button.setToolTip(tip)
+        button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        button.setIconSize(QSize(15, 15))
+        button.setMinimumHeight(28)
+        if icon:
+            button.setIcon(load_tabler_icon(icon, size=15, color=EDITOR_IVORY["ink"]))
+        return button
+
+    def _divider(self) -> QFrame:
+        line = QFrame(self._strip)
+        set_widget_semantic_props(line, role="status_divider", repolish=False)
+        line.setFixedWidth(1)
+        self._nav.addWidget(line)
+        return line
+
+    def _popup(self, name: str, title: str) -> tuple[QToolButton, QMenu]:
+        button = self._button(name, title, title)
+        button.setAccessibleName(title)
+        button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        menu = QMenu(button)
+        button.setMenu(menu)
+        self._nav.addWidget(button)
+        return button, menu
+
+    def _build_navigation(self) -> None:
+        self._world = self._button("workspace_world_btn", "舞台世界", "进入舞台世界")
+        self._world.setIcon(load_tabler_icon("world", size=15, color=RHINE_PALETTE["status_info"]))
+        set_widget_semantic_props(self._world, variant="info", repolish=False)
+        self._world.clicked.connect(self.world_requested.emit)
+        self._nav.addWidget(self._world)
+        self._nav_divider = self._divider()
+
+        self._mode_toggle_btn = QPushButton(self._strip)
         self._mode_toggle_btn.setObjectName("main_ui_mode")
         self._mode_toggle_btn.setCheckable(True)
-        self._mode_toggle_btn.setToolTip("切换传统模式 ⇄ 极简模式 (Ctrl+Shift+M) · 右键切换过渡音效")
+        self._mode_toggle_btn.setIcon(load_tabler_icon("switch-2", size=15, color=EDITOR_IVORY["ink"]))
+        self._mode_toggle_btn.setIconSize(QSize(15, 15))
         self._mode_toggle_btn.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self._mode_toggle_btn.customContextMenuRequested.connect(self._on_mode_btn_context)
         set_widget_semantic_props(self._mode_toggle_btn, role="mode_toggle", active=False, repolish=False)
         self._mode_toggle_btn.clicked.connect(self.ui_mode_toggle_requested.emit)
-        self.addWidget(self._mode_toggle_btn)
-
-        # 2. 4 mutually exclusive text-only workspace pills (NO icons, matching v2_construction.png)
-        for layout in registry.list_layouts(ui_mode=UiMode.CLASSIC):
+        self._nav.addWidget(self._mode_toggle_btn)
+        self._workspace_menu_btn, menu = self._popup("workspace_switch", "切换工作区")
+        for layout in self._registry.list_layouts(ui_mode=UiMode.CLASSIC):
             if not layout.in_top_bar:
                 continue
-            btn = QToolButton(self)
-            btn.setObjectName(f"workspace_tab_{layout.layout_id}")
-            btn.setText(layout.title)
-            btn.setCheckable(True)
-            btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
             tip = f"{layout.title} ({layout.shortcut})" if layout.shortcut else layout.title
-            btn.setToolTip(tip)
-            set_widget_semantic_props(btn, role="workspace_tab", active=False, repolish=False)
+            btn = self._button(f"workspace_tab_{layout.layout_id}", layout.title, tip)
+            btn.setCheckable(True)
             btn.clicked.connect(lambda _checked=False, lid=layout.layout_id: self.workspace_requested.emit(lid))
-            self.addWidget(btn)
+            self._nav.addWidget(btn)
             self._workspace_buttons[layout.layout_id] = btn
+            action = menu.addAction(layout.title)
+            action.setData(layout.layout_id)
+            action.setCheckable(True)
+            action.triggered.connect(btn.click)
+            self._workspace_actions[layout.layout_id] = action
 
-        # 3. Conditional `二维点集布置` (visible only in `construction` and `minimal_studio`)
-        self._point_layout_btn = QToolButton(self)
-        self._point_layout_btn.setObjectName("constructionPointLayout")
-        self._point_layout_btn.setText("二维点集布置")
-        self._point_layout_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
-        self._point_layout_btn.setToolTip("在当前 3D 场景中按二维点集阵列布置设备")
-        set_widget_semantic_props(self._point_layout_btn, role="workspace_tab", active=False, repolish=False)
+        menu.addSeparator()
+        self._mode_action = menu.addAction("切换模式")
+        self._mode_action.triggered.connect(self._mode_toggle_btn.click)
+        menu.addAction("切换过渡音效").triggered.connect(self.transition_sound_toggle_requested.emit)
+        self._point_layout_btn = self._button(
+            "constructionPointLayout", "点集布置", "在当前 3D 场景中按二维点集阵列布置设备", "grid-dots"
+        )
+        set_widget_semantic_props(self._point_layout_btn, variant="ghost", repolish=False)
         self._point_layout_btn.clicked.connect(self.point_layout_requested.emit)
-        self._point_layout_action = self.addWidget(self._point_layout_btn)
+        self._nav.addWidget(self._point_layout_btn)
+        self._point_layout_action = menu.addAction("二维点集布置")
+        self._point_layout_action.triggered.connect(self._point_layout_btn.click)
+        menu.addAction("打开关联器面板").triggered.connect(self.linker_open_requested.emit)
+        self._nav.addStretch(1)
+        self._commands = self._button("workspace_commands", "命令", "搜索命令 (Ctrl+K)", "search")
+        set_widget_semantic_props(self._commands, variant="ghost", repolish=False)
+        self._commands.clicked.connect(self.command_palette_requested.emit)
+        self._nav.addWidget(self._commands)
+        menu.addAction("命令面板\tCtrl+K").triggered.connect(self._commands.click)
 
-        # 4. Expanding spacer pushing audio & live controls to right edge
-        spacer = QWidget(self)
-        spacer.setObjectName("workspace_bar_spacer")
-        spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-        spacer.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
-        self.addWidget(spacer)
-
-        # 5. Audio Source 3-Segment Pill (`模拟 | 文件 | 麦克风`)
-        ink = EDITOR_IVORY["ink"]
-        audio_wrap = QWidget(self)
-        audio_wrap.setObjectName("workspace_audio_source_group")
-        audio_wrap.setFixedHeight(24)
-        audio_lay = QHBoxLayout(audio_wrap)
+    def _build_audio(self) -> None:
+        self._audio_caption = QLabel("音源", self._strip)
+        set_widget_semantic_props(self._audio_caption, role="status_indicator", repolish=False)
+        self._nav.addWidget(self._audio_caption)
+        self._audio_menu_btn, menu = self._popup("workspace_audio_switch", "选择音源")
+        self._audio_wrap = QWidget(self._strip)
+        self._audio_wrap.setObjectName("workspace_audio_source_group")
+        audio_lay = QHBoxLayout(self._audio_wrap)
         audio_lay.setContentsMargins(0, 0, 0, 0)
         audio_lay.setSpacing(0)
-
-        self._audio_group = QButtonGroup(audio_wrap)
-        self._audio_group.setExclusive(True)
+        self._audio_group = QButtonGroup(self._audio_wrap)
         for src_id, attr_name, icon_name, label, tooltip, seg_pos in AUDIO_SOURCE_BUTTONS:
-            btn = QToolButton(audio_wrap)
-            btn.setObjectName(f"workspace_audio_{src_id}")
+            btn = self._button(f"workspace_audio_{src_id}", label, tooltip, icon_name)
             btn.setCheckable(True)
-            btn.setText(label)
-            btn.setIcon(load_tabler_icon(icon_name, size=13, color=ink))
-            btn.setIconSize(QSize(13, 13))
-            btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-            btn.setToolTip(tooltip)
             btn.setProperty("segment", seg_pos)
-            set_widget_semantic_props(btn, role="audio_segment", active=(src_id == "sim"), repolish=False)
+            set_widget_semantic_props(btn, role="audio_segment", repolish=False)
             btn.clicked.connect(lambda _checked=False, sid=src_id: self._on_audio_clicked(sid))
             self._audio_group.addButton(btn)
             audio_lay.addWidget(btn)
             self._audio_buttons[src_id] = btn
             setattr(self, attr_name, btn)
-        self._audio_buttons["sim"].setChecked(True)
-        self.addWidget(audio_wrap)
+            action = menu.addAction(tooltip)
+            action.setData(src_id)
+            action.setCheckable(True)
+            action.triggered.connect(btn.click)
+            self._audio_actions[src_id] = action
+        self._sync_audio("sim")
+        self._nav.addWidget(self._audio_wrap)
+        self._live_divider = self._divider()
 
-        # 6. Right-Aligned Live Utility Controls: `灯光开`, `关联器关`, icon-only Clear All
-        self._light_btn = QToolButton(self)
-        self._light_btn.setObjectName("program_light_control")
+    def _build_live(self) -> None:
+        live = QHBoxLayout()
+        live.setSpacing(6)
+        self._rows.addLayout(live)
+        self._light_btn = self._button("program_light_control", "", "开关舞台灯光输出")
         self._light_btn.setCheckable(True)
         self._light_btn.setChecked(True)
-        self._light_btn.setMinimumWidth(72)
-        self._light_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self._light_btn.setIconSize(QSize(14, 14))
-        self._light_btn.setToolTip("开关舞台灯光输出")
         self._light_btn.toggled.connect(self._on_light_toggled)
         self._sync_light_btn(True)
-        self.addWidget(self._light_btn)
+        live.addWidget(self._light_btn)
 
-        self._linker_btn = QToolButton(self)
-        self._linker_btn.setObjectName("program_linker_control")
+        self._linker_btn = self._button(
+            "program_linker_control", "", "启用或停用通道关联器 · 右键打开关联器面板", "link"
+        )
         self._linker_btn.setCheckable(True)
-        self._linker_btn.setChecked(False)
-        self._linker_btn.setMinimumWidth(78)
-        self._linker_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self._linker_btn.setIcon(load_tabler_icon("link", size=14, color=ink))
-        self._linker_btn.setIconSize(QSize(14, 14))
-        self._linker_btn.setToolTip("启用/停用通道关联器 · 右键打开关联器面板")
         self._linker_btn.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self._linker_btn.customContextMenuRequested.connect(self._on_linker_context)
         self._linker_btn.toggled.connect(self._on_linker_toggled)
         self._sync_linker_btn(False)
-        self.addWidget(self._linker_btn)
+        live.addWidget(self._linker_btn)
 
-        self._clear_all_btn = QToolButton(self)
-        self._clear_all_btn.setObjectName("workspace_clear_all_btn")
-        self._clear_all_btn.setFixedSize(22, 22)
-        clear_icon = load_tabler_icon("circle-x", size=16, color=RECORD_RED)
-        fallback_clear = load_toolbar_icon("clear_output", size=16)
-        self._clear_all_btn.setIcon(clear_icon if not clear_icon.isNull() else fallback_clear)
-        self._clear_all_btn.setIconSize(QSize(16, 16))
-        self._clear_all_btn.setToolTip("全清空：停止实时效果并立即将所有 DMX 层输出归零")
-        self._clear_all_btn.setAccessibleName("全清空输出")
-        set_widget_semantic_props(self._clear_all_btn, role="clear_all", repolish=False)
+        self._clear_all_btn = self._button(
+            "workspace_clear_all_btn", "释放实时", "停止实时效果并释放实时输出层，保留基础层"
+        )
+        clear_icon = load_tabler_icon("circle-x", size=15, color=RECORD_RED)
+        self._clear_all_btn.setIcon(
+            clear_icon if not clear_icon.isNull() else load_toolbar_icon("clear_output", size=15)
+        )
+        self._clear_all_btn.setAccessibleName("释放实时输出层")
+        set_widget_semantic_props(self._clear_all_btn, variant="danger", repolish=False)
         self._clear_all_btn.clicked.connect(self.clear_all_requested.emit)
-        self.addWidget(self._clear_all_btn)
+        live.addWidget(self._clear_all_btn)
+        self._live = live
+
+    def _reflow(self) -> None:
+        # Measure the polished controls, including translated labels and scaled fonts.
+        # Reuse the same widgets on resize, so no audio or live state is replayed.
+        gap = self._nav.spacing()
+
+        def width(*widgets: QWidget) -> int:
+            return sum(max(w.minimumWidth(), w.sizeHint().width()) + gap for w in widgets)
+
+        entry = width(self._world, self._nav_divider)
+        space = self._strip.width() - entry
+        live = self._live.sizeHint().width() + self._rows.spacing() + width(self._live_divider)
+        audio = width(self._audio_menu_btn)
+        menu = width(self._workspace_menu_btn)
+        wrap = space < live + audio + menu
+        self._rows.setDirection(QBoxLayout.Direction.TopToBottom if wrap else QBoxLayout.Direction.LeftToRight)
+        self._live_divider.setVisible(not wrap)
+        if not wrap:
+            space -= live
+
+        point = self._point_layout_action.isVisible()
+        tabs = width(self._mode_toggle_btn, *self._workspace_buttons.values(), self._commands)
+        if point:
+            tabs += width(self._point_layout_btn)
+        expanded = not wrap and space >= tabs + audio
+        self._mode_toggle_btn.setVisible(expanded)
+        self._workspace_menu_btn.setVisible(not expanded)
+        for btn in self._workspace_buttons.values():
+            btn.setVisible(expanded)
+        remaining = space - (tabs if expanded else menu)
+        show_point = point and (expanded or remaining >= audio + width(self._point_layout_btn))
+        self._point_layout_btn.setVisible(show_point)
+        if show_point and not expanded:
+            remaining -= width(self._point_layout_btn)
+        commands = expanded or remaining >= audio + width(self._commands)
+        self._commands.setVisible(commands)
+        if commands and not expanded:
+            remaining -= width(self._commands)
+        segments = width(*self._audio_buttons.values())
+        self._audio_caption.setVisible(remaining >= segments + width(self._audio_caption))
+        self._audio_wrap.setVisible(remaining >= segments)
+        self._audio_menu_btn.setVisible(remaining < segments)
+        minimum = max(self._live.sizeHint().width(), entry + menu + audio - gap)
+        self._strip.setMinimumSize(minimum, self._rows.sizeHint().height())
 
     @property
     def mode_toggle_button(self) -> QPushButton:
@@ -238,45 +333,57 @@ class WorkspaceToolBar(QToolBar):
     def _on_linker_context(self, _pos: QPoint) -> None:
         self.linker_open_requested.emit()
 
+    def _sync_audio(self, source_id: str) -> None:
+        button = self._audio_buttons[source_id]
+        button.setChecked(True)
+        self._audio_menu_btn.setText(button.text())
+        self._audio_menu_btn.setIcon(button.icon())
+        for sid, action in self._audio_actions.items():
+            action.setChecked(sid == source_id)
+
     def _on_audio_clicked(self, source_id: str) -> None:
-        for sid, btn in self._audio_buttons.items():
-            set_widget_semantic_props(btn, active=(sid == source_id))
+        self._sync_audio(source_id)
+        self._reflow()
         self.audio_source_changed.emit(source_id)
 
     def _sync_light_btn(self, enabled: bool) -> None:
-        ink = EDITOR_IVORY["ink"]
         self._light_btn.setText("灯光开" if enabled else "灯光关")
-        self._light_btn.setIcon(load_tabler_icon("bulb" if enabled else "bulb-off", size=14, color=ink))
+        self._light_btn.setIcon(load_tabler_icon("bulb" if enabled else "bulb-off", size=15, color=EDITOR_IVORY["ink"]))
         set_widget_semantic_props(self._light_btn, role="live_toggle", active=enabled)
 
     def _on_light_toggled(self, checked: bool) -> None:
-        self._sync_light_btn(bool(checked))
-        self.light_output_toggled.emit(bool(checked))
+        self._sync_light_btn(checked)
+        self.light_output_toggled.emit(checked)
 
     def _sync_linker_btn(self, enabled: bool) -> None:
         self._linker_btn.setText("关联器开" if enabled else "关联器关")
         set_widget_semantic_props(self._linker_btn, role="live_toggle", active=enabled)
 
     def _on_linker_toggled(self, checked: bool) -> None:
-        self._sync_linker_btn(bool(checked))
-        self.linker_toggled.emit(bool(checked))
+        self._sync_linker_btn(checked)
+        self.linker_toggled.emit(checked)
 
     def sync_active_workspace(self, layout_id: str, ui_mode: UiMode) -> None:
         for lid, btn in self._workspace_buttons.items():
             is_active = ui_mode == UiMode.CLASSIC and lid == layout_id
-            btn.blockSignals(True)
-            btn.setChecked(is_active)
-            btn.blockSignals(False)
-            set_widget_semantic_props(btn, active=is_active)
-
+            with QSignalBlocker(btn):
+                btn.setChecked(is_active)
+            self._workspace_actions[lid].setChecked(is_active)
+            set_widget_semantic_props(btn, active=is_active, variant="" if is_active else "ghost")
         is_minimal = ui_mode == UiMode.MINIMAL
-        self._mode_toggle_btn.blockSignals(True)
-        self._mode_toggle_btn.setChecked(is_minimal)
-        self._mode_toggle_btn.blockSignals(False)
+        current = self._registry.get_layout(layout_id)
+        title = current.title if current else "工作区"
+        self._workspace_menu_btn.setText("极简模式" if is_minimal else title)
+        self._workspace_menu_btn.setAccessibleName(f"{title}，切换工作区")
+        target = "传统模式" if is_minimal else "极简模式"
+        self._mode_toggle_btn.setText("极简模式" if is_minimal else "传统模式")
+        self._mode_toggle_btn.setToolTip(f"切换到{target} (Ctrl+Shift+M) · 右键切换过渡音效")
+        with QSignalBlocker(self._mode_toggle_btn):
+            self._mode_toggle_btn.setChecked(is_minimal)
+        self._mode_action.setText(f"切换到{target}\tCtrl+Shift+M")
         set_widget_semantic_props(self._mode_toggle_btn, active=is_minimal)
-
-        show_point_layout = layout_id in ("construction", "minimal_studio")
-        self._point_layout_action.setVisible(show_point_layout)
+        self._point_layout_action.setVisible(layout_id in ("construction", "minimal_studio"))
+        self._reflow()
 
 
 class PanelToggleToolBar(QToolBar):
