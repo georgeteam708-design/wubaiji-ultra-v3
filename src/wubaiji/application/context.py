@@ -61,6 +61,7 @@ from wubaiji.ports.services import (
 from .ai_service import AIService, McpToolHandler, PolicyGate
 from .commands import CommandBus, InMemoryUndoService
 from .live_mixer_service import IMixerBackend, LiveMixerService, RecordEngine
+from .music_guide import MusicGuide
 from .playback_service import BakeService, ITimelineEvalBackend, PlaybackService
 from .project_session import ProjectSession
 from .selection_store import SelectionStore
@@ -434,6 +435,7 @@ class ApplicationContext:
     mixer: LiveMixerService
     recorder: RecordEngine
     playback: PlaybackService
+    music_guide: MusicGuide
     bake: BakeService
     ai: AIService
     dmx_transport: IDmxTransport
@@ -488,6 +490,7 @@ class ApplicationContext:
 
     def close(self) -> None:
         """Deterministic lifecycle teardown for clean headless or GUI shutdown."""
+        self.music_guide.close()
         self.playback.stop()
         self.recorder.cancel()
         self.mixer.stop_all_live_sources(clear_shape_layers=True, clear_base_layers=True, flush=False)
@@ -968,6 +971,7 @@ def create_application_context(
         mixer=mixer,
         recorder=recorder,
         playback=playback,
+        music_guide=MusicGuide(session, bus, audio),
         bake=bake,
         ai=ai,
         dmx_transport=transport,

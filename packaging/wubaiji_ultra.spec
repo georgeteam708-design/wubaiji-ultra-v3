@@ -349,6 +349,8 @@ def collect_declared_datas(*, copy_metadata_fn: object = None) -> list[tuple[str
         )
     )
     datas.extend(_collect_tree_datas(REPO_ROOT / "assets", "assets"))
+    # Executed by the separately configured interpreter. No model or external packages are bundled.
+    datas.append((str(SRC_ROOT / "wubaiji" / "infrastructure" / "_music_worker.py"), "wubaiji/infrastructure"))
 
     wgsl_shader = SRC_ROOT / "wubaiji" / "ui" / "panels" / "topview" / "wgpu_shader.wgsl"
     if wgsl_shader.is_file():
