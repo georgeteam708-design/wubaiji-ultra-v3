@@ -426,6 +426,12 @@ class PlaybackUiSnapshot(msgspec.Struct, frozen=True):
     current_marker: TimelineMarker | None = None
 
 
+def _valid_loop(loop: LoopRegion | None) -> LoopRegion | None:
+    if loop is None or not 0.0 <= loop.start < loop.end < math.inf:
+        return None
+    return loop
+
+
 class PlaybackService:
     """Headless `IPlaybackService` coordinating timeline evaluation, mixer layers, SNTC & 3D clocks."""
 
@@ -457,6 +463,7 @@ class PlaybackService:
         self._state: PlaybackState = PlaybackState.IDLE
         self._position_s: float = 0.0
         self._duration_s: float = 0.0
+        self._project_loop: LoopRegion | None = None
         self._tick_index: int = 0
         self._sequence: int = 0
         self._pending_takeover: bool = False
@@ -497,18 +504,22 @@ class PlaybackService:
         max_end = 0.0
         for tr in tracks:
             for cl in tr.clips:
-                if cl.end_time > max_end:
-                    max_end = cl.end_time
+                end = cl.end_time
+                if max_end < end < math.inf:
+                    max_end = end
         for mk in document.markers:
-            if mk.t > max_end:
+            if max_end < mk.t < math.inf:
                 max_end = mk.t
-        if document.loop is not None and document.loop.end > max_end:
-            max_end = document.loop.end
+        loop = _valid_loop(document.loop)
+        if loop is not None and max_end < loop.end:
+            max_end = loop.end
         return max_end
 
     def load_project(self, document: ProjectDocument) -> None:
         with self._lock:
             self._document = document
+            loop = _valid_loop(document.loop)
+            self._project_loop = loop if loop is not None and loop.enabled else None
             self._duration_s = self.compute_duration(document)
             self._backend.load_document(document)
 
@@ -555,7 +566,6 @@ class PlaybackService:
         return self._clock.monotonic_us() if self._clock is not None else round(self._position_s * 1_000_000.0)
 
     def _build_telemetry_locked(self) -> PlaybackTelemetry:
-        loop: LoopRegion | None = self._document.loop
         return PlaybackTelemetry(
             state=self._state,
             position_s=self._position_s,
@@ -564,7 +574,7 @@ class PlaybackService:
             tick_index=self._tick_index,
             sequence=self._sequence,
             timecode=seconds_to_timecode(self._position_s, self._document.metadata.timecode_fps),
-            loop_enabled=bool(loop is not None and loop.enabled),
+            loop_enabled=self._project_loop is not None,
         )
 
     def telemetry(self) -> PlaybackTelemetry:
@@ -881,8 +891,8 @@ class PlaybackService:
             prev_pos = self._position_s
             next_pos = prev_pos + float(dt_s)
             wrapped = False
-            loop = self._document.loop
-            if loop is not None and loop.enabled and next_pos >= loop.end:
+            loop = self._project_loop
+            if loop is not None and next_pos >= loop.end:
                 span = loop.end - loop.start
                 next_pos = loop.start + ((next_pos - loop.start) % span)
                 self._backend.reset_consumption()
@@ -893,9 +903,12 @@ class PlaybackService:
             is_cut = self._pending_is_cut or wrapped
             self._pending_takeover = False
             self._pending_is_cut = False
-            crossed_markers = [mk for mk in self._document.markers if (prev_pos < mk.t <= next_pos) and not wrapped]
+            crossed_markers = [] if wrapped else [mk for mk in self._document.markers if prev_pos < mk.t <= next_pos]
+            audio = self._audio
             bus = self._event_bus
 
+        if wrapped and audio is not None:
+            audio.seek(next_pos)
         # Playback ticks do NOT refresh takeover timestamp unless play-start/seek/loop-wrap.
         frames = self.render_playback_at(next_pos, take_over=take_over)
         self._push_to_render3d(frames, is_cut=is_cut)
