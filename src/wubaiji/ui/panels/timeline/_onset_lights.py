@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from wubaiji.application.commands import get_document_tracks
 from wubaiji.application.music_guide import NoteIndex
 from wubaiji.application.onset_lights import (
     LightPulse,
@@ -225,6 +226,9 @@ class OnsetLightsDialog(QDialog):
         if ctx.playback.telemetry().state == PlaybackState.PLAYING or ctx.recorder.state != RecordState.IDLE:
             self._message.setText("请先暂停播放并结束录制，当前未写入。")
             return
+        if ctx.music_guide.busy or self._vm.drag_session is not None:
+            self._message.setText("请先完成音乐分析或片段拖动，当前未写入。")
+            return
         if (
             ctx.music_guide.index is not self._index
             or self._doc is not self._vm.document
@@ -239,10 +243,11 @@ class OnsetLightsDialog(QDialog):
             return
         track = build_light_track(self._rig, self._chosen(), name=self._target.currentText(), source=self._index.source)
         saved = ctx.commands.execute(append_lights(self._doc, track))
-        if saved is self._doc:
+        if not any(t.id == track.id for t in get_document_tracks(saved)):
             self._message.setText("当前节目已变化，未写入。")
             return
         self._vm.select_track(track.id)
+        ctx.selection.set_clips(tuple(clip.id for clip in track.clips), source="timeline.onset_lights")
         self._vm.set_scroll(
             scroll_y_px=max(0, self._vm.total_content_height_px() - self._vm.viewport.viewport_height_px)
         )

@@ -14,7 +14,7 @@ from wubaiji.application.music_guide import NoteIndex
 from wubaiji.domain.dmx import DMX_CHANNELS_PER_UNIVERSE, ChannelFilterRule, DmxFrame
 from wubaiji.domain.fixtures import FixtureProfile
 from wubaiji.domain.project import ProjectDocument
-from wubaiji.domain.timeline import Clip, ClipFadeConfig, ClipMetadata, ClipTiming, Track
+from wubaiji.domain.timeline import PROJECT_END_US, Clip, ClipFadeConfig, ClipMetadata, ClipTiming, Track
 from wubaiji.domain.transcription import TranscribedNote, pitch_name
 
 
@@ -125,6 +125,7 @@ def preview_lights(
     start, end = interval
     if not all(map(math.isfinite, (start, end, offset, end + offset))) or end <= start:
         raise ValueError("选区时间无效")
+    end = min(end, PROJECT_END_US / 1e6 - offset)
     times = index.accents(max(start, -offset), end, gap=settings.gap_ms / 1000, limit=MAX_PULSES + 1)
     if len(times) > MAX_PULSES:
         raise ValueError(f"超过 {MAX_PULSES} 处起音，请缩小选区或加大间隔")
@@ -156,7 +157,7 @@ def build_light_track(rig: RgbRig, pulses: tuple[LightPulse, ...], *, name: str,
     clips: list[Clip] = []
     for i, pulse in enumerate(pulses):
         note, duration = pulse.note, pulse.duration
-        if not (0 <= pulse.start < math.inf and 0 < duration < math.inf):
+        if not (0 <= pulse.start < pulse.start + duration <= PROJECT_END_US / 1e6):
             raise ValueError("片段时间无效")
         if clips and clips[-1].end_time > pulse.start + 1e-9:
             raise ValueError("起音片段重叠")

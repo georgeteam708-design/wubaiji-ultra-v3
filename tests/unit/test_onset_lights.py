@@ -16,7 +16,7 @@ from wubaiji.application.onset_lights import (
 )
 from wubaiji.domain.fixtures import FixtureInstance, FixtureProfile
 from wubaiji.domain.project import ProjectDocument, ProjectMetadata
-from wubaiji.domain.timeline import TimelineMarker, TimelineProgram, Track
+from wubaiji.domain.timeline import PROJECT_END_US, TimelineMarker, TimelineProgram, Track
 from wubaiji.domain.transcription import NoteTranscript, TranscribedNote
 
 pytestmark = pytest.mark.unit
@@ -98,6 +98,15 @@ def test_no_hidden_truncation_and_no_uncertain_time() -> None:
     assert len(preview_lights(index, (0, 65), 0, LightSettings(gap_ms=2000))) == 33
     with pytest.raises(ValueError, match="RGB"):
         build_light_track(resolve_rig(_doc(), ()), (), name="空", source="MIDI")
+
+
+def test_last_note_stops_at_project_limit() -> None:
+    limit = PROJECT_END_US / 1e6
+    settings = LightSettings()
+    pulses = preview_lights(_notes(), (1.0, 2.0), limit - 1.125, settings)
+    assert len(pulses) == 1
+    assert pulses[0].start + pulses[0].duration == limit
+    assert not preview_lights(_notes(), (1.0, 2.0), limit, settings)
 
 
 def test_one_command_current_program_undo_redo_and_stale_preview() -> None:
