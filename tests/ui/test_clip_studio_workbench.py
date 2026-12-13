@@ -8,11 +8,12 @@ from types import SimpleNamespace
 import pytest
 from PySide6.QtCore import QPoint, QPointF, QSize, Qt
 from PySide6.QtGui import QWheelEvent
-from PySide6.QtWidgets import QApplication, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QLabel, QPushButton, QStyle, QStyleOptionHeader, QVBoxLayout, QWidget
 from tests.harness import ScenarioHarness
 
 from wubaiji.application.commands import with_document_tracks
 from wubaiji.domain import Clip, ClipFadeConfig, ClipTiming, ProjectDocument, Track
+from wubaiji.domain.effects import ClipPostProgram
 from wubaiji.ui.panels.clip_studio.panel import ClipStudioPanel
 from wubaiji.ui.panels.clip_studio.sections import ClipPage
 from wubaiji.ui.theme.stylesheet import apply_master_stylesheet
@@ -160,6 +161,40 @@ def test_original_clip_terms_and_document_keys_are_available(host: _Host, gui: Q
         assert combo.toolTip() == combo.currentData()
         for index in range(combo.count()):
             assert combo.itemData(index, Qt.ItemDataRole.ToolTipRole) == combo.itemData(index)
+
+
+def test_post_chain_wraps_only_the_painted_heading(host: _Host, gui: QApplication) -> None:
+    host.ctx.selection.set_clips(("lake",))
+    host.panel._tabs.setCurrentIndex(4)
+    chain = host.panel._post_chain
+    chain.set_programs((ClipPostProgram("水幕柔化", {"pump": "pump"}),) * 5)
+    tree = chain._tree
+    item = tree.headerItem()
+    assert item is not None
+    header = tree.header()
+    apply_master_stylesheet(host, dpi_percent=150)
+    for width in (260, 1138, 260):
+        host.resize(width, 510)
+        gui.processEvents()
+        gui.processEvents()
+        assert tree.isVisible()
+        for column, title in enumerate(("启用 / 程序", "输出通道")):
+            assert item.text(column) == title
+            assert item.toolTip(column) == title
+            option = QStyleOptionHeader()
+            header.initStyleOption(option)
+            option.rect = header.rect()
+            option.rect.setWidth(header.sectionSize(column))
+            header.initStyleOptionForIndex(option, column)
+            rect = header.style().subElementRect(QStyle.SubElement.SE_HeaderLabel, option, header)
+            lines = option.text.splitlines()
+            assert "".join(option.text.split()) == "".join(title.split())
+            if width == 260 and column == 0:
+                assert len(lines) == 2
+            if width == 1138:
+                assert option.text == title
+            assert all(option.fontMetrics.horizontalAdvance(line) <= rect.width() for line in lines)
+            assert len(lines) * option.fontMetrics.height() <= rect.height()
 
 
 def test_narrow_dock_wraps_qualifiers_without_dropping_text(host: _Host, gui: QApplication) -> None:

@@ -3,11 +3,49 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QSignalBlocker, QSize, Qt, Signal
-from PySide6.QtWidgets import QHeaderView, QLabel, QStackedLayout, QTreeWidget, QTreeWidgetItem, QWidget
+from PySide6.QtGui import QResizeEvent
+from PySide6.QtWidgets import (
+    QHeaderView,
+    QLabel,
+    QStackedLayout,
+    QStyleOptionHeader,
+    QTreeWidget,
+    QTreeWidgetItem,
+    QWidget,
+)
 
 from wubaiji.domain.effects import ClipPostProgram
 from wubaiji.domain.enums import CHANNEL_LABELS
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
+
+
+class _ChainHeader(QHeaderView):
+    """Keep model and accessibility labels intact when the dock needs two lines."""
+
+    def __init__(self, parent: QTreeWidget) -> None:
+        super().__init__(Qt.Orientation.Horizontal, parent)
+        self.setTextElideMode(Qt.TextElideMode.ElideNone)
+        self.setStretchLastSection(False)
+        self.sectionResized.connect(self.updateGeometry)
+
+    def resizeEvent(self, event: QResizeEvent, /) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        if self.count() == 2:
+            self.resizeSection(1, min(event.size().width() // 2, max(92, self.sectionSizeHint(1))))
+
+    def _wraps(self, column: int) -> bool:
+        return 0 < self.sectionSize(column) < self.sectionSizeHint(column)
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        hint = super().sizeHint()
+        if any(self._wraps(index) for index in range(self.count())):
+            hint.setHeight(hint.height() + self.fontMetrics().lineSpacing())
+        return hint
+
+    def initStyleOptionForIndex(self, option: QStyleOptionHeader, column: int, /) -> None:  # noqa: N802
+        super().initStyleOptionForIndex(option, column)
+        if self._wraps(column):
+            option.text = option.text.replace(" / ", " /\n").replace("输出通道", "输出\n通道")
 
 
 class PostChain(QWidget):
@@ -30,6 +68,8 @@ class PostChain(QWidget):
         tree = self._tree = QTreeWidget(self)
         tree.setObjectName("clipPostChain")
         tree.setAccessibleName("后处理程序及输出通道")
+        header = _ChainHeader(tree)
+        tree.setHeader(header)
         tree.setHeaderLabels(["启用 / 程序", "输出通道"])
         header_item = tree.headerItem()
         if header_item is not None:
@@ -42,25 +82,10 @@ class PostChain(QWidget):
         tree.setEditTriggers(QTreeWidget.EditTrigger.NoEditTriggers)
         tree.setTextElideMode(Qt.TextElideMode.ElideRight)
         tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        header = tree.header()
-        header.setStretchLastSection(False)
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Fixed)
-        tree.setColumnWidth(1, 92)
-        header.sectionResized.connect(self._fit_heading)
         tree.itemChanged.connect(self._on_changed)
         self._stack.addWidget(tree)
-
-    def _fit_heading(self, column: int, _old: int, width: int) -> None:
-        item = self._tree.headerItem()
-        if item is None:
-            return
-        title = item.toolTip(column)
-        metrics = self._tree.header().fontMetrics()
-        if width < metrics.horizontalAdvance(title) + metrics.height():
-            title = title.replace(" / ", " /\n").replace("输出通道", "输出\n通道")
-        if item.text(column) != title:
-            item.setText(column, title)
 
     def set_programs(self, programs: tuple[ClipPostProgram, ...]) -> None:
         """Reconcile rows in place, preserving scroll position and keyboard focus."""
