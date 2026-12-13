@@ -270,6 +270,15 @@ def is_banned_bundle_entry(dest_rel: str, src_path: str = "") -> bool:
             continue
         parts = candidate.split("/")
         filename = parts[-1]
+        # Developer machines can have a local HYWenHei override in either
+        # font folder. Ship only the exact open faces covered by our notices.
+        if filename.endswith((".ttf", ".otf", ".ttc", ".woff", ".woff2")) and (
+            "/assets/brand/fonts/" in f"/{candidate}" or "/assets/fonts/" in f"/{candidate}"
+        ):
+            if filename not in {
+                "chillroundgothic_medium.otf", "chillroundgothic_bold.otf", "sourcehansanssc-bold.otf",
+            }:
+                return True
         if filename in BANNED_EXACT_FILENAMES:
             return True
         if filename.endswith(BANNED_SUFFIXES):

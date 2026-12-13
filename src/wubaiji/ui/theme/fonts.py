@@ -6,29 +6,43 @@ Font preference order:
 3. Repo `assets/brand/fonts/` & `assets/fonts/` (`HYWenHei-85W.{otf,ttf,ttc}`)
 4. `%LOCALAPPDATA%\\WubaijiUltra\\fonts\\`
 5. Windows Fonts registry (`HKCU` & `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts`)
-6. Bundled Resource Han Rounded CN Medium, then Source Han Sans SC Bold
+6. Installed Qt families (including separately named styles)
+7. Bundled Chill Round Gothic Medium and Bold, then Source Han Sans SC Bold
+
+An explicit 85W match takes precedence over a compatible style alias.
 """
 
 from __future__ import annotations
 
 import logging
 import os
+import re
 import sys
-from collections.abc import Iterator
+import unicodedata
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
+from functools import lru_cache
 from itertools import islice
 from pathlib import Path
 from typing import Any, Final
 
 from .icons import resolve_repo_root
-from .tokens import BRAND_BUNDLED_FAMILY, BRAND_FAMILIES, EDITOR_IVORY, UI_FONT_FAMILIES
+from .tokens import (
+    BRAND_BODY_WEIGHT,
+    BRAND_BUNDLED_FAMILIES,
+    BRAND_BUNDLED_FAMILY,
+    BRAND_FAMILIES,
+    BRAND_TITLE_WEIGHT,
+    EDITOR_IVORY,
+    UI_FONT_FAMILIES,
+)
 
 _LOG = logging.getLogger(__name__)
 
 _FONT_SUFFIXES: Final[frozenset[str]] = frozenset({".otf", ".ttf", ".ttc"})
-_BUNDLED_FONTS: Final = (
-    ("ResourceHanRoundedCN-Medium.ttf", BRAND_BUNDLED_FAMILY),
-    ("SourceHanSansSC-Bold.otf", "Source Han Sans SC"),
+_ROUND_FONTS: Final = (
+    ("ChillRoundGothic_Medium.otf", BRAND_BODY_WEIGHT),
+    ("ChillRoundGothic_Bold.otf", BRAND_TITLE_WEIGHT),
 )
 _MAX_FONT_BYTES: Final[int] = 64 * 1024 * 1024
 
@@ -41,19 +55,107 @@ class BrandFaceInfo:
     path: Path | None
     is_brand: bool
     bundled: bool
+    style: str = ""
+    weight: int | None = None
+
+
+def current_brand_face(app: Any = None) -> BrandFaceInfo | None:
+    """Return the last verified face for this application without loading fonts."""
+    if app is None:
+        from PySide6.QtGui import QGuiApplication
+
+        app = QGuiApplication.instance()
+    info = app.property("_wubaiji_brand_face") if app is not None else None
+    return info if isinstance(info, BrandFaceInfo) else None
+
+
+@lru_cache(maxsize=12)
+def preferred_families(families: tuple[str, ...], primary: str) -> tuple[str, ...]:
+    """Keep rejected aliases out of the resolved fallback chain, including QSS."""
+    return (primary, *(name for name in families if name != primary and name not in BRAND_FAMILIES))
+
+
+def font_glyph_runs(font: Any, text: str = "雾白纪设备库") -> tuple[tuple[str, str, int], ...]:
+    """Report actual glyph faces, including per-script fallback and missing glyphs."""
+    from PySide6.QtGui import QTextLayout
+
+    layout = QTextLayout(text, font)
+    layout.beginLayout()
+    layout.createLine().setLineWidth(1024)
+    layout.endLayout()
+    return tuple(
+        (run.rawFont().familyName(), run.rawFont().styleName(), run.glyphIndexes().count(0))
+        for run in layout.glyphRuns()
+    )
 
 
 def _normalized(name: str) -> str:
-    return "".join(ch for ch in name.casefold() if ch.isalnum())
+    value = unicodedata.normalize("NFKC", name).casefold().strip().replace("漢儀", "汉仪")
+    # The registry adds the format, and Qt can append a foundry in brackets.
+    value = re.sub(r"\s*\((?:truetype|opentype)\)$", "", value)
+    value = re.sub(r"\s*\[[\w .-]+\]$", "", value)
+    return re.sub(r"[\s_‐‑–—-]+", "", value)
 
 
 _BRAND_NORMALIZED: Final[frozenset[str]] = frozenset(_normalized(f) for f in BRAND_FAMILIES)
+_BASE_NAMES: Final = frozenset(name.removesuffix("85w") for name in _BRAND_NORMALIZED if name.endswith("85w"))
 
 
 def is_brand_family(family: str) -> bool:
     """Return True if `family` matches one of the official `HYWenHei-85W` family aliases."""
-    norm = _normalized(family)
-    return norm in _BRAND_NORMALIZED or any(norm.startswith(b) for b in _BRAND_NORMALIZED)
+    return _normalized(family) in _BRAND_NORMALIZED
+
+
+def _matching_styles(name: str, styles: Iterable[str]) -> Iterator[str]:
+    if name not in _BRAND_NORMALIZED and name not in _BASE_NAMES:
+        return
+    available = {_normalized(s): s for s in styles}
+    if not available and name in _BRAND_NORMALIZED:
+        yield ""
+    accepted: tuple[str, ...] = ("85w", "extrabold")
+    if name in _BRAND_NORMALIZED:
+        accepted += ("heavy", "regular", "normal", "常规", "常規", "")
+    yield from (available[key] for key in accepted if key in available)
+
+
+def brand_style(family: str, styles: Iterable[str]) -> str | None:
+    """Match either a dedicated face or an exact style within a multi-weight family."""
+    return next(_matching_styles(_normalized(family), styles), None)
+
+
+def is_brand_face(family: str, style: str) -> bool:
+    """Check a resolved Qt family/style pair, not a file or requested alias."""
+    return brand_style(family, (style,)) is not None
+
+
+def select_brand_face(
+    candidates: Iterable[tuple[Path | None, str]],
+    styles: Callable[[str], Iterable[str]],
+    *,
+    verify: Callable[[BrandFaceInfo], bool] | None = None,
+) -> BrandFaceInfo | None:
+    """Prefer explicit 85W names, preserving source order among equivalent faces."""
+    fallback = None
+    for path, family in candidates:
+        name = _normalized(family)
+        if name not in _BRAND_NORMALIZED and name not in _BASE_NAMES:
+            continue
+        for style in _matching_styles(name, styles(family)):
+            face = BrandFaceInfo(family, path, is_brand=True, bundled=False, style=style)
+            if verify is not None and not verify(face):
+                continue
+            if name.endswith("85w") or _normalized(style) == "85w":
+                return face
+            if fallback is None:
+                fallback = face
+            break
+    return fallback
+
+
+def _possible_family(value: str) -> bool:
+    # File and registry names are only discovery hints. Always validate Qt metadata.
+    name = _normalized(value)
+    return any(base in name for base in _BASE_NAMES)
 
 
 def _iter_windows_registry_fonts() -> Iterator[Path]:
@@ -80,12 +182,7 @@ def _iter_windows_registry_fonts() -> Iterator[Path]:
                     candidate = Path(os.path.expandvars(raw_filename))
                     if not candidate.is_absolute():
                         candidate = fonts_dir / candidate
-                    if (
-                        is_brand_family(str(name))
-                        or is_brand_family(candidate.stem)
-                        or "hywenhei" in str(name).casefold()
-                        or "汉仪文黑" in str(name)
-                    ):
+                    if _possible_family(name) or _possible_family(candidate.stem):
                         yield candidate
         except OSError:
             continue
@@ -131,7 +228,7 @@ def discover_brand_font_paths(
         for suffix in sorted(_FONT_SUFFIXES):
             _add(font_dir / f"HYWenHei-85W{suffix}")
         for entry in _iter_dir_fonts(font_dir):
-            if is_brand_family(entry.stem) or "hywenhei" in entry.stem.casefold():
+            if _possible_family(entry.stem):
                 _add(entry)
 
     local_app = os.environ.get("LOCALAPPDATA", "")
@@ -173,65 +270,97 @@ def _register_font_file(path: Path) -> tuple[str, ...]:
     return tuple(QFontDatabase.applicationFontFamilies(font_id))
 
 
+def _candidate_families(paths: Iterable[Path]) -> Iterator[tuple[Path | None, str]]:
+    from PySide6.QtGui import QFontDatabase
+
+    for path in paths:
+        for family in _register_font_file(path):
+            yield path.resolve(), family
+    for family in QFontDatabase.families():
+        yield None, family
+
+
+def _application_font(face: BrandFaceInfo) -> Any:
+    from PySide6.QtGui import QFont, QFontDatabase
+
+    # Ask the database for the face's native weight. The product number 85
+    # is not a Qt font weight, and requesting Bold can select the 75W face.
+    font = QFontDatabase.font(face.family, face.style, 10) if face.style else QFont(face.family)
+    font.setFamilies(list(preferred_families(UI_FONT_FAMILIES, face.family)))
+    font.setStyleName(face.style)
+    if face.bundled and face.weight is not None:
+        # Pinning the style name to Medium would prevent Qt selecting the real Bold file.
+        font.setWeight(QFont.Weight(face.weight))
+    font.setPointSizeF(9.5)
+    font.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
+    font.setStyleStrategy(QFont.StyleStrategy.PreferAntialias)
+    return font
+
+
+def _renders_brand(face: BrandFaceInfo) -> bool:
+    from PySide6.QtGui import QFontInfo
+
+    font = _application_font(face)
+    info = QFontInfo(font)
+    if not is_brand_face(info.family(), info.styleName()):
+        return False
+    runs = font_glyph_runs(font)
+    return bool(runs) and all(not missing and is_brand_face(name, style) for name, style, missing in runs)
+
+
+def _bundled_face(root: Path) -> BrandFaceInfo | None:
+    directory = root / "assets" / "brand" / "fonts"
+    default = None
+    for filename, weight in _ROUND_FONTS:
+        path = directory / filename
+        families = _register_font_file(path)
+        family = next((name for name in BRAND_BUNDLED_FAMILIES if name in families), None)
+        if family and default is None:
+            default = BrandFaceInfo(family, path.resolve(), False, True, weight=weight)
+    if default:
+        return default
+    path = directory / "SourceHanSansSC-Bold.otf"
+    families = _register_font_file(path)
+    if families:
+        return BrandFaceInfo(families[0], path.resolve(), False, True, weight=BRAND_TITLE_WEIGHT)
+    return None
+
+
 def install_brand_fonts(
     app: Any,
     *,
     settings: Any = None,
     repo_root: Path | None = None,
 ) -> BrandFaceInfo:
-    """Prefer licensed local brand faces and use one bundled CJK face for fallback."""
+    """Keep an exact licensed local face ahead of the bundled two-weight CJK family."""
     from PySide6.QtGui import QFont, QFontDatabase, QFontInfo
 
     root = repo_root if repo_root is not None else resolve_repo_root()
-    chosen_family = ""
-    chosen_path: Path | None = None
-    is_brand = False
-    bundled = False
-
-    # 1. Try explicit/system/registry HYWenHei-85W files
-    for candidate in discover_brand_font_paths(settings=settings, repo_root=root):
-        families = _register_font_file(candidate)
-        matched = next((f for f in families if is_brand_family(f)), "")
-        if matched:
-            chosen_family = matched
-            chosen_path = candidate.resolve()
-            is_brand = True
-            for alias in BRAND_FAMILIES:
-                if alias.casefold() != matched.casefold():
-                    QFont.insertSubstitution(alias, matched)
-            break
-
-    # 2. Check if HYWenHei-85W is already installed directly in system font database
-    if not chosen_family:
-        for fam in QFontDatabase.families():
-            if is_brand_family(fam):
-                chosen_family = fam
-                is_brand = True
-                break
-
-    for filename, family in _BUNDLED_FONTS:
-        bundled_path = root / "assets" / "brand" / "fonts" / filename
-        fams = _register_font_file(bundled_path)
-        if not fams:
-            continue
-        if not chosen_family:
-            chosen_family = family if family in fams else fams[0]
-            chosen_path = bundled_path.resolve()
-            bundled = True
-        break
-
-    primary = chosen_family or UI_FONT_FAMILIES[0]
-    app_font = QFont()
-    ordered = (primary, *(name for name in UI_FONT_FAMILIES if name.casefold() != primary.casefold()))
-    app_font.setFamilies(list(ordered))
-    app_font.setPointSizeF(9.5)
-    app_font.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
-    app_font.setStyleStrategy(QFont.StyleStrategy.PreferAntialias)
+    paths = discover_brand_font_paths(settings=settings, repo_root=root)
+    brand = select_brand_face(_candidate_families(paths), QFontDatabase.styles, verify=_renders_brand)
+    bundled = _bundled_face(root)
+    chosen = brand or bundled or BrandFaceInfo(BRAND_BUNDLED_FAMILY, None, False, False)
+    if brand:
+        for alias in BRAND_FAMILIES:
+            if alias.casefold() != brand.family.casefold():
+                QFont.insertSubstitution(alias, brand.family)
+    app_font = _application_font(chosen)
     if app is not None and hasattr(app, "setFont"):
         app.setFont(app_font)
-    resolved = QFontInfo(app_font)
-    _LOG.debug("Resolved UI font %s %s, bundled=%s", resolved.family(), resolved.styleName(), bundled)
-    return BrandFaceInfo(family=resolved.family(), path=chosen_path, is_brand=is_brand, bundled=bundled)
+    resolved = QFontInfo(app.font() if app is not None and hasattr(app, "font") else app_font)
+    matched = chosen.is_brand and is_brand_face(resolved.family(), resolved.styleName())
+    info = BrandFaceInfo(
+        resolved.family(),
+        chosen.path if matched or chosen.bundled else None,
+        matched,
+        chosen.bundled,
+        resolved.styleName(),
+        int(resolved.weight()),
+    )
+    if app is not None:
+        app.setProperty("_wubaiji_brand_face", info)
+    _LOG.debug("Resolved UI font %s %s, bundled=%s", info.family, info.style, info.bundled)
+    return info
 
 
 def build_editor_ivory_palette() -> Any:
@@ -264,8 +393,14 @@ def build_editor_ivory_palette() -> Any:
 __all__ = [
     "BRAND_BUNDLED_FAMILY",
     "BrandFaceInfo",
+    "brand_style",
     "build_editor_ivory_palette",
+    "current_brand_face",
     "discover_brand_font_paths",
+    "font_glyph_runs",
     "install_brand_fonts",
+    "is_brand_face",
     "is_brand_family",
+    "preferred_families",
+    "select_brand_face",
 ]

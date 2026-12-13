@@ -9,6 +9,7 @@ Scans:
    is actually bundled).
 4. C++20 DX12 engine third-party dependencies in `native/wubaiji_engine3d/third_party/`
    (only when `wubaiji_engine3d.dll` is actually bundled).
+5. Shipped assets, including the individual menu edits and the original JPEGs inside world GLBs.
 
 Enforces ZERO GPL/AGPL components and ZERO banned dev/bloat artifacts inside `_internal/`.
 """
@@ -20,10 +21,11 @@ import hashlib
 import json
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tomllib
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from datetime import UTC, datetime
 from email.message import Message
 from email.parser import Parser
@@ -32,8 +34,15 @@ from uuid import uuid4
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CYCLONEDX_SCHEMA_1_5 = "http://cyclonedx.org/schema/bom-1.5.schema.json"
-_ROUNDED_FONT = Path("assets/brand/fonts/ResourceHanRoundedCN-Medium.ttf")
-_ROUNDED_LICENSE = _ROUNDED_FONT.with_name("ResourceHanRounded-LICENSE.txt")
+_ROUND_FONT_DIR = Path("assets/brand/fonts")
+_ROUND_LICENSE = _ROUND_FONT_DIR / "ChillRoundGothic-LICENSE.txt"
+_ROUND_SOURCE = "https://github.com/Warren2060/ChillRoundGothic/tree/53505f0818983d2fcdda00dc66e051ad13e81ffb"
+_STAGE_MUSIC = (
+    ("hymn", "Hymn to the Dawn", "hymn-to-the-dawn"),
+    ("sleep", "Sleep", "sleep"),
+    ("unraveling", "Unraveling", "unraveling"),
+)
+_TERRAIN_IMAGE = re.compile(r"(rock_face(?:_03)?|cliff_side)_(ao|nor_gl)_1k")
 
 # Matches GPL / AGPL tokens while NOT matching LGPL (because of the preceding 'L').
 _FORBIDDEN_GPL_RE = re.compile(r"(?<![A-Za-z])A?GPL(?:[-_ ]?[0-9.]+)?(?![A-Za-z])", re.IGNORECASE)
@@ -212,7 +221,7 @@ _RUST_CRATE_FALLBACK_LICENSES: dict[str, str] = {
 
 
 class SbomComplianceError(RuntimeError):
-    """Raised when the frozen `_internal/` bundle contains GPL/AGPL or banned dev artifacts."""
+    """Raised for forbidden components, banned artifacts or missing asset notices."""
 
 
 def _sha256_file(path: Path) -> str:
@@ -600,25 +609,173 @@ def _scan_engine3d_third_party(repo_root: Path, *, has_xess3: bool, has_fsr3: bo
     return components
 
 
-def _scan_bundled_assets_notices(internal_dir: Path) -> list[dict[str, object]]:
-    """Record third-party font, audio, icon, and shader assets actually present in `_internal/`."""
-    assets: list[dict[str, object]] = []
-    rounded = internal_dir / _ROUNDED_FONT
-    if rounded.is_file():
+def _require_notice(root: Path, notice: Path, violations: list[str]) -> None:
+    """A notice in the source tree does not establish that the frozen copy includes it."""
+    if not notice.is_file() or not notice.read_bytes().strip():
+        violations.append(f"Bundled assets require {notice.relative_to(root).as_posix()}")
+
+
+def _stage_component(
+    ref: str,
+    name: str,
+    author: str,
+    license_id: str,
+    locations: Sequence[str],
+    notice: str,
+    *,
+    version: str = "bundled",
+    source: str = "",
+    digest: str = "",
+) -> dict[str, object]:
+    result: dict[str, object] = {
+        "bom-ref": f"asset:{ref}@{version}",
+        "type": "data",
+        "name": name,
+        "version": version,
+        "author": author,
+        "licenses": [_license_entry(license_id)],
+        "properties": [
+            {"name": "wubaiji:origin", "value": "frozen-asset"},
+            {"name": "wubaiji:notice", "value": notice},
+        ],
+        "evidence": {"occurrences": [{"location": path} for path in locations]},
+    }
+    if digest:
+        result["hashes"] = [{"alg": "SHA-256", "content": digest}]
+    if source:
+        result["externalReferences"] = [{"type": "website", "url": source}]
+    return result
+
+
+def _stage_audio(root: Path, violations: list[str]) -> Iterator[dict[str, object]]:
+    audio = root / "assets" / "ui_mode_audio"
+    kenney = audio / "Kenney-Interface-Sounds"
+    archived = sorted(p for p in kenney.rglob("*") if p.is_file() and p.suffix.lower() in {".wav", ".ogg"})
+    if archived:
+        _require_notice(root, kenney / "License.txt", violations)
+        for folder in sorted({p.parent for p in archived}):
+            _require_notice(root, folder / "NOTICE.md", violations)
+        yield _stage_component(
+            "kenney-interface-sounds",
+            "Kenney Interface Sounds",
+            "Kenney",
+            "CC0-1.0",
+            [p.relative_to(root).as_posix() for p in archived],
+            (kenney / "License.txt").relative_to(root).as_posix(),
+            version="1.0",
+            source="https://kenney.nl/assets/interface-sounds",
+        )
+
+    original = audio / "Wubaiji"
+    effects = sorted(p for p in original.glob("*.wav") if p.is_file())
+    if effects:
+        _require_notice(root, original / "NOTICE.md", violations)
+    for effect in effects:
+        yield _stage_component(
+            f"wubaiji-stage-{effect.stem}",
+            f"Wubaiji stage effect — {effect.stem}",
+            "Wubaiji ULTRA Contributors",
+            "MIT",
+            [effect.relative_to(root).as_posix()],
+            (original / "NOTICE.md").relative_to(root).as_posix(),
+            digest=_sha256_file(effect),
+        )
+
+    ambient = audio / "Ambient"
+    tracks = {p.name: p for p in ambient.glob("*.ogg") if p.is_file()}
+    if tracks:
+        _require_notice(root, ambient / "NOTICE.md", violations)
+    for key, title, slug in _STAGE_MUSIC:
+        track = tracks.pop(f"{key}.ogg", None)
+        if track is not None:
+            yield _stage_component(
+                f"scott-buckley-{slug}",
+                f"Scott Buckley — {title}",
+                "Scott Buckley",
+                "CC-BY-4.0",
+                [track.relative_to(root).as_posix()],
+                (ambient / "NOTICE.md").relative_to(root).as_posix(),
+                source=f"https://www.scottbuckley.com.au/library/{slug}/",
+                digest=_sha256_file(track),
+            )
+    for filename in sorted(tracks):
+        violations.append(f"Uncredited menu music: {tracks[filename].relative_to(root).as_posix()}")
+
+
+def _embedded_maps(scene: Path) -> Iterator[tuple[str, str, str]]:
+    """Read the image buffer views written by tools.world_surface, without a renderer or authoring assets."""
+    with scene.open("rb") as stream:
+        magic, version, length, size, kind = struct.unpack("<4sIII4s", stream.read(20))
+        if (magic, version, length, kind) != (b"glTF", 2, scene.stat().st_size, b"JSON") or size > length - 20:
+            raise ValueError("invalid GLB header")
+        doc = json.loads(stream.read(size))
+        if not doc.get("images"):
+            return
+        binary_size, tag = struct.unpack("<I4s", stream.read(8))
+        start = stream.tell()
+        if tag != b"BIN\0" or start + binary_size > length:
+            raise ValueError("invalid GLB binary chunk")
+        for image in doc["images"]:
+            match = _TERRAIN_IMAGE.fullmatch(image.get("name", ""))
+            if not match or image.get("mimeType") != "image/jpeg":
+                continue
+            view = doc["bufferViews"][image["bufferView"]]
+            offset = view.get("byteOffset", 0)
+            count = view["byteLength"]
+            if view["buffer"] != 0 or offset < 0 or count <= 0 or offset + count > binary_size:
+                raise ValueError("invalid terrain image range")
+            stream.seek(start + offset)
+            yield match[1], match[2], hashlib.sha256(stream.read(count)).hexdigest()
+
+
+def _stage_surfaces(root: Path, violations: list[str]) -> Iterator[dict[str, object]]:
+    # Two pairs are reused by multiple worlds. Attribute the image bytes, never the whole GLB.
+    uses: dict[tuple[str, str, str], list[str]] = {}
+    for scene in sorted((root / "assets/worlds").glob("*.glb")):
+        relative = scene.relative_to(root).as_posix()
+        try:
+            for key in _embedded_maps(scene):
+                uses.setdefault(key, []).append(relative)
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error, OSError) as error:
+            violations.append(f"Cannot identify embedded textures in {relative}: {error}")
+    if uses:
+        # The authoring-side terrain/NOTICE.md stays with the original JPGs. LICENSES.md ships.
+        _require_notice(root, root / "LICENSES.md", violations)
+    for (slug, kind, digest), paths in sorted(uses.items()):
+        label = "ambient occlusion" if kind == "ao" else "OpenGL normal"
+        yield _stage_component(
+            f"poly-haven-{slug}-{kind}-{digest[:12]}",
+            f"Poly Haven {slug} ({label})",
+            "Poly Haven",
+            "CC0-1.0",
+            paths,
+            "LICENSES.md",
+            version="1k",
+            source=f"https://polyhaven.com/a/{slug}",
+            digest=digest,
+        )
+
+
+def _scan_bundled_assets_notices(internal_dir: Path) -> tuple[list[dict[str, object]], list[str]]:
+    """Inventory actual assets and report missing credits from the same frozen directory."""
+    violations: list[str] = []
+    assets = list(_stage_audio(internal_dir, violations))
+    assets.extend(_stage_surfaces(internal_dir, violations))
+    for weight in ("Medium", "Bold"):
+        font_path = internal_dir / _ROUND_FONT_DIR / f"ChillRoundGothic_{weight}.otf"
+        if not font_path.is_file():
+            continue
+        if not (internal_dir / _ROUND_LICENSE).is_file():
+            violations.append(f"{font_path.name} requires {_ROUND_LICENSE.as_posix()} in the bundle")
         assets.append(
             {
-                "bom-ref": "asset:resource-han-rounded-cn-medium@0.990",
+                "bom-ref": f"asset:chill-round-gothic-{weight.lower()}@3.750",
                 "type": "data",
-                "name": "Resource Han Rounded CN Medium",
-                "version": "0.990",
-                "licenses": [_license_entry("OFL-1.1")],
-                "hashes": [{"alg": "SHA-256", "content": _sha256_file(rounded)}],
-                "externalReferences": [
-                    {
-                        "type": "distribution",
-                        "url": "https://github.com/CyanoHao/Resource-Han-Rounded/releases/tag/v0.990",
-                    }
-                ],
+                "name": f"Chill Round Gothic {weight}",
+                "version": "3.750",
+                "licenses": [{"license": {"id": "OFL-1.1"}}],
+                "hashes": [{"alg": "SHA-256", "content": _sha256_file(font_path)}],
+                "externalReferences": [{"type": "distribution", "url": _ROUND_SOURCE}],
                 "properties": [{"name": "wubaiji:origin", "value": "frozen-asset"}],
             }
         )
@@ -644,17 +801,6 @@ def _scan_bundled_assets_notices(internal_dir: Path) -> list[dict[str, object]]:
                 "properties": [{"name": "wubaiji:origin", "value": "frozen-asset"}],
             }
         )
-    if (internal_dir / "assets" / "ui_mode_audio" / "Kenney-Interface-Sounds" / "License.txt").is_file():
-        assets.append(
-            {
-                "bom-ref": "asset:kenney-interface-sounds@1.0",
-                "type": "data",
-                "name": "Kenney Interface Sounds",
-                "version": "1.0",
-                "licenses": [_license_entry("CC0-1.0")],
-                "properties": [{"name": "wubaiji:origin", "value": "frozen-asset"}],
-            }
-        )
     if (internal_dir / "resources" / "engine3d" / "atmosphere" / "takram-atmosphere-0.19.1").is_dir():
         assets.append(
             {
@@ -666,7 +812,7 @@ def _scan_bundled_assets_notices(internal_dir: Path) -> list[dict[str, object]]:
                 "properties": [{"name": "wubaiji:origin", "value": "frozen-asset"}],
             }
         )
-    return assets
+    return assets, violations
 
 
 def generate_sbom(
@@ -701,11 +847,8 @@ def generate_sbom(
             has_fsr3=detected["has_fsr3"],
         )
 
-    asset_components = _scan_bundled_assets_notices(internal_dir)
-
-    all_violations = [*dist_violations, *bin_violations, *rust_violations]
-    if (internal_dir / _ROUNDED_FONT).is_file() and not (internal_dir / _ROUNDED_LICENSE).is_file():
-        all_violations.append(f"Resource Han Rounded CN requires {_ROUNDED_LICENSE.as_posix()} in the bundle")
+    asset_components, asset_violations = _scan_bundled_assets_notices(internal_dir)
+    all_violations = [*dist_violations, *bin_violations, *rust_violations, *asset_violations]
     if enforce_compliance and all_violations:
         raise SbomComplianceError(
             f"SBOM compliance check failed ({len(all_violations)} violations):\n  - "
@@ -750,7 +893,8 @@ def generate_sbom(
                 {"name": "wubaiji:lgpl_source_offer", "value": "LGPL-CORRESPONDING-SOURCE-OFFER.md"},
                 {"name": "wubaiji:licenses_notice", "value": "LICENSES.md"},
                 {"name": "wubaiji:authenticode_signing", "value": "SIGNED" if signed else "BLOCKED_EXTERNAL_CERT"},
-                {"name": "wubaiji:gpl_violations_count", "value": str(len(all_violations))},
+                {"name": "wubaiji:gpl_violations_count", "value": str(len(all_violations) - len(asset_violations))},
+                {"name": "wubaiji:asset_violations_count", "value": str(len(asset_violations))},
                 {"name": "wubaiji:xess3_bundled", "value": str(detected["has_xess3"]).lower()},
                 {"name": "wubaiji:fsr3_bundled", "value": str(detected["has_fsr3"]).lower()},
             ],

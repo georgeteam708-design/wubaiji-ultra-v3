@@ -127,14 +127,37 @@ Statically compiled into `_wubaiji_core*.pyd` and verified by `cargo-deny` (`cra
 
 | Asset | License | Attribution / Location |
 |---|---|---|
-| [Resource Han Rounded CN Medium v0.990](https://github.com/CyanoHao/Resource-Han-Rounded/releases/tag/v0.990) | `SIL Open Font License 1.1` (`OFL-1.1`) | `assets/brand/fonts/ResourceHanRounded-LICENSE.txt` |
+| [Chill Round Gothic 3.750, Medium and Bold](https://github.com/Warren2060/ChillRoundGothic/tree/53505f0818983d2fcdda00dc66e051ad13e81ffb) | `SIL Open Font License 1.1` (`OFL-1.1`) | Copyright 2023 The ChillRoundGothic Project Authors, `assets/brand/fonts/ChillRoundGothic-LICENSE.txt` |
 | `Source Han Sans SC Bold` (`2.005R`) | `SIL Open Font License 1.1` (`OFL-1.1`) | `assets/brand/fonts/SourceHanSans-LICENSE.txt` |
 | `Tabler Icons` (pruned 737 SVGs) | `MIT` | `resources/icons/tabler/LICENSE` |
 | [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) (mode click and five edited stage cues) | `CC0-1.0` | [License](assets/ui_mode_audio/Kenney-Interface-Sounds/License.txt) and [cue sources](assets/ui_mode_audio/Kenney-Interface-Sounds/world/NOTICE.md) |
+| Wubaiji Team original stage effects (nine stereo WAV files) | `MIT` | [Cue list and synthesis notes](assets/ui_mode_audio/Wubaiji/NOTICE.md) in `assets/ui_mode_audio/Wubaiji/` |
 | `Bootstrap Icons` / `Open Doodles` / `Kenney Pattern Pack` / `Poly Haven` / `Met Open Access` | `MIT` / Free Commercial / `CC0-1.0` | `resources/icons/art_assets/LICENSES.md` |
 | `game-icons.net` (14 icons by `lorc`, `delapouite`) | `CC-BY-3.0` | Attributed in `resources/icons/art_assets/LICENSES.md` |
 | `Hero Patterns` (12 patterns by Steve Schoger) | `CC-BY-4.0` | Attributed in `resources/icons/art_assets/LICENSES.md` |
 | `Takram Atmosphere` (`0.19.1`) & `Takram Cloud Shape` | `MIT` / `Zlib` (`postprocessing`) | `resources/engine3d/atmosphere/takram-atmosphere-0.19.1/THIRD-PARTY-NOTICES.txt` |
+
+### 5.1 Stage Menu Music
+
+Music by Scott Buckley ([www.scottbuckley.com.au](https://www.scottbuckley.com.au/)), released under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) (`CC-BY-4.0`). The excerpts retain this license. Please keep the credits, source links, license and modification details with redistributed copies.
+
+| Original recording | License | File in `assets/ui_mode_audio/Ambient/` | Source time range | Duration |
+|---|---|---|---|---|
+| [Hymn To The Dawn](https://www.scottbuckley.com.au/library/hymn-to-the-dawn/) by Scott Buckley | CC BY 4.0 | `hymn.ogg` | 00:04–02:15 | 131 s |
+| [Unraveling](https://www.scottbuckley.com.au/library/unraveling/) by Scott Buckley | CC BY 4.0 | `unraveling.ogg` | 00:03–01:57 | 114 s |
+| [Sleep](https://www.scottbuckley.com.au/library/sleep/) by Scott Buckley | CC BY 4.0 | `sleep.ogg` | 00:04–02:27 | 143 s |
+
+The Wubaiji Team trimmed the original MP3 recordings to the intervals above, resampled them to 48 kHz stereo, adjusted gain, applied a 2-second fade-in and a 6-second fade-out, and encoded the excerpts as Ogg Vorbis. The [bundled music notice](assets/ui_mode_audio/Ambient/NOTICE.md) includes individual credits, gain adjustments and file hashes.
+
+### 5.2 Stage Terrain Textures
+
+[Poly Haven](https://polyhaven.com/license) publishes these maps under [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Each world embeds the original 1K ambient occlusion (`_ao_1k.jpg`) and OpenGL normal (`_nor_gl_1k.jpg`) maps from `tools/asset_pipeline/terrain/` unchanged.
+
+| Texture set | Photography | Processing | Files in `assets/worlds/` |
+|---|---|---|---|
+| [Rock Face](https://polyhaven.com/a/rock_face) | Greg Zaal | Dario Barresi | `aurora.glb` |
+| [Rock Face 03](https://polyhaven.com/a/rock_face_03) | Dario Barresi | Rico Cilliers | `tide.glb`, `ember.glb` |
+| [Cliff Side](https://polyhaven.com/a/cliff_side) | Dario Barresi and James Ray Cock | Jenelle van Heerden | `cloud.glb`, `forest.glb` |
 
 ---
 

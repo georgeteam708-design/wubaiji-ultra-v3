@@ -133,6 +133,9 @@ def test_spec_exclusions_and_onedir_layout() -> None:
         "WubaijiFastMcp.exe",
         "WebView2Host.exe",
         "assets/manual.html.bak",
+        "assets/brand/fonts/HYWenHei-85W.ttf",
+        "assets/fonts/汉仪文黑 85W.otf",
+        "assets/fonts/local-override.ttc",
         "smoke-evidence/frame.png",
         "wubaiji_engine3d.pdb",
     ):
@@ -178,6 +181,21 @@ def test_spec_exclusions_and_onedir_layout() -> None:
     assert "." in dest_dirs
     assert "assets/tutorial" in dest_dirs
     assert "resources/icons" in dest_dirs
+    shipped = {Path(dest) / Path(src).name for src, dest in datas}
+    assert Path("LICENSES.md") in shipped
+    for folder in ("Kenney-Interface-Sounds", "Kenney-Interface-Sounds/world", "Ambient", "Wubaiji"):
+        assert Path("assets/ui_mode_audio") / folder / "NOTICE.md" in shipped
+    for cue in ("hymn", "sleep", "unraveling"):
+        assert Path("assets/ui_mode_audio/Ambient") / f"{cue}.ogg" in shipped
+    released_fonts = {Path(src).name for src, dest in datas if dest == "assets/brand/fonts"}
+    assert released_fonts == {
+        "ChillRoundGothic_Medium.otf",
+        "ChillRoundGothic_Bold.otf",
+        "ChillRoundGothic-LICENSE.txt",
+        "SourceHanSansSC-Bold.otf",
+        "SourceHanSans-LICENSE.txt",
+        "web-ui.css",
+    }
 
 
 @pytest.mark.unit

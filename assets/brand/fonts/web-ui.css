@@ -1,20 +1,25 @@
-:root{--web-ui-font:"HYWenHei-85W","汉仪文黑-85W","汉仪文黑 85W","HYWenHei 85W","HYWenHei-HEW","Resource Han Rounded CN","Source Han Sans SC",sans-serif}
+:root{--web-ui-font:"HYWenHei-85W","汉仪文黑-85W","汉仪文黑 85W","HYWenHei 85W","HYWenHei-HEW","Chill Round Gothic","寒蝉圆黑体","寒蟬圓黑體","Source Han Sans SC",sans-serif}
 
-/* The release may supply a licensed face alongside this sheet. All sources are local. */
+/* Use the licensed brand face only when installed locally. */
 @font-face {
   font-family: "HYWenHei-85W";
-  src: local("HYWenHei-HEW"), local("HYWenHei-85W"), local("汉仪文黑-85W"), local("汉仪文黑 85W"), local("HYWenHei 85W"),
-       url("./HYWenHei-85W.ttf") format("truetype"),
-       url("./HYWenHei-85W.otf") format("opentype"),
-       url("./HYWenHei-85W.ttc");
+  src: local("HYWenHei-HEW"), local("HYWenHei-85W"), local("汉仪文黑-85W"), local("汉仪文黑 85W"), local("HYWenHei 85W");
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Resource Han Rounded CN";
-  src: url("./ResourceHanRoundedCN-Medium.ttf") format("truetype");
+  font-family: "Chill Round Gothic";
+  src: url("./ChillRoundGothic_Medium.otf") format("opentype");
   font-style: normal;
   font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Chill Round Gothic";
+  src: url("./ChillRoundGothic_Bold.otf") format("opentype");
+  font-style: normal;
+  font-weight: 700;
   font-display: swap;
 }
 

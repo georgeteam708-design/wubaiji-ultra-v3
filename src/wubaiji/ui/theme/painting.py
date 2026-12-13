@@ -10,7 +10,11 @@ from __future__ import annotations
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen
 
+from .fonts import current_brand_face, preferred_families
 from .tokens import (
+    BRAND_BODY_WEIGHT,
+    BRAND_BUNDLED_FAMILIES,
+    BRAND_TITLE_WEIGHT,
     CANVAS_PAPER_TOKENS,
     MODIFIER_CANVAS_TOKENS,
     MONO_FONT_FAMILIES,
@@ -29,27 +33,36 @@ def qcolor(key: str, alpha: int = 255, *, variant: str = "warm_ivory") -> QColor
     return col
 
 
+def _stack_font(families: tuple[str, ...], weight: QFont.Weight | None) -> QFont:
+    font = QFont()
+    face = current_brand_face()
+    if face is not None:
+        families = preferred_families(families, face.family)
+    # QFont() inherits the verified style and native weight from the app.
+    # A second weight request can silently switch to another family member.
+    if face and face.bundled and face.family in BRAND_BUNDLED_FAMILIES:
+        font.setWeight(QFont.Weight(BRAND_TITLE_WEIGHT if weight and weight > BRAND_BODY_WEIGHT else BRAND_BODY_WEIGHT))
+    elif weight is not None and not (face and face.is_brand):
+        font.setWeight(weight)
+    font.setFamilies(list(families))
+    font.setStyleStrategy(QFont.StyleStrategy.PreferAntialias)
+    return font
+
+
 def mono_font(point_size: int = 9, *, bold: bool = False) -> QFont:
     """Create a crisp tabular monospace-first font for numeric / 16-bit readouts."""
-    font = QFont()
-    font.setFamilies(list(MONO_FONT_FAMILIES))
+    font = _stack_font(MONO_FONT_FAMILIES, QFont.Weight.Bold if bold else QFont.Weight.Normal)
     font.setPointSize(max(6, int(point_size)))
-    font.setBold(bool(bold))
-    font.setStyleStrategy(QFont.StyleStrategy.PreferAntialias)
     return font
 
 
 def ui_font(point_size: float = 9.0, *, bold: bool = False, weight: QFont.Weight | None = None) -> QFont:
     """Create a brand-stack UI font using `UI_FONT_FAMILIES` with antialiasing."""
-    font = QFont()
-    font.setFamilies(list(UI_FONT_FAMILIES))
+    if weight is None and bold:
+        weight = QFont.Weight.Bold
+    font = _stack_font(UI_FONT_FAMILIES, weight)
     if point_size > 0.0:
         font.setPointSizeF(float(point_size))
-    if weight is not None:
-        font.setWeight(weight)
-    elif bold:
-        font.setBold(True)
-    font.setStyleStrategy(QFont.StyleStrategy.PreferAntialias)
     return font
 
 

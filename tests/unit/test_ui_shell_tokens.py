@@ -135,9 +135,9 @@ def test_theme_tokens_match_golden_parity_manifest() -> None:
     assert tm["warm_ivory_and_glass"]["GLASS_TOKENS"] == GLASS_TOKENS
     assert tm["blender_dark_canvas_tokens"] == BLENDER_DARK_CANVAS_TOKENS
     # Keep the frozen v2 local-brand priority and system fallbacks intact.
-    # Qt exposes the new OFL face under both family and weight-specific names.
+    # The bundled family provides English, Simplified and Traditional Chinese names.
     expected_main = tm["fonts"]["FONT_MAIN"].replace(
-        "'Source Han Sans SC'", "'Resource Han Rounded CN','Resource Han Rounded CN Medium','Source Han Sans SC'", 1
+        "'Source Han Sans SC'", "'Chill Round Gothic','寒蝉圆黑体','寒蟬圓黑體','Source Han Sans SC'", 1
     )
     assert expected_main == FONT_MAIN
 
@@ -204,6 +204,8 @@ def test_master_stylesheet_is_deterministic_and_qss_valid() -> None:
     qss_a = build_master_stylesheet(variant="warm_ivory", dpi_percent=100)
     qss_b = build_master_stylesheet(variant="warm_ivory", dpi_percent=100)
     assert qss_a == qss_b
+    assert set(re.findall(r"font-weight: (\d+);", qss_a)) == {"500", "700"}
+    assert set(re.findall(r"font-weight: (\d+);", build_master_stylesheet(brand_weight=800))) == {"800"}
 
     # Forbid 8-digit #AARRGGBB hex codes in Qt QSS
     assert re.search(r"#[0-9A-Fa-f]{8}\b", qss_a) is None

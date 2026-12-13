@@ -19,6 +19,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import threading
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
@@ -134,7 +135,11 @@ def _check_required_assets(repo_root: Path) -> DiagnosticCheck:
     required = (
         "resources/icons/manifest.json",
         "resources/engine3d/verified_visual_registry.json",
+        "assets/brand/fonts/ChillRoundGothic_Medium.otf",
+        "assets/brand/fonts/ChillRoundGothic_Bold.otf",
+        "assets/brand/fonts/ChillRoundGothic-LICENSE.txt",
         "assets/brand/fonts/SourceHanSansSC-Bold.otf",
+        "assets/brand/fonts/SourceHanSans-LICENSE.txt",
         "LICENSES.md",
         "LGPL-CORRESPONDING-SOURCE-OFFER.md",
     )
@@ -175,6 +180,84 @@ def _check_qt_stack() -> DiagnosticCheck:
             "qt_qpa_platform": os.environ.get("QT_QPA_PLATFORM", "<unset>"),
         },
     )
+
+
+def _qt_font_details(repo_root: Path, settings: Any, *, start_qt: bool) -> dict[str, Any]:
+    """Inspect an existing GUI without mutating it. Only the dedicated Windows CLI can bootstrap Qt."""
+    can_start = start_qt and sys.platform == "win32" and threading.current_thread() is threading.main_thread()
+    if not can_start and sys.modules.get("PySide6.QtGui") is None:
+        return {}
+
+    from PySide6.QtGui import QFontInfo, QGuiApplication
+
+    from wubaiji.ui.theme import fonts
+
+    app = QGuiApplication.instance()
+    if app is None and can_start:
+        app = QGuiApplication(["diag_doctor", "-platform", "windows"])
+        fonts.install_brand_fonts(app, settings=settings, repo_root=repo_root)
+    if not isinstance(app, QGuiApplication) or not app.thread().isCurrentThread():
+        return {}
+
+    installed = fonts.current_brand_face(app)
+    font = app.font()
+    info = QFontInfo(font)
+    family, style = info.family(), info.styleName()
+    matched = fonts.is_brand_face(family, style)
+    sample = "雾白纪设备库"
+    runs = [
+        {"family": name, "style": face, "missing": missing, "is_brand": fonts.is_brand_face(name, face)}
+        for name, face, missing in fonts.font_glyph_runs(font, sample)
+    ]
+    reason = None
+    if not runs or any(run["missing"] for run in runs):
+        reason = "missing_glyphs"
+    elif not matched:
+        if installed is None:
+            reason = "brand_install_not_observed"
+        elif installed.is_brand or (installed.family, installed.style) != (family, style):
+            reason = "resolved_face_mismatch"
+        else:
+            reason = "no_verified_brand_face" if installed.bundled else "no_verified_brand_or_bundled_face"
+    elif not all(run["is_brand"] for run in runs):
+        reason = "glyph_fallback"
+    return {
+        "family": family,
+        "style": style,
+        "weight": int(info.weight()),
+        "primary_is_brand": matched,
+        "is_brand": reason is None,
+        "bundled": installed.bundled if installed else None,
+        "sample": sample,
+        "glyph_runs": runs,
+        "fallback_reason": reason,
+    }
+
+
+def check_brand_fonts(*, repo_root: Path = REPO_ROOT, settings: Any = None, start_qt: bool = False) -> DiagnosticCheck:
+    """Report local candidates separately from actual Qt faces. Never expose private font paths."""
+    from wubaiji.infrastructure.config.settings import AppSettingsStore
+    from wubaiji.ui.theme.fonts import discover_brand_font_paths
+
+    details: dict[str, Any] = {"qt_checked": False}
+    try:
+        if settings is None:
+            settings = AppSettingsStore()
+        paths = discover_brand_font_paths(settings=settings, repo_root=repo_root)
+        present = sum(p.is_file() for p in paths)
+        details.update(candidate_count=len(paths), candidate_files=present)
+        qt = _qt_font_details(repo_root, settings, start_qt=start_qt)
+    except (ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
+        details["error"] = type(exc).__name__
+        return DiagnosticCheck("brand_fonts", "warn", f"Font probe unavailable ({type(exc).__name__})", details)
+    summary = f"{present}/{len(paths)} candidate files present"
+    if not qt:
+        return DiagnosticCheck("brand_fonts", "warn" if start_qt else "ok", f"{summary} | Qt not checked", details)
+    details.update(qt, qt_checked=True)
+    glyphs = ", ".join(dict.fromkeys(run["family"] for run in qt["glyph_runs"]))
+    summary += f" | {qt['family']} {qt['style']} | {qt['sample']}={glyphs} | {qt['fallback_reason'] or 'brand match'}"
+    status = "warn" if qt["fallback_reason"] in {"missing_glyphs", "resolved_face_mismatch", "glyph_fallback"} else "ok"
+    return DiagnosticCheck("brand_fonts", status, summary, details)
 
 
 def _check_wgpu_stack() -> DiagnosticCheck:
@@ -312,6 +395,7 @@ def run_diagnostics(*, repo_root: Path = REPO_ROOT) -> list[DiagnosticCheck]:
         _check_brand_icons(repo_root),
         _check_required_assets(repo_root),
         _check_qt_stack(),
+        check_brand_fonts(repo_root=repo_root),
         _check_wgpu_stack(),
         _check_audio_media_stack(),
         _check_artnet_loopback(),
@@ -344,12 +428,15 @@ def build_arg_parser() -> argparse.ArgumentParser:
         description="Run unified commercial environment & runtime diagnostics for Wubaiji ULTRA v3.",
     )
     parser.add_argument("--json", action="store_true", help="Emit structured JSON report to stdout")
+    parser.add_argument(
+        "--brand-fonts", action="store_true", help="Only check brand fonts, using a windowless Qt probe on Windows"
+    )
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_arg_parser().parse_args(list(argv) if argv is not None else None)
-    checks = run_diagnostics(repo_root=REPO_ROOT)
+    checks = [check_brand_fonts(start_qt=True)] if args.brand_fonts else run_diagnostics(repo_root=REPO_ROOT)
     failed = any(c.status == "fail" for c in checks)
 
     if args.json:

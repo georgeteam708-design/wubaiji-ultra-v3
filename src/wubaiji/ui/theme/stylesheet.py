@@ -9,12 +9,17 @@ Note: Qt QSS uses `rgba(r, g, b, 0..255)` (integer alpha byte) and forbids `#AAR
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
+from .fonts import current_brand_face, preferred_families
 from .tokens import (
+    BRAND_BODY_WEIGHT,
     BRAND_ORANGE,
     BRAND_ORANGE_INK,
+    BRAND_TITLE_WEIGHT,
     GLASS_RADIUS,
+    MONO_FONT_FAMILIES,
     PILL_RADIUS,
     RADIUS_MD,
     RADIUS_SM,
@@ -22,7 +27,9 @@ from .tokens import (
     SPACE_1,
     SPACE_2,
     SPACE_3,
+    UI_FONT_FAMILIES,
     ThemeTokens,
+    font_stack,
     resolve_theme_tokens,
 )
 
@@ -44,6 +51,7 @@ def build_master_stylesheet(
     *,
     variant: str = "warm_ivory",
     dpi_percent: float = 100.0,
+    brand_weight: int | None = None,
 ) -> str:
     """Generate the deterministic master QSS stylesheet for PySide6 + PySide6-QtAds."""
     tk = tokens if tokens is not None else resolve_theme_tokens(variant=variant, dpi_percent=dpi_percent)
@@ -71,8 +79,11 @@ def build_master_stylesheet(
     muted = p["muted"]
     disabled = p["disabled"]
     accent = p["accent"]
+    # Both themes share the bright glass gradient. Dark mode also uses a light hover fill.
+    primary_ink = tk.ivory["ink"]
     accent_hover = p["accent_hover"]
-    accent_pressed = p["accent_pressed"]
+    primary_hover_ink = primary_ink if tk.variant == "rhine_dark" else g["active_ink"]
+    accent_pressed = tk.ivory["accent"] if tk.variant == "rhine_dark" else p["accent_pressed"]
     selected_strong = p["selected_strong"]
     selected_soft = p["selected_soft"]
     selected_ink = p["selected_ink"]
@@ -99,6 +110,8 @@ def build_master_stylesheet(
     font_sm_px = tk.px(11)
     font_xs_px = tk.px(10)
     font_lg_px = tk.px(13)
+    body = brand_weight or BRAND_BODY_WEIGHT
+    semibold = bold = brand_weight or BRAND_TITLE_WEIGHT
 
     ok_bg = hex_to_qss_rgba(status_ok, 28)
     warn_bg = hex_to_qss_rgba(status_warn, 32)
@@ -117,6 +130,7 @@ QWidget {{
     color: {ink};
     font-family: {tk.font_main};
     font-size: {font_px}px;
+    font-weight: {body};
     selection-background-color: {selected_strong};
     selection-color: {selected_ink};
 }}
@@ -168,7 +182,7 @@ QMenu::item:selected {{
 
 QMenu::item:disabled {{
     color: {muted};
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 QMenu::separator {{
@@ -233,19 +247,19 @@ QPushButton[role="status_indicator"]:hover {{
 QLabel[role="status_indicator"][variant="success"],
 QPushButton[role="status_indicator"][variant="success"] {{
     color: {status_ok};
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 QLabel[role="status_indicator"][variant="warning"],
 QPushButton[role="status_indicator"][variant="warning"] {{
     color: {status_warn};
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 QLabel[role="status_indicator"][variant="danger"],
 QPushButton[role="status_indicator"][variant="danger"] {{
     color: {status_err};
-    font-weight: 700;
+    font-weight: {bold};
 }}
 
 QFrame[role="status_divider"] {{
@@ -263,6 +277,25 @@ QPushButton, QToolButton {{
     border: 1px solid {pill_border};
     border-radius: {r_md}px;
     padding: {tk.px(3)}px {sp2}px;
+}}
+
+QToolButton#timelineAddTrackBtn, QToolButton#timelineLoopBtn,
+QToolButton#timelineMagneticSnapBtn, QToolButton#musicImport {{
+    padding-left: {tk.px(5)}px;
+    padding-right: {tk.px(22)}px;
+}}
+
+QToolButton::menu-button {{
+    subcontrol-origin: padding;
+    subcontrol-position: center right;
+    width: {tk.px(17)}px;
+    background-color: transparent;
+    border: none;
+    border-left: 1px solid {hex_to_qss_rgba(ink, 70)};
+}}
+
+QToolButton::menu-button:hover {{
+    background-color: {hex_to_qss_rgba(ink, 22)};
 }}
 
 QPushButton:hover, QToolButton:hover {{
@@ -292,26 +325,28 @@ QPushButton:focus, QToolButton:focus, QLineEdit:focus, QComboBox:focus, QSpinBox
     border: 1px solid {focus_ring};
 }}
 
-QPushButton[variant="primary"], QToolButton[variant="primary"] {{
+QPushButton[variant="primary"]:enabled, QToolButton[variant="primary"]:enabled {{
     background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {active_top}, stop:1 {active_mid});
-    color: {active_ink};
+    color: {primary_ink};
     border-color: {BRAND_ORANGE_INK};
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
-QPushButton[variant="primary"]:hover, QToolButton[variant="primary"]:hover {{
-    background-color: {accent_hover};
+QPushButton[variant="primary"]:enabled:hover, QToolButton[variant="primary"]:enabled:hover {{
+    background: {accent_hover};
+    color: {primary_hover_ink};
 }}
 
-QPushButton[variant="primary"]:pressed, QToolButton[variant="primary"]:pressed {{
-    background-color: {accent_pressed};
+QPushButton[variant="primary"]:enabled:pressed, QToolButton[variant="primary"]:enabled:pressed {{
+    background: {accent_pressed};
+    color: {active_ink};
 }}
 
 QPushButton[variant="danger"], QToolButton[variant="danger"] {{
     background-color: {err_bg};
     color: {status_err};
     border-color: {status_err};
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 QPushButton[variant="success"], QToolButton[variant="success"] {{
@@ -349,7 +384,7 @@ QPushButton[role="mode_toggle"], QToolButton[role="mode_toggle"] {{
     min-height: {tk.px(22)}px;
     max-height: {tk.px(24)}px;
     font-size: {font_sm_px}px;
-    font-weight: 700;
+    font-weight: {bold};
     background-color: {surface_bg};
     color: {ink};
     border: 1px solid {pill_border};
@@ -376,7 +411,7 @@ QToolButton[role="workspace_tab"] {{
     min-height: {tk.px(22)}px;
     max-height: {tk.px(24)}px;
     font-size: {font_sm_px}px;
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 QToolButton[role="workspace_tab"]:hover {{
@@ -389,7 +424,7 @@ QToolButton[role="workspace_tab"][active="true"], QToolButton[role="workspace_ta
     background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {selected_strong}, stop:1 {pill_active});
     color: {BRAND_ORANGE_INK};
     border: 1px solid {BRAND_ORANGE};
-    font-weight: 700;
+    font-weight: {bold};
 }}
 
 /* ── Top Bar Audio 3-Segment Pill & Live Utility Controls ──────────────── */
@@ -406,7 +441,7 @@ QToolButton[role="audio_segment"] {{
     min-height: {tk.px(22)}px;
     max-height: {tk.px(24)}px;
     font-size: {font_sm_px}px;
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 QToolButton[role="audio_segment"][segment="first"] {{
@@ -441,7 +476,7 @@ QToolButton[role="score_segment"] {{
     min-height: {tk.px(22)}px;
     max-height: {tk.px(24)}px;
     font-size: {font_sm_px}px;
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 QToolButton[role="score_segment"][segment="first"] {{
@@ -465,7 +500,7 @@ QToolButton[role="score_segment"]:checked, QToolButton[role="score_segment"][act
     background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {active_top}, stop:1 {active_mid});
     color: {active_ink};
     border-color: {BRAND_ORANGE_INK};
-    font-weight: 700;
+    font-weight: {bold};
 }}
 
 /* ── Dispatch 4-Corner Scene Blend Pad Chrome ──────────────────────────── */
@@ -483,7 +518,7 @@ QPushButton[role="blend_corner"] {{
     padding: 1px {tk.px(6)}px;
     min-height: {tk.px(18)}px;
     font-size: {font_xs_px}px;
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 QPushButton[role="blend_corner"]:hover {{
@@ -507,7 +542,7 @@ QToolButton[role="live_toggle"] {{
     min-height: {tk.px(22)}px;
     max-height: {tk.px(24)}px;
     font-size: {font_sm_px}px;
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 QToolButton[role="live_toggle"]:checked, QToolButton[role="live_toggle"][active="true"] {{
@@ -593,7 +628,7 @@ QToolButton[role="viewport_overlay_btn"], QPushButton[role="viewport_overlay_btn
     padding: 2px {tk.px(8)}px;
     min-height: {tk.px(22)}px;
     font-size: {font_sm_px}px;
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 QToolButton[role="viewport_overlay_btn"]:checked, QPushButton[role="viewport_overlay_btn"]:checked {{
@@ -610,7 +645,7 @@ QPushButton[role="render_mode_pill"], QToolButton[role="render_mode_pill"] {{
     padding: 2px {tk.px(8)}px;
     min-height: {tk.px(22)}px;
     font-size: {font_sm_px}px;
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 QPushButton[role="render_mode_pill"]:checked, QToolButton[role="render_mode_pill"]:checked {{
@@ -622,7 +657,7 @@ QPushButton[role="render_mode_pill"]:checked, QToolButton[role="render_mode_pill
 QToolButton[role="axis_chip"] {{
     border-radius: {r_sm}px;
     font-size: {font_xs_px}px;
-    font-weight: 700;
+    font-weight: {bold};
     padding: 1px {tk.px(4)}px;
     min-width: {tk.px(24)}px;
     min-height: {tk.px(20)}px;
@@ -679,7 +714,7 @@ QLabel[role="card-title"], QLabel[role="card_title"] {{
     background: transparent;
     color: {ink};
     font-size: {font_lg_px}px;
-    font-weight: 700;
+    font-weight: {bold};
 }}
 
 QLabel[role="zone-header"], QLabel[role="zone_header"],
@@ -689,7 +724,7 @@ QWidget[role="zone-header"], QWidget[role="zone_header"] {{
     border-bottom: 1px solid {glass_hairline};
     padding: {sp1}px {sp2}px;
     font-size: {font_sm_px}px;
-    font-weight: 700;
+    font-weight: {bold};
 }}
 
 QLabel[role="status"], QLabel[role="status_label"] {{
@@ -707,7 +742,7 @@ QLabel[role="readout"] {{
     padding: 2px {tk.px(6)}px;
     font-family: {tk.font_mono};
     font-size: {font_sm_px}px;
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 QPushButton[role="pill"], QToolButton[role="pill"] {{
@@ -718,7 +753,7 @@ QPushButton[role="pill"], QToolButton[role="pill"] {{
     padding: 2px {tk.px(10)}px;
     min-height: {tk.px(20)}px;
     font-size: {font_sm_px}px;
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 QPushButton[role="pill"]:hover, QToolButton[role="pill"]:hover {{
@@ -734,20 +769,31 @@ QPushButton[role="pill"][active="true"], QToolButton[role="pill"][active="true"]
 }}
 
 QPushButton[role="tool"], QToolButton[role="tool"] {{
-    background-color: {surface_elevated};
+    background-color: {surface_bg};
     color: {ink};
     border: 1px solid {pill_border};
     border-radius: {r_md}px;
     padding: 2px {tk.px(7)}px;
     font-size: {font_sm_px}px;
-    font-weight: 600;
+    font-weight: {semibold};
+}}
+
+QPushButton[role="tool"]:hover, QToolButton[role="tool"]:hover {{
+    background-color: {surface_hover};
+    border-color: {BRAND_ORANGE};
 }}
 
 QPushButton[role="tool"]:checked, QToolButton[role="tool"]:checked,
 QPushButton[role="tool"][active="true"], QToolButton[role="tool"][active="true"] {{
     background-color: {selected_strong};
-    color: {BRAND_ORANGE_INK};
+    color: {selected_ink};
     border-color: {BRAND_ORANGE};
+}}
+
+QPushButton[role="tool"]:pressed, QToolButton[role="tool"]:pressed {{
+    background-color: {selected_soft};
+    color: {selected_ink};
+    border-color: {accent};
 }}
 
 QPushButton[role="swatch"] {{
@@ -780,7 +826,7 @@ QTabWidget[role="subtabs"] QTabBar::tab {{
     padding: {sp1}px {tk.px(10)}px;
     margin-right: 2px;
     font-size: {font_sm_px}px;
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 QTabWidget[role="subtabs"] QTabBar::tab:selected {{
@@ -799,7 +845,7 @@ QWidget[role="channel-row"], QWidget[role="channel_row"] {{
 QLabel[role="channel-name"], QLabel[role="channel_name"] {{
     background: transparent;
     color: {ink};
-    font-weight: 600;
+    font-weight: {semibold};
     font-size: {font_sm_px}px;
 }}
 
@@ -871,7 +917,7 @@ QLabel[role="badge"] {{
     border-radius: {r_pill}px;
     padding: 2px {sp2}px;
     font-size: {font_sm_px}px;
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 QLabel[role="badge"][variant="success"], QPushButton[role="interlock"][variant="success"] {{
@@ -890,7 +936,7 @@ QLabel[role="badge"][variant="danger"], QPushButton[role="interlock"][variant="d
     background-color: {err_bg};
     color: {status_err};
     border-color: {status_err};
-    font-weight: 700;
+    font-weight: {bold};
 }}
 
 QLabel[role="badge"][variant="info"], QPushButton[role="interlock"][variant="info"] {{
@@ -905,7 +951,7 @@ QToolButton#Viewport_Record_Camera_Keyframe {{
     border: 1px solid {ch["record_kf_border"]};
     border-radius: {r_md}px;
     padding: 2px {sp2}px;
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 QToolButton#Viewport_Record_Camera_Keyframe:hover {{
@@ -1009,7 +1055,7 @@ QHeaderView::section {{
     border-right: 1px solid {hairline};
     border-bottom: 1px solid {glass_card_border};
     padding: {sp1}px {sp2}px;
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 /* ── PySide6-QtAds Unified Dock Chrome (Single QSS Source of Truth) ────── */
@@ -1081,13 +1127,13 @@ ads--CDockWidgetTab[activeTab="true"] {{
     color: {ink};
     border-top: 2px solid {BRAND_ORANGE};
     border-bottom: none;
-    font-weight: 600;
+    font-weight: {semibold};
     font-size: {font_sm_px}px;
 }}
 
 ads--CDockWidgetTab[activeTab="true"] QLabel {{
     color: {ink};
-    font-weight: 600;
+    font-weight: {semibold};
     background-color: transparent;
 }}
 
@@ -1123,7 +1169,7 @@ ads--CDockAreaTitleBar QToolButton[role="dock_switcher"] {{
     min-height: {tk.px(18)}px;
     max-height: {tk.px(20)}px;
     font-size: {font_sm_px}px;
-    font-weight: 600;
+    font-weight: {semibold};
 }}
 
 ads--CDockAreaTitleBar QToolButton[role="dock_switcher"]:hover {{
@@ -1193,7 +1239,16 @@ def apply_master_stylesheet(
     dpi_percent: float = 100.0,
 ) -> str:
     """Generate and apply the master stylesheet onto a `QApplication` (or root widget)."""
-    qss = build_master_stylesheet(tokens, variant=variant, dpi_percent=dpi_percent)
+    face = current_brand_face() if tokens is None else None
+    if face:
+        tokens = replace(
+            resolve_theme_tokens(variant=variant, dpi_percent=dpi_percent),
+            font_main=font_stack(preferred_families(UI_FONT_FAMILIES, face.family)),
+            font_mono=font_stack(preferred_families(MONO_FONT_FAMILIES, face.family)),
+        )
+    qss = build_master_stylesheet(
+        tokens, variant=variant, dpi_percent=dpi_percent, brand_weight=face.weight if face and face.is_brand else None
+    )
     app.setStyleSheet(qss)
     return qss
 
