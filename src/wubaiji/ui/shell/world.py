@@ -373,6 +373,7 @@ class StageWorld(QWidget):
             ("打开工程…", "file.open", "folder-open"),
             ("保存", "file.save", "device-floppy"),
             ("另存为…", "file.save_as", "files"),
+            ("Godot 舞台", "view.godot_stage", "sparkles"),
             ("命令面板", "view.command_palette", "search"),
             ("画质与选项", "file.settings", "settings"),
             ("高级首选项", "file.preferences", "adjustments"),

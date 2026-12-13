@@ -1,0 +1,48 @@
+config_version=5
+
+[application]
+config/name="雾白纪 ULTRA · 舞台世界"
+config/features=PackedStringArray("4.6", "Forward Plus")
+run/main_scene="res://stage.tscn"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.055, 0.068, 0.092, 1)
+config/use_custom_user_dir=true
+config/custom_user_dir_name="WubaijiUltra/Stage"
+
+[display]
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/dpi/allow_hidpi=true
+
+[rendering]
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+environment/defaults/default_clear_color=Color(0.045, 0.051, 0.07, 1)
+textures/default_filters/anisotropic_filtering_level=3
+anti_aliasing/quality/screen_space_aa=2
+environment/volumetric_fog/volume_size=112
+environment/volumetric_fog/volume_depth=80
+environment/ssao/quality=2
+environment/ssil/quality=2
+
+[shader_globals]
+stage_water_level={
+"type": "float",
+"value": -0.02
+}
+stage_haze={
+"type": "vec4",
+"value": Vector4(0.53, 0.62, 0.71, 0.0005)
+}
+stage_daylight={
+"type": "float",
+"value": 1.0
+}
+stage_weather={
+"type": "vec4",
+"value": Vector4(0, 0, 0.1, 0)
+}

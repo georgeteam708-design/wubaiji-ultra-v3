@@ -1,5 +1,7 @@
 # 雾白纪 ULTRA (`wubaiji`) Third-Party Notices & License Compliance
 
+The optional Windows stage player uses [Godot Engine](https://godotengine.org/license/) (MIT). See [Stage notices](assets/stage/NOTICE.md) for Poly Haven panoramas (CC0), artwork and player redistribution details.
+
 **Product:** 雾白纪 ULTRA (`wubaiji` v3.0.0)  
 **First-Party License:** MIT  
 **Distribution Model:** Windows `--onedir --plain` (preserving LGPL dynamic-library swappability)  

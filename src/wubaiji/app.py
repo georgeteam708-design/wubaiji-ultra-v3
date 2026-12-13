@@ -7,6 +7,7 @@ Supported modes:
 - `--ui-mode classic|minimal`: initial presentation mode
 - `--workspace construction|arrangement|control|oarsmen|quad`: initial Classic layout
 - `--project <path>`: project file to open on boot
+- `--prepare-stage <path> --stage-id <id>`: offline DMXT to Godot preview
 - `--check-boot`: clean startup, dynamic panel discovery, and teardown verification probe
 
 Design invariants:
@@ -28,14 +29,16 @@ import sys
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from wubaiji.domain.enums import InterlockState, PlaybackState, UiMode, Visual3DMode
 from wubaiji.domain.project import ProjectDocument
 from wubaiji.infrastructure.config.settings import AppSettingsStore
 from wubaiji.ports.fakes import FakeAudioEngine, FakeClock, FakeDmxTransport, FakeEventBus, FakeRender3DHost
 from wubaiji.ports.services import PlaybackTelemetry
-from wubaiji.ui.shell.registry import ALL_LAYOUT_IDS, CLASSIC_LAYOUT_IDS, MINIMAL_WORKSPACE_ID, WorkspaceRegistry
+
+if TYPE_CHECKING:
+    from wubaiji.ui.shell.registry import WorkspaceRegistry
 
 _LOG = logging.getLogger("wubaiji.app")
 
@@ -52,14 +55,33 @@ class CliOptions:
     check_boot: bool = False
     theme: str = "warm_ivory"
     dpi_percent: float = 100.0
+    prepare_stage: str | None = None
+    stage_id: str | None = None
+    focus_panel: str | None = None
+    stage_cues: str | None = None
 
 
-def build_arg_parser() -> argparse.ArgumentParser:
+def is_stage_request(argv: Sequence[str]) -> bool:
+    """Select the headless worker before importing the Qt shell or creating services."""
+    return any(arg.partition("=")[0] in ("--prepare-stage", "--stage-id") for arg in argv)
+
+
+def build_arg_parser(*, stage_only: bool = False) -> argparse.ArgumentParser:
     """Construct the canonical CLI argument parser."""
     parser = argparse.ArgumentParser(
         prog="wubaiji",
         description="雾白纪 ULTRA — Commercial-grade DMX, Fountain & Stage Show Control Suite",
+        allow_abbrev=not stage_only,
     )
+    parser.add_argument("--prepare-stage", metavar="FILE", help="Prepare a local DMXT preview for Godot")
+    parser.add_argument("--stage-id", metavar="ID", help="Godot request ID (32 lowercase hexadecimal digits)")
+    if stage_only:
+        return parser
+    from wubaiji.ui.shell.registry import ALL_LAYOUT_IDS, PANEL_SPECS
+
+    parser.add_argument("--focus-panel", choices=tuple(s.panel_id for s in PANEL_SPECS))
+    parser.add_argument("--stage-cues", metavar="ID")
+
     parser.add_argument(
         "--fountain3d",
         action="store_true",
@@ -112,7 +134,14 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def parse_args(argv: Sequence[str] | None = None) -> CliOptions:
     """Parse CLI arguments into a frozen `CliOptions` struct."""
-    ns = build_arg_parser().parse_args(list(argv) if argv is not None else None)
+    args = sys.argv[1:] if argv is None else list(argv)
+    stage_only = is_stage_request(args)
+    ns = build_arg_parser(stage_only=stage_only).parse_args(args)
+    if stage_only or ns.prepare_stage is not None or ns.stage_id is not None:
+        return CliOptions(prepare_stage=ns.prepare_stage, stage_id=ns.stage_id)
+
+    from wubaiji.ui.shell.registry import CLASSIC_LAYOUT_IDS, MINIMAL_WORKSPACE_ID
+
     ui_mode = UiMode(ns.ui_mode) if ns.ui_mode is not None else None
     if ui_mode is None and ns.workspace == MINIMAL_WORKSPACE_ID:
         ui_mode = UiMode.MINIMAL
@@ -124,6 +153,8 @@ def parse_args(argv: Sequence[str] | None = None) -> CliOptions:
         ui_mode=ui_mode,
         workspace=ns.workspace,
         project=ns.project,
+        focus_panel=ns.focus_panel,
+        stage_cues=ns.stage_cues,
         check_boot=bool(ns.check_boot),
         theme=str(ns.theme),
         dpi_percent=float(ns.dpi_percent),
@@ -389,6 +420,7 @@ def _should_show_splash(options: CliOptions, app: Any) -> bool:
 
 def _run_desktop_gui(options: CliOptions, ctx: Any) -> int:
     from wubaiji.ui.shell.main_window import MainWindow
+    from wubaiji.ui.shell.registry import CLASSIC_LAYOUT_IDS, WorkspaceRegistry
     from wubaiji.ui.shell.splash import WarmIvorySplash
     from wubaiji.ui.theme.motion import reset_shared_motion_clock
 
@@ -420,6 +452,14 @@ def _run_desktop_gui(options: CliOptions, ctx: Any) -> int:
             open_fn(options.project)
         else:
             window.event_bridge.publish("ui.action.file.open_path", options.project)
+        if options.stage_cues:
+            from wubaiji.infrastructure.godot_cues import receive_cues
+
+            try:
+                receive_cues(ctx, options.stage_cues)
+            except (ValueError, OSError) as exc:
+                window.show_status_message(str(exc))
+                _LOG.warning("Cue changes retained for recovery: %s", exc)
 
     if options.check_boot:
         missing = [spec.panel_id for spec in registry.list_specs() if not registry.has_plugin_widget(spec.panel_id)]
@@ -446,6 +486,10 @@ def _run_desktop_gui(options: CliOptions, ctx: Any) -> int:
             window.world.set_engineering(options.ui_mode == UiMode.CLASSIC)
             if options.workspace in CLASSIC_LAYOUT_IDS:
                 window.world.commands[f"workspace.{options.workspace}"]()
+    if options.focus_panel:
+        from wubaiji.ui.shell._godot_player import focus_editor
+
+        focus_editor(window, options.focus_panel)
     window.show()
     if splash is not None:
         splash.begin_exit()
@@ -461,6 +505,10 @@ def _run_desktop_gui(options: CliOptions, ctx: Any) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     """Main entrypoint for `wubaiji` across Desktop GUI, `--fountain3d`, `--mcp`, and `--check-boot`."""
     options = parse_args(argv)
+    if options.prepare_stage is not None or options.stage_id is not None:
+        from wubaiji.infrastructure.godot_inbox import prepare_stage
+
+        return prepare_stage(options.prepare_stage, options.stage_id)
     ctx = build_runtime_context()
     try:
         if options.mcp:
@@ -480,6 +528,7 @@ __all__ = [
     "build_arg_parser",
     "build_runtime_context",
     "discover_and_register_panels",
+    "is_stage_request",
     "main",
     "parse_args",
 ]

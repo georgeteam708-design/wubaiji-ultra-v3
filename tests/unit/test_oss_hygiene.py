@@ -68,9 +68,13 @@ def test_zero_oss_leak_tokens_or_third_party_tutorial_dumps() -> None:
         ".grimp_cache",
         ".import_linter_cache",
     }
+    # Godot writes machine-specific editor metadata on import. Enforce that
+    # this generated cache is untracked before excluding it from the local scan.
+    cache = REPO_ROOT / "game" / ".godot"
+    assert not subprocess.check_output(["git", "ls-files", "--", "game/.godot"], cwd=REPO_ROOT).strip()
     lowered = tuple(tok.casefold() for tok in _FORBIDDEN_SUBSTRINGS)
     for path in sorted(REPO_ROOT.rglob("*")):
-        if any(part in skip_dirs for part in path.parts):
+        if path.is_relative_to(cache) or any(part in skip_dirs for part in path.parts):
             continue
         if len(path.parts) >= 3 and path.parts[-3:-1] == ("third_party", "xess3"):
             continue

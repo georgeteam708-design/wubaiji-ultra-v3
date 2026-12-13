@@ -21,6 +21,7 @@ from wubaiji.ui.theme.fonts import build_editor_ivory_palette, current_brand_fac
 from wubaiji.ui.theme.icons import load_app_icon
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 
+from ._godot_player import open_stage_player
 from ._main_window_actions import (
     dispatch_timeline_action,
     handle_point_layout_requested,
@@ -77,6 +78,7 @@ def build_main_window_action_map(window: Any) -> dict[str, Callable[[], Any]]:
         "view.command_palette": lambda: open_command_palette(window, handlers),
         "view.point_layout": lambda: handle_point_layout_requested(window),
         "view.toggle_panel_toolbar": window._toggle_panel_toolbar,
+        "view.godot_stage": lambda: open_stage_player(window),
         "view.environment_3d": lambda: window.open_environment_3d_dialog(exec_modal=True),
         # 3D Render Visual Modes
         f"render3d.mode.{int(Visual3DMode.FANTASY_AAA)}": lambda: window._set_visual_mode(Visual3DMode.FANTASY_AAA),

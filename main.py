@@ -20,12 +20,18 @@ def _ensure_src_on_path() -> None:
 
 def main(argv: list[str] | None = None) -> int:
     _ensure_src_on_path()
+    from wubaiji.app import is_stage_request
     from wubaiji.app import main as run_app
+
+    args = sys.argv[1:] if argv is None else argv
+    if is_stage_request(args):
+        # Godot uses a local result file. Do not bootstrap the desktop logger or Sentry.
+        return run_app(args)
     from wubaiji.infrastructure.logging.bootstrap import bootstrap_logging, shutdown_logging
 
     bootstrap_logging()
     try:
-        return run_app(sys.argv[1:] if argv is None else argv)
+        return run_app(args)
     finally:
         shutdown_logging()
 

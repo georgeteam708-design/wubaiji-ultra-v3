@@ -27,6 +27,9 @@ target/
 
 # C / C++ / CMake / Native build artifacts
 build/
+.godot/
+*.blend1
+game/content/
 out/
 CMakeCache.txt
 CMakeFiles/
@@ -52,6 +55,7 @@ build_release/
 autosave/
 *.dmxt
 !examples/*.dmxt
+!tests/fixtures/stage/bay_stage.dmxt
 *.dmxt.npz
 *.bkkeys
 *.log

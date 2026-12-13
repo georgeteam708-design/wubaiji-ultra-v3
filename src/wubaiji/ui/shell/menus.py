@@ -157,6 +157,7 @@ class MenuBarBuilder:
         self._add_action(menu, "view.zoom_fit", "适配全部", icon_key="fit", shortcut_hint="F")
         menu.addSeparator()
         self._add_action(menu, "view.command_palette", "命令面板…", tabler_icon="search", shortcut_hint="Ctrl+K")
+        self._add_action(menu, "view.godot_stage", "Godot 舞台", tabler_icon="sparkles")
         self._add_action(menu, "view.world", "舞台世界", tabler_icon="planet")
         self._add_action(menu, "view.point_layout", "二维点集布置…", icon_key="patch")
         self._add_action(menu, "view.toggle_panel_toolbar", "显示快捷面板工具栏", checkable=True)
