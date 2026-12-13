@@ -42,6 +42,7 @@ func setup(face: Font) -> void:
     if _edits.is_empty():
         _close = _button("done", "完成", _command.bind("done"))
         _copy = _button("duplicate", "复制", _command.bind("duplicate"))
+        _copy.tooltip_text = "Ctrl+D  等距复制\nCtrl+Shift+D  自动找空位"
         _delete = _button("delete", "删除", _command.bind("delete"))
         for i in FIELDS.size():
             _values.append(1.0 if i == 3 else 0.0)
@@ -124,20 +125,22 @@ func _parse(text: String, i: int) -> float:
     return value if is_finite(value) and value >= LOW[i] and value <= HIGH[i] else NAN
 
 
-func _commit(i: int, direction := 0) -> void:
+func _commit(i: int, direction := 0) -> bool:
     var edit := _edits[i]
     var old := _values[i]
     var value := old if edit.text == _format(old) else _parse(edit.text, i)
+    queue_redraw()
     if not is_finite(value) or not is_visible_in_tree():
         edit.text = _format(old)
-    else:
-        if direction:
-            value = clampf(value + STEP[i] * direction, LOW[i], HIGH[i])
-        edit.text = _format(value)
-        if old != value:
-            _values[i] = value
-            changed.emit(FIELDS[i], value)
-    queue_redraw()
+        return false
+    if direction:
+        value = clampf(value + STEP[i] * direction, LOW[i], HIGH[i])
+    edit.text = _format(value)
+    if old != value:
+        _values[i] = value
+        changed.emit(FIELDS[i], value)
+    # The workshop synchronously restores the previous value on a collision.
+    return _values[i] == (wrapf(value, 0.0, 360.0) if FIELDS[i] == "yaw" else value)
 
 
 func _command(command: String) -> void:
@@ -145,6 +148,8 @@ func _command(command: String) -> void:
         if _edits[i].has_focus():
             if command == "delete":
                 _edits[i].text = _format(_values[i])
+            elif command in ["duplicate", "duplicate_fresh"] and not _commit(i):
+                return
             _edits[i].release_focus()
     action.emit(command)
 
@@ -153,6 +158,11 @@ func _key(event: InputEvent, i: int) -> void:
     if not event is InputEventKey or not event.pressed:
         return
     match event.keycode:
+        KEY_D:
+            if not event.is_command_or_control_pressed() or event.alt_pressed:
+                return
+            if not event.echo:
+                _command("duplicate_fresh" if event.shift_pressed else "duplicate")
         KEY_ESCAPE:
             _edits[i].text = _format(_values[i])
             _edits[i].release_focus()

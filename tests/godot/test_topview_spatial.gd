@@ -1,6 +1,7 @@
 extends SceneTree
 ## Run with --headless --path game --script <absolute path to this file>.
 const Spatial := preload("res://topview/spatial.gd")
+const ProjectedSelection := preload("res://topview/projection.gd")
 
 var checks := 0
 var failures := 0
@@ -18,6 +19,7 @@ func _initialize() -> void:
     _edges()
     _random_queries()
     _large_grid()
+    _projection()
     for path in OS.get_cmdline_user_args():
         _stage_snapshot(path)
     print("TOPVIEW_SPATIAL checks=", checks, " failures=", failures)
@@ -143,6 +145,37 @@ func _large_grid() -> void:
     timings.sort()
     print("TOPVIEW_SPATIAL rows=", points.size(), " build_us=", built - start, " box_avg_us=", (queried - built) / 1000.0,
         " sample_p50_us=", timings[49], " sample_p95_us=", timings[94], " retained=", retained)
+
+
+func _projection() -> void:
+    var plan := preload("res://topview/plan.gd").new()
+    var probe := preload("res://probe/device_index.gd").new()
+    var ids := PackedInt32Array()
+    for i in ProjectedSelection.BUDGET * 2:
+        probe.rows.append({"kind": "lift" if i == 1 else "jet", "source": {}, "origin": Vector3(i, 1, 0)})
+        ids.append(i)
+    plan.bind(probe)
+    plan.select_ids(ids)
+    var overlay := ProjectedSelection.new()
+    overlay.setup(plan)
+    overlay.camera = Camera3D.new()
+    overlay.show()
+    overlay.sync(1)
+    check(overlay._moving, "off-stride primary lift requests a redraw when playback advances")
+    check(overlay._ids.size() == ProjectedSelection.BUDGET, "primary uses one of the 640 projection slots")
+    check(overlay._ids[0] == 1 and overlay._ids.count(1) == 1, "primary appears once")
+    overlay.sync(0)
+    check(not overlay._moving, "off-screen sample no longer refreshes for an omitted lift")
+    check(overlay._ids.has(ids[-1]) and plan.selected == ids, "sampling spans the selection without reordering it")
+    for n in [0, 1, 2, ProjectedSelection.BUDGET, ProjectedSelection.BUDGET + 1]:
+        plan.select_ids(ids.slice(0, n))
+        overlay.sync(n - 1)
+        check(overlay._ids.size() == mini(n, ProjectedSelection.BUDGET), "projection count for %d devices" % n)
+    overlay.hide()
+    overlay.sync(1)
+    check(overlay._ids.is_empty() and not overlay._moving, "hidden projection has no motion work")
+    overlay.camera.free()
+    overlay.free()
 
 
 ## Optional absolute snapshot paths after --. Only the existing rig and

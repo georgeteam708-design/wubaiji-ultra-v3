@@ -15,6 +15,7 @@ const RADIUS := Atmosphere.RADIUS
 const SUN := Vector3(-0.84, 0.39, 0.34)
 const Course := preload("res://orbit/path.gd")
 const SPACE := -2
+const DRAG_PIXELS := 5.0
 const FRONT := Vector3(0.0, 0.0, -30.0)
 # Minimum angle from the featured world to its neighbours at rest. Ensures
 # both side silhouettes fit the horizontal field at the closest camera stop.
@@ -52,6 +53,11 @@ var _swipe_angle := 0.0
 var _pitch := 0.0
 var _target_pitch := 0.0
 var _pass := 0.0
+
+
+func _ready() -> void:
+    # A release after a resize belongs to a different coordinate system.
+    get_viewport().size_changed.connect(_cancel_pointer)
 
 
 func setup(worlds: Array, index: int, content_root: String, face: Font, has_custom := false) -> void:
@@ -359,7 +365,8 @@ func _input(event: InputEvent) -> void:
             get_viewport().set_input_as_handled()
             _back()
             return
-        if _pressed != -1:
+        if _pressed != -1 or _hud.has_press():
+            get_viewport().set_input_as_handled()
             return
         match event.keycode:
             KEY_LEFT, KEY_UP, KEY_A:
@@ -389,15 +396,24 @@ func _input(event: InputEvent) -> void:
             else:
                 _release(event.position)
     elif event is InputEventMouseButton and event.pressed and not event.canceled:
-        if event.button_index == MOUSE_BUTTON_RIGHT and _pressed == -1:
+        if _pressed != -1 or _hud.has_press():
+            get_viewport().set_input_as_handled()
+        elif event.button_index == MOUSE_BUTTON_RIGHT:
             get_viewport().set_input_as_handled()
             _back()
+
+
+func _past_click_radius(displacement: Vector2) -> bool:
+    # Window stretch changes logical distances. Compare only the click slop
+    # in physical pixels, keeping picking and rotation in viewport coordinates.
+    var pixels := get_viewport().get_final_transform().basis_xform(displacement)
+    return pixels.length_squared() > DRAG_PIXELS * DRAG_PIXELS
 
 
 func _drag(event: InputEventMouseMotion) -> void:
     var displacement := event.position - _down
     if not _dragging:
-        if displacement.length_squared() <= 25.0:
+        if not _past_click_radius(displacement):
             return
         _dragging = true
         if _pressed == SPACE:
@@ -417,6 +433,10 @@ func _drag(event: InputEventMouseMotion) -> void:
 
 
 func _release(pixel: Vector2) -> void:
+    # A short gesture may arrive as a down/up pair with no motion in between.
+    if not _dragging and _past_click_radius(pixel - _down):
+        _cancel_grab()
+        return
     var hit := _pressed
     _pressed = -1
     _grab_button = MOUSE_BUTTON_NONE
@@ -439,9 +459,16 @@ func _release(pixel: Vector2) -> void:
 
 
 func _notification(what: int) -> void:
-    if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and _active:
-        _cancel_grab()
-        _pointer = Vector2(-1, -1)
+    if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+        _cancel_pointer()
+
+
+func _cancel_pointer() -> void:
+    if not _active:
+        return
+    _hud.cancel_press()
+    _cancel_grab()
+    _pointer = Vector2(-1, -1)
 
 
 func _cancel_grab() -> void:

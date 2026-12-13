@@ -65,6 +65,8 @@ var _recalled := {}
 var _redo_layouts: Array[Dictionary] = []
 var _batch: Batch
 var _selected := -1
+var _repeat_from := -1
+var _selection_epoch := 0
 var _moving := false
 var _origin := Vector2.ZERO
 var _offset := Vector3.ZERO
@@ -341,7 +343,7 @@ func _clear_models() -> void:
     _items = []
     _bodies.clear()
     _sites.clear()
-    _selected = -1
+    _choose_instance(-1)
     _moving = false
 
 
@@ -430,7 +432,7 @@ func select(key: String, report_failure := true) -> void:
         _dirty = true
     _drop_ghost()
     _editing = false
-    _selected = -1
+    _choose_instance(-1)
     if key != _key:
         _yaw = 0.0
         _size = 1.0
@@ -608,19 +610,27 @@ func _append_layout(rows: Array[Dictionary]) -> bool:
         if not _put(row, -1):
             _remove_layout(start)
             return false
-    _selected = -1
+    _choose_instance(-1)
     _dirty = true
     return true
 
 
-func _remove_layout(start: int) -> void:
-    # Only devices are appended. Earlier indices and terrain heights stay valid.
+func _remove_layout(start: int, keep_selection := false) -> void:
+    # Layouts append devices only. A single copied tile can also support older props.
+    var affected := {}
     while _items.size() > start:
         var i := _items.size() - 1
-        _sites.index_item(i, _items.pop_back(), true)
+        var row: Dictionary = _items.pop_back()
+        if row.key in TILES:
+            _sites.dependents(row, affected)
+        _sites.index_item(i, row, true)
         _remove_body(i)
         _bodies.pop_back()
-    _selected = -1
+    for index: int in affected:
+        if index < start:
+            _align(index)
+    if not keep_selection or _selected >= start:
+        _choose_instance(-1)
     _last_hit = Vector3.INF
     _dirty = true
 
@@ -731,7 +741,14 @@ func _pick() -> int:
     return target
 
 
-func _pick_and_move() -> void:
+func _choose_instance(index: int) -> void:
+    if index != _selected:
+        _selection_epoch += 1
+        _repeat_from = -1
+        _selected = index
+
+
+func _pick_and_move(double_click := false) -> void:
     _finish()
     if not _valid_pointer(_pointer):
         return
@@ -741,10 +758,13 @@ func _pick_and_move() -> void:
         return
     if tool.is_empty():
         _details = false
-        _selected = _pick()
+        _choose_instance(_pick())
         _sync()
         tool = "move"
     if _selected < 0:
+        return
+    if double_click and tool == "move":
+        _action("details")
         return
     var point := _point(_pointer, true)
     if point.is_finite() or tool != "move":
@@ -776,7 +796,7 @@ func _available(row: Dictionary, except_index := -1) -> bool:
     return _sites.available(row.key, Vector2(row.x, row.z), except_index, row.scale)
 
 
-func _duplicate_selection() -> void:
+func _duplicate_selection(fresh := false) -> void:
     if _selected < 0:
         return
     if _items.size() >= Storage.LIMIT:
@@ -784,18 +804,55 @@ func _duplicate_selection() -> void:
         return
     var source: Dictionary = _items[_selected]
     var row := source.duplicate()
+    if not fresh and _repeat_from >= 0 and _selected == _items.size() - 1:
+        # Use the edited positions, including precise off-grid inspector entries.
+        var prior: Dictionary = _items[_repeat_from]
+        row.x = source.x + (source.x - prior.x)
+        row.z = source.z + (source.z - prior.z)
+        if _available(row):
+            _commit_copy(row)
+        else:
+            notice.emit("下一位置已占用或越界")
+        return
     var gap := ROOT_THREE * Models.TILE_RADIUS * float(row.scale)
     if _models.is_device(row.key):
         gap = ceilf(maxf(0.5, _bounds[row.key].size.z * float(row.scale) + 0.2) * 2.0) / 2.0
     for i in range(1, Storage.LIMIT + 1):
         row.z = source.z + gap * i * (1.0 if float(source.z) <= 0 else -1.0)
         if _available(row):
-            var previous := _items.duplicate()
-            if _put(row, -1):
-                _selected = _items.size() - 1
-                _record(previous, "复制")
+            _commit_copy(row)
             return
     notice.emit("无可用位置")
+
+
+func _commit_copy(row: Dictionary) -> void:
+    var source := _selected
+    var previous := _repeat_from
+    var child := _items.size()
+    if not _append_copy(row, source, _selection_epoch):
+        return
+    _history.create_action("复制")
+    _history.add_do_method(_append_copy.bind(row, source, _selection_epoch))
+    _history.add_undo_method(_undo_copy.bind(child, source, previous, _selection_epoch))
+    _commit_history()
+
+
+func _append_copy(row: Dictionary, source: int, epoch: int) -> bool:
+    if not _put(row, -1):
+        return false
+    # Follow history only until the user deliberately changes selection.
+    if _editing and _selection_epoch == epoch and _selected == source:
+        _selected = _items.size() - 1
+        _repeat_from = source
+    _dirty = true
+    return true
+
+
+func _undo_copy(child: int, source: int, previous: int, epoch: int) -> void:
+    if _editing and _selection_epoch == epoch and _selected == child:
+        _selected = source
+        _repeat_from = previous
+    _remove_layout(child, true)
 
 
 func _change(field: String, value: float) -> void:
@@ -842,7 +899,7 @@ func _erase() -> void:
     var target := _selected if _editing else _pick()
     if target < 0:
         return
-    _selected = -1
+    _choose_instance(-1)
     var previous := _items.duplicate()
     _remove_body(target)
     _bodies.remove_at(target)
@@ -885,7 +942,7 @@ func _commit_history() -> void:
 func _replay(rows: Array) -> void:
     # Keep every unchanged object in the tree, including those after a deletion.
     if _selected >= 0 and (rows.size() != _items.size() or _items[_selected].key != rows[_selected].key):
-        _selected = -1
+        _choose_instance(-1)
     if rows.size() == _items.size():
         var changed := -1
         for i in rows.size():
@@ -1013,6 +1070,7 @@ func _action(command: String) -> void:
             _details = false
             _sync()
         "duplicate": _duplicate_selection()
+        "duplicate_fresh": _duplicate_selection(true)
         "delete": _erase()
         "undo": undo()
         "redo": redo()
@@ -1066,9 +1124,7 @@ func _unhandled_input(event: InputEvent) -> void:
     if not event.pressed:
         _finish()
     elif _editing:
-        _pick_and_move()
-        if event.double_click and _selected >= 0:
-            _action("details")
+        _pick_and_move(event.double_click)
     else:
         var point := _point(_pointer)
         if point.is_finite():

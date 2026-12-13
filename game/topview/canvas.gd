@@ -11,6 +11,10 @@ const SLOP := 4.0
 const HIT := 10.0
 const BAND := 9.0
 const LIMIT := 6400
+const BATCH_HALF := 1.75
+const BATCH_SELECTED_HALF := 2.5
+const SELECTED_EXTRA := 1.5
+const DRAFT_STROKE := 1.7
 var _wings := [ACCENT, Style.COPPER.darkened(0.28), INK.lightened(0.28), ACCENT.darkened(0.32)]
 
 signal picked(ids: PackedInt32Array, add: bool, toggle: bool)
@@ -35,6 +39,11 @@ var sweep := 180.0
 var primary := -1
 var hover := -1
 var _overlay := Control.new()
+var dimensions_active := false
+var dimension_bounds := Rect2():
+    set(value):
+        dimension_bounds = value
+        _overlay.queue_redraw()
 var _old_size := Vector2.ZERO
 var _gesture := ""
 var _start := Vector2.ZERO
@@ -190,7 +199,7 @@ func _batch(ids: PackedInt32Array) -> void:
     _batch_origin = offset
     for i in 7:
         _batches.append(PackedVector2Array())
-    var delta := Vector2(1.75, 0)
+    var delta := Vector2(BATCH_HALF, 0)
     for id in ids:
         var pos := screen(plan.points[id])
         var order: int = plan.rank.get(id, 0)
@@ -212,12 +221,17 @@ func _draw_batches() -> void:
     colors.append_array(_wings)
     for i in _batches.size():
         if not _batches[i].is_empty():
-            draw_multiline(_batches[i], colors[i], (5.0 if i >= 3 else 3.5) / ratio)
+            var half := BATCH_SELECTED_HALF if i >= 3 else BATCH_HALF
+            draw_multiline(_batches[i], colors[i], 2.0 * half / ratio)
     draw_set_transform(Vector2.ZERO)
 
 
+func _detail_radius() -> float:
+    return clampf(zoom * 0.095, 3.5, 7.0)
+
+
 func _detail(ids: PackedInt32Array) -> void:
-    var radius := clampf(zoom * 0.095, 3.5, 7.0)
+    var radius := _detail_radius()
     var labels := PackedInt32Array()
     var occupied := {}
     for id in ids:
@@ -227,7 +241,7 @@ func _detail(ids: PackedInt32Array) -> void:
         var tint := INK if kind == "jet" else Style.COPPER.darkened(0.26)
         if order:
             tint = _wings[Geometry.wing(order - 1, plan.selected.size(), wings) % 4] if wings else ACCENT
-        var r := radius + (1.5 if order else 0.0)
+        var r := radius + (SELECTED_EXTRA if order else 0.0)
         if kind == "jet":
             draw_circle(pos, r, tint, true, -1, true)
             draw_circle(pos, r * 0.42, PAPER, true, -1, true)
@@ -235,7 +249,8 @@ func _detail(ids: PackedInt32Array) -> void:
             draw_colored_polygon(PackedVector2Array([pos + Vector2.UP * r, pos + Vector2.RIGHT * r,
                 pos + Vector2.DOWN * r, pos + Vector2.LEFT * r]), tint)
         else:
-            draw_rect(Rect2(pos - Vector2.ONE * r, Vector2.ONE * r * 2), tint, kind != "draft", -1.0 if kind != "draft" else 1.7)
+            draw_rect(Rect2(pos - Vector2.ONE * r, Vector2.ONE * r * 2), tint, kind != "draft",
+                -1.0 if kind != "draft" else DRAFT_STROKE)
         var cell := Vector2i((pos / Vector2(32, 19)).floor())
         occupied[cell] = -1 if occupied.has(cell) else id
         if order or ids.size() <= 42:
@@ -383,6 +398,10 @@ func _placement() -> PackedVector2Array:
     return Geometry.layout(shape, path, count if plan.selected.is_empty() else plan.selected.size(), rows, sweep, sides)
 
 
+func selects_pivot(id: int) -> bool:
+    return dimensions_active and plan.rank.has(id) and not plan.hidden_selection()
+
+
 func _finish(pixel: Vector2) -> void:
     if not Rect2(Vector2.ZERO, size).has_point(pixel) or _gesture == "pan":
         cancel()
@@ -394,7 +413,8 @@ func _finish(pixel: Vector2) -> void:
                 placed.emit(PackedVector2Array([_target(pixel)]))
         else:
             _last_click = _hit
-            picked.emit(PackedInt32Array([_hit]) if _hit >= 0 else PackedInt32Array(), _add, _toggle)
+            var ids := PackedInt32Array([_hit]) if _hit >= 0 else PackedInt32Array()
+            picked.emit(ids, _add or selects_pivot(_hit), _toggle)
     elif _gesture == "move":
         moved.emit(_move_delta())
     elif _gesture == "layout":
@@ -405,6 +425,8 @@ func _finish(pixel: Vector2) -> void:
 
 
 func _hits() -> PackedInt32Array:
+    if _gesture == "box":
+        return _box_hits()
     var path := PackedVector2Array()
     var bounds := Rect2(world(_start), Vector2.ZERO)
     for p in _trail:
@@ -418,6 +440,74 @@ func _hits() -> PackedInt32Array:
     return Geometry.select(plan.points, plan.spatial.query(bounds.grow(width)), _gesture, path, width)
 
 
+func _symbol_half(selected: bool, draft: bool) -> Vector2:
+    # Cached line segments scale in X. Their screen-space stroke is fixed.
+    if not _batches.is_empty():
+        return Vector2(BATCH_HALF * zoom / _batch_zoom, BATCH_SELECTED_HALF if selected else BATCH_HALF)
+    var r := _detail_radius() + (SELECTED_EXTRA if selected else 0.0)
+    return Vector2.ONE * (r + (DRAFT_STROKE * 0.5 if draft else 0.0))
+
+
+func _crossing() -> bool:
+    return _pointer.x < _start.x
+
+
+func _box_hits() -> PackedInt32Array:
+    var crossing := _crossing()
+    var box := Rect2(_start, _pointer - _start).abs()
+    var reach := _symbol_half(true, true)
+    # Never hit-test the display sample. Pad the spatial query for symbols
+    # whose centers lie just outside, including at large pan offsets.
+    var padding := reach + Vector2.ONE + offset.abs() * Plan.Spatial.FLOAT32_EPSILON * 2.0
+    var area := Rect2(world(box.position - padding), (box.size + 2.0 * padding) / zoom)
+    var candidates := plan.spatial.query(area)
+    var rig := plan.spatial.bounds
+    var extent := Rect2(screen(rig.position) - reach, rig.size * zoom + 2.0 * reach)
+    if box.encloses(extent):
+        return Geometry.order(plan.points, candidates, "rows")
+    var hits := PackedInt32Array()
+    for id in candidates:
+        var half := _symbol_half(plan.rank.has(id), id >= plan.base.size())
+        var symbol := Rect2(screen(plan.points[id]) - half, half * 2.0)
+        var hit := box.intersects(symbol, true) if crossing else box.encloses(symbol)
+        if hit:
+            hits.append(id)
+    return Geometry.order(plan.points, hits, "rows")
+
+
+func _box_label() -> String:
+    var metres := (_pointer - _start).abs() / zoom
+    var digits := 4 if zoom > 1000.0 else 3 if zoom > 100.0 else 2
+    return "%s  %s × %s m" % ["交叉" if _crossing() else "全包含",
+        String.num(metres.x, digits), String.num(metres.y, digits)]
+
+
+func _paint_box(fill: Color) -> void:
+    var box := Rect2(_start, _pointer - _start).abs()
+    _overlay.draw_rect(box, fill)
+    if _crossing():
+        var corners := PackedVector2Array([box.position, Vector2(box.end.x, box.position.y),
+            box.end, Vector2(box.position.x, box.end.y), box.position])
+        for i in 4:
+            if corners[i] != corners[i + 1]:
+                _overlay.draw_dashed_line(corners[i], corners[i + 1], INK, 3.5, 7.0)
+                _overlay.draw_dashed_line(corners[i], corners[i + 1], ACCENT, 2.0, 7.0)
+    else:
+        _overlay.draw_rect(box, INK, false, 3.5)
+        _overlay.draw_rect(box, ACCENT, false, 2.0)
+    var font := get_theme_default_font()
+    var text := _box_label()
+    var label_size := font.get_string_size(text, 0, -1, 13).ceil() + Vector2(16, 8)
+    var pos := _pointer + Vector2(14, 14)
+    if pos.x + label_size.x > size.x:
+        pos.x = _pointer.x - label_size.x - 14
+    if pos.y + label_size.y > size.y:
+        pos.y = _pointer.y - label_size.y - 14
+    pos = pos.max(Vector2.ZERO).round()
+    _overlay.draw_rect(Rect2(pos, label_size), PAPER)
+    _overlay.draw_string(font, pos + Vector2(8, 4 + font.get_ascent(13)), text, 0, -1, 13, INK)
+
+
 func _marker(id: int, tint: Color, radius: float) -> void:
     if id < 0 or id >= plan.points.size():
         return
@@ -426,9 +516,39 @@ func _marker(id: int, tint: Color, radius: float) -> void:
     _overlay.draw_circle(p, radius, tint, false, 2.0, true)
 
 
+func _dimension_lines() -> void:
+    var box := Rect2(screen(dimension_bounds.position), dimension_bounds.size * zoom)
+    var font := get_theme_default_font()
+    for axis in 2:
+        var length := box.size[axis]
+        if length < 16 or box.position[axis] < 0 or box.end[axis] > size[axis]:
+            continue
+        var along := Vector2.RIGHT if axis == 0 else Vector2.DOWN
+        var normal := Vector2.DOWN if axis == 0 else Vector2.RIGHT
+        var start := box.position - normal * 24
+        if start[1 - axis] < 14:
+            start = box.position + normal * (box.size[1 - axis] + 24)
+        if start[1 - axis] > size[1 - axis] - 14:
+            continue
+        var end := start + length * along
+        _overlay.draw_line(start, end, ACCENT, 1.5)
+        for tip in [start, end]:
+            _overlay.draw_line(tip - 5 * normal, tip + 5 * normal, ACCENT, 2)
+        var text := String.num(dimension_bounds.size[axis], 4) + " m"
+        var extent := font.get_string_size(text, 0, -1, 13).ceil() + Vector2(10, 4)
+        if length < extent[axis] + 12:
+            continue
+        var pos := ((start + end - extent) * 0.5).round()
+        pos.x = clampf(pos.x, 2, maxf(2, size.x - extent.x - 2))
+        _overlay.draw_rect(Rect2(pos, extent), PAPER)
+        _overlay.draw_string(font, pos + Vector2(5, 2 + font.get_ascent(13)), text, 0, -1, 13, INK)
+
+
 func _paint_tool() -> void:
     if not plan:
         return
+    if dimensions_active and _gesture.is_empty() and dimension_bounds.size != Vector2.ZERO:
+        _dimension_lines()
     _marker(primary, ACCENT, 11)
     if _gesture.is_empty():
         _marker(hover, INK, 9)
@@ -443,10 +563,7 @@ func _paint_tool() -> void:
     var radius := a.distance_to(b)
     match _gesture:
         "box":
-            var box := Rect2(a, b - a).abs()
-            _overlay.draw_rect(box, fill)
-            _overlay.draw_rect(box, INK, false, 3.5)
-            _overlay.draw_rect(box, ACCENT, false, 2)
+            _paint_box(fill)
         "line":
             _overlay.draw_line(a, b, fill, 2 * BAND, true)
             _overlay.draw_line(a, b, ACCENT, 2, true)

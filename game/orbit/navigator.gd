@@ -28,6 +28,8 @@ var _tabs: Array[Button] = []
 var _enter: Button
 var _import: Button
 var _return: Button
+var _held: Button
+var _released_inside := false
 var _origin := -1
 var _has_custom := false
 var _index := -1
@@ -65,13 +67,13 @@ func setup(worlds: Array, face: Font, origin: int, has_custom: bool) -> void:
     _names.visible = false
     for i in worlds.size():
         var tab := _button(_names, "World%d" % (i + 1), str(worlds[i].name), 19)
-        tab.pressed.connect(_activate.bind(i))
+        _bind_action(tab, _activate.bind(i))
         _tabs.append(tab)
     _enter = _button(_names, "Enter", "", 17)
     _enter.size = Vector2(ACTION_WIDTH, NAME_HEIGHT)
     _enter.draw.connect(Marks.advance.bind(_enter))
     _enter.add_theme_constant_override("outline_size", 0)
-    _enter.pressed.connect(accepted.emit)
+    _bind_action(_enter, accepted.emit)
     _tint(_enter, Marks.INK)
     _action_style("normal", Marks.ORANGE)
     _action_style("hover", Marks.ORANGE.lightened(0.25))
@@ -90,10 +92,45 @@ func _header() -> void:
     # This action stays still and available even during a flyby or asset load.
     _import = _header_action("ImportMap", "重新导入" if _has_custom else "导入地图", -247, -119)
     _import.draw.connect(Marks.import_map.bind(_import))
-    _import.pressed.connect(import_requested.emit)
+    _bind_action(_import, import_requested.emit)
     _return = _header_action("Back", "返回", -108, -18)
     _return.draw.connect(Marks.arrow.bind(_return))
-    _return.pressed.connect(back.emit)
+    _bind_action(_return, back.emit)
+
+
+func _bind_action(item: Button, action: Callable) -> void:
+    item.button_down.connect(_hold.bind(item))
+    item.gui_input.connect(_button_input.bind(item))
+    item.pressed.connect(_dispatch.bind(item, action))
+    item.button_up.connect(cancel_press)
+
+
+func _hold(item: Button) -> void:
+    _held = item
+    _released_inside = false
+
+
+func has_press() -> bool:
+    return _held != null and _held.button_pressed
+
+
+func cancel_press() -> void:
+    _held = null
+    _released_inside = false
+
+
+func _button_input(event: InputEvent, item: Button) -> void:
+    if item != _held or not event.is_released():
+        return
+    if event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+        _released_inside = Rect2(Vector2.ZERO, item.size).has_point(event.position)
+
+
+func _dispatch(item: Button, action: Callable) -> void:
+    # A focus drop can synthesize a native release without a GUI input event.
+    # Direct accessibility activation has no pointer press to validate.
+    if not item.button_pressed or (item == _held and _released_inside):
+        action.call()
 
 
 func _header_action(id: String, text: String, left: float, right: float) -> Button:

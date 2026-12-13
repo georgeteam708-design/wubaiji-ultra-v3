@@ -1,18 +1,54 @@
 # Stage artwork and redistribution
 
-The six worlds, construction parts and choreography are made for Wubaiji ULTRA. Their Blender build scripts are in [tools/asset_pipeline/blender](../../tools/asset_pipeline/blender/). Blender is an external authoring tool and is not distributed with the runtime.
+This notice ships as `StagePlayer/content/NOTICE.md`. Paths below start in that content directory unless stated otherwise. Keep the [project license](../../LICENSE), [distribution notices](../../LICENSES.md) and the accompanying licenses with redistributed copies.
+
+## Worlds, models and shows
+
+The Wubaiji Team made the seven world scenes in `worlds/`, the construction pieces in `brush/` and the orbital previews in `orbit/`. Their geometry, procedural materials and vegetation were built with the project's generators and Blender. Blender is an external authoring tool. The Poly Haven scans embedded in the world models are credited separately below.
+
+The five public DMXT examples and their original choreography are released under the project MIT license. The demo snapshot is derived from `to_the_moon_fountain.dmxt`. The examples omit audio. The separate music license below covers the supplied recordings.
+
+The `equipment/` display models, their detail and motion variants, `rig.json` and `jet.bin.zlib` use project-generated geometry and the Wubaiji device library. Some shapes draw on public product specifications and patent illustrations. The fan, airburst, axial and swirl references include [CN204220380U](https://patents.google.com/patent/CN204220380U/zh), [US4852801A](https://patents.google.com/patent/US4852801A/en), [CN214717848U](https://patents.google.com/patent/CN214717848U/zh) and [US6250570B1](https://patents.google.com/patent/US6250570B1/en). Other references include [CN209715542U](https://patents.google.com/patent/CN209715542U/zh), [CN111229529A](https://patents.google.com/patent/CN111229529A/zh) and [CN107377288A](https://patents.google.com/patent/CN107377288A/zh).
+
+These models illustrate appearance and motion. Manufacturer dimensions and performance have not been validated. Product names and marks belong to their respective owners. No manufacturer endorsement, patent rights or rights to source drawings, footage or third-party models are granted here. See the device reference scope in section 5 of the distribution notices.
+
+## Terrain scans
+
+[Poly Haven](https://polyhaven.com/license) released the scans and panoramas under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Each listed world embeds the three 1K JPEGs from its scan set. The Wubaiji Team white-balanced and lightened the diffuse image, kept the OpenGL normal map unchanged and recompressed the packed ambient occlusion, roughness and metalness map at its original resolution.
+
+| Scan | Photography | Processing | World files in `worlds/` |
+| --- | --- | --- | --- |
+| [Rock Face](https://polyhaven.com/a/rock_face) | Greg Zaal | Dario Barresi | `aurora.glb` |
+| [Rock Face 03](https://polyhaven.com/a/rock_face_03) | Dario Barresi | Rico Cilliers | `aether.glb`, `ember.glb`, `quay.glb`, `tide.glb` |
+| [Cliff Side](https://polyhaven.com/a/cliff_side) | Dario Barresi and James Ray Cock | Jenelle van Heerden | `cloud.glb`, `forest.glb` |
 
 ## Panoramas
 
-The following unmodified 4K radiance maps are from [Poly Haven](https://polyhaven.com/license) under CC0 1.0. Sky shading, atmospheric effects, light sources and postprocessing are evaluated separately by the renderer.
+The four 4K Radiance HDR files in `skies/` are distributed under the same CC0 dedication. The player computes sky shading, weather and lighting separately.
 
 | Map | Creators |
 | --- | --- |
-| [Kloppenheim 06 Pure Sky](https://polyhaven.com/a/kloppenheim_06_puresky) | Greg Zaal, Jarod Guest |
-| [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | Greg Zaal, Jarod Guest |
-| [Qwantani Dusk 2 Pure Sky](https://polyhaven.com/a/qwantani_dusk_2_puresky) | Greg Zaal, Jarod Guest |
+| [Kloppenheim 06 Pure Sky](https://polyhaven.com/a/kloppenheim_06_puresky) | Greg Zaal (original), Jarod Guest (sky edits) |
+| [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | Greg Zaal (original), Jarod Guest (sky edits) |
+| [Qwantani Dusk 2 Pure Sky](https://polyhaven.com/a/qwantani_dusk_2_puresky) | Greg Zaal (photography), Jarod Guest (processing) |
 | [Rogland Clear Night](https://polyhaven.com/a/rogland_clear_night) | Greg Zaal |
 
-## Player
+## Music
 
-[Godot Engine](https://godotengine.org/license/) is licensed under MIT. The Windows build carries the engine license and third-party notices alongside the executable. See also the distributed credits for Tabler Icons (MIT, icons/LICENSE), Chill Round Gothic (OFL, fonts/ChillRoundGothic-LICENSE.txt) and music by Scott Buckley (CC BY 4.0, Ambient/NOTICE.md). The license for each asset continues to apply independently of the application license.
+Music © Scott Buckley ([www.scottbuckley.com.au](https://www.scottbuckley.com.au/)), released under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). The Wubaiji Team excerpted the recordings, adjusted gain, converted to 48 kHz stereo, applied a 2-second fade-in and a 6-second fade-out, and encoded the results as Ogg Vorbis.
+
+| Recording by Scott Buckley | File | Source interval | Gain |
+| --- | --- | --- | --- |
+| [Hymn To The Dawn](https://www.scottbuckley.com.au/library/hymn-to-the-dawn/) | `Ambient/hymn.ogg` | 00:04–02:15 | +0.436 dB |
+| [Unraveling](https://www.scottbuckley.com.au/library/unraveling/) | `Ambient/unraveling.ogg` | 00:03–01:57 | −0.900 dB |
+| [Sleep](https://www.scottbuckley.com.au/library/sleep/) | `Ambient/sleep.ogg` | 00:04–02:27 | −3.983 dB |
+
+Keep `Ambient/NOTICE.md` for the individual credits, changes and file hashes. Follow the [artist's credit guidance](https://www.scottbuckley.com.au/library/using-this-music/) when publishing recordings of the game with this music. Local tracks selected or generated by users are outside these credits.
+
+## Player, type and icons
+
+| Component | Copyright and license | Included notice |
+| --- | --- | --- |
+| [Godot Engine 4.8.stable](https://godotengine.org/license/) | © 2014–present Godot Engine contributors, © 2007–2014 Juan Linietsky and Ariel Manzur. MIT. Bundled third-party components retain their respective terms. | `../GODOT-LICENSE.txt` and `../GODOT-COPYRIGHT.txt` beside `StagePlayer.exe` |
+| [Chill Round Gothic 3.750](https://github.com/Warren2060/ChillRoundGothic/tree/53505f0818983d2fcdda00dc66e051ad13e81ffb), Medium and Bold | © 2023 The ChillRoundGothic Project Authors. [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/). The font metadata also credits © 2014–2021 Adobe and © 2023 ChillType, with reserved names “Source” and “ChillRounded” respectively. | `fonts/ChillRoundGothic-LICENSE.txt` |
+| [Tabler Icons](https://github.com/tabler/tabler-icons), selected outline SVGs | © 2020–2026 Paweł Kuna. MIT. | `icons/LICENSE` |

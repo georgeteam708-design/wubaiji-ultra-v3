@@ -296,6 +296,8 @@ func _draw_toolbar() -> void:
     var readout := "%.1f°    ×%.2f" % [_row.yaw, _row.scale]
     if active in ["move","x","z"]:
         readout = "X %.2f  Z %.2f" % [_row.x, _row.z]
+    elif _hover == "duplicate":
+        readout = "等距复制  Ctrl+D"
     draw_string(_font,p+Vector2(5,21),readout,HORIZONTAL_ALIGNMENT_CENTER,124,13,CREAM)
     for i in 3:
         var center := p + Vector2(144+i*32,16)

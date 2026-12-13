@@ -18,7 +18,7 @@ static func _encode(plan: Plan, identity: String) -> PackedByteArray:
     for key in plan.groups:
         groups.append({"name": key, "ids": Array(plan.groups[key])})
     var data := {"version": VERSION, "identity": identity, "edits": plan.export_edits(),
-        "groups": groups, "selected": Array(plan.selected)}
+        "groups": groups, "selected": Array(plan.selected), "primary": plan.primary}
     return JSON.stringify(data, "", false, true).to_utf8_buffer()
 
 
@@ -82,7 +82,14 @@ static func _decode(plan: Plan, data: Dictionary) -> Dictionary:
         if not _valid_ids(group.get("ids"), points.size()) or group.ids.is_empty():
             return {}
         groups[title] = PackedInt32Array(group.ids)
-    return {"points": points, "selected": PackedInt32Array(data.selected), "groups": groups}
+    var ids := PackedInt32Array(data.selected)
+    # v1 drafts without an explicit anchor used the first selected device.
+    var primary: Variant = data.get("primary", -1 if ids.is_empty() else ids[0])
+    if not _number(primary) or primary != int(primary) or primary < -1 or primary >= points.size():
+        return {}
+    if (ids.is_empty() and primary != -1) or (not ids.is_empty() and not ids.has(int(primary))):
+        return {}
+    return {"points": points, "selected": ids, "groups": groups, "primary": int(primary)}
 
 
 static func _read(path: String, plan: Plan, identity: String) -> Dictionary:

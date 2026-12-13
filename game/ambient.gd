@@ -9,6 +9,41 @@ const TITLES := ["Sleep", "Hymn to the Dawn", "Unraveling"]
 const FORMATS := ["wav", "mp3", "ogg"]
 enum Request { NONE, BUILTIN, LOCAL, PREVIEW }
 
+
+# Enumerate names only. Opening the card never decodes or plays a recording.
+class LibraryScan:
+    extends RefCounted
+    signal completed(files: PackedStringArray)
+
+    var _task: int
+
+    func start(folder: String) -> void:
+        _task = WorkerThreadPool.add_task(_read.bind(self, folder), false, "Ambient library")
+
+    static func open_folder(folder: String) -> DirAccess:
+        var parent := DirAccess.open(folder.get_base_dir()) if not folder.is_empty() else null
+        return DirAccess.open(folder) if parent and not parent.is_link(folder.get_file()) else null
+
+    func _read(keep_alive: LibraryScan, folder: String) -> void:
+        var files := PackedStringArray()
+        var dir := open_folder(folder)
+        if dir and dir.list_dir_begin() == OK:
+            var item := dir.get_next()
+            while not item.is_empty():
+                if not dir.current_is_dir() and item.get_extension().to_lower() == "wav" and not dir.is_link(item):
+                    files.append(folder.path_join(item))
+                item = dir.get_next()
+            dir.list_dir_end()
+            # ACE embeds sortable local timestamps in the filenames.
+            files.sort()
+            files.reverse()
+        _finish.call_deferred(keep_alive, files)
+
+    func _finish(_job: LibraryScan, files: PackedStringArray) -> void:
+        WorkerThreadPool.wait_for_task_completion(_task)
+        completed.emit(files)
+
+
 var selected := ""
 var candidate := ""
 var _prefs: ConfigFile
@@ -24,6 +59,22 @@ var _busy := false
 var _playing_local := false
 var _saved: AudioStream
 var _resume := 0.0
+
+
+static func music_directory() -> String:
+    var base := OS.get_system_dir(OS.SYSTEM_DIR_MUSIC).replace("\\", "/")
+    if not base.is_absolute_path() or base.begins_with("//") or base.contains("://"):
+        return ""
+    return base
+
+
+static func default_library_folder() -> String:
+    var base := music_directory()
+    return base.path_join("Wubaiji") if not base.is_empty() else ""
+
+
+func library_folder() -> String:
+    return default_library_folder()
 
 
 func setup(folder: String, prefs: ConfigFile, track: Soundtrack, provided: bool, muted: bool) -> void:
@@ -238,6 +289,17 @@ func toggle_preview() -> void:
     else:
         play()
     changed.emit()
+
+
+func seek_preview(fraction: float) -> void:
+    if candidate.is_empty() or loading() or not blocked().is_empty() or not stream:
+        return
+    var seconds := stream.get_length() * clampf(fraction, 0.0, 0.999)
+    if playing:
+        seek(seconds)
+    else:
+        play(seconds)
+        changed.emit()
 
 
 func _ended() -> void:

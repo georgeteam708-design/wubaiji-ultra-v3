@@ -6,6 +6,7 @@ const Style := preload("res://hud/style.gd")
 const Ambient := preload("res://ambient.gd")
 const BUILTIN := "内置随机播放"
 const PLAYHEAD := Rect2(21, 314, 328, 28)
+const PAGE_SIZE := 3
 
 var _music: Ambient
 var _face: Font
@@ -23,6 +24,14 @@ var _intro: Tween
 var _drag := false
 var _elapsed := 0.0
 var _start_dir := ""
+var _scan: Ambient.LibraryScan
+var _rescan := false
+var _files := PackedStringArray()
+var _first := 0
+var _rows: Array[Button] = []
+var _prev: Button
+var _next: Button
+var _refresh: Button
 
 
 func setup(host: Node) -> void:
@@ -46,7 +55,19 @@ func setup(host: Node) -> void:
     _title.add_theme_color_override("font_color", Style.INK)
     add_child(_title)
     _pick = _button("导入本地音乐", Rect2(20, 383, 195, 43), _choose)
+    _pick.tooltip_text = "WAV · MP3 · Ogg Vorbis"
     _listen = _button("试听", Rect2(225, 383, 125, 43), _toggle)
+    for i in PAGE_SIZE:
+        var row := _button("", Rect2(20, 134 + 43 * i, 330, 37), _select_song.bind(i))
+        row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+        row.clip_text = true
+        row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+        row.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+        _rows.append(row)
+    _prev = _button("上页", Rect2(224, 96, 60, 31), _page.bind(-1))
+    _next = _button("下页", Rect2(290, 96, 60, 31), _page.bind(1))
+    _refresh = _button("刷新", Rect2(275, 444, 75, 37), _refresh_library)
+    _refresh.tooltip_text = "重新查找系统音乐目录下 Wubaiji 文件夹中的 WAV"
     _restore = _button("恢复内置", Rect2(20, 524, 128, 40), _builtin)
     _adopt = _button("采用配乐", Rect2(205, 524, 145, 40), _apply, true)
     _back = _button("返回", Rect2(279, 9, 71, 34), dismiss)
@@ -89,8 +110,9 @@ func open() -> void:
     if _intro:
         _intro.kill()
     show()
+    _refresh_library()
     _sync()
-    (_back if _pick.disabled else _pick).grab_focus()
+    _restore_focus()
     modulate.a = 0.0
     _intro = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
     _intro.tween_property(self, "modulate:a", 1.0, 0.14)
@@ -102,6 +124,9 @@ func dismiss() -> void:
     hide()
     set_process(false)
     _drag = false
+    _rescan = _scan != null
+    _files.clear()
+    _first = 0
     _music.cancel()
     closed.emit()
 
@@ -112,7 +137,7 @@ func _sync() -> void:
     var blocked := not _music.blocked().is_empty()
     var ready := not _music.candidate.is_empty() and not _music.loading() and not blocked
     var file := _music.candidate if ready else _music.selected
-    _title.text = BUILTIN if file.is_empty() else file.get_file().get_basename()
+    _title.text = BUILTIN if file.is_empty() else _song_title(file)
     _title.tooltip_text = file.get_file()
     var title := _music.builtin_title()
     if not title.is_empty():
@@ -120,6 +145,7 @@ func _sync() -> void:
         _title.tooltip_text = title + " · Scott Buckley"
     _back.text = "取消" if _music.listening() else "返回"
     _pick.disabled = blocked
+    _sync_library(blocked)
     _restore.disabled = blocked or (_music.selected.is_empty() and not _music.listening())
     _adopt.disabled = not ready
     _listen.disabled = blocked or _music.loading()
@@ -134,19 +160,97 @@ func _sync() -> void:
     queue_redraw()
 
 
+func _refresh_library() -> void:
+    if _scan or not visible:
+        return
+    _scan = Ambient.LibraryScan.new()
+    _scan.completed.connect(_library_ready, CONNECT_ONE_SHOT)
+    _scan.start(_music.library_folder())
+    _refresh.disabled = true
+    queue_redraw()
+
+
+func _library_ready(files: PackedStringArray) -> void:
+    _scan = null
+    if _rescan:
+        _rescan = false
+        if visible:
+            _refresh_library()
+        return
+    if not visible:
+        return
+    _files = files
+    _first = 0
+    _sync()
+
+
+func _sync_library(blocked: bool) -> void:
+    _refresh.disabled = _scan != null
+    _prev.visible = _files.size() > PAGE_SIZE
+    _next.visible = _prev.visible
+    _prev.disabled = _first == 0
+    _next.disabled = _first + PAGE_SIZE >= _files.size()
+    for i in _rows.size():
+        var row := _rows[i]
+        row.visible = _first + i < _files.size()
+        row.disabled = blocked or not row.visible
+        if not row.visible:
+            row.text = ""
+            row.tooltip_text = ""
+            row.accessibility_name = ""
+            continue
+        var path := _files[_first + i]
+        var caption := _song_title(path)
+        var prefix := "%02d" % (_first + i + 1)
+        if path == _music.candidate:
+            prefix = "试听"
+        elif path == _music.selected:
+            prefix = "已选"
+        row.text = "  %s    %s" % [prefix, caption]
+        row.tooltip_text = path.get_file()
+        row.accessibility_name = "试听 " + caption
+
+
+static func _song_title(path: String) -> String:
+    var stem := path.get_file().get_basename()
+    var parts := stem.split("-")
+    if parts.size() < 3 or parts[0] != "ACE":
+        return stem
+    var date := parts[1]
+    var time := parts[2]
+    if date.length() != 8 or time.length() != 6 or not date.is_valid_int() or not time.is_valid_int():
+        return stem
+    var day := "%s-%s-%s" % [date.left(4), date.substr(4, 2), date.right(2)]
+    var clock := "%s:%s:%s" % [time.left(2), time.substr(2, 2), time.right(2)]
+    if parts.size() >= 4 and parts[3].length() == 6 and parts[3].is_valid_int():
+        clock += "." + parts[3].left(3)
+    return "ACE   %s   %s" % [day, clock]
+
+
+func _page(step: int) -> void:
+    var start := _first + step * PAGE_SIZE
+    if start < 0 or start >= _files.size():
+        return
+    _first = start
+    _sync()
+    if not _rows[0].disabled:
+        _rows[0].grab_focus()
+
+
+func _select_song(slot: int) -> void:
+    if not visible or slot < 0 or slot + _first >= _files.size():
+        return
+    _drag = false
+    var path := _files[_first + slot]
+    if path == _music.candidate and not _music.loading():
+        _music.toggle_preview()
+    else:
+        _music.preview(path)
+
+
 static func initial_directory() -> String:
-    var base := OS.get_system_dir(OS.SYSTEM_DIR_MUSIC)
-    var folder := base.path_join("Wubaiji")
-    var dir := DirAccess.open(folder)
-    if dir and dir.list_dir_begin() == OK:
-        var item := dir.get_next()
-        while not item.is_empty():
-            if not dir.current_is_dir() and item.get_extension().to_lower() in Ambient.FORMATS:
-                dir.list_dir_end()
-                return folder
-            item = dir.get_next()
-        dir.list_dir_end()
-    return base
+    var folder := Ambient.default_library_folder()
+    return folder if Ambient.LibraryScan.open_folder(folder) else Ambient.music_directory()
 
 
 func _choose() -> void:
@@ -164,11 +268,21 @@ func _choose() -> void:
         picker.current_dir = folder
     picker.file_selected.connect(func(path: String):
         if is_visible_in_tree():
-            _start_dir = path.get_base_dir()
-            _music.preview(path)
+            if _music.preview(path):
+                _start_dir = path.get_base_dir()
+            elif _music.blocked().is_empty():
+                _music.notice.emit("请选择本机 WAV、MP3 或 Ogg Vorbis 文件")
+            _restore_focus()
         picker.queue_free())
-    picker.canceled.connect(picker.queue_free)
+    picker.canceled.connect(func():
+        _restore_focus()
+        picker.queue_free())
     picker.popup_centered_ratio(0.7)
+
+
+func _restore_focus() -> void:
+    if is_visible_in_tree():
+        (_back if _pick.disabled else _pick).grab_focus()
 
 
 func _toggle() -> void:
@@ -202,11 +316,11 @@ func handle_key(event: InputEventKey) -> void:
             var delta := -1 if event.keycode in [KEY_LEFT, KEY_UP] or event.shift_pressed else 1
             for i in _buttons.size():
                 index = posmod(index + delta, _buttons.size())
-                if not _buttons[index].disabled:
+                if _buttons[index].is_visible_in_tree() and not _buttons[index].disabled:
                     _buttons[index].grab_focus()
                     break
         KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
-            if not event.echo and index >= 0 and not _buttons[index].disabled:
+            if not event.echo and index >= 0 and _buttons[index].is_visible_in_tree() and not _buttons[index].disabled:
                 _buttons[index].pressed.emit()
         _:
             return
@@ -219,8 +333,8 @@ func _gui_input(event: InputEvent) -> void:
     if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
         _drag = event.pressed and PLAYHEAD.has_point(event.position)
     if _drag and event is InputEventMouse:
-        var fraction := clampf((event.position.x - PLAYHEAD.position.x) / PLAYHEAD.size.x, 0.0, 0.999)
-        _music.seek(_music.stream.get_length() * fraction)
+        var fraction: float = (event.position.x - PLAYHEAD.position.x) / PLAYHEAD.size.x
+        _music.seek_preview(fraction)
         queue_redraw()
         accept_event()
 
@@ -255,6 +369,29 @@ func _draw() -> void:
     draw_string(_face, Vector2(20, 85), status, HORIZONTAL_ALIGNMENT_CENTER, 330, 15, Style.INK)
     var length := _music.stream.get_length() if _music.stream else 0.0
     var point := _music.get_playback_position() if _music.playing else length
+    if _files.is_empty():
+        _draw_record(point)
+    else:
+        draw_string(_face, Vector2(20, 117), "本机曲库  ·  %d 首" % _files.size(), HORIZONTAL_ALIGNMENT_LEFT, 200, 16, Style.INK)
+    var x := 328 * clampf(point / maxf(length, 0.001), 0, 1)
+    draw_rect(Rect2(21, 327, 328, 2), Color(Style.INK, 0.18))
+    draw_rect(Rect2(21, 327, x, 2), Style.ORANGE)
+    if not _music.candidate.is_empty():
+        draw_circle(Vector2(21 + x, 328), 5, Style.ORANGE, true, -1, true)
+    draw_string(_digits, Vector2(20, 356), _stamp(point), HORIZONTAL_ALIGNMENT_LEFT, 330, 15, Style.INK)
+    draw_string(_digits, Vector2(20, 356), _stamp(length), HORIZONTAL_ALIGNMENT_RIGHT, 330, 15, Style.INK)
+    var hint := "点选曲目试听，采用后保存"
+    if _scan:
+        hint = "正在查找本机音乐…"
+    elif _files.is_empty():
+        hint = "暂无 WAV，可导入本地音乐"
+    elif not _music.blocked().is_empty():
+        hint = "当前无法试听氛围音乐"
+    draw_string(_face, Vector2(20, 456), "音乐 / Wubaiji", HORIZONTAL_ALIGNMENT_LEFT, 248, 15, Style.INK)
+    draw_string(_face, Vector2(20, 480), hint, HORIZONTAL_ALIGNMENT_LEFT, 248, 14, Color(Style.INK, 0.73))
+
+
+func _draw_record(point: float) -> void:
     var center := Vector2(185, 180)
     draw_circle(center + Vector2(0, 3), 78, Color(Style.INK, 0.13), true, -1, true)
     draw_circle(center, 78, Style.INK, true, -1, true)
@@ -265,11 +402,3 @@ func _draw() -> void:
     draw_circle(center, 28, Style.ORANGE, true, -1, true)
     draw_circle(center + Vector2.RIGHT.rotated(point * 0.95) * 20.0, 3, Style.IVORY, true, -1, true)
     draw_circle(center, 5, Style.INK, true, -1, true)
-    var x := 328 * clampf(point / maxf(length, 0.001), 0, 1)
-    draw_rect(Rect2(21, 327, 328, 2), Color(Style.INK, 0.18))
-    draw_rect(Rect2(21, 327, x, 2), Style.ORANGE)
-    if not _music.candidate.is_empty():
-        draw_circle(Vector2(21 + x, 328), 5, Style.ORANGE, true, -1, true)
-    draw_string(_digits, Vector2(20, 356), _stamp(point), HORIZONTAL_ALIGNMENT_LEFT, 330, 15, Style.INK)
-    draw_string(_digits, Vector2(20, 356), _stamp(length), HORIZONTAL_ALIGNMENT_RIGHT, 330, 15, Style.INK)
-    draw_string(_digits, Vector2(20, 459), "WAV    ·    MP3    ·    Ogg Vorbis", HORIZONTAL_ALIGNMENT_CENTER, 330, 15, Color(Style.INK, 0.73))

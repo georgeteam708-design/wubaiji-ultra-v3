@@ -46,7 +46,11 @@ var _redo: Button
 var _categories := {}
 var _tools := {}
 var _sections := {}
-var _primary := -1
+var _primary: int:
+    get:
+        return plan.primary
+    set(value):
+        plan.primary = value
 var _observed := -1
 var _frame := -1
 var _last_size := Vector2.ZERO
@@ -55,6 +59,7 @@ var _feedback_until := 0
 var _reveal: Tween
 var _card_hidden := false
 var _return_view := {}
+var _before_click := PackedInt32Array()
 
 
 func _init() -> void:
@@ -169,7 +174,7 @@ func _build() -> void:
     sheet.add_child(canvas)
     canvas.setup(plan, _image)
     canvas.picked.connect(_pick)
-    canvas.focus_requested.connect(_focus_id)
+    canvas.focus_requested.connect(_double_click)
     canvas.moved.connect(_move)
     canvas.placed.connect(_place)
     canvas.pointed.connect(_pointed)
@@ -177,7 +182,7 @@ func _build() -> void:
     sheet.add_child(_roster)
     _roster.setup(plan)
     _roster.chosen.connect(_row)
-    _roster.focused.connect(_focus_id)
+    _roster.focused.connect(_double_click)
     add_child(_projection)
     _projection.setup(plan)
     _projection.theme = sheet.theme
@@ -250,7 +255,7 @@ func _build_header() -> void:
 
 
 func _build_tools(row: HBoxContainer) -> void:
-    var modes := {"box":["框选","点击选择，拖框多选，Shift 追加，Ctrl 切换"],
+    var modes := {"box":["框选","向右框选完整点位，向左框选相交点位，Shift 追加，Ctrl 切换"],
         "move":["移动","拖动已选点位，中键或右键平移画布"], "lasso":["套索","沿选区外缘拖动"],
         "ring":["环选","从圆心拖到圆周，正上方起顺时针"], "line":["线选","沿线按拖动方向选择"],
         "spiral":["螺旋","从圆心向外选取并排序"]}
@@ -259,7 +264,7 @@ func _build_tools(row: HBoxContainer) -> void:
         button.toggle_mode = true
         _tools[key] = button
     UI.space(row)
-    var sections := {"order":"选序", "align":"排布", "layout":"布点", "position":"坐标", "group":"分组",
+    var sections := {"order":"选序", "align":"排布", "dimensions":"尺寸", "layout":"布点", "position":"坐标", "group":"分组",
         "image":"底图", "draft":"草稿"}
     for key in sections:
         var button := UI.button(row, sections[key], _section.bind(key))
@@ -306,6 +311,7 @@ func _layout() -> void:
     _commit.visible = not linked and _stage.has_method("commit_cues")
     _toolbar.visible = not linked
     _options.visible = not linked and not _commands.active.is_empty()
+    canvas.dimensions_active = not linked and _commands.active == "dimensions"
     var y := 50.0
     for strip in [_toolbar, _options]:
         if strip.visible:
@@ -414,7 +420,7 @@ func _clear_selection() -> void:
 
 
 func _row(id: int, add: bool, toggle: bool) -> void:
-    _pick(PackedInt32Array([id]), add, toggle)
+    _pick(PackedInt32Array([id]), add or canvas.selects_pivot(id), toggle)
     canvas.reveal(id, true)
 
 
@@ -426,15 +432,17 @@ func _ordered(ids: PackedInt32Array) -> void:
 
 
 func _pick(ids: PackedInt32Array, add: bool, toggle: bool) -> void:
-    plan.select_ids(ids, add, toggle)
     var candidate := ids[0] if not ids.is_empty() else -1
-    _primary = candidate if plan.rank.has(candidate) else _first()
+    var previous := PackedInt32Array()
+    if not add and not toggle and ids.size() == 1 and plan.selected.size() > 1 \
+            and plan.rank.has(candidate) and not plan.hidden_selection():
+        previous = plan.selected
+    plan.select_ids(ids, add, toggle)
+    if plan.rank.has(candidate):
+        _primary = candidate
     _publish()
     _sync()
-
-
-func _first() -> int:
-    return -1 if plan.selected.is_empty() else plan.selected[0]
+    _before_click = previous
 
 
 func _publish() -> void:
@@ -463,6 +471,14 @@ func _follow() -> void:
     _sync()
     canvas.reveal(current)
     selection_changed.emit(selected_ids())
+
+
+func _double_click(id: int) -> void:
+    # The first click has already selected one row. A double click on
+    # a member focuses it in 3D without discarding the ordered selection.
+    if id < plan.base.size() and id == _primary and not _before_click.is_empty():
+        plan.select_ids(_before_click)
+    _focus_id(id)
 
 
 func _focus_id(id: int) -> void:
@@ -526,10 +542,10 @@ func _history(redo: bool) -> void:
     canvas.cancel()
     if plan.history(redo):
         _changed()
+        canvas.reveal(_primary)
 
 
 func _changed() -> void:
-    _primary = _first()
     _publish()
     _sync()
     _feedback("平面草稿已更新")
@@ -545,6 +561,7 @@ func _zoom(factor: float) -> void:
 
 
 func _sync(keep_cursor := false) -> void:
+    _before_click = PackedInt32Array()
     _card_visibility()
     canvas.hover = -1
     if plan.query != search.text.strip_edges():
@@ -694,6 +711,8 @@ func _escape(owner: Control) -> void:
         search.clear()
         _search("")
     elif owner is LineEdit:
+        if _commands.active == "dimensions":
+            _commands.sync()
         canvas.grab_focus()
     elif linked:
         _toggle_link()

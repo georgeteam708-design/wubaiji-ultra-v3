@@ -15,6 +15,7 @@ var base := PackedVector2Array()
 var heights := PackedFloat64Array()
 var matches := PackedInt32Array()
 var selected := PackedInt32Array()
+var primary := -1
 var rank := {}
 var groups := {}
 var query := ""
@@ -123,6 +124,8 @@ func select_ids(ids: PackedInt32Array, add := false, toggle := false) -> void:
             next[id] = true
     selected = PackedInt32Array(next.keys())
     rank = next
+    if not rank.has(primary):
+        primary = -1 if selected.is_empty() else selected[0]
     for i in selected.size():
         rank[selected[i]] = i + 1
 
@@ -139,7 +142,7 @@ func selected_bounds() -> Rect2:
 func _snapshot() -> Dictionary:
     # Edits detach positions and group membership before changing them.
     # History never copies the probe rows or samples.
-    return {"points": points, "groups": groups, "selected": selected}
+    return {"points": points, "groups": groups, "selected": selected, "primary": primary}
 
 
 func _record() -> void:
@@ -154,8 +157,9 @@ func _restore(state: Dictionary) -> void:
     points = state.points
     _edits_valid = false
     groups = state.groups
+    primary = state.get("primary", -1)
     select_ids(state.selected)
-    if resized:
+    if resized or hidden_selection():
         filter("", "")
     else:
         spatial.build(points, matches)
@@ -206,7 +210,7 @@ func move(delta: Vector2) -> bool:
 
 func remove_pending() -> bool:
     var remap := {}
-    var remaining := base.duplicate()
+    var remaining := points.slice(0, base.size())
     for id in range(base.size(), points.size()):
         if not rank.has(id):
             remap[id] = remaining.size()
@@ -218,7 +222,8 @@ func remove_pending() -> bool:
         var members := _remap(groups[key], remap)
         if not members.is_empty():
             retained[key] = members
-    replace_draft({"points":remaining, "groups":retained, "selected":_remap(selected, remap)})
+    replace_draft({"points":remaining, "groups":retained, "selected":_remap(selected, remap),
+        "primary": primary if primary < base.size() else -1})
     return true
 
 

@@ -85,6 +85,13 @@ func _layouts() -> void:
     _check(Geo.layout("line", corners, 1)[0] == Vector2(0.5, 1.5), "one fixture at midpoint")
     _check(Geo.layout("grid", corners, 2, 2) == PackedVector2Array([Vector2(0.5, 0), Vector2(0.5, 3)]),
         "single column centered")
+    _check(Geo.layout("grid", corners, 5, 4) == PackedVector2Array([Vector2.ZERO, Vector2.RIGHT,
+        Vector2.DOWN, Vector2(0, 2), Vector2(0, 3)]), "five devices reach all four rows and both extents")
+    _check(Geo.layout("grid", corners, 7, 3) == PackedVector2Array([Vector2.ZERO, Vector2(0.5, 0),
+        Vector2.RIGHT, Vector2(0, 1.5), Vector2(0.5, 1.5), Vector2(1, 1.5), Vector2(0, 3)]),
+        "existing complete rows and left-aligned short final row")
+    _check(Geo.layout("grid", corners, 3, 1) == PackedVector2Array([Vector2(0, 1.5),
+        Vector2(0.5, 1.5), Vector2(1, 1.5)]), "single row centered")
     _check(Geo.layout("polyline", knots, 5) == PackedVector2Array([Vector2.ZERO, Vector2.RIGHT,
         Vector2.ONE, Vector2(1, 2), Vector2(1, 3)]), "arclength with repeated interior vertex")
     _check(Geo.layout("polyline", knots.slice(1, 3), 2) == knots.slice(1, 3), "coincident path")

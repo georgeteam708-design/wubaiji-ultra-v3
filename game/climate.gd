@@ -66,9 +66,13 @@ func _lighting(v:Vector4) -> void:
     # The stage already scales the base densities for the venue. Preserve
     # close-range contrast while long sightlines pick up the sky colour.
     var low_sun:float=1.0-smoothstep(0.02,0.68,_sun.global_basis.z.y)
+    # Keep clear daytime air distinct from rain and fog. The lit volume
+    # and distance fog both contribute in Forward+, especially into the sun.
+    var clear_day := _daylight * (1.0 - cloud)
     var path:float=1.0+_daylight*(0.22+0.22*low_sun)
-    _env.fog_density=_base.fog*path+density/_scale
-    _env.volumetric_fog_density=_base.volume*(1.0+low_sun*_daylight*0.18)+density*0.118/_scale
+    _env.fog_density=_base.fog*path*(1.0-0.64*clear_day)+density/_scale
+    var shafts := (1.0+low_sun*_daylight*0.18)*(1.0-0.62*clear_day)
+    _env.volumetric_fog_density=_base.volume*shafts+density*0.118/_scale
     _env.fog_aerial_perspective=lerpf(0.5,0.32+0.22*cloud,_daylight)
     var overcast:=Color(0.18,0.25,0.35).lerp(Color(0.60,0.69,0.78),_daylight)
     _env.fog_light_color=_base.tint.lerp(overcast,cloud)

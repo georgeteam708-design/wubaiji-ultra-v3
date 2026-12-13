@@ -46,7 +46,9 @@ func setup(fixtures: Array, content_root: String) -> void:
         var local := AABB(origin,Vector3.ZERO).grow(0.40 * factor)
         bounds = local if _slots.is_empty() else bounds.merge(local)
         _slots.append(i * 4)
-        _timings.append(Vector2(Pulses.shot_seconds(row), Pulses.refill_seconds(row, REFILL)))
+        # Unprofiled recordings admit every rising edge. REFILL is then
+        # just the hinge return time, not a lockout for the next burst.
+        _timings.append(Vector2(Pulses.shot_seconds(row), Pulses.refill_seconds(row, -1.0)))
         _rest.append(Transform3D(basis, origin))
         # The exported launch point is the closed tip. Connect the exposed seat
         # to that same point without changing the solver's launch history.
@@ -113,8 +115,6 @@ func set_manual(fixture_index:int, progress:float=-1.0) -> bool:
     _held[i] = clampf(progress,0.0,1.0) if progress >= 0 else -1.0
     if progress >= 0:
         _turn(i, _held[i])
-    else:
-        _until[i]=0.0
     _update_jets()
     return true
 
@@ -130,10 +130,16 @@ func _turn(i:int, amount:float) -> void:
     multimesh.set_instance_transform(i, pose)
 
 
+func _flowing(i: int, seconds: float) -> bool:
+    # The hinge can stay open on a held signal. The connector only carries
+    # the finite charge feeding the particles in airburst.gdshaderinc.
+    return seconds >= 0.0 and seconds < _until[i] and _phase[i] >= 0.44
+
+
 func _update_jets() -> void:
     var n:=0
     for i in _wet.size():
-        if _wet[i] and _phase[i] >= 0.44:
+        if _flowing(i, _last):
             _jets.set_instance_transform(n,_throats[i])
             n+=1
     _jets.visible_instance_count=n
@@ -142,33 +148,36 @@ func _update_jets() -> void:
 func sample(seconds:float, samples:PackedByteArray) -> void:
     if not multimesh or samples.size() <= _slots[-1] or not is_finite(seconds):
         return
-    var dt:=seconds-_last
-    var seek:=_last<0.0 or dt<0.0 or dt>MAX_STEP
-    _last=seconds
-    var dirty:=false
+    var dt := seconds - _last
+    var seek := _last < 0.0 or dt < 0.0 or dt > MAX_STEP
+    var dirty := seek
     for i in _slots.size():
-        var high := samples[_slots[i]]>0
-        var edge := high != bool(_wet[i])
-        if edge:
-            _wet[i]=int(high)
-            dirty=true
-        if _held[i]>=0.0:
+        var high := samples[_slots[i]] > 0
+        # Settled hinges have no work after the final parcel has left.
+        # Check the previous time so we never skip the expiry frame.
+        if not seek and high == bool(_wet[i]) and _until[i] <= _last and _phase[i] == float(_wet[i]):
             continue
-        var p:=_phase[i]
+        var was_flowing := _flowing(i, _last)
+        var rising := high and not _wet[i]
+        _wet[i] = int(high)
+        var timing := _timings[i] if i < _timings.size() else Vector2(SHOT, -1.0)
         if seek:
-            _until[i]=0.0
-            _turn(i,1.0 if high else 0.0)
-        else:
-            var timing := _timings[i] if i < _timings.size() else Vector2(SHOT, REFILL)
-            if high and edge:
-                # Even a single-frame trigger completes one opening stroke.
-                _until[i]=seconds+timing.x
-            if high or seconds <= _until[i]:
+            _until[i] = seconds + timing.x if high else -INF
+        elif rising and (timing.y < 0.0 or seconds + 1e-7 >= _until[i] + timing.y):
+            # As in Pulses, a rejected edge consumes the high state.
+            _until[i] = seconds + timing.x
+        if _held[i] < 0.0:
+            var p := _phase[i]
+            if seek:
+                _turn(i, 1.0 if high else 0.0)
+            elif high or seconds <= _until[i]:
                 if p < 1.0:
-                    _turn(i,minf(1.0,p+dt/timing.x))
+                    _turn(i, minf(1.0, p + dt / timing.x))
             elif p > 0.0:
-                _turn(i,maxf(0.0,p-dt/timing.y) if timing.y > 0.0 else 0.0)
-        if high and (p>=0.44) != (_phase[i]>=0.44):
-            dirty=true
+                var refill := timing.y if timing.y >= 0.0 else REFILL
+                _turn(i, maxf(0.0, p - dt / refill) if refill > 0.0 else 0.0)
+        if was_flowing != _flowing(i, seconds):
+            dirty = true
+    _last = seconds
     if dirty:
         _update_jets()

@@ -135,7 +135,7 @@ func _build_library() -> void:
     UI.button(_library, "Next", "›", Rect2(527, 2, 28, 29), _turn.bind(1))
     UI.button(_library, "Edit", "编辑", Rect2(557, 2, 50, 29), _edit)
     UI.button(_library, "New", "新建", Rect2(608, 2, 50, 29), edit_scene.bind(""))
-    UI.button(_library, "Capture", "捕获", Rect2(659, 2, 52, 29), capture).tooltip_text = "捕获当前预览或舞台采样"
+    UI.button(_library, "Capture", "捕获", Rect2(659, 2, 52, 29), capture).tooltip_text = "按选区和总控捕获当前效果或舞台采样"
     UI.place(_library, grid, "Slots", Rect2(0, 34, WIDTH, 84))
     grid.activated.connect(trigger)
     grid.edit_requested.connect(edit_scene)
@@ -313,15 +313,17 @@ func _store(row: Dictionary, overwrite: bool) -> String:
 
 func capture() -> String:
     var sample := {}
+    var targets := _target_ids()
     if model.active:
-        sample = _capture.active(model)
+        sample = _capture.active(model, targets)
     elif "probe" in _app and _app.probe:
-        sample = _capture.stage(_app.probe.index, _target_ids())
+        sample = _capture.stage(_app.probe.index, targets, model.master)
     if not sample:
-        notice.emit("舞台没有可捕获的采样")
+        var reason := "当前选区没有可捕获的通道" if targets else "舞台没有可捕获的采样"
+        notice.emit(_capture.selection_error if _capture.selection_error else reason)
         return ""
     var row := {"channel_values": sample.channel_values, "channels": sample.get("channels", []),
-        "fixture_ids": sample.get("fixture_ids", _target_ids()), "color": desk.rgb(sample.channel_values)}
+        "fixture_ids": sample.get("fixture_ids", targets), "color": desk.rgb(sample.channel_values)}
     return _store(row, false)
 
 

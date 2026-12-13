@@ -28,12 +28,20 @@ var _offset_x: LineEdit
 var _offset_z: LineEdit
 var _factor: LineEdit
 var _selector := -1
+var _width: LineEdit
+var _depth: LineEdit
+var _apply_size: Button
+var _same_x: Button
+var _same_z: Button
+var _pivot: Label
+var _bounds := Rect2()
+var _original := PackedStringArray()
 
 
 func setup(parent: Control, model: Plan, drawing: Drawing) -> void:
     plan = model
     canvas = drawing
-    for key in ["align", "layout", "group", "order", "position", "draft"]:
+    for key in ["align", "dimensions", "layout", "group", "order", "position", "draft"]:
         var row := HBoxContainer.new()
         row.name = key
         row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -41,6 +49,7 @@ func setup(parent: Control, model: Plan, drawing: Drawing) -> void:
         strips[key] = row
         row.hide()
     _arrange(strips.align)
+    _dimensions(strips.dimensions)
     _placement(strips.layout)
     _grouping(strips.group)
     _order(strips.order)
@@ -68,6 +77,103 @@ func sync() -> void:
         _selector = 0
     _groups.text = "" if _selector < 0 else plan.groups.keys()[_selector]
     _groups.tooltip_text = _groups.text
+    if active == "dimensions":
+        _sync_dimensions()
+
+
+func _dimensions(row: HBoxContainer) -> void:
+    UI.label(row, "宽 X")
+    _width = UI.field(row, "", 96, "左右点位中心间的跨度，单位米")
+    UI.label(row, "深 Z")
+    _depth = UI.field(row, "", 96, "前后点位中心间的跨度，单位米")
+    UI.label(row, "m")
+    _apply_size = UI.button(row, "应用尺寸", _resize, "固定主点，沿输入轴缩放选区   Enter")
+    for field in [_width, _depth]:
+        field.text_submitted.connect(func(_text: String): _resize())
+        field.text_changed.connect(_preview_size)
+    UI.space(row)
+    _same_x = UI.button(row, "同 X", _resize.bind(0), "将选区对齐到主点的 X 坐标")
+    _same_z = UI.button(row, "同 Z", _resize.bind(1), "将选区对齐到主点的 Z 坐标")
+    UI.space(row)
+    _pivot = UI.label(row, "", true)
+
+
+func _sync_dimensions() -> void:
+    var hidden := plan.hidden_selection()
+    var ready := plan.selected.size() > 1 and not hidden and plan.rank.has(plan.primary)
+    _bounds = plan.selected_bounds() if ready else Rect2()
+    canvas.dimension_bounds = _bounds
+    _original = PackedStringArray([String.num(_bounds.size.x, 6), String.num(_bounds.size.y, 6)])
+    _width.text = _original[0] if ready else ""
+    _depth.text = _original[1] if ready else ""
+    _width.editable = _bounds.size.x > 0.0
+    _depth.editable = _bounds.size.y > 0.0
+    _same_x.disabled = not _width.editable
+    _same_z.disabled = not _depth.editable
+    _apply_size.disabled = not _width.editable and not _depth.editable
+    _pivot.text = "选区含隐藏点位" if hidden else "至少选中两个点位"
+    if ready:
+        _pivot.text = "固定  %s" % plan.label(plan.primary)
+    _pivot.tooltip_text = _pivot.text + "    点选选区内的设备切换主点"
+
+
+func _factors(align_axis: int, report: bool) -> Array[float]:
+    var factors: Array[float] = [1.0, 1.0]
+    if align_axis >= 0:
+        factors[align_axis] = 0.0
+        return factors
+    for axis in 2:
+        var field := _width if axis == 0 else _depth
+        var value := field.text.strip_edges()
+        if value == _original[axis] or not field.editable:
+            continue
+        if not _valid(value, 0.000001, Plan.MAX_METRES * 2.0):
+            if report:
+                feedback.emit("请输入有效的正数尺寸")
+                field.grab_focus()
+                field.select_all()
+            return []
+        factors[axis] = value.to_float() / _bounds.size[axis]
+    return factors
+
+
+func _preview_size(_text: String) -> void:
+    # The bounds are cached when selection changes. Typing never scans
+    # the positions or writes history, even with the whole show selected.
+    if _apply_size.disabled or not canvas.dimensions_active:
+        return
+    var factors := _factors(-1, false)
+    var preview := _bounds
+    if not factors.is_empty():
+        var p := plan.points[plan.primary]
+        for axis in 2:
+            preview.position[axis] = p[axis] + (_bounds.position[axis] - p[axis]) * factors[axis]
+            preview.size[axis] = _bounds.size[axis] * factors[axis]
+    canvas.dimension_bounds = preview
+
+
+func _resize(align_axis := -1) -> void:
+    if active != "dimensions" or _apply_size.disabled or not can_edit():
+        return
+    var factors := _factors(align_axis, true)
+    if factors.is_empty():
+        return
+    var pivot := plan.points[plan.primary]
+    var poses := PackedVector2Array()
+    for id in plan.selected:
+        var point := plan.points[id]
+        # Never round the untouched axis to the displayed precision.
+        if factors[0] != 1.0:
+            point.x = pivot.x + (point.x - pivot.x) * factors[0]
+        if factors[1] != 1.0:
+            point.y = pivot.y + (point.y - pivot.y) * factors[1]
+        poses.append(point)
+    canvas.grab_focus()
+    if plan.apply_positions(poses):
+        changed.emit()
+        canvas.fit(true)
+    else:
+        feedback.emit("尺寸未改变或坐标超出范围")
 
 
 func _arrange(row: HBoxContainer) -> void:

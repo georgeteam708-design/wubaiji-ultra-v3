@@ -26,15 +26,21 @@ func sync(primary: int) -> void:
     _moving = false
     if not visible or not camera:
         return
+    var count := mini(BUDGET, plan.selected.size())
+    var stride := float(plan.selected.size() - 1) / (count - 1) if count > 1 else 1.0
+    # Replace the nearest sample with the primary. Switching focus leaves
+    # the other samples stationary and never needs an extra marker.
+    var reserved := -1
     if plan.rank.has(primary):
+        reserved = roundi((plan.rank[primary] - 1) / stride)
         _ids.append(primary)
-    var stride := maxi(1, ceili(float(plan.selected.size()) / BUDGET))
-    for i in range(0, plan.selected.size(), stride):
-        var id := plan.selected[i]
-        if id != primary:
-            _ids.append(id)
-        if plan.family(id) == "lift":
-            _moving = true
+        _moving = plan.family(primary) == "lift"
+    for slot in count:
+        if slot == reserved:
+            continue
+        var id := plan.selected[roundi(slot * stride)]
+        _ids.append(id)
+        _moving = _moving or plan.family(id) == "lift"
     queue_redraw()
 
 
@@ -52,7 +58,9 @@ func _draw() -> void:
         return
     var origin := get_global_rect().position
     var area := Rect2(Vector2.ZERO, size).grow(-6)
-    for id in _ids:
+    # The reserved slot draws last so a dense cluster cannot hide the pivot.
+    for slot in range(_ids.size() - 1, -1, -1):
+        var id := _ids[slot]
         var p := plan.points[id]
         var pending := id >= plan.base.size()
         var target := Vector3(p.x, 0.0 if pending else plan.heights[id], p.y)
@@ -68,5 +76,10 @@ func _draw() -> void:
         if area.has_point(pos):
             draw_circle(pos, 5, Color(Style.INK, 0.8), false, 4.0, true)
             draw_circle(pos, 5, Style.IVORY if pending else Style.ORANGE, false, 2.0, true)
-            if _ids.size() <= 32:
-                draw_string(get_theme_default_font(), pos + Vector2(9, 5), str(plan.rank[id]), 0, 56, 14, Style.IVORY)
+            var pivot := id == plan.primary and plan.selected.size() > 1
+            if pivot:
+                draw_circle(pos, 10, Style.INK, false, 4.0, true)
+                draw_circle(pos, 10, Style.IVORY, false, 2.0, true)
+            if pivot or _ids.size() <= 32:
+                var at := pos + Vector2(15 if pivot else 9, 5)
+                draw_string(get_theme_default_font(), at, str(plan.rank[id]), 0, 56, 14, Style.IVORY)

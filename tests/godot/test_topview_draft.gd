@@ -63,6 +63,7 @@ func _round_trip() -> void:
     plan.save_group("翼组 B")
     plan.apply_positions(PackedVector2Array([Vector2(7.5, 0), Vector2(0, -0.5)]), true)
     plan.select_ids(PackedInt32Array([3, 1, 0]))
+    plan.primary = 0
     plan.save_group("翼组 A")
     check(plan.signature() == signature, "local edits preserve the original rig identity")
     check(Draft.save(plan, PROJECT, directory).is_empty(), "save local edits")
@@ -81,11 +82,16 @@ func _round_trip() -> void:
     check(Draft.load_saved(other, PROJECT, directory).is_empty(), "load saved edits")
     check(other.points == plan.points and other.export_edits() == plan.export_edits(), "authored + pending points")
     check(other.selected == plan.selected and other.rank.get(0) == 3, "ordered selection and rank")
+    check(other.primary == 0, "restore the 3D primary independently from selection order")
+    var legacy: Dictionary = JSON.parse_string(raw)
+    legacy.erase("primary")
+    check(Draft._decode(other, legacy).primary == 3, "older drafts default to the first selected device")
     check(other.groups == plan.groups and other.groups.keys() == plan.groups.keys(), "group contents and order")
     check(other.signature() == signature and other.heights[0] == -2.8125, "load preserves authored anchors")
     check(other.spatial.nearest(Vector2(7.5, 0), 0) == 2, "pending points indexed")
     check(other.history(false) and other.points == other.base and other.groups.is_empty(), "undo entire load")
-    check(other.undo_stack.is_empty() and other.history(true) and other.points == plan.points, "redo entire load")
+    check(other.primary == -1 and other.undo_stack.is_empty() and other.history(true)
+        and other.points == plan.points and other.primary == 0, "redo entire load with its primary")
 
 
 func _put(text: String) -> void:
@@ -107,6 +113,7 @@ func _validation() -> void:
         _put(JSON.stringify(damaged))
         check(not Draft.load_saved(plan, PROJECT, directory).is_empty(), "missing " + key)
     var faults := [
+        {"primary":2}, {"primary":-1}, {"primary":0.5}, {"primary":false}, {"primary":"0"},
         {"version": 100}, {"identity": "different"}, {"selected": [1, 1]}, {"selected": [0.25]},
         {"selected": [-1]}, {"selected": [false]}, {"selected": [4]}, {"selected": ["0"]},
         {"groups": [data.groups[0], data.groups[0]]}, {"groups": [{"name": " ", "ids": [0]}]},

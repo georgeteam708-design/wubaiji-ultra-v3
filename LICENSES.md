@@ -1,6 +1,6 @@
 # 雾白纪 ULTRA (`wubaiji`) Third-Party Notices & License Compliance
 
-The optional Windows stage player uses [Godot Engine](https://godotengine.org/license/) (MIT). See [Stage notices](assets/stage/NOTICE.md) for Poly Haven panoramas (CC0), artwork and player redistribution details.
+For the Windows game, see section 5 and `StagePlayer/content/NOTICE.md` (source file `assets/stage/NOTICE.md`). The game includes [Godot Engine](https://godotengine.org/license/), seven world scenes, five public demo shows and a separately licensed soundtrack. Each third-party component retains its own terms.
 
 **Product:** 雾白纪 ULTRA (`wubaiji` v3.0.0)  
 **First-Party License:** MIT  
@@ -15,6 +15,7 @@ The optional Windows stage player uses [Godot Engine](https://godotengine.org/li
 MIT License
 
 Copyright (c) 2024-2026 Wubaiji Team
+Copyright (c) 2026 雾白纪 ULTRA Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -127,19 +128,21 @@ Statically compiled into `_wubaiji_core*.pyd` and verified by `cargo-deny` (`cra
 
 ## 5. Fonts, Icons, Audio & Visual Assets
 
+The tables below use source paths. In the combined Windows release, the game loads loose files from `StagePlayer/content/`. The workbench's bundled assets are under `雾白纪ULTRA/_internal/assets/` and its resources are under `雾白纪ULTRA/_internal/resources/`.
+
 | Asset | License | Attribution / Location |
 |---|---|---|
-| [Chill Round Gothic 3.750, Medium and Bold](https://github.com/Warren2060/ChillRoundGothic/tree/53505f0818983d2fcdda00dc66e051ad13e81ffb) | `SIL Open Font License 1.1` (`OFL-1.1`) | Copyright 2023 The ChillRoundGothic Project Authors, `assets/brand/fonts/ChillRoundGothic-LICENSE.txt` |
-| `Source Han Sans SC Bold` (`2.005R`) | `SIL Open Font License 1.1` (`OFL-1.1`) | `assets/brand/fonts/SourceHanSans-LICENSE.txt` |
-| `Tabler Icons` (pruned 737 SVGs) | `MIT` | `resources/icons/tabler/LICENSE` |
-| [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) (mode click and five edited stage cues) | `CC0-1.0` | [License](assets/ui_mode_audio/Kenney-Interface-Sounds/License.txt) and [cue sources](assets/ui_mode_audio/Kenney-Interface-Sounds/world/NOTICE.md) |
-| Wubaiji Team original stage effects (nine stereo WAV files) | `MIT` | [Cue list and synthesis notes](assets/ui_mode_audio/Wubaiji/NOTICE.md) in `assets/ui_mode_audio/Wubaiji/` |
+| [Chill Round Gothic 3.750, Medium and Bold](https://github.com/Warren2060/ChillRoundGothic/tree/53505f0818983d2fcdda00dc66e051ad13e81ffb) | `SIL Open Font License 1.1` (`OFL-1.1`) | Copyright 2023 The ChillRoundGothic Project Authors. The fonts also credit Adobe (2014–2021, reserved name “Source”) and ChillType (2023, “ChillRounded”). `assets/brand/fonts/ChillRoundGothic-LICENSE.txt` and `StagePlayer/content/fonts/ChillRoundGothic-LICENSE.txt` |
+| [Source Han Sans SC Bold 2.005R](https://github.com/adobe-fonts/source-han-sans/releases/tag/2.005R) (workbench) | `SIL Open Font License 1.1` (`OFL-1.1`) | Copyright 2014–2025 Adobe, reserved name “Source”. `assets/brand/fonts/SourceHanSans-LICENSE.txt` |
+| [Tabler Icons](https://github.com/tabler/tabler-icons) | `MIT` | Copyright (c) 2020–2026 Paweł Kuna. `resources/icons/tabler/LICENSE` and `StagePlayer/content/icons/LICENSE` for the selected outline SVGs |
+| [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) (mode click and five edited stage cues) | `CC0-1.0` | Kenney. `assets/ui_mode_audio/Kenney-Interface-Sounds/License.txt` and `assets/ui_mode_audio/Kenney-Interface-Sounds/world/NOTICE.md` |
+| Wubaiji Team original stage effects (nine stereo WAV files) | `MIT` | Cue list and synthesis notes in `assets/ui_mode_audio/Wubaiji/NOTICE.md` |
 | `Bootstrap Icons` / `Open Doodles` / `Kenney Pattern Pack` / `Poly Haven` / `Met Open Access` | `MIT` / Free Commercial / `CC0-1.0` | `resources/icons/art_assets/LICENSES.md` |
 | `game-icons.net` (14 icons by `lorc`, `delapouite`) | `CC-BY-3.0` | Attributed in `resources/icons/art_assets/LICENSES.md` |
 | `Hero Patterns` (12 patterns by Steve Schoger) | `CC-BY-4.0` | Attributed in `resources/icons/art_assets/LICENSES.md` |
 | `Takram Atmosphere` (`0.19.1`) & `Takram Cloud Shape` | `MIT` / `Zlib` (`postprocessing`) | `resources/engine3d/atmosphere/takram-atmosphere-0.19.1/THIRD-PARTY-NOTICES.txt` |
 
-### 5.1 Stage Menu Music
+### 5.1 Stage Music and Sound Effects
 
 Music by Scott Buckley ([www.scottbuckley.com.au](https://www.scottbuckley.com.au/)), released under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) (`CC-BY-4.0`). The excerpts retain this license. Please keep the credits, source links, license and modification details with redistributed copies.
 
@@ -149,23 +152,42 @@ Music by Scott Buckley ([www.scottbuckley.com.au](https://www.scottbuckley.com.a
 | [Unraveling](https://www.scottbuckley.com.au/library/unraveling/) by Scott Buckley | CC BY 4.0 | `unraveling.ogg` | 00:03–01:57 | 114 s |
 | [Sleep](https://www.scottbuckley.com.au/library/sleep/) by Scott Buckley | CC BY 4.0 | `sleep.ogg` | 00:04–02:27 | 143 s |
 
-The Wubaiji Team trimmed the original MP3 recordings to the intervals above, resampled them to 48 kHz stereo, adjusted gain, applied a 2-second fade-in and a 6-second fade-out, and encoded the excerpts as Ogg Vorbis. The [bundled music notice](assets/ui_mode_audio/Ambient/NOTICE.md) includes individual credits, gain adjustments and file hashes.
+The Wubaiji Team trimmed the original MP3 recordings to the intervals above, resampled them to 48 kHz stereo, adjusted gain, applied a 2-second fade-in and a 6-second fade-out, and encoded the excerpts as Ogg Vorbis. `StagePlayer/content/Ambient/NOTICE.md` and `assets/ui_mode_audio/Ambient/NOTICE.md` carry the individual credits, gain adjustments and file hashes. See [Scott Buckley's guidance](https://www.scottbuckley.com.au/library/using-this-music/) for crediting recordings and videos. The five MIT-licensed DMXT examples omit audio. User-supplied and locally generated music is outside these credits.
+
+The workbench also includes the Kenney click in two encodings and five edited cues. Keep `Kenney-Interface-Sounds/License.txt`, `Kenney-Interface-Sounds/NOTICE.md`, `Kenney-Interface-Sounds/world/NOTICE.md` and the separate `Wubaiji/NOTICE.md` for the nine project-synthesized effects under `assets/ui_mode_audio/`.
 
 ### 5.2 Stage Terrain Textures
 
-[Poly Haven](https://polyhaven.com/license) publishes these surface maps under [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Each world embeds three 1024 × 1024 JPEGs from `tools/asset_pipeline/terrain/`.
+[Poly Haven](https://polyhaven.com/license) publishes these surface maps and the HDR panoramas below under [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Each listed world embeds three 1024 × 1024 JPEGs from `tools/asset_pipeline/terrain/`. This dedication applies to the listed scans and panoramas only. Other embedded textures include project-generated surface finishes, bark and foliage.
 
 * The diffuse map (`_diff_1k.jpg`) is white-balanced and lightened so that the vertex colours still set the rock palette.
 * The OpenGL tangent-space normal map (`_nor_gl_1k.jpg`) is unchanged.
 * The ARM map (`_arm_1k.jpg`) was recompressed at the original resolution. Red stores ambient occlusion, green stores roughness and blue stores metalness.
 
-The release SBOM hashes the embedded JPEGs. The [source notice](tools/asset_pipeline/terrain/NOTICE.md) lists checksums for the original Poly Haven downloads.
+The workbench SBOM records the nine distinct terrain JPEGs. The source file `tools/asset_pipeline/terrain/NOTICE.md` lists the original download checksums. Aurora, Tide, Ember, Cloud and Forest also have workbench versions under `assets/worlds/`. The game uses all seven files from `assets/stage/worlds/`.
 
-| Texture set | Photography | Processing | Files in `assets/worlds/` |
+| Texture set | Photography | Processing | Files in `StagePlayer/content/worlds/` |
 |---|---|---|---|
 | [Rock Face](https://polyhaven.com/a/rock_face) | Greg Zaal | Dario Barresi | `aurora.glb` |
-| [Rock Face 03](https://polyhaven.com/a/rock_face_03) | Dario Barresi | Rico Cilliers | `tide.glb`, `ember.glb` |
+| [Rock Face 03](https://polyhaven.com/a/rock_face_03) | Dario Barresi | Rico Cilliers | `tide.glb`, `ember.glb`, `aether.glb`, `quay.glb` |
 | [Cliff Side](https://polyhaven.com/a/cliff_side) | Dario Barresi and James Ray Cock | Jenelle van Heerden | `cloud.glb`, `forest.glb` |
+
+### 5.3 Stage Panoramas and Models
+
+| Poly Haven panorama (CC0 1.0) | Creators | Radiance file in `StagePlayer/content/skies/` |
+|---|---|---|
+| [Kloppenheim 06 Pure Sky](https://polyhaven.com/a/kloppenheim_06_puresky) | Greg Zaal, Jarod Guest | `kloppenheim_06_puresky.hdr` |
+| [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | Greg Zaal, Jarod Guest | `kloofendal_48d_partly_cloudy_puresky.hdr` |
+| [Qwantani Dusk 2 Pure Sky](https://polyhaven.com/a/qwantani_dusk_2_puresky) | Greg Zaal, Jarod Guest | `qwantani_dusk_2_puresky.hdr` |
+| [Rogland Clear Night](https://polyhaven.com/a/rogland_clear_night) | Greg Zaal | `rogland_clear_night.hdr` |
+
+The Wubaiji Team built the scene geometry, construction pieces, orbital previews and procedural materials. The Blender authoring environment is external to the runtime. Public product dimensions and patent figures informed some equipment illustrations. See `StagePlayer/content/NOTICE.md` for the publications. No rights in manufacturers' designs, marks, source drawings or reference footage are granted by these credits.
+
+**Device reference scope.** The display meshes for `jet_dual_rig`, `jet_duckbill`, `jet_phoenix`, `jet_vario_rig`, `jet_air_rig`, `jet_film`, `jet_hollow` and `jet_reversible` derive from project reference assemblies. The source catalogues carry local-use flags. Their metadata does not establish a separate public redistribution grant for these eight assemblies or their derivatives. Confirm the applicable rights before redistributing them. These reference models are outside the Poly Haven dedication.
+
+### 5.4 Windows Stage Player
+
+[Godot Engine 4.8.stable](https://godotengine.org/license/) is distributed under MIT. Copyright (c) 2014–present Godot Engine contributors and (c) 2007–2014 Juan Linietsky, Ariel Manzur. Keep `StagePlayer/GODOT-LICENSE.txt` and `StagePlayer/GODOT-COPYRIGHT.txt` beside the executable. They contain the [engine license](https://github.com/godotengine/godot/blob/4.8-stable/LICENSE.txt) and [third-party notices](https://github.com/godotengine/godot/blob/4.8-stable/COPYRIGHT.txt) for this release. Fonts, icons, audio and scene assets retain the terms above.
 
 ---
 
@@ -182,5 +204,5 @@ Wubaiji ULTRA (`wubaiji`) is an independent open-source project and is **not** a
 
 - **Clean-Room Unencrypted Interoperability Only:** Built-in codecs for `.ddsf` (drone show JSON trajectories), `.depence` (import-only unencrypted ZIP/XML show & stage interchange), `.dfix` (unencrypted fixture definitions), CSV patch tables, and `BEYOND SNTC` (UDP 8405) are implemented independently for unencrypted, user-accessible data interchange.
 - **Zero Encryption Circumvention & Zero Proprietary Asset Extraction:** Wubaiji ULTRA does **not** bundle, decrypt, circumvent, or extract proprietary third-party encrypted archives (`.depence` / `.dfix`) or proprietary binary 3D model/texture containers (`Content/Geometry.dat` / `resource.depack`). Encrypted third-party archives are cleanly refused; users should export open-standard **MVR 1.6 (`.mvr`)**, **GDTF 1.2 (`.gdtf`)**, **glTF 2.0 / GLB**, **FBX**, or unencrypted plain XML instead.
-- **Zero Bundled Proprietary Assets or Keys:** This repository contains **zero** third-party commercial showfiles, **zero** copied vendor documentation or icons, **zero** copied vendor specifications, and **zero** decryption keys. All icons in `resources/icons/tabler/` are MIT-licensed Tabler Icons (`resources/icons/tabler/LICENSE`), all `resources/icons/art_assets/` entries carry permissive licenses recorded in `resources/icons/art_assets/LICENSES.md`, and all `resources/engine3d/` thumbnails and reference meshes are project-authored or permissively licensed.
+- **Zero Bundled Proprietary Assets or Keys:** This repository contains **zero** third-party commercial showfiles, **zero** copied vendor documentation or icons, **zero** copied vendor specifications, and **zero** decryption keys. All icons in `resources/icons/tabler/` are MIT-licensed Tabler Icons (`resources/icons/tabler/LICENSE`). Licenses for `resources/icons/art_assets/` are recorded in `resources/icons/art_assets/LICENSES.md`. See section 5.3 for the scope of the equipment reference meshes.
 - **User Responsibility:** Users are solely responsible for ensuring they hold valid licenses, rights, and permissions for any third-party showfiles, media, or assets they import or convert.

@@ -201,10 +201,14 @@ static func layout(shape: String, path: PackedVector2Array, count: int, rows: in
         "grid":
             rows = clampi(rows, 1, count)
             var cols := ceili(float(count) / rows)
-            for i in count:
-                var u := float(i % cols) / (cols - 1) if cols > 1 else 0.5
-                var v := floorf(float(i) / cols) / (rows - 1) if rows > 1 else 0.5
-                result.append(Vector2(lerpf(a.x, b.x, u), lerpf(a.y, b.y, v)))
+            for row in rows:
+                # Fill from the left, reserving one device for every remaining row.
+                var available := count - result.size() - (rows - row - 1)
+                var v := float(row) / (rows - 1) if rows > 1 else 0.5
+                var z := lerpf(a.y, b.y, v)
+                for col in mini(cols, available):
+                    var u := float(col) / (cols - 1) if cols > 1 else 0.5
+                    result.append(Vector2(lerpf(a.x, b.x, u), z))
         "circle", "arc":
             var sweep := TAU if shape == "circle" else deg_to_rad(sweep_deg)
             var closed := shape == "circle" or absf(sweep_deg) >= 359.5

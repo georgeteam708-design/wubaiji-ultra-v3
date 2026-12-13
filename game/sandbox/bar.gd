@@ -793,7 +793,7 @@ func shortcut(event: InputEventKey, selected: bool, can_adjust: bool) -> bool:
             KEY_D:
                 if not selected:
                     return false
-                action.emit("duplicate")
+                action.emit("duplicate_fresh" if event.shift_pressed else "duplicate")
             _: return false
     elif code >= KEY_1 and code <= KEY_9:
         var key := key_at(code - KEY_1)
