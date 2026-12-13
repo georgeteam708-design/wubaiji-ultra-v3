@@ -239,6 +239,10 @@ func _ready() -> void:
         data.clear()
         _alert("转向数据缺失")
         return
+    if not basin.bind_rolls(data, directions, duration):
+        data.clear()
+        _alert("扇面转向数据不完整")
+        return
     add_child(track)
     track.failed.connect(func(reason): hud.notice(reason))
     track.setup(data,args.has("--mute"))

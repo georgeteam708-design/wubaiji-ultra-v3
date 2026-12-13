@@ -174,11 +174,19 @@ void sky() {
         // Optical extinction near the horizon also softens stars in the IBL.
         float elevation = max(d.y, 0.0);
         float airglow = exp(-elevation * 8.5);
-        vec3 dark = harbor ? vec3(0.009, 0.021, 0.043) : vec3(0.017, 0.018, 0.024);
-        vec3 rim = harbor ? vec3(0.013, 0.047, 0.085) : vec3(0.031, 0.035, 0.046);
-        vec3 peaks = max(vec3(0.0), starlight - vec3(0.48));
-        float visibility = smoothstep(0.09, 0.78, elevation) * (harbor ? 0.004 : 0.082);
-        bg = mix(dark, rim, airglow) + visibility * peaks / (1.0 + peaks * 0.38);
+        vec3 dark = harbor ? vec3(0.009, 0.021, 0.043) : vec3(0.008, 0.016, 0.039);
+        vec3 rim = harbor ? vec3(0.013, 0.047, 0.085) : vec3(0.032, 0.052, 0.088);
+        // Separate the photographed diffuse sky from compact highlights by
+        // luminance to retain the original star colour through extinction.
+        float value = dot(starlight, vec3(0.213, 0.715, 0.072));
+        float extinction = exp(-0.138 / max(elevation, 0.012));
+        float peaks = max(0.0, value - 0.68);
+        vec3 star = starlight * (peaks / max(0.68, value)) / (1.0 + 0.29 * peaks);
+        float visibility = extinction * (harbor ? 0.026 : 0.36);
+        bg = mix(dark, rim, airglow) + visibility * star;
+        if (!harbor) {
+            bg += vec3(0.025, 0.038, 0.066) * min(0.62, value) * extinction;
+        }
         if (harbor) {
             float clouds = dot(daylight, vec3(0.21, 0.72, 0.07));
             float bounce = clouds / (clouds + 0.45);

@@ -44,6 +44,7 @@ def _axes(spec: Row, base: int) -> list[tuple[str, _Axis]]:
 class Motion:
     _universes: dict[int, int] = field(default_factory=dict)
     _motors: list[tuple[tuple[float, float, float], list[_Axis]]] = field(default_factory=list)
+    _rolled: list[int] = field(default_factory=list)
     _lamps: list[tuple[int, list[Head]]] = field(default_factory=list)
     _lifts: list[_Axis] = field(default_factory=list)
 
@@ -62,6 +63,11 @@ class Motion:
                 rotate.append(axis)
         if rotate:
             metadata["direction_index"] = len(self._motors)
+            # Only an actual third rotating joint on a sheet emitter needs
+            # another axis. Never infer one from an appearance or a lift.
+            if len(rotate) == 3 and metadata.get("role") in ("fan", "film", "waterscreen", "mist_curtain"):
+                metadata["roll_index"] = len(self._rolled)
+                self._rolled.append(len(self._motors))
             self._motors.append((metadata["rotation_deg"], rotate))
         if not nozzle and heads:
             index = len(self._lamps)
@@ -69,11 +75,11 @@ class Motion:
             self._lamps.append((base, list(heads)))
 
     @property
-    def strides(self) -> tuple[int, int, int]:
-        return (3 * len(self._motors), 3 * len(self._lamps), len(self._lifts))
+    def strides(self) -> tuple[int, int, int, int]:
+        return (3 * len(self._motors), 3 * len(self._lamps), len(self._lifts), len(self._rolled))
 
     def prepare(self, count: int) -> tuple[Row, MotionWriter | None]:
-        direction, lamp, lift = self.strides
+        direction, lamp, lift, roll = self.strides
         row = {
             "direction_count": len(self._motors),
             "lamp_count": len(self._lamps),
@@ -82,6 +88,8 @@ class Motion:
             "lamps": bytearray(count * lamp),
             "lifts": bytearray(count * lift),
         }
+        if roll:
+            row.update(roll_count=roll, rolls=bytearray(count * roll))
         return row, MotionWriter(self, row) if any(self.strides) else None
 
 
@@ -95,11 +103,16 @@ class MotionWriter:
         self._step = min(32, max(1, 65536 // max(motion.strides)), max(1, (4 << 20) // (_STRIDE * len(self.universes))))
         self._raw = bytearray()
         self._output = row
-        self._mount = np.deg2rad(np.asarray([m for m, _ in motion._motors]))
+        self._count = len(motion._motors)
+        self._rolled = motion._rolled
+        # Rotate slot +X through precisely the same joints as outlet +Y,
+        # in the same batch. The extra columns exist only during export.
+        motors = motion._motors + [motion._motors[i] for i in self._rolled]
+        self._mount = np.deg2rad(np.asarray([m for m, _ in motors]))
         self._axes = []
         for i in reversed(range(max((len(a) for _, a in motion._motors), default=0))):
             missing = _Axis(0, 0, (0, 1, 0), 0, 0)
-            rows = [a[i] if i < len(a) else missing for _, a in motion._motors]
+            rows = [a[i] if i < len(a) else missing for _, a in motors]
             axis = np.array([a.axis for a in rows], dtype=float)
             axis /= np.maximum(1e-9, np.linalg.norm(axis, axis=1)[:, None])
             self._axes.append(
@@ -142,7 +155,7 @@ class MotionWriter:
 
         block = np.frombuffer(self._raw, dtype=np.uint8).reshape(count, -1)
         if self._axes:
-            self._write("directions", self._directions(block))
+            self._write_axes(block)
         if self._lights:
             final = np.zeros((count, len(self._lights[0]), 3), dtype=np.uint32)
             for lookup in self._lights:
@@ -154,11 +167,12 @@ class MotionWriter:
             lift = block[:, self._lift].astype(np.uint32)
             self._write("lifts", (lift[:, :, 0] * 256 + lift[:, :, 1] + 128) // 257)
 
-    def _directions(self, block: np.ndarray) -> np.ndarray:
+    def _write_axes(self, block: np.ndarray) -> None:
         import numpy as np
 
         v = np.zeros((len(block), len(self._mount), 3))
-        v[:, :, 1] = 1
+        v[:, : self._count, 1] = 1
+        v[:, self._count :, 0] = 1
         for high, low, axis, lo, span in self._axes:
             angle = lo + span * ((block[:, high] * 256.0 + block[:, low]) / 65535)
             c = np.cos(angle)[:, :, None]
@@ -171,4 +185,23 @@ class MotionWriter:
             x, y = (i + 1) % 3, (i + 2) % 3
             c, s = np.cos(self._mount[:, i]), np.sin(self._mount[:, i])
             v[:, :, x], v[:, :, y] = v[:, :, x] * c - v[:, :, y] * s, v[:, :, x] * s + v[:, :, y] * c
-        return np.rint(v * 127 + 128).reshape(len(block), -1)
+        directions = np.rint(v[:, : self._count] * 127 + 128)
+        self._write("directions", directions.reshape(len(block), -1))
+        if self._rolled:
+            self._write("rolls", _slot_roll(directions[:, self._rolled] - 128, v[:, self._count :]))
+
+
+def _slot_roll(axis: np.ndarray, slot: np.ndarray) -> np.ndarray:
+    """One cyclic byte around the *quantized* axis. See water/slot_axis.gdshaderinc."""
+    import numpy as np
+
+    # Change reference before the pole. Select by integer X so RGBAH storage
+    # cannot move a sample to the wrong side of the seam during playback.
+    ref = np.zeros_like(axis)
+    ref[:, :, 0] = np.abs(axis[:, :, 0]) <= 100
+    ref[:, :, 2] = 1 - ref[:, :, 0]
+    normal = axis / np.maximum(1.0, np.linalg.norm(axis, axis=2, keepdims=True))
+    tangent = np.cross(normal, ref)
+    side = np.sum(slot * tangent, axis=2)
+    front = np.sum(slot * np.cross(tangent, normal), axis=2)
+    return np.rint(np.arctan2(side, front) * (128 / np.pi)) % 256

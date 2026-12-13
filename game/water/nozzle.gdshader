@@ -19,6 +19,8 @@ varying vec3 local_normal;
 // Bind-space position in lens radii. W separates the cup and optical faces.
 varying vec4 optic;
 
+#include "slot_axis.gdshaderinc"
+
 // Recover Rx*Rz directly from the desired local +Y direction. At the
 // horizontal pole there is no unique outer rotation. Keep it upright.
 mat3 aim(vec3 d, bool outer) {
@@ -95,8 +97,9 @@ void vertex() {
             }
         }
         if (joint.w > 0.5) {
-            vec3 raw = use_park ? vec3(0.0) :
-                texelFetch(axes, ivec2(motor, row), 0).rgb * 255.0 - vec3(128.0);
+            bool slot = joint.w > 3.5;
+            vec4 heading = use_park && !slot ? vec4(1.0) : texelFetch(axes, ivec2(motor, row), 0);
+            vec3 raw = heading.rgb * 255.0 - vec3(128.0);
             if (use_park || dot(raw, raw) > 0.2) {
                 mat3 rotation;
                 if (use_park) {
@@ -105,10 +108,20 @@ void vertex() {
                     vec3 axis = normalize(transpose(mat3(MODEL_MATRIX)) * raw);
                     rotation = aim(axis, joint.w < 1.5);
                 }
+                if (slot && heading.a < 1.0 && dot(raw, raw) > 0.2) {
+                    // Preserve the slot's axial offset through a park/reopen
+                    // stroke. The park override only replaces the two yokes.
+                    mat3 mount_inverse = transpose(mat3(MODEL_MATRIX));
+                    vec3 side = mount_inverse * sheet_across(heading);
+                    mat3 live = use_park ? aim(normalize(mount_inverse * raw), false) : rotation;
+                    vec2 turn = normalize(vec2(dot(live[0], side), dot(live[2], side)));
+                    vec3 x = rotation[0] * turn.x + rotation[2] * turn.y;
+                    rotation = mat3(x, rotation[1], cross(x, rotation[1]));
+                }
                 // Bind the hose's foot to the plinth and its ferrules to
                 // the moving inlet. Intermediate rings carry a longitudinal
                 // skin weight instead of stretching along a world axis.
-                float weight = joint.w > 2.5 ? smoothstep(0.0, 0.96, UV2.y) : 1.0;
+                float weight = joint.w > 2.5 && !slot ? smoothstep(0.0, 0.96, UV2.y) : 1.0;
                 vec3 moved = joint.xyz + rotation * (VERTEX - joint.xyz);
                 VERTEX = mix(VERTEX, moved, weight);
                 vec3 rotated = rotation * NORMAL;

@@ -79,9 +79,9 @@ func _bind(key: String, data: Dictionary) -> void:
             driver = 1
             pivot = Assets.vec(node.pivot_bind)
         elif semantic == "motor_y_rad" or semantic == "device_z_rad":
-            # A direction vector provides no independent axial roll. Carry
-            # the slot with its parent, without fabricating a third angle.
-            driver = 2
+            # The slot rotates about the outlet line through the inner hub.
+            # Only this child gets roll. Lamps and yokes follow their parents.
+            driver = 4 if semantic == "device_z_rad" else 2
             pivot = hub
         elif id == 3 and data.get("hose_weights", false):
             driver = 3

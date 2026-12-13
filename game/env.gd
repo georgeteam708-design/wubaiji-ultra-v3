@@ -39,6 +39,8 @@ func _ready() -> void:
     environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
     environment.background_mode = Environment.BG_SKY
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+    # Diffuse bounce in shaded areas. Specular reflections still use the HDR sky.
+    environment.ambient_light_color = Color(0.265, 0.333, 0.427)
     environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
     environment.tonemap_mode = Environment.TONE_MAPPER_AGX
     environment.tonemap_exposure = 1.0
@@ -151,10 +153,11 @@ func solar(hour:float, start:float, air:Node) -> float:
     var sun_height:=maxf(maxf(altitude,0.002),-phase*0.66*moon)
     sun.rotation=Vector3(-sun_height,PI-yaw,0)
     sun.light_color=direct
-    environment.ambient_light_energy=lerpf(1.34,0.54,day)
-    environment.adjustment_contrast=lerpf(1.0,1.13,day)
-    # Reserve bloom for direct light. Restrict the large kernels in
-    # dense shows to avoid a single luminous curtain across the pool.
+    # The sky at full weight ignores the ambient colour and energy.
+    # Fade out the fill entirely in daylight, with less fill in the lit city.
+    var bounce := 0.10 if _key == "quay" else 0.16
+    environment.ambient_light_sky_contribution = 1.0 - bounce * (1.0 - day)
+    environment.ambient_light_energy = 1.0
     # The contrast control is applied after tonemapping. A fixed daylight
     # grade used to crush the first few stops of the night image to black.
     environment.adjustment_contrast = lerpf(1.015, 1.13, day)

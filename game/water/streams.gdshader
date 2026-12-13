@@ -44,16 +44,31 @@ vec4 flow_at(float age, int jet) {
     return mix(a, b, fract(dt));
 }
 
+#include "slot_axis.gdshaderinc"
+
 // A small subset of fixtures rotate. Their own history is indexed by motor
 // slot, never by the order of instances inside a visual batch.
-vec3 orientation_at(float age, int motor, vec3 fallback) {
+vec3 launch_orientation(float age, int motor, vec3 fallback, bool sheet, inout vec3 across) {
     int rows = textureSize(axes, 0).y;
     float dt = clamp(age * launch_hz - subtick, 0.0, float(rows - 1));
     int j = (row - int(dt) + rows) % rows;
-    vec3 a = texelFetch(axes, ivec2(motor, j), 0).rgb;
-    vec3 b = texelFetch(axes, ivec2(motor, (j + rows - 1) % rows), 0).rgb;
-    vec3 direction = mix(a, b, fract(dt)) * 255.0 - vec3(128.0);
+    vec4 a = texelFetch(axes, ivec2(motor, j), 0);
+    vec4 b = texelFetch(axes, ivec2(motor, (j + rows - 1) % rows), 0);
+    if (sheet && a.a < 1.0 && b.a < 1.0) {
+        // Interpolate vectors, never cyclic turn bytes (255 -> 0).
+        vec3 newer = sheet_across(a);
+        vec3 older = sheet_across(b);
+        // An abrupt cue reversal must not collapse the slot into a point.
+        across = dot(newer, older) < -0.95
+            ? (fract(dt) < 0.5 ? newer : older) : mix(newer, older, fract(dt));
+    }
+    vec3 direction = mix(a.rgb, b.rgb, fract(dt)) * 255.0 - vec3(128.0);
     return dot(direction, direction) > 0.2 ? normalize(direction) : fallback;
+}
+
+vec3 orientation_at(float age, int motor, vec3 fallback) {
+    vec3 unused_axis = vec3(0.0);
+    return launch_orientation(age, motor, fallback, false, unused_axis);
 }
 
 // Same horizontal drag and slot gravity integral as native FountainSimulation.
@@ -223,7 +238,7 @@ void vertex() {
     if (curtain) {
         age = sqrt(2.0 * gnd / g) * (family < 0.5 ? UV.y : 1.0);
     } else if (motor >= 0) {
-        axis = orientation_at(age, motor, axis);
+        axis = launch_orientation(age, motor, axis, type_id == 1, across);
         vec3 spindle = cross(across, axis);
         if (length(spindle) > 0.001) across = normalize(cross(axis, spindle));
     }
@@ -262,7 +277,11 @@ void vertex() {
         float other_age = VERTEX.z * span;
         float other_speed = rise * g * sqrt(flow_at(other_age, slot).x);
         vec3 other_axis = axis;
-        if (motor >= 0) other_axis = orientation_at(other_age, motor, normalize(MODEL_MATRIX[1].xyz));
+        vec3 other_across = across;
+        if (motor >= 0) {
+            other_axis = launch_orientation(other_age, motor, normalize(MODEL_MATRIX[1].xyz),
+                type_id == 1, other_across);
+        }
         vec3 gradient = other_axis * other_speed - axis * speed;
         float split = length(gradient) * max(age, other_age);
         if (numeric) {
@@ -276,6 +295,12 @@ void vertex() {
             detachment = 1.0 - (1.0 - smoothstep(1.4, 2.9, split)) / (1.0 + 0.42 * split);
         } else {
             detachment = smoothstep(0.18, 0.85, split);
+            // Unlike a round jet, a slot can turn with an unchanged axis.
+            // Break just the stretched segment, retaining ballistic drops.
+            if (type_id == 1) {
+                float turn = length(other_across - across);
+                detachment = max(detachment, smoothstep(0.52, 1.41, turn));
+            }
         }
         energy *= 1.0 - detachment;
     }
@@ -621,10 +646,25 @@ void vertex() {
         // On a submerged head the scattering point is the intersection
         // of the rising jet with the lake, not the hidden valve beneath it.
         float depth = max(0.0, water_y - origin.y);
-        float vertical = speed * axis.y;
+        // This quad represents wet spray, not the lamp lens. A held
+        // pneumatic trigger cannot keep scattering after the charge passes.
+        // The emitter glass and its specular return keep their own RGB.
+        float jet_speed = speed;
+        vec4 pulse = vec4(0.0);
+        if (airburst && has_burst_events) {
+            pulse = texelFetch(burst_events, ivec2(slot, 0), 0);
+            jet_speed = rise * g * sqrt(max(0.0, pulse.y));
+        }
+        float vertical = jet_speed * axis.y;
         float residual = vertical * vertical - 2.0 * g * depth;
         float dt = 2.0 * depth / max(0.01, vertical + sqrt(max(0.0, residual)));
-        world.xz += axis.xz * speed * jet_drift(min(dt, period));
+        if (airburst && has_burst_events) {
+            float elapsed = clock - pulse.x - dt;
+            float wet = smoothstep(0.0, min(0.025, max(0.00001, pulse.z)), elapsed);
+            wet *= 1.0 - smoothstep(pulse.z, pulse.z + 0.095, elapsed);
+            energy = smoothstep(0.001, 0.08, pulse.y) * wet;
+        }
+        world.xz += axis.xz * jet_speed * jet_drift(min(dt, period));
         world.y += depth;
         energy *= smoothstep(0.0, 0.8, residual) * step(water_y, CAMERA_POSITION_WORLD.y);
         float chromatic = smoothstep(0.08, 0.75, lamp_power - min(lamp.r, min(lamp.g, lamp.b)));

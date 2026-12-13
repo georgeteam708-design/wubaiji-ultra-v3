@@ -45,6 +45,14 @@ var _orientation: Image
 var _axis_strip: Image
 var _rotations: ImageTexture
 var _prior_axes := PackedByteArray()
+var _rolls := PackedByteArray()
+var _roll_axes := PackedByteArray()
+var _roll_slots := PackedInt32Array()
+var _roll_count := 0
+var _roll_stride := 0
+var _roll_fps := 0.0
+var _roll_duration := 0.0
+var _prior_roll_frame := -1
 var _moving := PackedInt32Array()
 var _headings := PackedVector3Array()
 var _pressures := PackedFloat32Array()
@@ -73,6 +81,62 @@ var _restore_axes: Image
 var _restore_flow := PackedByteArray()
 
 
+# Sparse, frame-major turns. Keep a reference to the decoded heading bank to
+# recover matching launch poses on a dropped frame, without a second texture.
+func bind_rolls(data: Dictionary, directions: PackedByteArray, duration: float) -> bool:
+    _roll_count = 0
+    _rolls = PackedByteArray()
+    _roll_axes = PackedByteArray()
+    _roll_slots.clear()
+    _prior_roll_frame = -1
+    if data.get("roll_count", 0) == 0:
+        return data.get("rolls", "") == ""
+    if not (data.roll_count is int or data.roll_count is float):
+        return false
+    var count := int(data.roll_count)
+    var width := int(data.get("direction_count", 0))
+    if count != data.roll_count or count < 1 or count > width or width > data.fixtures.size():
+        return false
+    if not data.get("rolls") is String or not is_finite(duration) or duration <= 0.0:
+        return false
+    var turns := Marshalls.base64_to_raw(data.rolls)
+    if turns.is_empty() or turns.size() != count * data.frame_count or directions.size() != width * 3 * data.frame_count:
+        return false
+    var seen := {}
+    var slots := PackedInt32Array()
+    slots.resize(width)
+    slots.fill(-1)
+    for fixture: Dictionary in data.fixtures:
+        if not fixture.has("roll_index"):
+            continue
+        if not (fixture.roll_index is int or fixture.roll_index is float):
+            return false
+        var index := int(fixture.roll_index)
+        var motor := int(fixture.get("direction_index", -1))
+        if index < 0 or index >= count or seen.has(index) or motor < 0 or motor >= width:
+            return false
+        if index != fixture.roll_index or slots[motor] != -1 or MESHES.family(fixture.get("role", "")) != 1:
+            return false
+        seen[index] = true
+        # Nonnegative slots use pump slew. -1 is an ordinary unfiltered
+        # heading, -2 and below address only the sparse sheet turns.
+        slots[motor] = -2 - index
+    if seen.size() != count:
+        return false
+    _roll_axes = directions
+    _roll_slots = slots
+    _roll_stride = width * 3
+    _rolls = turns
+    _roll_count = count
+    _roll_fps = data.fps
+    _roll_duration = duration
+    return true
+
+
+func _roll_frame(seconds: float) -> int:
+    return clampi(floori(fposmod(seconds, _roll_duration) * _roll_fps), 0, _rolls.size() / _roll_count - 1)
+
+
 func setup(world_key: String, fixtures: Array, water_y: float, high: bool, jet_path: String = "") -> void:
     # A world/quality rebuild keeps the same show. Carry the last *presented*
     # row across it: a motor may still have been following a previous target.
@@ -97,6 +161,7 @@ func setup(world_key: String, fixtures: Array, water_y: float, high: bool, jet_p
     _axis_strip = null
     _rotations = null
     _prior_axes = PackedByteArray()
+    _prior_roll_frame = -1
     _moving.clear()
     _headings.clear()
     _pressures.clear()
@@ -325,8 +390,11 @@ func _setup_streams(fixtures: Array, high: bool) -> void:
     _streams.set_shader_parameter("launch_hz", float(LAUNCH_HZ))
 
     if motor_count > 0 and motor_count <= fixtures.size():
-        _moving.resize(motor_count)
-        _moving.fill(-1)
+        if _roll_slots.size() == motor_count:
+            _moving = _roll_slots.duplicate()
+        else:
+            _moving.resize(motor_count)
+            _moving.fill(-1)
         _headings.resize(motor_count)
         _pressures.resize(motor_count)
         for index in motors:
@@ -498,7 +566,8 @@ func _apply_park() -> void:
 
 func animate(seconds: float, samples: PackedByteArray, directions: PackedByteArray = PackedByteArray(),
         parked_seek := false) -> void:
-    if seconds != _last_time or samples != _latest or directions != _prior_axes:
+    var roll_frame := _roll_frame(seconds) if _roll_count else -1
+    if seconds != _last_time or samples != _latest or directions != _prior_axes or roll_frame != _prior_roll_frame:
         refresh_reflection()
         _last_time = seconds
 
@@ -524,7 +593,7 @@ func animate(seconds: float, samples: PackedByteArray, directions: PackedByteArr
     _lamps.set_shader_parameter("row", posmod(tick, rows))
     _joints.set_row(posmod(tick, rows))
     _streams.set_shader_parameter("subtick", maxf(0.0, seconds * LAUNCH_HZ - tick))
-    if tick == _tick and _latest == samples and directions == _prior_axes:
+    if tick == _tick and _latest == samples and directions == _prior_axes and roll_frame == _prior_roll_frame:
         return
     # Native water simulation commits launches at 30 Hz. On a seek establish a
     # steady-state plume at the new value, without replaying old hydraulic data.
@@ -535,17 +604,19 @@ func animate(seconds: float, samples: PackedByteArray, directions: PackedByteArr
         # Upload both textures once, even when multiple rows were filled.
         var count := fill if fill < rows else 1
         for i in count:
+            var time := tick - count + 1 + i
             var jets := samples.duplicate()
             if _restore_axes and _restore_flow.size() == samples.size() and _restore_axes.get_size() == _axis_strip.get_size():
                 jets = _restore_launch()
             else:
-                _steer(jets, directions, fill == rows)
-            var time := tick - count + 1 + i
+                var pose := _roll_frame(float(time) / LAUNCH_HZ) if _roll_count and time != tick else roll_frame
+                _steer(jets, directions, fill == rows, pose)
             var n := rows if fill == rows else 1
             _append_strip(_orientation, _axis_strip, time, n)
             _append(_emission, jets, time, n)
         _rotations.update(_orientation)
         _prior_axes = directions.duplicate()
+        _prior_roll_frame = roll_frame
     else:
         _append(_emission, samples, tick, fill)
     _history.update(_emission)
@@ -576,10 +647,18 @@ func _restore_launch() -> PackedByteArray:
 # Preview only. Smooth mechanical slew and pump response on the moving
 # heads, never the raw bank, LED channels, closed valves or airbursts.
 # A seek snaps the history to its recorded pressure and heading.
-func _steer(jets: PackedByteArray, axes: PackedByteArray, reset: bool) -> void:
+func _steer(jets: PackedByteArray, axes: PackedByteArray, reset: bool, roll_frame := -1) -> void:
     for motor in _moving.size():
         var slot := _moving[motor]
         var k := motor * 3
+        if slot < -1 and roll_frame >= 0:
+            var j := roll_frame * _roll_stride + k
+            var pose := Color8(_roll_axes[j], _roll_axes[j + 1], _roll_axes[j + 2])
+            # All 256 turns are exact in half-float. Alpha 1 stays reserved
+            # for legacy headings and for every motor without a roll stream.
+            pose.a = float(_rolls[roll_frame * _roll_count - slot - 2]) / 256.0
+            _axis_strip.set_pixel(motor, 0, pose)
+            continue
         if slot < 0:
             _axis_strip.set_pixel(motor, 0, Color8(axes[k], axes[k+1], axes[k+2]))
             continue
