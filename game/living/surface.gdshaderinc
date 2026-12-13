@@ -289,6 +289,41 @@ void fragment() {
         grain = mix(mix(grain, 0.19, wet * 0.77), 0.87, frost);
         metallic *= 1.0 - frost;
     }
+    #ifndef LIVING_MOTION
+    // The sky cubemap contains no neighbouring buildings. Estimate the
+    // visible hemisphere at street level, transitioning to full sky above
+    // the mid-rise terraces. The open water and inner arcade are unaffected.
+    if (quay && length(place.xz) > 123.0) {
+        float urban = smoothstep(123.0, 154.0, length(place.xz));
+        float street = urban * (1.0 - smoothstep(3.0, 57.0, place.y));
+        float block = fault(place.xz * 0.044);
+        float sky_view = 1.0 - street * (0.77 - 0.24 * block);
+        AO = sky_view;
+        AO_LIGHT_AFFECT = 0.26;
+        if (finish == TOWER) {
+            // Louvres cast a local shadow and attenuate the sky reflection
+            // between blocks. Avoid bright mirror glass all the way down.
+            grain += 0.098 * street;
+            base *= (1.0 - 0.32 * street) * (0.93 + 0.18 * block);
+            metallic *= 1.0 - 0.36 * street;
+        } else if (finish != ROAD && slope > 0.72) {
+            // Drainage channels border long stone slabs. The derivative
+            // footprint filters the joints before they become subpixel.
+            vec2 p = place.xz * vec2(0.44, 0.88);
+            vec2 footprint = fwidth(p);
+            p.x += 0.5 * mod(floor(p.y), 2.0);
+            vec2 border = 0.5 - abs(fract(p) - 0.5);
+            vec2 width = max(vec2(0.013), footprint * 0.49);
+            vec2 grout = 1.0 - smoothstep(vec2(0.0), width, border);
+            float joint = max(grout.x, grout.y) * (1.0 - smoothstep(0.14, 0.65, max(width.x, width.y)));
+            float stone = fault(floor(p) + 26.71);
+            float salt = fault(place.xz * 0.96);
+            float stain = 0.54 + block * 0.24 + salt * 0.15 + stone * 0.22;
+            base *= mix(1.0, stain * (1.0 - 0.37 * joint), urban);
+            grain = clamp(grain + urban * (0.16 * joint - 0.12 * salt), 0.19, 1.0);
+        }
+    }
+    #endif
     NORMAL_MAP = normal_sample;
     NORMAL_MAP_DEPTH = depth;
     ALBEDO = base;

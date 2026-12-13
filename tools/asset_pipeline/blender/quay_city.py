@@ -35,6 +35,10 @@ def polar(a, r, h):
     return Vector((sin(a) * r, cos(a) * r, h))
 
 
+def inner_bank(a):
+    return min(257.8, 248 + 11 * cos(9 * a) + 6 * sin(18 * a))
+
+
 class Panels:
     """One mesh for all facades or all carriageways, independent UVs per face."""
 
@@ -56,6 +60,7 @@ class Districts:
     def __init__(self, quay):
         self.q = quay
         self.rng = Random(78641)
+        self.architecture = Random(149288)
         self.walls = Panels()
         self.road = Panels()
 
@@ -115,7 +120,7 @@ class Districts:
             arc = np.linspace(lo, hi, 76)
             bank = [
                 (
-                    polar(a, 248 + 11 * cos(9 * a) + 6 * sin(18 * a), 1.61),
+                    polar(a, inner_bank(a), 1.61),
                     polar(a, 477 + 30 * sin(12 * a) + 16 * sin(19 * a), 1.61),
                 )
                 for a in arc
@@ -132,10 +137,10 @@ class Districts:
                 self.highway([polar(a, r, 1.725) for r in (273, 405)], 7)
         for a in BRIDGES:
             for direction in (-1, 1):
-                q.frame(a + 0.018 + direction * 0.088, 162)
-                self.wall(0, 0, 1.31, 8.6, 11.3, 2, GLASS[2], 0)
-                q.box(q.shell, (0, 0, 8.53), (9.27, 12.4, 0.45), SLATE)
-                q.panel(q.letters, (0, -6.36, 8.53), 8.96, 0.25, (0.43, 0.24, 0.097))
+                q.frame(a + 0.018 + direction * 0.088, 163.7)
+                self.wall(0, 0, 1.31, 8.6, 8.4, 2, GLASS[2], 0)
+                q.box(q.shell, (0, 0, 8.53), (9.27, 9.3, 0.45), SLATE)
+                q.panel(q.letters, (0, -4.72, 8.53), 8.96, 0.25, (0.43, 0.24, 0.097))
                 self.grass(a + direction * 0.057, 154, 1.32, 4.22)
             self.highway(
                 [
@@ -187,6 +192,7 @@ class Districts:
         step = round(floors * 0.32) if floors > 10 and style in (1, 2) else 0
         corner = w * 0.14 if style == 3 else 0
         h = self.wall(0, 0, base, w, d, floors - step, tint, corner)
+        self.reveal(w, d, h, floors - step, corner, style)
         shift = 0
         if step:
             shift = rng.choice((-1, 1)) * w * 0.11
@@ -201,6 +207,9 @@ class Districts:
                 q.box(q.iron, (x, -d * 0.5, h * 0.5 + 1.31), (0.54, 1.21, h - 0.56), SLATE)
                 q.panel(q.letters, (x, -d * 0.5 - 0.64, h * 0.54), 0.18, h * 0.71, (0.21, 0.117, 0.044))
         if floors > 7:
+            if floors < 15 or style == 0:
+                q.box(q.iron, (shift - w * 0.13, 0, h + 3.18), (w * 0.38, d * 0.48, 2.09), STONE)
+                q.box(q.shell, (shift - w * 0.13, 0, h + 4.26), (w * 0.41, d * 0.51, 0.24), SLATE)
             crown = rng.choice(ACCENTS)
             q.box(q.shell, (shift, 0, h + 1.13), (w * 0.81, d * 0.71, 2.34), SLATE)
             if style in (0, 2):
@@ -209,7 +218,7 @@ class Districts:
             if floors >= 15:
                 self.lantern(shift, h, w, d, crown, style)
         else:
-            q.box(q.shell, (w * 0.1, 0, h + 0.64), (w * 0.47, d * 0.52, 1.31), STONE if style == 1 else SLATE)
+            self.plant_room(shift, 0, h, w, d, floors)
 
     def lantern(self, x, h, w, d, c, style):
         q = self.q
@@ -319,9 +328,9 @@ class Districts:
             q.box(q.shell, (x, y, 1.19), (s - 0.1, 42.0, 0.19), (0.057, 0.118, 0.045))
             q.box(q.strip, (side * (s - 3.01), y, 1.22), (0.136, 35.74, 0.148), (0.36, 0.29, 0.15))
             if j in (0, 2):
-                for i in range(4):
-                    p = q.pos(x, y + i * 9 - 13.5, 1.28)
-                    q.leaves.sweep(((p, 2.65), (p + UP * 3.92, 3.17), (p + UP * 6.19, 0.8)), (0.061, 0.117, 0.053), 6)
+                q.box(q.stone, (x - side * 3.7, y, 1.29), (2.28, 41.96, 0.18), STONE)
+                for i in range(5):
+                    self.copse(a + x / (342 + y), 342 + y + i * 7.8 - 15.6, 1.28, self.architecture.uniform(3.3, 6.65))
 
     def grass(self, a, r, z, h):
         q = self.q
@@ -342,6 +351,190 @@ class Districts:
             )
             _spray(q.sprays, rng, center, (radius * 1.38, radius * 1.42), (0.095, 0.154, 0.062), 2)
 
+    def plant_room(self, x, y, z, w, d, floors):
+        """Group rooftop equipment over the service cores."""
+        q = self.q
+        rng = self.architecture
+        z += 0.02
+        if floors <= 4:
+            p = (x - w * 0.16, y, z + 0.51)
+            q.box(q.shell, p, (w * 0.4, d * 0.67, 1.11), SLATE)
+            q.box(q.iron, (p[0], p[1], z + 1.13), (w * 0.42, d * 0.71, 0.27), STONE)
+            if rng.random() < 0.5:
+                q.box(q.shell, (x + w * 0.25, y, z + 0.33), (w * 0.22, d * 0.6, 0.81), STONE)
+            return
+        size = min(w, d)
+        r = size * 0.146
+        p = q.pos(x - w * 0.207, y, z)
+        if rng.random() < 0.34:
+            q.copper.sweep(
+                (
+                    (p - UP * 0.03, r * 0.83),
+                    (p + UP * 1.1, r * 0.79),
+                    (p + UP * 1.15, r),
+                    (p + UP * 4.56, r),
+                    (p + UP * 5.54, r * 0.17),
+                ),
+                STONE,
+                8,
+            )
+            q.box(q.iron, (x + w * 0.217, y, z + 1.29), (w * 0.34, d * 0.72, 2.7), SLATE)
+        else:
+            h = rng.uniform(2.5, 6.8)
+            q.box(q.iron, (x - w * 0.15, y, z + h * 0.5 - 0.1), (w * 0.49, d * 0.74, h), SLATE)
+            q.box(q.shell, (x + w * 0.26, y, z + 1.07), (w * 0.26, d * 0.56, 2.29), STONE)
+            q.box(q.shell, (x - w * 0.15, y, z + h), (w * 0.52, d * 0.77, 0.37), STONE)
+            if floors > 12:
+                q.iron.rail(p + UP * (h - 0.1), p + UP * (h + 6), 0.18, SLATE)
+        # The skyline carries narrow mechanical service levels and setback brows.
+        if floors > 8:
+            for k in range(3, floors, 5):
+                q.panel(q.copper, (x, y - d * 0.5 - 0.07, z - 3.57 * k), w, 0.72, SLATE)
+
+    def reveal(self, w, d, h, floors, corner, style):
+        q = self.q
+        r = self.architecture
+        # Keep a 2.6 m deep covered entrance between the street and the lobby.
+        depth = d * 0.5
+        if d <= 16 or q.origin.length < 200:
+            span = w * 0.52
+            q.box(q.shell, (0, -depth - 1.01, 4.67), (span, 2.66, 0.48), SLATE)
+            for side in (-1, 1):
+                q.box(q.copper, (span * 0.435 * side, -depth - 1.81, 3.01), (0.31, 0.33, 3.21), STONE)
+            q.panel(q.letters, (0, -depth - 2.362, 4.69), span * 0.63, 0.163, (0.39, 0.29, 0.19))
+        if floors < 4:
+            return
+        if style in (0, 2):
+            for k in range(1, floors, 3):
+                q.box(q.shell, (0, -depth - 0.29, 1.59 + 3.57 * k), (w + 0.25, 0.91, 0.49), SLATE)
+                q.panel(q.iron, (0, -depth - 0.76, 1.76 + 3.57 * k), w, 0.125, STONE)
+        else:
+            for side in (-1, 1):
+                q.box(
+                    q.shell,
+                    (side * (w * 0.5 - corner - 0.58), -depth - 0.22, (h + 1.5) * 0.5),
+                    (0.59, 0.64, h - 1.45),
+                    STONE if style == 1 else SLATE,
+                )
+        if floors > 7 and r.random() > 0.6:
+            q.box(q.shell, (0, -depth - 0.86, h - 1.17), (w * 0.45, 2.09, 1.44), SLATE)
+
+    def promenade(self, a, b):
+        """A planted apron and a paved cycleway follow the survey contour."""
+        q = self.q
+        rng = self.architecture
+        bank = np.linspace(a, b, 76)
+        rows = []
+        for angle in bank:
+            low = inner_bank(angle)
+            high = 275 + 3.2 * sin(12 * angle) * sin(pi * (angle - a) / (b - a)) - 6.8
+            rows.append([polar(angle, t, 1.651) for t in (low + 0.09, low + 1.11, low + 3.64, high - 1.07, high)])
+        for first, second in pairwise(rows):
+            for i, (mesh, color) in enumerate(
+                ((q.stone, STONE), (q.deck, (0.189, 0.172, 0.154)), (q.shell, (0.046, 0.092, 0.051)), (q.stone, STONE))
+            ):
+                mesh.faces.append(
+                    tuple(mesh.point(p, color) for p in (first[i], second[i], second[i + 1], first[i + 1]))
+                )
+        count = round((b - a) * 259 / 11.3)
+        for i in range(count):
+            angle = a + (b - a) * (i + 0.5) / count
+            if any(abs(sin((angle - bear) * 0.5)) < 0.025 for bear in BRIDGES):
+                continue
+            low = inner_bank(angle)
+            high = 275 + 3.2 * sin(12 * angle) * sin(pi * (angle - a) / (b - a)) - 6.8
+            width = high - low
+            # Turn each seat to follow the local embankment tangent. Keep the
+            # bollard outside the pavilion footprint even after changing frames.
+            p = polar(angle, low + 2.55, 1.62)
+            tangent = polar(angle + 0.012, inner_bank(angle + 0.012), 0) - polar(
+                angle - 0.012, inner_bank(angle - 0.012), 0
+            )
+            q.t = tangent.normalized()
+            q.n = UP.cross(q.t)
+            q.origin = polar(angle, low + 1.82, 0)
+            q.box(q.shell, (0, 0.08, 1.92), (6.17, 0.76, 0.64), STONE)
+            q.panel(q.strip, (0, -0.313, 1.87), 2.31, 0.149, (0.25, 0.17, 0.083))
+            if i % 9 in (1, 2, 3) and width > 18:
+                self.canopy(angle, low + 10.1)
+            elif width > 11:
+                self.copse(angle, low + width * 0.58, 1.65, rng.uniform(3.34, 5.37))
+            if i % 2 == 0:
+                p += tangent.normalized() * 3.47
+                q.iron.rail(p, p + UP * 4.55, 0.089, SLATE)
+                q.letters.rail(p + UP * 4.46, p + UP * 4.89, 0.22, (0.58, 0.46, 0.31))
+
+    def canopy(self, a, r):
+        q = self.q
+        q.frame(a, r)
+        q.box(q.stone, (0, 0, 1.84), (10.42, 7.52, 0.55), STONE)
+        q.box(q.shell, (0, 1.91, 3.49), (7.37, 1.62, 2.92), SLATE)
+        q.panel(q.lit, (0, 1.08, 3.42), 6.48, 1.99, (0.39, 0.31, 0.24))
+        for s in (-1, 1):
+            q.box(q.iron, (3.28 * s, -2.69, 3.54), (0.19, 0.25, 3.36), SLATE)
+        q.box(q.copper, (0, 0, 5.19), (10.61, 7.62, 0.49), STONE)
+        q.box(q.shell, (0, 0.23, 5.56), (9.8, 6.91, 0.44), SLATE)
+        q.panel(q.letters, (0, -3.83, 5.21), 8.22, 0.113, (0.85, 0.47, 0.21))
+
+    def copse(self, a, r, z, h):
+        """Layered silhouettes read as soft canopies from the far shore."""
+        from aether_groves import _spray
+
+        q = self.q
+        rng = self.architecture
+        p = polar(a, r, z)
+        q.shell.sweep(((p, 0.192), (p + UP * h * 0.78, 0.125)), SLATE, 4)
+        for k in range(3):
+            center = p + polar(a + k * tau / 3, h * 0.23, rng.uniform(0.54, 0.98) * h)
+            extent = h * rng.uniform(0.31, 0.46)
+            tint = (rng.uniform(0.041, 0.082), rng.uniform(0.096, 0.178), rng.uniform(0.041, 0.064))
+            q.leaves.sweep(
+                (
+                    (center - UP * 0.47 * extent, 0.59 * extent),
+                    (center + UP * 0.43 * extent, 0.71 * extent),
+                    (center + UP * 0.91 * extent, 0.23 * extent),
+                ),
+                (0.027, 0.057, 0.018),
+                4,
+            )
+            _spray(q.sprays, rng, center, (extent * 1.54, extent * 1.48), tint, 3)
+
+    def outskirts(self):
+        """Fill service parcels beyond the arterial, clear of the four bridge approaches."""
+        q = self.q
+        rng = self.architecture
+        for lo, hi in ISLANDS:
+            self.promenade(lo, hi)
+            for row in (444, 464, 485):
+                n = round((hi - lo) * row / 20)
+                for i in range(n):
+                    a = lo + (hi - lo) * (i + 0.5) / n
+                    reach = 477 + 30 * sin(12 * a) + 16 * sin(19 * a)
+                    if row + 23 > reach:
+                        continue
+                    q.frame(a, row)
+                    w = rng.uniform(10.1, 16.5)
+                    d = rng.uniform(9.01, 13.1)
+                    floors = rng.randint(3, 10)
+                    top = self.wall(0, 0, 1.58, w, d, floors, rng.choice(GLASS), 0)
+                    self.plant_room(0, 0, top, w, d, floors)
+            # Stone curbs interrupt otherwise uniform port paving at each side of the road.
+            for r in (342, 403):
+                arc = np.linspace(lo, hi, 76)
+                radii = [r + 3.2 * sin(12 * a) * sin(pi * (a - lo) / (hi - lo)) for a in arc]
+                for side in (-1, 1):
+                    for i in range(len(arc) - 1):
+                        angle = (arc[i] + arc[i + 1]) * 0.5
+                        if min(abs(angle - x) for x in np.linspace(lo + 0.05, hi - 0.05, 6)) * r < 8:
+                            continue
+                        path = [
+                            polar(arc[k], radii[k] + s * side, 1.671)
+                            for k, s in ((i, 6.2), (i + 1, 6.2), (i + 1, 8.12), (i, 8.12))
+                        ]
+                        if side < 0:
+                            path.reverse()
+                        q.stone.faces.append(tuple(q.stone.point(p, STONE) for p in path))
+
     def inland(self):
         """Small-grain blocks and a distant, discontinuous shore across the inlet."""
         q = self.q
@@ -358,19 +551,14 @@ class Districts:
                         if rng.random() < 0.22:
                             self.grass(a, r, 1.61, rng.uniform(4, 7))
                         else:
-                            self.wall(
-                                0,
-                                0,
-                                1.59,
-                                rng.uniform(8.9, 15.8),
-                                rng.uniform(6.8, 8.5),
-                                rng.randint(1, 4),
-                                rng.choice(GLASS),
-                                0,
-                            )
-            for a in np.linspace(lo + 0.019, hi - 0.019, 30):
-                h = rng.uniform(3.3, 6.52)
-                self.grass(a, 269 + 3 * sin(a * 12), 1.58, h)
+                            w, d = rng.uniform(8.9, 15.8), rng.uniform(6.8, 8.5)
+                            # Preserve the full 7 m arterial and a one metre verge.
+                            gap = min(a - start, start + span - a)
+                            w = min(w, 2 * ((r - d * 0.5) * sin(gap) - 4.5))
+                            floors = rng.randint(1, 4)
+                            top = self.wall(0, 0, 1.59, w, d, floors, rng.choice(GLASS), 0)
+                            self.plant_room(0, 0, top, w, d, floors)
+
         horizon = np.linspace(0, tau, 218)
         self.shore(
             [
@@ -388,7 +576,9 @@ class Districts:
                 floors = round((6 + 15 * sin(3 * a - 0.61) ** 2) * rng.uniform(0.5, 1.4))
                 if 0 < a < 0.5:
                     floors = min(4, floors)
-                self.wall(0, 0, 1.88, rng.uniform(12, 21), rng.uniform(9, 18), floors, rng.choice(GLASS), 0)
+                w, d = rng.uniform(12, 21), rng.uniform(9, 18)
+                top = self.wall(0, 0, 1.88, w, d, floors, rng.choice(GLASS), 0)
+                self.plant_room(0, 0, top, w, d, floors)
 
     def streets(self):
         q = self.q
@@ -417,6 +607,11 @@ class Districts:
                     lane = (a - lo - 0.05) / ((hi - lo - 0.1) / 5)
                     if abs(lane - round(lane)) * (hi - lo - 0.1) * r / 5 < 12:
                         continue
+                    if row < 2:
+                        # Slide parcels inward at street corners, leaving the
+                        # twin-tower blades and lobby columns off the pavement.
+                        offset = (lane - round(lane)) * (hi - lo - 0.1) * r / 5
+                        a += (1 if offset > 0 else -1) * max(0.0, 17.1 - abs(offset)) / r
                     q.frame(a, r + rng.uniform(-2, 2))
                     height = 4 + int(20 * max(0, cos((a + 0.41) * 4.22)) ** 2 * rng.uniform(0.35, 1.1))
                     if a < 0.62 and a > -0.06:
@@ -436,6 +631,7 @@ class Districts:
         self.viaduct(1.63, 1.94, 403)
         self.viaduct(3.49, 3.69, 342)
         self.viaduct(4.43, tau - 1.71, 403)
+        self.outskirts()
         self.walls.output("Harbour curtain walls", 0.26, 0.42)
         self.road.output("Harbour asphalt", 0.67, 0.02)
 

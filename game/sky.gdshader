@@ -25,7 +25,8 @@ uniform vec3 warmth : source_color = vec3(1.0);
 // through the cloud; seams close after exactly one revolution.
 vec3 cloud_bank(vec3 sky_color, vec3 ray, vec3 sun, float az, float drift, float haze, vec3 sunlight, float edge) {
     float altitude = ray.y;
-    float influence = smoothstep(0.012,0.10,altitude)*(1.0-smoothstep(0.36,0.69,altitude));
+    float coastal = harbor ? 1.0 : 0.0;
+    float influence = smoothstep(0.012,0.10-0.04*coastal,altitude)*(1.0-smoothstep(0.36,0.69,altitude));
     vec2 p = vec2(az / TAU * 3.0 - drift, 0.59 * altitude + 0.36 + drift * 0.125);
     vec2 eddies = vec2(drift * 0.375, -drift * 0.25 + 0.009*stage_weather.z*sin(drift*TAU));
     float shape = texture(vapor, p).r;
@@ -35,7 +36,7 @@ vec3 cloud_bank(vec3 sky_color, vec3 ray, vec3 sun, float az, float drift, float
     float tall = altitude - 0.134;
     float profile = tall * tall * 3.32 + 0.15*(1.0-smoothstep(0.05,0.099,altitude));
     float bank = shape*0.68 + detail*0.24 + breakup*0.08 - profile + haze*0.13;
-    float density = max(bank - 0.503, 0.0);
+    float density = max(bank - 0.503 + 0.074 * coastal, 0.0);
     float alpha = influence * (1.0 - exp(-density*17.0));
     vec2 towards = vec2(dot(sun.xz,vec2(cos(az),sin(az))),sun.y);
     vec2 shift = towards * vec2(0.023,0.028);
@@ -111,7 +112,7 @@ void sky() {
     vec3 horizon = mix(vec3(1.18,0.80,0.63),vec3(1.15,1.37,1.69),noon);
     if (harbor) {
         horizon *= mix(vec3(0.96, 0.94, 0.97), vec3(0.64, 0.76, 0.88), noon);
-        path *= exp(-height * 2.6);
+        path *= exp(-height * 5.5);
     }
     vec3 clear = mix(zenith,horizon,path);
     float haze_band = exp(-abs(height-0.125)*5.5);

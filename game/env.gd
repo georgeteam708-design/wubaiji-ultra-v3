@@ -7,7 +7,7 @@ const PRESETS := {
     "cloud": ["kloofendal_48d_partly_cloudy_puresky", 1.23, 2.5, Color(1,0.94,0.88), 0.83, -0.72, 0.005],
     "ember": ["qwantani_dusk_2_puresky", 0.4, 1.25, Color(1,0.52,0.28), 0.16, 0.4, 0.0028],
     "aurora": ["rogland_clear_night", 0.56, 1.3, Color(0.51,0.68,1), 0.42, -0.74, 0.002],
-    "quay": ["qwantani_dusk_2_puresky", 0.42, 0.08, Color(0.71,0.77,0.94), 0.36, 0.42, 0.00084],
+    "quay": ["qwantani_dusk_2_puresky", 0.42, 0.08, Color(0.71,0.77,0.94), 0.36, 0.42, 0.00054],
 }
 var sun := DirectionalLight3D.new()
 const ATMOSPHERE := preload("res://sky.gdshader")
