@@ -6,13 +6,17 @@ ZERO global mutable singletons, ZERO private attribute reflection).
 
 from __future__ import annotations
 
+from bisect import bisect_left, bisect_right
+from collections import OrderedDict
 from collections.abc import Mapping, Sequence
+from math import inf
 from typing import Any, Final
 
 from PySide6.QtCore import QEasingCurve, QObject, Signal
 from PySide6.QtWidgets import QApplication, QButtonGroup, QHBoxLayout, QToolButton, QWidget
 
-from wubaiji.domain.enums import TrackKind
+from wubaiji.domain.enums import HoldMode, TrackKind
+from wubaiji.domain.project import ProjectDocument
 from wubaiji.domain.timeline import Clip, Track
 from wubaiji.ui.theme.motion import animate_float, is_reduced_motion
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
@@ -24,6 +28,26 @@ _COMPACT_TRACK_KINDS: Final[frozenset[TrackKind]] = frozenset(
     {TrackKind.FOLDER, TrackKind.CAMERA, TrackKind.CAMERA_SWITCHER}
 )
 _REST_AMBIENT_PHASE: Final[float] = 0.35
+_MAX_TRACK_ORDERS: Final[int] = 128
+
+
+class _ClipOrder:
+    """One stable timeline order for an immutable track snapshot."""
+
+    def __init__(self, clips: tuple[Clip, ...]) -> None:
+        self.source = clips
+        self.ordered = tuple(sorted(clips, key=lambda clip: clip.start_time))
+        self.starts = tuple(clip.start_time for clip in self.ordered)
+        self.prefix_ends: list[float] = []
+        self.previous: dict[str, Clip] = {}
+        reach = -inf
+        for i, current in enumerate(self.ordered):
+            if i:
+                self.previous.setdefault(current.id, self.ordered[i - 1])
+            reach = max(reach, current.end_time)
+            if current.timing.hold_mode != HoldMode.NONE:
+                reach = max(reach, self.starts[i + 1] if i + 1 < len(self.starts) else inf)
+            self.prefix_ends.append(reach)
 
 
 def _is_instant_motion() -> bool:
@@ -127,9 +151,16 @@ class TimelineAtmosphereController(QObject):
         self._phase: float = _REST_AMBIENT_PHASE
         self._clip_channels: dict[str, str] = {}
         self._score_cache = ClipScoreCache()
+        self._orders: OrderedDict[str, _ClipOrder] = OrderedDict()
+        self._document_id = id(getattr(vm, "document", None))
         self._mode_switch: SegmentSwitchWidget | None = None
         self._unit_switch: SegmentSwitchWidget | None = None
 
+        # A document can close while the timeline is hidden and never repaints.
+        if hasattr(vm, "subscribe"):
+            unsubscribe = vm.subscribe(self._sync_document)
+            if callable(unsubscribe):
+                self.destroyed.connect(unsubscribe)
         if hasattr(self._vm, "set_track_height_resolver"):
             self._vm.set_track_height_resolver(self.resolve_track_height)
 
@@ -242,26 +273,88 @@ class TimelineAtmosphereController(QObject):
         target = max(base_height, ATMOSPHERE_TRACK_HEIGHT)
         return round(base_height + (target - base_height) * self._progress)
 
+    def _sync_document(self) -> ProjectDocument | None:
+        project = getattr(self._vm, "document", None)
+        if self._document_id != id(project):
+            self._document_id = id(project)
+            self.invalidate_cache()
+        return project
+
+    def _clip_order(self, track: Track) -> _ClipOrder:
+        order = self._orders.get(track.id)
+        if order is None or order.source is not track.clips:
+            if order is not None:
+                # Preview revisions may keep the project and predecessor IDs
+                # unchanged while replacing the previous channel's end value.
+                self._score_cache.invalidate()
+            order = _ClipOrder(track.clips)
+            self._orders[track.id] = order
+        self._orders.move_to_end(track.id)
+        if len(self._orders) > _MAX_TRACK_ORDERS:
+            self._orders.popitem(last=False)
+        return order
+
+    def ordered_clips(self, track: Track) -> tuple[Clip, ...]:
+        """Return the same stable order used by the score's previous-channel context."""
+        self._sync_document()
+        return self._clip_order(track).ordered
+
+    def visible_clips(self, track: Track, start: float, end: float) -> tuple[Clip, ...]:
+        """Return contiguous paint candidates touching the closed time window.
+
+        Keep intervening clips under long overlaps so a hold still sees its
+        immediate successor. A successor beyond the right edge can be omitted.
+        """
+        self._sync_document()
+        if end < start:
+            return ()
+        order = self._clip_order(track)
+        left = bisect_left(order.prefix_ends, start)
+        right = bisect_right(order.starts, end, lo=left)
+        return order.ordered[left:right]
+
+    def drag_candidates(self, track: Track, start: float, end: float, moving: Mapping[str, float]) -> tuple[Clip, ...]:
+        """Include the preceding hold and moved sources even when they begin offscreen."""
+        self._sync_document()
+        order = self._clip_order(track)
+        left = bisect_left(order.prefix_ends, start)
+        right = bisect_right(order.starts, end, lo=left)
+        # Removing the first visible clip can extend an earlier hold through the window.
+        while left > 0:
+            left -= 1
+            if order.ordered[left].id not in moving:
+                break
+        candidates = list(order.ordered[left:right])
+        for seconds in set(moving.values()):
+            first = bisect_left(order.starts, seconds)
+            if left <= first < right:
+                continue
+            for index in range(first, bisect_right(order.starts, seconds, lo=first)):
+                clip = order.ordered[index]
+                if clip.id in moving and not left <= index < right:
+                    candidates.append(clip)
+        return tuple(candidates)
+
     def score_for_clip(self, clip: Clip, track: Track | None = None) -> dict[str, Any]:
         """Resolve cached semantic choreography score for `clip` against current `ProjectDocument`."""
-        project = getattr(self._vm, "document", None)
-        prev_clip: Clip | None = None
-        if track is not None and track.clips:
-            ordered = sorted(track.clips, key=lambda c: float(c.start_time))
-            for idx, item in enumerate(ordered):
-                if item.id == clip.id and idx > 0:
-                    prev_clip = ordered[idx - 1]
-                    break
+        self._sync_document()
+        prev_clip = self._clip_order(track).previous.get(clip.id) if track is not None else None
+        return self.score_with_previous(clip, track, prev_clip)
+
+    def score_with_previous(self, clip: Clip, track: Track | None, prev_clip: Clip | None) -> dict[str, Any]:
+        """Support a projected order during dragging without modifying the document."""
         return resolve_clip_score(
             clip,
             track=track,
-            project=project,
+            project=self._sync_document(),
             prev_clip=prev_clip,
             display_unit=self._unit,
             cache=self._score_cache,
         )
 
     def invalidate_cache(self, clip_id: str | None = None) -> None:
+        if clip_id is None:
+            self._orders.clear()
         self._score_cache.invalidate(clip_id)
 
 

@@ -7,6 +7,7 @@ from PySide6.QtGui import QColor, QMouseEvent, QPainter, QPaintEvent, QPixmap, Q
 from PySide6.QtWidgets import QWidget
 
 from wubaiji.application.music_guide import NoteIndex
+from wubaiji.application.music_phrase_selection import PhraseSelection
 from wubaiji.domain.transcription import TranscribedNote, pitch_name
 from wubaiji.ui.theme.painting import mono_font, paint_canvas_bed
 from wubaiji.ui.theme.tokens import RHINE_PALETTE as P
@@ -37,10 +38,10 @@ def _hint(note: TranscribedNote, offset: float) -> str:
     family = "未标注" if note.program < 0 else _FAMILIES[note.program // 8]
     if note.channel == 9:
         family = "打击"
-    confidence = "未提供置信度" if note.confidence is None else f"置信度 {note.confidence:.0%}"
+    confidence = "" if note.confidence is None else f"    置信度 {note.confidence:.0%}"
     return (
         f"{pitch_name(note.pitch)}    {note.start_s + offset:.3f} – {note.end_s + offset:.3f} 秒\n"
-        f"参考音色 {family}    力度 {note.velocity or '未知'}    {confidence}"
+        f"{family}    力度 {note.velocity or '未知'}{confidence}"
     )
 
 
@@ -60,6 +61,9 @@ class NoteRoll(QWidget):
         self._x = -1
         self._origin: float | None = None
         self._selection: tuple[float, float] | None = None
+        self._choice: PhraseSelection | None = None
+        self._choice_offset = 0.0
+        self._pinned_view = False
         self._notes: list[tuple[QRectF, TranscribedNote]] = []
 
     @property
@@ -70,6 +74,26 @@ class NoteRoll(QWidget):
         a, b = self._selection or self._vm.viewport.visible_time_range()
         return a - self.offset, b - self.offset
 
+    @property
+    def choice(self) -> PhraseSelection | None:
+        return self._choice
+
+    def set_choice(self, choice: PhraseSelection | None) -> None:
+        if choice is self._choice:
+            return
+        if choice is not None and self._selection is None:
+            # Pin the visible range in programme time before subsequent pans or zooms.
+            self._selection = self._vm.viewport.visible_time_range()
+            self._pinned_view = True
+        elif choice is None and self._pinned_view:
+            self._selection = None
+            self._pinned_view = False
+        self._choice = choice
+        self._choice_offset = self.offset
+        self._image = QPixmap()
+        self.setToolTip("")
+        self.update()
+
     def sync(self, index: NoteIndex | None) -> None:
         view = self._vm.viewport
         key = (index, view.scroll_x_px, view.px_per_sec, self.offset, self.size(), self.devicePixelRatioF())
@@ -77,6 +101,10 @@ class NoteRoll(QWidget):
             self._origin = self._selection = None
             self._index = index
             self.setToolTip("")
+        if self._choice is not None and (
+            self.offset != self._choice_offset or not self._choice.matches(index, self.interval())
+        ):
+            self.set_choice(None)
         x = int(view.time_to_px(self._vm.playhead_s))
         if self._key != key:
             self._key = key
@@ -93,7 +121,7 @@ class NoteRoll(QWidget):
         index = self._index
         if not index or not index.notes:
             painter.setPen(QColor(P["muted"]))
-            text = "导入 MIDI 或转录音频 · 原音源保持不变" if not index else "没有识别到音符"
+            text = "导入 MIDI 或转录音频" if not index else "未识别到音符"
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, text)
             return
         low, high = index.low - 2, index.high + 2
@@ -123,8 +151,10 @@ class NoteRoll(QWidget):
             a = max(-2.0, view.time_to_px(note.start_s + offset))
             b = min(self.width() + 2.0, view.time_to_px(note.end_s + offset))
             rect = QRectF(a, (high - note.pitch) * step, max(3.0, b - a - 1), max(3.25, step - 0.6))
-            color = QColor(P["rhine_amber" if note.channel == 9 else "rhine_code" if note.pitch < 60 else "rhine_teal"])
+            color = QColor(P["rhine_amber" if note.channel == 9 else "muted" if note.pitch < 60 else "accent"])
             color.setAlpha(224 if note.confidence is None else round(90 + 165 * note.confidence))
+            if self._choice is not None and not self._choice.accepts(note):
+                color.setAlpha(42)
             painter.setBrush(color)
             painter.drawRoundedRect(rect, 1.5, 1.5)
             self._notes.append((rect, note))
@@ -156,15 +186,19 @@ class NoteRoll(QWidget):
             return
         for rect, note in reversed(self._notes):
             if rect.contains(event.position()):
-                self.setToolTip(_hint(note, self.offset))
+                hint = _hint(note, self.offset)
+                if self._choice is not None:
+                    hint += "\n已选用" if self._choice.accepts(note) else "\n未选用"
+                self.setToolTip(hint)
                 return
-        self.setToolTip("拖选音符时间范围 · 单击恢复可见范围 · 滚轮缩放")
+        self.setToolTip("拖选范围 · 单击清除选区 · 滚轮缩放")
 
     def _select(self, x: float) -> None:
         if self._origin is None:
             return
         end = self._vm.px_to_time(min(float(self.width()), max(0.0, x)))
         a, b = sorted((self._origin, end))
+        self._pinned_view = False
         self._selection = (a, b) if (b - a) * self._vm.viewport.px_per_sec > 3.0 else None
         self.update()
 

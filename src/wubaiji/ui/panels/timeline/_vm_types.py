@@ -23,6 +23,8 @@ from wubaiji.domain.timeline import (
 from wubaiji.plugins.tracks.builtin_tracks import BUILTIN_TRACK_KINDS, BuiltinTrackPlugin
 from wubaiji.ui.theme.tokens import RHINE_PALETTE
 
+from .score_semantics import macro_display_name
+
 # ── Single-source Timeline Constants & Palette Tokens ────────────────────────
 
 DISPATCH_SCENE_MIME: Final[str] = "application/x-wubaiji-scene"
@@ -331,6 +333,14 @@ class DragSession:
     snap_guide_s: float | None = None
     snap_source: str = ""
 
+    def overlaps_video(self, clip_id: str, candidates: Sequence[Clip]) -> bool:
+        """A moving group can touch another video, but cannot overlap it."""
+        _, start, duration = self.preview_clips[clip_id]
+        return any(
+            other.id not in self.preview_clips and start < other.end_time and other.start_time < start + duration
+            for other in candidates
+        )
+
 
 @dataclass(frozen=True)
 class DocumentMutationCommand:
@@ -366,7 +376,7 @@ def _default_sublanes_for_track(track: Track) -> tuple[SubLaneDescriptor, ...]:
                             SubLaneDescriptor(
                                 f"{track.id}:macro:{macro.key}",
                                 "parameter_curve",
-                                macro.label or macro.key,
+                                macro_display_name(macro.key, macro.label),
                                 34,
                             )
                         )
@@ -377,7 +387,7 @@ def _default_sublanes_for_track(track: Track) -> tuple[SubLaneDescriptor, ...]:
                         SubLaneDescriptor(
                             f"{track.id}:env:{env_key}",
                             "parameter_curve",
-                            env_key,
+                            macro_display_name(env_key),
                             34,
                         )
                     )

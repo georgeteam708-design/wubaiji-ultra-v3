@@ -18,6 +18,8 @@ from collections import OrderedDict
 from collections.abc import Mapping, Sequence
 from typing import Any, Final
 
+from wubaiji.domain.effects import VALID_MACRO_KEYS
+
 from ._score_helpers import (
     build_channel_map,
     build_fixture_minimap,
@@ -99,6 +101,13 @@ _FP_NUM_SPECS: Final[tuple[tuple[str, str, float, int], ...]] = (
     ("post", "motor_speed_limit_dps", 0.0, 2),
     ("post", "motor_transition_phase_amount", 0.0, 3),
 )
+
+
+def macro_display_name(key: str, name: str = "") -> str:
+    """Keep the same human-readable names on the clip and in its expanded lanes."""
+    short = key.rsplit(":", 1)[-1]
+    label = name or PARAM_ZH.get(short, short) or "宏"
+    return f"宏 {label[-1]}" if label in VALID_MACRO_KEYS else label
 
 
 def extract_clip_origin_meta(clip: Any) -> dict[str, str]:
@@ -611,6 +620,8 @@ def resolve_clip_score(
     mem_key = (
         clip_id,
         fp,
+        getattr(track, "id", None),
+        clip_sub_attr(prev_clip, "timing", "duration", None),
         id(project),
         topview_layout_key(project),
         len(clip_sub_attr(clip, "sequential", "base_order_fixture_ids", ()) or ()),
@@ -676,5 +687,6 @@ __all__ = [
     "extract_clip_origin_meta",
     "format_score_headline",
     "format_score_value",
+    "macro_display_name",
     "resolve_clip_score",
 ]

@@ -13,6 +13,13 @@ from wubaiji.ports.services import IAudioEngine, IEventBus
 
 from .project_session import TOPIC_PROJECT_CREATED, TOPIC_PROJECT_OPENED, ProjectSession
 
+MIN_ONSET_CONFIDENCE = 0.5
+
+
+def is_reliable_onset(note: TranscribedNote) -> bool:
+    """Unknown confidence is usable for both MIDI and local transcription."""
+    return note.confidence is None or note.confidence >= MIN_ONSET_CONFIDENCE
+
 
 class NoteIndex:
     """Half-open interval lookup including notes that started to the left of the viewport."""
@@ -51,7 +58,7 @@ class NoteIndex:
         result: list[float] = []
         while i < len(self.notes) and len(result) < limit and self.starts[i] < end:
             note = self.notes[i]
-            if (note.confidence is not None and note.confidence < 0.5) or (accept is not None and not accept(note)):
+            if not is_reliable_onset(note) or (accept is not None and not accept(note)):
                 i += 1
                 continue
             result.append(note.start_s)

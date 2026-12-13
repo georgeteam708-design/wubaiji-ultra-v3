@@ -22,7 +22,7 @@ from typing import Any
 
 import msgspec
 
-from wubaiji.application.commands import find_clip_in_tracks, with_document_tracks
+from wubaiji.application.commands import find_clip_in_tracks, get_document_tracks, with_document_tracks
 from wubaiji.domain.enums import HoldMode, PlaybackState, RecordState, TrackKind
 from wubaiji.domain.timeline import (
     PROJECT_END_US,
@@ -86,7 +86,9 @@ class TimelineViewModel(_TimelineViewModelBase):
         return self._drag
 
     def begin_drag(self, clip_id: str, *, mode: str = "move", origin_time_s: float = 0.0) -> bool:
-        track, clip = find_clip_in_tracks(self.tracks, clip_id)
+        document = self.document
+        tracks = get_document_tracks(document)
+        track, clip = find_clip_in_tracks(tracks, clip_id)
         if track is None or clip is None or self.is_track_locked(track.id):
             return False
         if clip_id not in self._selected_clip_ids:
@@ -94,11 +96,12 @@ class TimelineViewModel(_TimelineViewModelBase):
         target_ids = tuple(self._selected_clip_ids) if mode == "move" else (clip_id,)
         initial: dict[str, tuple[str, float, float]] = {}
         for cid in target_ids:
-            tr, cl = find_clip_in_tracks(self.tracks, cid)
+            tr, cl = find_clip_in_tracks(tracks, cid)
             if tr is not None and cl is not None and not self.is_track_locked(tr.id):
                 initial[cid] = (tr.id, cl.start_time, cl.duration)
-        if not initial:
+        if not initial or document is not self.document:
             return False
+        self._drag_document = document
         self._drag = DragSession(
             mode=mode,
             anchor_clip_id=clip_id,
@@ -183,23 +186,32 @@ class TimelineViewModel(_TimelineViewModelBase):
 
     def cancel_drag(self) -> None:
         if self._drag is not None:
-            self._drag = None
+            self._clear_drag()
             self._notify()
 
     def commit_drag(self) -> bool:
         drag = self._drag
-        self._drag = None
-        if drag is None or drag.preview_clips == drag.initial_clips:
+        document = self._drag_document
+        self._clear_drag()
+        if (
+            drag is None
+            or document is None
+            or document is not self.document
+            or drag.preview_clips == drag.initial_clips
+        ):
             self._notify()
             return False
 
         # Enforce non-overlapping video clip invariant before committing
-        tracks_by_id = {t.id: t for t in self.tracks}
+        tracks = get_document_tracks(document)
+        tracks_by_id = {t.id: t for t in tracks}
         moved_clips: dict[str, Clip] = {}
         for cid, (dest_tid, new_start, new_dur) in drag.preview_clips.items():
-            _, original = find_clip_in_tracks(self.tracks, cid)
-            if original is None:
-                continue
+            source, original = find_clip_in_tracks(tracks, cid)
+            target = tracks_by_id.get(dest_tid)
+            if source is None or original is None or target is None or target.kind != source.kind:
+                self._notify()
+                return False
             new_timing = msgspec.structs.replace(original.timing, start_time=new_start, duration=new_dur)
             new_vm = original.visual_media
             if new_vm is not None:
@@ -215,16 +227,16 @@ class TimelineViewModel(_TimelineViewModelBase):
 
         for clip in moved_clips.values():
             dest_track = tracks_by_id.get(clip.track_id)
-            if dest_track is not None and dest_track.kind == TrackKind.VIDEO:
-                for other in dest_track.clips:
-                    if other.id in moved_clips:
-                        continue
-                    if clip.start_time < other.end_time and other.start_time < clip.end_time:
-                        self._notify()
-                        return False
+            if (
+                dest_track is not None
+                and dest_track.kind == TrackKind.VIDEO
+                and drag.overlaps_video(clip.id, dest_track.clips)
+            ):
+                self._notify()
+                return False
 
         updated_tracks: list[Track] = []
-        for track in self.tracks:
+        for track in tracks:
             kept = [c for c in track.clips if c.id not in moved_clips]
             added = [c for c in moved_clips.values() if c.track_id == track.id]
             ordered = tuple(sorted([*kept, *added], key=lambda c: (c.start_time, c.id)))
@@ -232,7 +244,7 @@ class TimelineViewModel(_TimelineViewModelBase):
 
         label_map = {"move": "移动片段", "trim_left": "左边缘裁剪", "trim_right": "右边缘裁剪"}
         self._commit_document(
-            with_document_tracks(self.document, updated_tracks),
+            with_document_tracks(document, updated_tracks),
             label=label_map.get(drag.mode, "编辑片段"),
         )
         return True

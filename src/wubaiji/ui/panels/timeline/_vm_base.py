@@ -37,6 +37,7 @@ from ._vm_types import (
     DocumentMutationCommand,
     DragSession,
     SnapResult,
+    SubLaneDescriptor,
     TimelineViewport,
     TrackLaneRow,
     _default_sublanes_for_track,
@@ -67,6 +68,7 @@ class _TimelineViewModelBase:
         self._armed_track_ids: set[str] = set()
         self._locked_track_ids: set[str] = set()
         self._expanded_track_ids: set[str] = set()
+        self._sublane_cache: dict[str, tuple[TrackKind, tuple[Clip, ...], tuple[SubLaneDescriptor, ...]]] = {}
 
         self._beat_grid: BeatGrid | None = None
         self._structure_events: tuple[MusicStructureEvent, ...] = ()
@@ -79,6 +81,7 @@ class _TimelineViewModelBase:
         self._waveform_peaks: dict[str, tuple[float, ...]] = {}
 
         self._drag: DragSession | None = None
+        self._drag_document: ProjectDocument | None = None
         self._clipboard: tuple[Clip, ...] = ()
         self._track_height_resolver: Callable[[Track, int], int] | None = None
         self._listeners: list[Callable[[], None]] = []
@@ -135,6 +138,7 @@ class _TimelineViewModelBase:
             unsub()
         self._unsubscribers.clear()
         self._listeners.clear()
+        self._sublane_cache.clear()
 
     def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(listener)
@@ -158,10 +162,25 @@ class _TimelineViewModelBase:
         """Trigger subscriber refresh after external presentation/layout changes."""
         self._notify()
 
+    def _clear_drag(self) -> None:
+        self._drag = None
+        self._drag_document = None
+
     def _on_document_changed(self, _doc: ProjectDocument) -> None:
+        # A preview belongs to the original document, even when the new IDs match.
+        self._clear_drag()
         self._audio_start_s = None
-        if self._clip_edges.tracks is not get_document_tracks(_doc):
+        tracks = get_document_tracks(_doc)
+        if self._clip_edges.tracks is not tracks:
             self._clip_edges = ClipEdges(())
+        if self._sublane_cache:
+            self._sublane_cache = {
+                track.id: entry
+                for track in tracks
+                if (entry := self._sublane_cache.get(track.id)) is not None
+                and entry[0] == track.kind
+                and entry[1] is track.clips
+            }
         self._notify()
 
     def _on_playback_telemetry(self, payload: Any) -> None:
@@ -533,6 +552,13 @@ class _TimelineViewModelBase:
 
     # ── Polymorphic Track Lane Rows (ALL 8 TrackKinds) ───────────────────────
 
+    def _expanded_sublanes(self, track: Track) -> tuple[SubLaneDescriptor, ...]:
+        entry = self._sublane_cache.get(track.id)
+        if entry is None or entry[0] != track.kind or entry[1] is not track.clips:
+            entry = (track.kind, track.clips, _default_sublanes_for_track(track))
+            self._sublane_cache[track.id] = entry
+        return entry[2]
+
     def track_rows(self) -> tuple[TrackLaneRow, ...]:
         """Build vertical lane geometry across all visible polymorphic tracks."""
         rows: list[TrackLaneRow] = []
@@ -550,7 +576,7 @@ class _TimelineViewModelBase:
             if self._track_height_resolver is not None:
                 base_h = max(28, int(self._track_height_resolver(track, base_h)))
             expanded = track.id in self._expanded_track_ids
-            sublanes = _default_sublanes_for_track(track) if expanded else ()
+            sublanes = self._expanded_sublanes(track) if expanded else ()
             sub_h = sum(s.height_px for s in sublanes)
             total_h = base_h + sub_h
             rows.append(
@@ -679,6 +705,13 @@ class _TimelineViewModelBase:
             self._locked_track_ids.remove(track_id)
         else:
             self._locked_track_ids.add(track_id)
+            drag = self._drag
+            if drag is not None and any(
+                tid == track_id
+                for positions in (drag.initial_clips, drag.preview_clips)
+                for tid, _, _ in positions.values()
+            ):
+                self._clear_drag()
         self._notify()
         return True
 
@@ -700,6 +733,7 @@ class _TimelineViewModelBase:
             return False
         if track_id in self._expanded_track_ids:
             self._expanded_track_ids.remove(track_id)
+            self._sublane_cache.pop(track_id, None)
         else:
             self._expanded_track_ids.add(track_id)
         self._notify()

@@ -88,6 +88,7 @@ class EffectBrowserViewModel:
         self._last_ai_proposal: AIPlanProposal | None = None
         self._last_ai_error: str = ""
         self._listeners: list[Callable[[], None]] = []
+        self._catalog_revision = 0
         self._unsubs: list[Callable[[], Any]] = []
         self._in_self_commit: bool = False
 
@@ -142,7 +143,14 @@ class EffectBrowserViewModel:
 
         return _unsub
 
-    def _notify(self) -> None:
+    @property
+    def catalog_revision(self) -> int:
+        """Include selection and filters, but keep parameter drags off the catalog path."""
+        return self._catalog_revision
+
+    def _notify(self, *, parameters_only: bool = False) -> None:
+        if not parameters_only:
+            self._catalog_revision += 1
         for fn in list(self._listeners):
             fn()
 
@@ -380,11 +388,11 @@ class EffectBrowserViewModel:
             self._params.mirror = bool(mirror)
         if reverse is not None:
             self._params.reverse = bool(reverse)
-        self._notify()
+        self._notify(parameters_only=True)
 
     def set_custom_param(self, key: str, value: Any) -> None:
         self._params.custom_params[key] = value
-        self._notify()
+        self._notify(parameters_only=True)
 
     def set_macro_value(self, macro_key: str, value: float) -> None:
         if macro_key not in VALID_MACRO_KEYS:
@@ -397,7 +405,7 @@ class EffectBrowserViewModel:
             if spec is not None:
                 value = max(spec.min_value, min(spec.max_value, float(value)))
         self._params.macro_values[macro_key] = float(value)
-        self._notify()
+        self._notify(parameters_only=True)
 
     # ── Selected Fixtures & Live Preview (DmxLayerId.EFFECT) ─────────────────
 

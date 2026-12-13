@@ -510,6 +510,14 @@ class ClipStudioViewModel:
 
     # ── 6. Visual Media Ref Editor ───────────────────────────────────────────
 
+    def clear_visual_media(self) -> Clip | None:
+        """Detach the entire media reference in one undoable edit."""
+
+        def _clear(clip: Clip) -> Clip:
+            return clip if clip.visual_media is None else msgspec.structs.replace(clip, visual_media=None)
+
+        return self._commit_clip_change("visual_media", "清除视觉媒体引用", _clear)
+
     def update_visual_media(
         self,
         *,

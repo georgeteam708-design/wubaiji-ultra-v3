@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, override
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QSplitter, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QScrollArea, QSplitter, QVBoxLayout, QWidget
 
 from wubaiji.domain.enums import UiMode
 from wubaiji.ports.registries import PanelDescriptor
@@ -53,7 +53,14 @@ class EffectBrowserPanel(QWidget):
         self._grid.favorite_toggled.connect(self._vm.toggle_favorite)
         splitter.addWidget(self._grid)
 
-        right = QWidget(splitter)
+        # Keep the preset list and the filter bar in place even in a shallow dock.
+        scroll = QScrollArea(splitter)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        # Reserve a two-column form plus the vertical scrollbar for V3 macros.
+        scroll.setMinimumWidth(364)
+        right = QWidget(scroll)
+        set_widget_semantic_props(right, role="subpage", repolish=False)
         rv = QVBoxLayout(right)
         rv.setContentsMargins(0, 0, 0, 0)
         rv.setSpacing(6)
@@ -67,10 +74,12 @@ class EffectBrowserPanel(QWidget):
 
         self._macro_editor = EffectMacroEditor(right)
         self._macro_editor.macro_changed.connect(self._vm.set_macro_value)
-        rv.addWidget(self._macro_editor, 1)
+        rv.addWidget(self._macro_editor)
+        rv.addStretch()
 
-        splitter.addWidget(right)
-        splitter.setSizes([420, 320])
+        scroll.setWidget(right)
+        splitter.addWidget(scroll)
+        splitter.setSizes([580, 440])
         root.addWidget(splitter, 1)
 
         self._ai_bar = AIEffectBar(self)
@@ -78,6 +87,7 @@ class EffectBrowserPanel(QWidget):
         self._ai_bar.save_custom_requested.connect(self._on_save_custom)
         root.addWidget(self._ai_bar)
 
+        self._catalog_revision = -1
         self._unsub = self._vm.subscribe(self._refresh)
         self._refresh()
 
@@ -100,13 +110,15 @@ class EffectBrowserPanel(QWidget):
             self._vm.save_custom_preset(prog)
 
     def _refresh(self) -> None:
-        self._grid.set_catalog(
-            self._vm.filtered_presets(),
-            self._vm.categories(),
-            self._vm.favorites(),
-            self._vm.category(),
-            self._vm.selected_preset_id(),
-        )
+        if self._catalog_revision != self._vm.catalog_revision:
+            self._catalog_revision = self._vm.catalog_revision
+            self._grid.set_catalog(
+                self._vm.filtered_presets(),
+                self._vm.categories(),
+                self._vm.favorites(),
+                self._vm.category(),
+                self._vm.selected_preset_id(),
+            )
         self._inspector.sync_state(
             self._vm.selected_preset(),
             self._vm.params(),

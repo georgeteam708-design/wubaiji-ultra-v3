@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 
 from wubaiji.application.commands import get_document_tracks
 from wubaiji.application.music_guide import NoteIndex
+from wubaiji.application.music_phrase_selection import PhraseSelection
 from wubaiji.application.onset_lights import (
     LightPulse,
     LightSettings,
@@ -30,7 +31,7 @@ from wubaiji.application.onset_lights import (
     resolve_rig,
 )
 from wubaiji.domain.enums import PlaybackState, RecordState
-from wubaiji.domain.transcription import pitch_name
+from wubaiji.domain.transcription import NoteTranscript, pitch_name
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 
 from ._note_roll import NoteRoll
@@ -52,7 +53,15 @@ def _spin(row: QHBoxLayout, title: str, a: int, b: int, value: int, suffix: str 
 
 
 class OnsetLightsDialog(QDialog):
-    def __init__(self, vm: TimelineViewModel, roll: NoteRoll, index: NoteIndex, parent: QWidget) -> None:
+    def __init__(
+        self,
+        vm: TimelineViewModel,
+        roll: NoteRoll,
+        index: NoteIndex,
+        parent: QWidget,
+        *,
+        selection: PhraseSelection | None = None,
+    ) -> None:
         super().__init__(parent)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.setWindowTitle("起音布光")
@@ -60,6 +69,15 @@ class OnsetLightsDialog(QDialog):
         self.resize(690, 474)
         self._vm, self._roll, self._index = vm, roll, index
         self._doc, self._interval, self._offset = vm.document, roll.interval(), roll.offset
+        # Keep the original index for stale-write checks. Both onset grouping and
+        # strongest-note selection must operate on the same reviewed subset.
+        self._preview_index: NoteIndex | None = index
+        if selection is not None:
+            self._preview_index = (
+                NoteIndex(NoteTranscript(selection.notes, index.source))
+                if selection.matches(index, self._interval)
+                else None
+            )
         self._selection: tuple[str, ...] = vm.ctx.selection.fixture_ids
         self._excluded: set[float] = set()
         self._problem = ""
@@ -71,6 +89,9 @@ class OnsetLightsDialog(QDialog):
         root.addLayout(title)
         a, b = self._interval
         scope = QLabel(f"起音布光     {a + self._offset:.3f} – {b + self._offset:.3f} s")
+        if selection is not None:
+            scope.setText(f"{scope.text()} · {selection.mode.value}")
+            scope.setToolTip(selection.summary)
         set_widget_semantic_props(scope, role="card_title", repolish=False)
         title.addWidget(scope)
         title.addStretch(1)
@@ -164,7 +185,9 @@ class OnsetLightsDialog(QDialog):
         )
         self._problem = ""
         try:
-            self._pulses = preview_lights(self._index, self._interval, self._offset, settings)
+            if self._preview_index is None:
+                raise ValueError("已选乐句与当前音源或选区不符，请取消并重新选用。")
+            self._pulses = preview_lights(self._preview_index, self._interval, self._offset, settings)
         except ValueError as exc:
             self._pulses = ()
             self._problem = str(exc)
