@@ -393,6 +393,8 @@ private:
         D3D12_GPU_DESCRIPTOR_HANDLE normal_srv{};
         D3D12_GPU_VIRTUAL_ADDRESS dynamic_vb_gpu = 0;
         uint32_t dynamic_vertex_count = 0;
+        D3D12_GPU_DESCRIPTOR_HANDLE orm_srv{};
+        glm::vec2 orm_factors{}; // AO strength, has metallic/roughness
     };
 
     bool ensure_targets(
@@ -502,6 +504,7 @@ private:
     RenderTarget2D fixture_shadow_depth_;
     std::array<RenderTarget2D, 4> projector_depths_;
     std::array<glm::mat4, 4> last_proj_depth_vp_{};
+    std::array<uint8_t, 4> last_proj_casters_{};
     uint64_t last_proj_depth_pose_rev_ = 0;
     uint64_t last_proj_depth_rig_rev_ = 0;
     uint64_t last_proj_depth_assets_rev_ = 0;
@@ -601,6 +604,7 @@ private:
     glm::mat4 prev_view_proj_{1.0f};
     glm::vec2 previous_jitter_ndc_{0.0f};
     glm::mat4 prev_light_vp_{1.0f};
+    uint8_t last_sun_casters_ = 0;
     uint64_t last_shadow_pose_rev_ = 0;
     uint64_t last_shadow_rig_pose_rev_ = 0;
     uint64_t last_shadow_assets_rev_ = 0;
@@ -608,6 +612,7 @@ private:
     FixtureLightPool fixture_light_pool_;
     glm::mat4 last_fixture_shadow_vp_{1.0f};
     std::array<glm::mat4, kFixtureLightPoolSize> last_fixture_atlas_vp_{};
+    std::array<uint8_t, kFixtureLightPoolSize> last_fixture_casters_{};
     std::array<size_t, kFixtureLightPoolSize> last_fixture_atlas_src_{
         kNoFixtureLight, kNoFixtureLight, kNoFixtureLight, kNoFixtureLight};
     uint32_t last_fixture_atlas_mask_ = 0;

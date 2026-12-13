@@ -183,6 +183,10 @@ def test_spec_exclusions_and_onedir_layout() -> None:
     assert "resources/icons" in dest_dirs
     shipped = {Path(dest) / Path(src).name for src, dest in datas}
     assert Path("LICENSES.md") in shipped
+    for key in ("tide", "cloud", "aurora", "forest", "ember"):
+        assert Path("assets/worlds") / f"{key}.glb" in shipped
+    # The GLBs already embed the surface maps. Keep authoring copies out of the bundle.
+    assert all("asset_pipeline/terrain" not in Path(src).as_posix() for src, _ in datas)
     for folder in ("Kenney-Interface-Sounds", "Kenney-Interface-Sounds/world", "Ambient", "Wubaiji"):
         assert Path("assets/ui_mode_audio") / folder / "NOTICE.md" in shipped
     for cue in ("hymn", "sleep", "unraveling"):

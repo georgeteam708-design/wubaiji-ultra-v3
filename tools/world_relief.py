@@ -41,6 +41,26 @@ def blend(a: Color, b: Color, k: float) -> Color:
     return round(a[0] * (1 - k) + b[0] * k), round(a[1] * (1 - k) + b[1] * k), round(a[2] * (1 - k) + b[2] * k)
 
 
+def limestone(x: float, y: float, depth: float) -> tuple[Vector, Color]:
+    """Cut inclined, jointed limestone beds through the entire width of the arch."""
+    seam = y + 0.17 * x + 0.83 * noise(x * 0.08, y * 0.054)
+    stratum = noise(0.049 * x, 0.30 * seam)
+    layer = noise(0.19 * x, 1.12 * seam)
+    dip = x + 0.23 * y + 0.65 * stratum
+    joint = noise(0.16 * dip, 0.039 * y)
+    recess = max(0.0, 1.0 - abs(joint) * 4.5)
+    ledge = max(-1.0, min(1.0, 3.5 * stratum))
+    apron = noise(x * 0.052, y * 0.09)
+    p = (
+        x + 0.39 * ledge + 0.33 * layer,
+        y + 0.55 * joint + 0.44 * apron,
+        -98 + depth + 1.9 * ledge + 0.52 * layer + 3.0 * apron - 2.2 * recess,
+    )
+    rock = blend((158, 112, 87), (239, 210, 163), 0.58 + 0.37 * ledge + 0.22 * layer)
+    shade = 0.90 + 0.09 * layer - 0.34 * recess + 0.045 * ledge
+    return p, blend((18, 15, 15), rock, shade)
+
+
 def relief_color(material: str, f: float, y: float, grain: float, groove: float, fault: float) -> tuple[Color, float]:
     """Bake dark joints, wind-scoured ridges, scree and frost into vertex colours."""
     shadow = 0.91 + 0.54 * grain + 0.26 * groove + 0.23 * fault
@@ -69,22 +89,23 @@ def escarpment(t: float, h: float, radius: float, slope: float, material: str) -
     """Sample a cylinder in metres. Cross-cutting faults split the slope into ledges."""
     u = radius * t
     points = []
-    for level in (-0.05, 0.14, 0.32, 0.52, 0.71, 0.78, 0.9, 1.0):
-        f = level + (0.03 * noise(0.24 * u, level * 5) if 0 < level < 1 else 0)
+    for level in (-0.05, 0.09, 0.17, 0.25, 0.32, 0.46, 0.52, 0.57, 0.66, 0.71, 0.78, 0.88, 0.94, 1.0):
+        f = level + (0.02 * noise(0.24 * u, level * 5) if 0 < level < 1 else 0)
         y = f * h if level > 0 else -1.6
         v = y - 0.15 * u
         fault = noise((u - 0.3 * y) * 0.22, 0.08 * y)
         groove = noise(u * 0.09, 0.16 * v)
         grain = bedding(u, y)
         jut = 0.84 * abs(fault) + 0.58 * groove + 0.22 * grain
-        r = radius + slope * y - min(1, h / 9) * (1.1 * jut + 0.31 * grain)
+        gouge = max(0, 1.0 - abs(fault) * 4.0)
+        r = radius + slope * y - min(1, h / 9) * (1.72 * jut + 0.57 * grain - gouge)
         slip = 0.0015 if material == "peak" else 0.0024
         angle = t + y * slip * (0.66 + 0.7 * sin(t * 5 + 0.2)) + 0.005 * grain
         if material == "gneiss":
             r += 1.6 * groove - 0.54 * grain
             angle = t + 0.0022 * y - 0.046 * sin(y * 0.15) + 0.014 * grain
         color, factor = relief_color(material, f, y, grain, groove, fault)
-        points.append(((r * sin(angle), y, -r * cos(angle)), color, factor))
+        points.append(((r * sin(angle), y, -r * cos(angle)), color, factor * (1 - 0.29 * gouge)))
     return points
 
 

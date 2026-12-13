@@ -20,16 +20,20 @@ from typing import Any
 if __package__:
     from . import world_profiles as profiles
     from .world_cascades import forest_falls
+    from .world_conifers import hemlock, redcedar
     from .world_furnace import channel
-    from .world_range import watershed
-    from .world_relief import Patch, bedding, blend, escarpment, noise
+    from .world_occlusion import bake_occlusion
+    from .world_range import foothills, watershed
+    from .world_relief import Patch, bedding, blend, escarpment, limestone, noise
     from .world_surface import bake_surface
 else:
     import world_profiles as profiles
     from world_cascades import forest_falls
+    from world_conifers import hemlock, redcedar
     from world_furnace import channel
-    from world_range import watershed
-    from world_relief import Patch, bedding, blend, escarpment, noise
+    from world_occlusion import bake_occlusion
+    from world_range import foothills, watershed
+    from world_relief import Patch, bedding, blend, escarpment, limestone, noise
     from world_surface import bake_surface
 
 type V = tuple[float, float, float]
@@ -43,7 +47,7 @@ Y: V = (0, 1, 0)
 Z: V = (0, 0, 1)
 ZERO: V = (0, 0, 0)
 ROCK: Coat = ("Mineral", 0.0, 0.91, ZERO)
-GLACIAL: Coat = ("Ice bounce", 0.025, 0.82, (0.016, 0.039, 0.058))
+GLACIAL: Coat = ("Ice bounce", 0.0, 0.68, (0.006, 0.015, 0.025))
 TILE: Coat = ("Porcelain", 0.06, 0.53, ZERO)
 GILT: Coat = ("Brushed Brass", 0.61, 0.31, (0.045, 0.016, 0.002))
 SILVER: Coat = ("Patinated silver", 0.58, 0.46, (0.012, 0.025, 0.04))
@@ -181,6 +185,7 @@ class World:
                 if coat not in coats:
                     coats.append(coat)
                     label, metal, rough, glow = coat
+                    strength = max(1.0, *glow)
                     mats.append(
                         {
                             "name": label,
@@ -189,9 +194,11 @@ class World:
                                 "metallicFactor": metal,
                                 "roughnessFactor": rough,
                             },
-                            "emissiveFactor": glow,
+                            "emissiveFactor": tuple(c / strength for c in glow) if strength > 1 else glow,
                         }
                     )
+                    if strength > 1:
+                        mats[-1]["extensions"] = {"KHR_materials_emissive_strength": {"emissiveStrength": strength}}
                 verts = bytes(surface.vertices)
                 pos = list(struct.iter_unpack("<3f20x", verts))
                 axes = list(zip(*pos, strict=True))
@@ -226,8 +233,11 @@ class World:
             "bufferViews": views,
             "accessors": attrs,
         }
+        if any("extensions" in mat for mat in mats):
+            doc["extensionsUsed"] = ["KHR_materials_emissive_strength"]
         if self.landscape:
             bake_surface(doc, chunk, self.landscape)
+            bake_occlusion(doc, chunk)
         meta = aligned(json.dumps(doc, separators=(",", ":"), allow_nan=False).encode(), b" ")
         return (
             struct.pack("<4sIII4s", b"glTF", 2, 28 + len(meta) + len(chunk), len(meta), b"JSON")
@@ -240,8 +250,9 @@ class World:
 class Outcrop(Surface):
     """Smooth only compatible corners of the built-in terrain, keeping authored normals intact."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, fractured: bool = False) -> None:
         super().__init__()
+        self.fractured = fractured
         self.corners: dict[V, list[Patch]] = {}
         self.faces: list[tuple[Sequence[V], list[Patch]]] = []
 
@@ -249,6 +260,24 @@ class Outcrop(Surface):
         if normals:
             super().face(points, colors, normals)
             return
+        if self.fractured and len(points) == 3:
+            a, b, c = points
+            normal = cross(diff(b, a), diff(c, a))
+            area2 = sqrt(sum(i * i for i in normal))
+            if area2 > 4.0:
+                # Split large exposed facets internally, so adjoining triangles
+                # keep exactly the same boundary even beside a material seam.
+                px, py, pz = add(add(mul(a, 0.34), mul(b, 0.38)), mul(c, 0.28))
+                grain = bedding(px + pz * 0.47, py)
+                offset = min(0.76, 0.11 * sqrt(area2)) * grain
+                mid = add((px, py, pz), mul(normal, offset / area2))
+                pigment = tint(blend(blend(colors[0], colors[1], 0.53), colors[2], 0.28), 0.98 + 0.42 * grain)
+                for i in range(3):
+                    self._accumulate((points[i - 1], points[i], mid), (colors[i - 1], colors[i], pigment))
+                return
+        self._accumulate(points, colors)
+
+    def _accumulate(self, points: Sequence[V], colors: Sequence[RGB]) -> None:
         n = unit(cross(diff(points[1], points[0]), diff(points[2], points[0])))
         patches = []
         for p, c in zip(points, colors, strict=True):
@@ -277,8 +306,11 @@ class Outcrop(Surface):
 class Panorama(World):
     def surface(self, coat: Coat) -> Surface:
         surfaces = self.parts[self.name]
-        if coat in (ROCK, OBSIDIAN, GLACIAL) and coat not in surfaces:
-            surfaces[coat] = Outcrop()
+        if (coat in (ROCK, OBSIDIAN, GLACIAL) or self.name.endswith(" / ridgeline")) and coat not in surfaces:
+            fracture = self.name.endswith(
+                (" / fault scarps", " / hanging gardens", " / sea cliffs", " / travertine", " / jointed capes")
+            )
+            surfaces[coat] = Outcrop(fractured=fracture)
         return super().surface(coat)
 
     def finish(self) -> World:
@@ -410,12 +442,12 @@ def tidal_arch(w: World) -> None:
         (-91, 6, -122, 23),
         (-88, 14, -121, 45),
         (-81, 22, -112, 63),
-        (-77, 25, -98, 69),
-        (-70, 27, -81, 67),
-        (-65, 31, -68, 70),
-        (-58, 33, -49, 68),
-        (-52, 35, -36, 71),
-        (-45, 33, -30, 60),
+        (-77, 23, -98, 61),
+        (-70, 28, -81, 63),
+        (-65, 28, -68, 56),
+        (-58, 34, -49, 53),
+        (-52, 34, -38, 59),
+        (-45, 32, -30, 52),
         (-39, 28, -26, 48),
         (-35, 21, -27, 38),
         (-34, 16, -23, 30),
@@ -423,62 +455,39 @@ def tidal_arch(w: World) -> None:
         (-38, 3, -15, 7),
         (-40, -3, -12, -3),
     )
-    # Spend most samples on the exposed outer face. The back wall closes the tunnel.
-    section = (
-        (0, -11),
-        (-0.011, -4),
-        (0.012, 3),
-        (0, 6),
-        (0.033, 8.5),
-        (0.064, 9.4),
-        (0.093, 9.8),
-        (0.15, 10.3),
-        (0.22, 11),
-        (0.29, 10.7),
-        (0.33, 10.3),
-        (0.375, 11.1),
-        (0.42, 11.6),
-        (0.47, 12),
-        (0.53, 12),
-        (0.595, 11.7),
-        (0.68, 11.5),
-        (0.78, 11.2),
-        (0.9, 10),
-        (1, 5),
-        (0.96, -8),
-        (0.67, -14),
-        (0.23, -14),
+    # Unequal front/back sampling keeps most of the budget on the face
+    # visible from the lagoon. Both sides share the eroded intrados.
+    profile = (
+        (0, -10),
+        (0.003, -5),
+        (0, 0),
+        (-0.008, 4),
+        (0, 7.2),
+        (0.029, 9.5),
+        *((i / 26, 10.0) for i in range(2, 26)),
+        (0.994, 8),
+        (1, 4),
+        (1, -5),
+        (0.91, -11),
+        (0.62, -14),
+        (0.32, -13),
     )
     rng = Random(751)
     sections = []
     for span, (a, b) in enumerate(itertools.pairwise(outline)):
-        n = 11 if 2 <= span <= 11 else 6
+        n = 18 if 2 <= span <= 11 else 9
         for i in range(n):
-            t = (i + rng.uniform(-0.14, 0.14)) / n if i else 0
+            t = (i + rng.uniform(-0.12, 0.12)) / n if i else 0
             x, y, u, v = (s + t * (e - s) for s, e in zip(a, b, strict=True))
-            bed = -97 + 2.1 * sin(0.82 * (span + t))
             line = []
-            for j, (f, depth) in enumerate(section):
-                k = f + 0.039 * sin(1.34 * (span + t) + f) + rng.uniform(-0.006, 0.006)
-                px = x + (u - x) * k + rng.uniform(-0.09, 0.09)
-                py = y + (v - y) * k + rng.uniform(-0.09, 0.09)
-                joint = noise(0.44 * px + py * 0.17, 0.13 * py)
-                band = bedding(px, 0.66 * py - 0.4 * px)
-                fissure = max(0, -joint - 0.31) + 0.55 * max(0, -band - 0.26)
-                p = (px, py, bed + depth + 0.87 * band + 0.39 * joint - fissure)
-                shade = (0.92 + 0.13 * joint + 0.25 * band - 0.57 * fissure) * rng.uniform(0.82, 1.14)
-                color = (212, 197, 177) if band > -0.26 else (166, 152, 135)
-                if j < 5:
-                    color = (232, 143, 77) if j < 3 else (230, 179, 110)
-                    shade += 0.16 * joint
-                line.append((p, tint(color, shade)))
+            for f, depth in profile:
+                k = f + 0.015 * sin(3.4 * (span + t) + f) + rng.uniform(-0.004, 0.004)
+                px = x + (u - x) * k
+                py = y + (v - y) * k
+                point, color = limestone(px, py, depth)
+                line.append((point, color))
             sections.append(line + line[:1])
     tidal_stone(w.surface(ROCK), sections)
-    for px, py, length in ((-78, 25, 10), (-73, 27, 5), (-62, 34, 3), (-49, 35, 2)):
-        for _ in range(6):
-            root = (px + rng.uniform(-2, 2), py + 3, -89 + rng.uniform(-2, 2))
-            tip = add(root, (rng.uniform(-0.5, 0.5), -3 - length * rng.uniform(0.48, 1), 0))
-            rod(w, root, tip, rng.uniform(0.12, 0.4), (ROCK, (114, 83, 56)), 0.024, 4)
 
 
 def tidal_stone(rock: Surface, sections: list[list[tuple[V, RGB]]]) -> None:
@@ -565,91 +574,52 @@ def sea_stack(w: World, x: float, z: float, h: float, width: float, depth: float
 
 def copper_dome(w: World, crown: V, r: float, copper: Coat, *, polar: bool = False) -> None:
     metal = w.surface(copper)
+    sides = 28 if polar or r > 3 else 14
     rings = []
     for j, angle in enumerate((0, 0.22, 0.43, 0.64, 0.84, 1.04, 1.26, 1.5)):
         ring = []
-        for i in range(28):
-            d = direction(i * tau / 28)
+        for i in range(sides):
+            d = direction(i * tau / sides)
             position = add(add(crown, mul(d, 0.96 * r * cos(angle))), (0, 0.84 * r * sin(angle), 0))
             n = unit(add(mul(d, cos(angle)), (0, 1.14 * sin(angle), 0)))
             wear = sin(3 * i + 0.8 * j) + cos(i * 0.66 - j * 1.6)
             hue = (59, 180, 163) if wear + 0.22 * (j - 2) > 0.14 else (241, 143, 59)
             if polar:
                 hue = blend((101, 53, 41), (254, 170, 112), 0.4 + 0.25 * wear + 0.18 * sin(0.72 * i))
-            ring.append((position, tint(hue, 0.88 - 0.24 * cos(i * tau / 28)), n))
+            ring.append((position, tint(hue, 0.88 - 0.24 * cos(i * tau / sides)), n))
         rings.append(ring)
     for low, high in itertools.pairwise(rings):
-        for i in range(28):
+        for i in range(sides):
             points, hues, normals = zip(low[i - 1], low[i], high[i], high[i - 1], strict=True)
             metal.face(points, hues, normals)
-    metal.face([item[0] for item in rings[-1]], [(204, 126, 65)] * 28)
-    if r > 3:
+    metal.face([item[0] for item in rings[-1]], [(204, 126, 65)] * sides)
+    if polar and r > 3:
         for i in range(0, 28, 4):
             for low, high in itertools.pairwise(rings):
                 rod(w, low[i][0], high[i][0], 0.015 * r, BRONZE, n=3)
-
-
-def observatory(w: World, p: V, r: float) -> None:
-    """Copper panels with patina on their rolled edges above an arcaded limestone drum."""
-    chalk = ROCK, (255, 237, 193)
-    copper: Coat = ("Weathered copper", 0.52, 0.36, (0.081, 0.056, 0.032))
-    dark = TILE, (47, 39, 34)
-    lathe(
-        w,
-        p,
-        [(-1.38 * r, 1.39 * r), (-0.09 * r, 1.35 * r), (0.18 * r, 1.24 * r), (0.34 * r, r), (1.21 * r, r)],
-        chalk,
-        20,
-    )
-    lathe(w, p, [(1.15 * r, 1.055 * r), (1.22 * r, 1.07 * r), (1.28 * r, 1.02 * r)], (ROCK, (202, 163, 124)), 20)
-    crown = add(p, (0, 1.27 * r, 0))
-    copper_dome(w, crown, r, copper)
-    for i in range(16):
-        d = direction(i * tau / 16)
-        sill = add(add(p, mul(d, r)), (0, r * 0.66, 0))
-        rod(w, sill, add(sill, (0, 0.32 * r, 0)), 0.053 * r, dark, n=4)
-        if r > 5:
-            arcade = add(add(p, mul(d, 1.345 * r)), (0, -0.43 * r, 0))
-            lintel = add(arcade, (0, 0.31 * r, 0))
-            rod(w, arcade, lintel, 0.085 * r, dark, n=6)
-            rod(w, lintel, add(lintel, (0, 0.13 * r, 0)), 0.085 * r, dark, 0.018 * r, 6)
-    for side in (-1, 1):
-        foot = add(p, (side * r * 0.75, 0, r * 0.79))
-        lathe(
-            w,
-            foot,
-            [(-0.64 * r, 0.53 * r), (0.36 * r, 0.25 * r), (1.49 * r, 0.175 * r), (1.59 * r, 0.07 * r)],
-            chalk,
-            8,
-        )
-        rod(w, add(foot, (0, 0.73 * r, 0.17 * r)), add(foot, (0, 1.28 * r, 0.17 * r)), 0.052 * r, dark)
-
-
-def tide_span(w: World, a: V, b: V) -> None:
-    """A narrow crossing with bowed deck and twin hanging cables."""
-    iron = ROCK, (87, 75, 65)
-    side = unit(cross(diff(b, a), Y))
-    pairs = []
-    for i in range(35):
-        t = i / 34
-        dip = 4 * t * (1 - t)
-        deck = add(add(a, mul(diff(b, a), t)), (0, -6.2 * dip, 0))
-        cable = add(deck, (0, 1.3 + 4 * (1 - dip), 0))
-        pairs.append((deck, cable))
-        for sign in (-1, 1):
-            u = mul(side, sign * 0.58)
-            rod(w, add(deck, u), add(cable, u), 0.104, iron, n=3)
-    for (p, u), (q, v) in itertools.pairwise(pairs):
-        rod(w, p, q, 0.29, iron, n=4)
-        for sign in (-1, 1):
-            offset = mul(side, sign * 0.58)
-            rod(w, add(u, offset), add(v, offset), 0.15, iron, n=3)
+    elif r > 3:
+        # A raised standing seam has two flanks. The roof closes its underside.
+        for i in range(0, sides, 2 if r > 5 else 4):
+            side = mul(direction(i * tau / sides + pi / 2), 0.024 * r)
+            ribs = []
+            for belt in rings:
+                pos, _, normal = belt[i]
+                foot = add(pos, mul(normal, -0.006 * r))
+                ribs.append((diff(foot, side), add(pos, mul(normal, 0.038 * r)), add(foot, side)))
+            for a, b in itertools.pairwise(ribs):
+                w.face((a[0], a[1], b[1], b[0]), BRONZE, (0.66, 1.34, 1.34, 0.66))
+                w.face((a[1], a[2], b[2], b[1]), BRONZE, (1.34, 0.66, 0.66, 1.34))
 
 
 def tide() -> World:
+    if __package__:
+        from .world_architecture import observatory, tide_span
+    else:
+        from world_architecture import observatory, tide_span
+
     w = Panorama(1201, landscape="tide")
-    w.part("Estuary / sunset layers")
-    haze: Coat = ("Golden mist", 0, 1, (0.068, 0.032, 0.017))
+    w.part("Estuary / sunset layers / ridgeline")
+    haze: Coat = ("Golden mist", 0, 1, (0.008, 0.004, 0.002))
     far = profiles.TIDE_SKYLINE
     ridge(w, far, 165, 0.1, 0.66, (249, 235, 204), (160, 138, 154), coat=haze)
     near = profiles.TIDE_BLUFFS
@@ -751,10 +721,11 @@ def sail_pavilion(w: World, p: V, r: float) -> None:
 
 def cloud() -> World:
     w = Panorama(1202, landscape="cloud")
-    w.part("Updraft / distant escarpment")
+    w.part("Updraft / distant escarpment / ridgeline")
     horizon = profiles.CLOUD_HORIZON
-    haze: Coat = ("Marine haze", 0, 1, (0.031, 0.055, 0.074))
+    haze: Coat = ("Marine haze", 0, 1, (0.004, 0.008, 0.011))
     ridge(w, horizon, 161, 0.12, 1.52, (144, 164, 183), (62, 80, 90), coat=haze)
+    w.part("Updraft / foothills / ridgeline")
     near = profiles.CLOUD_FOOTHILLS
     ridge(w, near, 146, 0.32, 1.02, (99, 110, 132), (25, 45, 59), coat=haze)
     w.part("Lagoon / limestone bluffs")
@@ -829,30 +800,10 @@ def ridge(
     coat: Coat = ROCK,
 ) -> None:
     """Grade the low passes and connect the far skyline to its reverse slopes."""
-    surface = w.surface(coat)
-    sections = []
-    for t, height in ridge_samples(profile, radius, roughness, 0.86):
-        h = max(0.4, height)
-        u = t * radius
-        base = tint(foot, 0.57 + 0.43 * min(1, abs(t) / 0.34) if valley else 1.0)
-        vein = noise(0.13 * u, 0.09 * h)
-        angular = 0.15 * vein + 0.08 * bedding(u, height)
-        section = []
-        for y, color, twist in (
-            (-2, base, 0.0),
-            (h * (0.45 + 0.14 * vein), tint(blend(base, crest, 0.55), 1 + angular), 0.04),
-            (h, tint(crest, 1 + 0.6 * angular), 0.0),
-        ):
-            angle = t + twist * sin(8 * t) * min(0.12, h * 0.002)
-            r = radius + y * slope
-            section.append(((r * sin(angle), y, -r * cos(angle)), color, unit((-sin(angle), slope, cos(angle)))))
-        sections.append(section)
-    for left, right in itertools.pairwise(sections):
-        for j in range(len(left) - 1):
-            points, colors, normals = zip(left[j], right[j], right[j + 1], left[j + 1], strict=True)
-            surface.face(points, colors, normals)
+    samples = ridge_samples(profile, radius, roughness, 0.86)
+    skyline = foothills(w, samples, radius, slope, foot, crest, coat)
     if radius >= 159:
-        watershed(w, [(s[-1][0], s[-1][1]) for s in sections], GLACIAL if valley else ROCK)
+        watershed(w, skyline, GLACIAL if valley else ROCK)
 
 
 def crag(w: World, profile: Profile, radius: int, slope: float, spacing: float, material: str) -> None:
@@ -873,7 +824,7 @@ def crag(w: World, profile: Profile, radius: int, slope: float, spacing: float, 
 
 def icefield(w: World) -> None:
     """Receding snowfields with a saddle between an overhang and tidewater glacier."""
-    w.part("Boreal / divide")
+    w.part("Boreal / divide / ridgeline")
     skyline = profiles.BOREAL_DIVIDE
     ridge(w, skyline, 164, 0.12, 0.65, (124, 167, 162), (64, 86, 111), valley=True, coat=GLACIAL)
 
@@ -980,97 +931,6 @@ def aurora() -> World:
     for t, r, h in profiles.DRIFT_ICE:
         brash_ice(w, t, r, h)
     return w.finish()
-
-
-def hemlock(w: World, p: V, h: float) -> None:
-    """Overlapping radial sprays droop at the tips, opening gaps in the lower crown."""
-    rng = w.random
-    sway = mul(direction(tau * rng.random()), h * 0.025)
-    stem = add((0, h, 0), sway)
-    rod(w, add(p, (0, -2.5, 0)), add(p, stem), 0.017 * h, (ROCK, (58, 50, 35)), 0.002 * h, 4)
-    color = rng.choice(((39, 65, 49), (49, 77, 49), (66, 85, 42), (39, 70, 52)))
-    width = h * rng.uniform(0.12, 0.19)
-    old_growth = h >= 29
-    count = 213 if old_growth else 85 if h > 20 else 28
-    foliage = w.surface(ROCK)
-    for i in range(count):
-        f = (i + 0.3) / count
-        angle = i * 2.4 + rng.uniform(-0.23, 0.23)
-        ray = direction(angle)
-        reach = width * rng.uniform(0.54, 1.49) * (1.0 - f) ** 0.52
-        shoulder = add(p, mul(stem, 0.24 + 0.76 * f))
-        outer = add(shoulder, mul(ray, reach))
-        drop = rng.uniform(0.22, 0.79)
-        tip = add(outer, (0, -drop * reach, 0))
-        side = mul(cross(Y, ray), rng.uniform(0.31, 0.68) * reach * (0.47 if old_growth else 1))
-        sag = drop * 0.56 + 0.17 if old_growth else 0.72
-        midpoint = add(add(shoulder, mul(ray, reach * 0.6)), (0, -reach * sag, 0))
-        shade = tint(color, 0.56 + f * 0.37)
-        fresh = tint(color, 0.96 + f * 0.48)
-        leaf = tint(color, rng.uniform(0.78, 1.29))
-        foliage.face((shoulder, diff(midpoint, side), tip), (shade, leaf, fresh))
-        foliage.face((shoulder, tip, add(midpoint, side)), (shade, fresh, leaf))
-
-
-def redcedar(w: World, p: V, h: float) -> None:
-    """Fluted roots flow into the trunk, then break into irregular fans along the leader."""
-    rng = w.random
-    drift = mul(direction(rng.uniform(0, tau)), h * 0.087)
-    bend = mul(cross(Y, drift), 0.57)
-
-    def leader(t: float) -> V:
-        return add(add(p, (0, t * h, 0)), add(mul(drift, t), mul(bend, sin(4.1 * t))))
-
-    tree = w.surface(ROCK)
-    prev = []
-    for t, radius in ((-0.36, 0.092), (0.045, 0.059), (0.21, 0.032), (0.41, 0.025), (0.73, 0.018), (1, 0.004)):
-        ring = []
-        for i in range(10):
-            angle = i * tau / 10 + 0.26 * t
-            r = radius * h * (1 + (0.52 if t < 0.1 else 0.11) * cos(5 * angle))
-            q = add(leader(t), mul(direction(angle), r))
-            bark = (71, 76, 39) if t <= 0.05 else (109, 73, 43)
-            ring.append((q, tint(bark, rng.uniform(0.69, 1.15) * (0.89 + 0.24 * cos(5 * angle)))))
-        if prev:
-            for i in range(10):
-                for tri in ((prev[i - 1], prev[i], ring[i]), (prev[i - 1], ring[i], ring[i - 1])):
-                    pos, colors = zip(*tri, strict=True)
-                    tree.face(pos, colors)
-        prev = ring
-    for i in range(14):
-        t = 0.19 + i * 0.057 + rng.uniform(-0.018, 0.018)
-        ray = direction(i * 2.39 + rng.uniform(-0.69, 0.69))
-        side = cross(Y, ray)
-        reach = h * rng.uniform(0.118, 0.198) * (1.16 - t * 0.61)
-        base = leader(t)
-        limb = add(mul(ray, reach), (0, reach * rng.uniform(0.08, 0.61), 0))
-        end = add(base, limb)
-        elbow = add(add(base, mul(limb, 0.55)), add(mul(side, rng.uniform(-0.21, 0.21) * reach), (0, -reach * 0.17, 0)))
-        bark_paint: Paint = ROCK, (93, 72, 42)
-        rod(w, base, elbow, h * 0.009, bark_paint, h * 0.005, 3)
-        rod(w, elbow, end, h * 0.005, bark_paint, 0.033, 3)
-        for j in range(6):
-            s = (j + 1) / 3
-            start = add(base, mul(diff(elbow, base), s)) if s <= 1 else add(elbow, mul(diff(end, elbow), s - 1))
-            off = rng.uniform(0.33, 0.95) * (-1 if j % 2 else 1)
-            span = h * rng.uniform(0.047, 0.087)
-            leaf = tint((92, 126, 64), rng.uniform(0.83, 1.45))
-            last = start
-            for k in range(6):
-                d = direction(off + (k - 2.5) * 0.25, ray, side)
-                length = span * rng.uniform(0.43, 1.35) * (0.74 if k % 2 else 1)
-                drop = length * (rng.uniform(0.21, 0.89) + 0.17 * abs(k - 2.5))
-                tip = add(add(start, mul(d, length)), (0, -drop, 0))
-                if k:
-                    tree.face((start, last, tip), ((24, 46, 29), tint(leaf, 0.73), leaf))
-                last = tip
-            if j == 5 and i % 2 == 0:
-                low = last
-                for segment in range(3):
-                    high = low
-                    low = add(high, (0.14 * sin(i + segment), -0.44 * span, 0.15 * cos(i)))
-                    edge = mul(side, 0.067 * span)
-                    tree.face((high, add(low, edge), low), ((64, 85, 37), leaf, (91, 116, 53)))
 
 
 def treeline(w: World, slopes: Profile) -> None:
@@ -1271,10 +1131,10 @@ def forest_bank(w: World) -> None:
 
 def forest() -> World:
     w = Panorama(1204, landscape="forest")
-    w.part("Ravine / mist")
+    w.part("Ravine / mist / ridgeline")
     summits = profiles.FOREST_CREST
     ridge(w, summits, 159, 0.14, 0.85, (176, 191, 177), (103, 129, 133))
-    w.part("Ravine / headwaters")
+    w.part("Ravine / headwaters / ridgeline")
     slopes = profiles.FOREST_SLOPES
     ridge(w, slopes, 133, 0.58, 1.26, (130, 158, 133), (42, 78, 68))
     w.part("Grove / travertine")
@@ -1299,10 +1159,10 @@ def forest() -> World:
     return w.finish()
 
 
-ASH: Coat = ("Volcanic ash", 0, 0.98, (0.064, 0.022, 0.021))
-OBSIDIAN: Coat = ("Vitreous basalt", 0.21, 0.51, (0.039, 0.015, 0.029))
-HOT: Paint = ("Basalt fissure", 0.09, 0.52, (1.0, 0.073, 0.007)), (255, 83, 15)
-CORE: Paint = ("Fire opal", 0.065, 0.34, (1.0, 0.36, 0.019)), (255, 180, 26)
+ASH: Coat = ("Volcanic ash", 0, 0.98, (0.009, 0.003, 0.002))
+OBSIDIAN: Coat = ("Vitreous basalt", 0, 0.58, (0.004, 0.0016, 0.002))
+HOT: Paint = ("Basalt fissure", 0.09, 0.52, (2.35, 0.125, 0.006)), (255, 83, 15)
+CORE: Paint = ("Fire opal", 0.065, 0.34, (6.2, 1.31, 0.067)), (255, 180, 26)
 
 
 def vent(w: World, p: V, r: float, h: float) -> None:
@@ -1450,10 +1310,10 @@ def remnant(w: World) -> None:
 
 def ember() -> World:
     w = Panorama(1205, landscape="ember")
-    w.part("Ash / caldera divide")
+    w.part("Ash / caldera divide / ridgeline")
     back = profiles.EMBER_SKYLINE
-    ridge(w, back, 163, 0.108, 0.88, (194, 118, 97), (71, 51, 75), coat=ASH)
-    w.part("Ash / eroded escarpments")
+    ridge(w, back, 163, 0.108, 0.88, (194, 118, 97), (133, 87, 97), coat=ASH)
+    w.part("Ash / eroded escarpments / ridgeline")
     mid = profiles.EMBER_FOOTHILLS
     ridge(w, mid, 134, 0.65, 1.15, (154, 93, 89), (69, 48, 51), coat=OBSIDIAN)
     w.part("Furnace / broken rim")

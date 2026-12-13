@@ -99,5 +99,5 @@ def test_box_projection_limits_stretch_on_vertical_roofs_and_reversed_faces() ->
         dv = uv[k][0] - uv[i][0], uv[k][1] - uv[i][1]
         assert du[0] * dv[1] - du[1] * dv[0] < 0
         for p, q in ((i, j), (j, k), (k, i)):
-            ratio = 15 * math.dist(uv[p], uv[q]) / math.dist(vertices[p][:3], vertices[q][:3])
+            ratio = 11 * math.dist(uv[p], uv[q]) / math.dist(vertices[p][:3], vertices[q][:3])
             assert 1 / math.sqrt(3) - 1e-5 <= ratio <= 1 + 1e-5

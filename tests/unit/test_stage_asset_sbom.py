@@ -106,21 +106,48 @@ def test_surfaces_are_discovered_in_frozen_glbs_and_reused_by_content(tmp_path: 
     with pytest.raises(SbomComplianceError, match=r"LICENSES\.md"):
         _components(tmp_path)
     _copy(tmp_path, Path("LICENSES.md"))
-    assert len(_components(tmp_path)) == 2
+    assert len(_components(tmp_path)) == 3
     for name in ("forest", "tide", "ember", "aurora"):
         _copy(tmp_path, _WORLDS / f"{name}.glb")
     items = _components(tmp_path)
     sources = _ROOT / "tools/asset_pipeline/terrain"
-    expected = {hashlib.sha256(p.read_bytes()).hexdigest() for p in sources.glob("*.jpg")}
-    assert len(items) == len(expected) == 6
-    assert {c["hashes"][0]["content"] for c in items} == expected
-    assert len({c["bom-ref"] for c in items}) == 6
+    expected = {hashlib.sha256(p.read_bytes()).hexdigest(): p.stem for p in sources.glob("*.jpg")}
+    assert len(items) == len(expected) == 9
+    assert {c["hashes"][0]["content"] for c in items} == set(expected)
+    assert len({c["bom-ref"] for c in items}) == 9
     for item in items:
         assert item["licenses"] == [{"license": {"id": "CC0-1.0"}}]
         slug = item["externalReferences"][0]["url"].removeprefix("https://polyhaven.com/a/")
+        stem = expected[item["hashes"][0]["content"]]
+        label = stem.removeprefix(f"{slug}_").removesuffix("_1k")
+        assert {"diff": "white-balanced diffuse", "nor_gl": "OpenGL", "arm": "recompressed"}[label] in item["name"]
+        assert {"name": "wubaiji:notice", "value": "LICENSES.md"} in item["properties"]
         paths = {row["location"] for row in item["evidence"]["occurrences"]}
         names = {"rock_face": {"aurora"}, "rock_face_03": {"tide", "ember"}, "cliff_side": {"cloud", "forest"}}
         assert paths == {f"assets/worlds/{key}.glb" for key in names[slug]}
+
+
+@pytest.mark.parametrize(
+    ("original", "replacement"),
+    [
+        (b"cliff_side_arm_1k", b"cliff_side_bad_1k"),
+        (b"cliff_side_diff_1k", b"cliff_side_arm_1k"),
+        (b"polyhaven.com/a/cliff_side", b"polyhaven.com/a/rock_face"),
+    ],
+)
+def test_damaged_map_names_block_partial_credits(tmp_path: Path, original: bytes, replacement: bytes) -> None:
+    _copy(tmp_path, Path("LICENSES.md"))
+    scene = _copy(tmp_path, _WORLDS / "cloud.glb")
+    with scene.open("r+b") as stream:
+        header = stream.read(20)
+        chunk = stream.read(int.from_bytes(header[12:16], "little"))
+        assert original in chunk
+        stream.seek(20)
+        patched = chunk.replace(original + b'"', replacement + b'"' + b" " * (len(original) - len(replacement)), 1)
+        stream.write(patched)
+    with pytest.raises(SbomComplianceError, match=r"cloud\.glb.*terrain"):
+        _components(tmp_path)
+    assert generate_sbom(internal_dir=tmp_path, enforce_compliance=False)["components"] == []
 
 
 def test_unreadable_world_cannot_be_silently_certified(tmp_path: Path) -> None:

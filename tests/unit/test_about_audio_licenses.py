@@ -55,6 +55,8 @@ def test_menu_music_credits_match_published_excerpts(
 @pytest.mark.parametrize("scene", ["aurora", "tide", "ember", "cloud", "forest"])
 def test_terrain_credits_match_the_embedded_poly_haven_maps(scene: str) -> None:
     assert "Poly Haven · CC0 1.0" in LGPL_NOTICE_TEXT
+    for term in ("漫反射", "白平衡", "原版 OpenGL 法线", "重新压缩", "ARM", "环境光遮蔽、粗糙度、金属度"):
+        assert term in LGPL_NOTICE_TEXT
     assert "https://creativecommons.org/publicdomain/zero/1.0/" in LGPL_NOTICE_TEXT
     # Read only the first (JSON) chunk. The binary textures are not needed for attribution.
     with (_ASSETS / "worlds" / f"{scene}.glb").open("rb") as stream:
@@ -66,4 +68,6 @@ def test_terrain_credits_match_the_embedded_poly_haven_maps(scene: str) -> None:
     credit = next(section for section in LGPL_NOTICE_TEXT.split("\n\n") if f"{scene}.glb" in section)
     assert source in credit.splitlines()
     texture = source.rsplit("/", 1)[-1]
-    assert {image["name"] for image in metadata["images"]} == {f"{texture}_ao_1k", f"{texture}_nor_gl_1k"}
+    assert {image["name"] for image in metadata["images"]} == {
+        f"{texture}_{kind}_1k" for kind in ("diff", "nor_gl", "arm")
+    }

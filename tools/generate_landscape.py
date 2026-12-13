@@ -122,20 +122,16 @@ def land() -> Brush:
     w.part("Shore")
     floor, top = _rim(-0.52), _rim(0.45)
     turf: RGB = (239, 240, 229)
-    wet: RGB = (146, 154, 152)
+    wet: RGB = (100, 123, 122)
     w.face(floor[::-1], (ROCK, wet))
     shore = w.parts[w.name][ROCK]
     # A neighbouring plot one level down meets this wall at 0.45 - 0.6 / 3.
     # Keep the rock flush through that join, carving only above it.
-    ledge = [(x, y, z) for (x, _, z), y in zip(top, (0.255, 0.312, 0.26, 0.321, 0.268, 0.30), strict=True)]
-    cuts = (
-        (0.32, 0.368, 0.067),
-        (0.64, 0.330, 0.046),
-        (0.42, 0.373, 0.085),
-        (0.72, 0.367, 0.035),
-        (0.35, 0.386, 0.043),
-        (0.56, 0.348, 0.058),
-    )
+    ledge = [(x, y, z) for (x, _, z), y in zip(top, (0.253, 0.285, 0.26, 0.312, 0.254, 0.28), strict=True)]
+    # Six exposed corners carry the whole eroded shelf. Vary both the rock's
+    # setback and the thickness of the root mat without moving any join.
+    profile = ((0.35, 0.116), (0.405, 0.063), (0.342, 0.154), (0.407, 0.038), (0.365, 0.123), (0.385, 0.07))
+    recess = [(x * (1 - inset), y, z * (1 - inset)) for (x, _, z), (y, inset) in zip(top, profile, strict=True)]
     # Reuse the same colour at every occurrence of a point, including the turf seam.
     soil: tuple[RGB, ...] = (
         (229, 226, 218),
@@ -145,19 +141,18 @@ def land() -> Brush:
         (199, 207, 203),
         (227, 229, 206),
     )
-    for i, (t, height, inset) in enumerate(cuts):
+    root: RGB = (171, 168, 136)
+    for i in range(6):
         a, b = ledge[i - 1], ledge[i]
         c, d = top[i], top[i - 1]
-        x, _, z = add(mul(a, 1 - t), mul(b, t))
-        cut = (x * (1 - inset), height, z * (1 - inset))
+        p, q = recess[i - 1], recess[i]
         u, v = floor[i - 1], floor[i]
         left, right = soil[i - 1], soil[i]
-        moss: RGB = (196, 202, 183)
         shore.face([u, v, b, a], [wet, wet, right, left])
-        shore.face([a, b, cut], [left, right, moss])
-        shore.face([b, c, cut], [right, turf, moss])
-        shore.face([d, a, cut], [turf, left, moss])
-        shore.face([c, d, cut], [turf, turf, moss])
+        shore.face([a, b, q], [left, right, root])
+        shore.face([a, q, p], [left, root, root])
+        shore.face([p, q, d], [root, root, turf])
+        shore.face([q, c, d], [root, turf, turf])
     _soften(shore)
     _cap(w, top, (("Meadow", 0.0, 0.93, ZERO), turf))
     return w
@@ -485,8 +480,8 @@ def _deck_bay(w: Brush, a: Loop, b: Loop, c: Loop, d: Loop) -> None:
     else:
         w.part("Moonwalk / deck")
         for (u, v), (p, q) in zip(pairwise(left), pairwise(right), strict=True):
-            timber: Paint = ROCK, tint((127, 108, 88), w.random.uniform(0.86, 1.07))
-            w.face([u, p, q, v], timber, (0.74, 0.79, 1.01, 0.97))
+            timber: Paint = ROCK, tint((166, 128, 91), w.random.uniform(0.86, 1.07))
+            w.face([u, p, q, v], timber, (0.64, 0.73, 1.03, 1.0))
         w.part("Moonwalk / arch")
     for side, outer, inner, strip in ((-1, a[4], c[4], left), (1, b[4], d[4], right)):
         # The terminal kerbs taper to a single point at the bank.
@@ -505,16 +500,24 @@ def _bridge_arch(w: Brush) -> None:
         for j in range(4):
             w.face([a[j], a[j + 1], b[j + 1], b[j]][::end], ASH)
     for i, ((a, b), (c, d)) in enumerate(pairwise(road)):
-        stone: Paint = ROCK, (167, 147, 120) if i == 7 else tint((149, 140, 126), w.random.uniform(0.87, 1.03))
+        stone: Paint = ROCK, (176, 154, 125) if i == 7 else tint((151, 133, 104), w.random.uniform(0.79, 1.11))
         for side, start, stop in ((-1, a, c), (1, b, d)):
             for j, paint in enumerate((stone, ASH, (ROCK, (73, 70, 66)), (ROCK, (120, 113, 102)))):
                 # The apron flares at each landing, so these quads are not planar.
                 face = [start[j], start[j + 1], stop[j + 1], stop[j]][::-side]
-                w.face(face[:3], paint, (0.72, 1, 1))
-                w.face([face[0], face[2], face[3]], paint, (0.72, 1, 0.72))
+                shades = [0.58, 0.94, 1.0, 0.71][::-side]
+                w.face(face[:3], paint, shades[:3])
+                w.face([face[0], face[2], face[3]], paint, (shades[0], shades[2], shades[3]))
         w.face([b[0], a[0], c[0], d[0]], ASH, (0.68, 0.68, 0.68, 0.68))
         _deck_bay(w, a, b, c, d)
     for side in (-1, 1):
+        # A tapered key with a brass face locks into the dark
+        # reveal on each side of the crown, inside the existing clearance.
+        back, front = sorted((side * 1.32, side * 1.476))
+        outline = [(0, 0.75), (0.18, 0.82), (0.26, 1.19), (-0.26, 1.19), (-0.18, 0.82)]
+        prism(w, outline, back, front, (ROCK, (164, 148, 119)))
+        back, front = sorted((side * 1.461, side * 1.499))
+        prism(w, [(0, 0.85), (0.137, 1.01), (0, 1.15), (-0.137, 1.01)], back, front, (GOLD[0], (135, 86, 37)))
         x = side * 4.33
         block(w, (x, -0.215, 0), (0.99, 0.75, 2.93), ASH)
         block(w, (x, 0.222, 0), (1.12, 0.16, 2.98), (ROCK, (138, 130, 118)))

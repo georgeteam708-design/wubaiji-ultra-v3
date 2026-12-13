@@ -73,7 +73,8 @@ def test_world_choice_is_independent_of_the_show_and_camera_navigation() -> None
         assert not host.environment_updates
         apply_world(host, "aurora")
         apply_world(host, "cloud")
-        assert host.visual_mode == Visual3DMode.ANIME_GENSHIN
+        assert host.visual_mode == Visual3DMode.FANTASY_AAA
+        assert all(world.mode is Visual3DMode.FANTASY_AAA for world in WORLDS)
         assert not host.environment_state["art"]["aurora"]
         assert not host.submitted_commands_fb
         focus_world(host, token="construction")

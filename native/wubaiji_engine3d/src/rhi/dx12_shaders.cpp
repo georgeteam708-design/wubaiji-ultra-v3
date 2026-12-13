@@ -288,7 +288,7 @@ cbuffer FrameCB : register(b0) {
     float4 uSkyLowerNight;   // rgb=skyLower, w=night
     float4 uAmbientCloud;    // rgb=ambient, w=cloud
     float4 uSunDirGolden;    // xyz=sunDir, w=golden
-    float4 uKeyDirShadow;    // xyz=keyDir, w=shadowEnabled
+    float4 uKeyDirShadow;    // xyz=keyDir, w=local/landscape extent (0=off, 1=single)
     float4 uKeyRadTwilight;  // rgb=keyRadiance, w=twilight
     float4 uMoonDirFlags;    // xyz=moonDir, w=hasMoon (bits: stars/aurora/clouds)
     float4 uWaterColorEmit;  // rgb=waterBodyColor, w=waterEmitScale
@@ -389,10 +389,16 @@ Texture2D<float> gFixtureShadowMap : register(t26);
 Texture2D<float2> gEnvironmentBrdf : register(t16);
 Texture2DArray<float4> gOceanFoam : register(t14);
 Texture2D<float4> gNormalTex : register(t30);
+Texture2D<float4> gSurfaceTex : register(t39);
+cbuffer SurfaceMaps : register(b9) {
+    float uOcclusionStrength;
+    float uMetalRoughMap;
+};
 
 SamplerState gLinearClamp : register(s0);
 SamplerComparisonState gShadowCmp : register(s1);
 SamplerState gLinearWrap : register(s2);
+SamplerState gMaterialWrap : register(s3);
 
 struct MrtOut {
     float4 color : SV_Target0;
@@ -1047,7 +1053,19 @@ PbrVsOut vs_pbr(PbrIn v) {
     o.currClip = o.pos;
     o.prevClip = mul(uPrevViewProj, prevWp);
     o.worldPos = wp.xyz;
-    o.worldNormal = normalize(mul((float3x3)inst.world, v.normal));
+    float3x3 basis = (float3x3)inst.world;
+    float3 normal = mul(basis, v.normal);
+    if (inst.airburstStubMaxRadius.w == -4.0) {
+        // Inverse transpose up to a positive scalar for a non-uniformly
+        // scaled scene asset. Respect negative determinant transforms too.
+        float3 cofactor = cross(basis[1], basis[2]);
+        float det = dot(basis[0], cofactor);
+        if (abs(det) > 1e-12) {
+            float3x3 adjT = float3x3(cofactor, cross(basis[2], basis[0]), cross(basis[0], basis[1]));
+            normal = mul(adjT, v.normal) * sign(det);
+        }
+    }
+    o.worldNormal = normalize(normal);
     o.color = v.color;
     o.matMR = float2(v.metallic, v.roughness);
     o.emissive = inst.emissiveRgba;
@@ -1063,30 +1081,48 @@ float interleavedGradientNoiseScene(float2 px) {
     return frac(52.9829189 * frac(dot(px, float2(0.06711056, 0.00583715))));
 }
 
-float sampleShadow(float3 worldPos, float3 normal) {
-    if (uKeyDirShadow.w < 0.5) return 1.0;
-    float4 lp = mul(uLightViewProj, float4(worldPos + normal * 0.02, 1.0));
-    float3 ndc = lp.xyz / max(abs(lp.w), 1e-5);
+float shadowTent(float3 ndc, float tile, float bias) {
     float2 uv = float2(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5);
-    if (any(uv < 0.0) || any(uv > 1.0) || ndc.z > 1.0) return 1.0;
     // A separable 1:2:1 tent reconstructed with four hardware comparisons.
     // The sampling footprint is fixed in shadow texels as the camera moves.
     uint width, height;
     gShadowMap.GetDimensions(width, height);
-    const float2 size = max(float2(width, height), 1.0);
+    const float2 size = max(float2(width * 0.5, height), 1.0);
     const float2 texel = uv * size - 0.5;
     const float2 w = frac(texel);
     const float2 centre = floor(texel) + 0.5;
     const float2 a = 3.0 - 2.0 * w;
     const float2 b = 4.0 - a;
-    const float2 lo = (centre - (1.0 - w) / a) / size;
-    const float2 hi = (centre + 1.0 + w / b) / size;
-    const float refDepth = ndc.z - 0.00028;
+    float2 lo = (centre - (1.0 - w) / a) / size;
+    float2 hi = (centre + 1.0 + w / b) / size;
+    lo.x = (lo.x + tile) * 0.5;
+    hi.x = (hi.x + tile) * 0.5;
+    const float refDepth = ndc.z - bias;
     const float lit00 = gShadowMap.SampleCmpLevelZero(gShadowCmp, lo, refDepth);
     const float lit01 = gShadowMap.SampleCmpLevelZero(gShadowCmp, float2(lo.x, hi.y), refDepth);
     const float lit10 = gShadowMap.SampleCmpLevelZero(gShadowCmp, float2(hi.x, lo.y), refDepth);
     const float lit11 = gShadowMap.SampleCmpLevelZero(gShadowCmp, hi, refDepth);
     return ((lit00 * a.x + lit10 * b.x) * a.y + (lit01 * a.x + lit11 * b.x) * b.y) * 0.0625;
+}
+
+float sampleShadow(float3 worldPos, float3 normal) {
+    float scale = uKeyDirShadow.w;
+    if (scale <= 0.0) return 1.0;
+    float grazing = 1.0 - saturate(dot(normal, uKeyDirShadow.xyz));
+    float3 ndc = mul(uLightViewProj, float4(worldPos + normal * (0.02 + 0.045 * grazing), 1.0)).xyz;
+    if (ndc.z <= 0.0 || ndc.z >= 1.0) return 1.0;
+    float edge = max(abs(ndc.x), abs(ndc.y));
+    float bias = 0.00022 + 0.00045 * grazing * grazing;
+    // Avoid sampling across the atlas seam, including the outer tent taps.
+    float local = 1.0;
+    [branch] if (edge < 0.985) local = shadowTent(ndc, 0.0, bias * scale);
+    [branch] if (edge <= 0.86) return local;
+    float farVis = 1.0;
+    [branch] if (scale < 1.0 && edge * scale < 0.985) {
+        float outer = shadowTent(float3(ndc.xy * scale, ndc.z), 1.0, bias);
+        farVis = lerp(outer, 1.0, smoothstep(0.93, 0.985, edge * scale));
+    }
+    return lerp(local, farVis, smoothstep(0.86, 0.985, edge));
 }
 
 float2 sampleDfg(float roughness, float normalDotDirection) {
@@ -1554,6 +1590,27 @@ float graphicAerialWeight(float viewDepth) {
     return smoothstep(165.0, 610.0, viewDepth) * 0.94;
 }
 
+// Integrate sun visibility over the low fog. All taps are in the wide
+// shadow tile, with no frame-varying dither or extra render target.
+float basinSunVisibility(float3 origin, float3 ray, float depth) {
+    const float scale = uKeyDirShadow.w;
+    float3 a = mul(uLightViewProj, float4(origin, 1.0)).xyz;
+    float3 d = mul((float3x3)uLightViewProj, ray);
+    a.xy *= scale;
+    d.xy *= scale;
+    float begin = 75.0 / depth;
+    float visibility = 0.0;
+    [unroll] for (int k = 0; k < 6; ++k) {
+        float3 p = a + d * lerp(begin, 1.0, (k + 0.5) / 6.0);
+        float radius = max(abs(p.x), abs(p.y));
+        float2 uv = float2(0.75, 0.5) + clamp(p.xy, -0.99, 0.99) * float2(0.25, -0.5);
+        float lit = gShadowMap.SampleCmpLevelZero(gShadowCmp, uv, saturate(p.z - 0.00025));
+        float valid = (p.z > 0.0 && p.z < 1.0) ? 1.0 - smoothstep(0.90, 0.99, radius) : 0.0;
+        visibility += lerp(1.0, lit, valid);
+    }
+    return visibility / 6.0;
+}
+
 // Exponential height fog above the reservoir. Integrate once over the distant part
 // of the ray, preserving the contrast of the foreground fixtures and the waterline.
 float3 basinAerial(float3 col, float3 hit, float depth) {
@@ -1580,13 +1637,27 @@ float3 basinAerial(float3 col, float3 hit, float depth) {
         float lobe = forward * forward;
         lobe *= lobe;
         lobe *= lobe;
-        float layer = (0.18 + mean * mean * (0.44 + 0.93 * drift)) * smoothstep(0.0, 94.0, reach);
+        // Low haze collects in valleys. Keep the crest above this layer so a
+        // ridge doesn't disappear into a constant-colour silhouette.
+        float heightWeight = saturate(mean * (0.80 + 0.52 * drift));
+        float layer = (0.12 + heightWeight * (0.59 + 1.04 * drift)) * smoothstep(0.0, 87.0, reach);
         float tau = min(0.44, optical * layer * 0.94);
         // Blend back to the existing authored horizon as optical depth grows.
         float veil = 1.0 - smoothstep(0.50, 1.75, optical);
+        extinction *= lerp(1.0, 0.56 + 0.44 * heightWeight, veil);
         extinction += tau * veil;
+        // The sky illuminates the side facing away from the key. Tone the
+        // high-altitude veil toward that sky instead of whitening dark rock.
+        float3 air = lerp(uSkyUpperDay.rgb, uSceneFogColor.rgb, 0.46 + 0.36 * heightWeight);
+        scatter = lerp(scatter, air, veil * (1.0 - lobe));
         float3 light = min(uKeyRadTwilight.rgb * 0.055, float3(0.55, 0.42, 0.29));
-        scatter += light * (0.03 + lobe * 0.44) * veil * uSceneFogColor.w;
+        float sun = 1.0;
+        [branch] if (uKeyDirShadow.w > 0.0 && uKeyDirShadow.w < 1.0 && uSunDirGolden.y > 0.0 &&
+                     uOpticalParams.z < 0.5 && veil > 0.0) {
+            sun = basinSunVisibility(origin, ray, depth);
+            scatter *= 1.0 - (1.0 - sun) * veil * (0.22 + 0.39 * heightWeight);
+        }
+        scatter += light * (0.05 + lobe * 0.85) * sun * veil * uSceneFogColor.w;
     }
     return lerp(col, scatter, 1.0 - exp(-extinction));
 }
@@ -1635,7 +1706,7 @@ void clipPbrFixture(float3 bindPos, float4 stubMinSplit, float4 stubMaxRadius, b
 void ps_pbr_depth(PbrDepthOut i, bool frontFacing : SV_IsFrontFace) {
     clipPbrFixture(i.bindPos, i.airburstStubMinSplit, i.airburstStubMaxRadius, frontFacing);
     if (i.airburstStubMaxRadius.w == -4.0 && i.airburstStubMinSplit.y > 0.5 && i.airburstStubMinSplit.y < 1.5) {
-        float alpha = gAlbedoTex.Sample(gLinearWrap, i.uv).a * i.airburstStubMinSplit.w;
+        float alpha = gAlbedoTex.Sample(gMaterialWrap, i.uv).a * i.airburstStubMinSplit.w;
         if (alpha < i.airburstStubMinSplit.z) discard;
     }
 }
@@ -1815,7 +1886,7 @@ MrtOut ps_pbr(PbrVsOut i, bool frontFacing : SV_IsFrontFace) {
     [branch] if (hemisphere)
         texSample = gAlbedoTex.SampleGrad(gLinearClamp, i.uv, uvDx, uvDy);
     else
-        texSample = gAlbedoTex.SampleGrad(gLinearWrap, i.uv, uvDx, uvDy);
+        texSample = gAlbedoTex.SampleGrad(gMaterialWrap, i.uv, uvDx, uvDy);
     float outAlpha = 1.0;
     bool flipBackNormal = false;
     if (i.airburstStubMaxRadius.w == -4.0) {
@@ -1972,22 +2043,26 @@ R"HLSL(
         [branch] if (hemisphere)
             nTex = gNormalTex.SampleGrad(gLinearClamp, i.uv, uvDx, uvDy).xyz;
         else
-            nTex = gNormalTex.SampleGrad(gLinearWrap, i.uv, uvDx, uvDy).xyz;
+            nTex = gNormalTex.SampleGrad(gMaterialWrap, i.uv, uvDx, uvDy).xyz;
         nTex = nTex * 2.0 - 1.0;
         // Style normal gating: Mode 0 = 100% micro-detail, Mode 1 = 15% clean architectural planes, Mode 2 = 25% smooth anime cel!
         float nStrength = (rmode > 0.5 && rmode < 1.5) ? 0.15 : (rmode >= 1.5 ? 0.25 : 1.0);
         nTex.xy *= nStrength;
         float3 dpdx = ddx(i.worldPos);
         float3 dpdy = ddy(i.worldPos);
-        float2 duvdx = uvDx;
-        float2 duvdy = uvDy;
-        float3 dp2perp = cross(dpdy, N);
-        float3 dp1perp = cross(N, dpdx);
-        float3 T = dp2perp * duvdx.x + dp1perp * duvdy.x;
-        float3 B = dp2perp * duvdx.y + dp1perp * duvdy.y;
-        float invMax = rsqrt(max(dot(T, T), dot(B, B)));
-        if (isfinite(invMax)) {
-            N = normalize(N * nTex.z + T * (invMax * nTex.x) + B * (invMax * nTex.y));
+        // Solve the texture Jacobian in the surface plane. A screen-space
+        // cross product alone reverses the relief on one triangle winding.
+        float3 t = dpdx * uvDy.y - dpdy * uvDx.y;
+        float3 b = dpdy * uvDx.x - dpdx * uvDy.x;
+        t -= N * dot(N, t);
+        float det = uvDx.x * uvDy.y - uvDx.y * uvDy.x;
+        float t2 = dot(t, t);
+        if (abs(det) > 1e-14 && t2 > 1e-20) {
+            float3 T = t * (sign(det) * rsqrt(t2));
+            float3 B = cross(N, T);
+            B *= sign(dot(B, b) * det);
+            float3 mapped = N * max(nTex.z, 0.01) + T * nTex.x + B * nTex.y;
+            N = normalize(mapped);
         }
     }
     float3 V = normalize(uCamPosTime.xyz - i.worldPos);
@@ -1998,9 +2073,19 @@ R"HLSL(
     float3 texLinear = texSample.rgb;
     float3 albedo = i.color * texLinear * i.tintFlags.rgb;
     float metallic = i.matMR.x;
+    float baseRough = i.matMR.y;
+    float cavity = 1.0;
+    [branch] if (i.airburstStubMaxRadius.w == -4.0 && (uOcclusionStrength > 0.0 || uMetalRoughMap > 0.0)) {
+        float3 orm = gSurfaceTex.SampleGrad(gMaterialWrap, i.uv, uvDx, uvDy).rgb;
+        cavity = lerp(1.0, orm.r, uOcclusionStrength);
+        baseRough *= lerp(1.0, orm.g, uMetalRoughMap);
+        metallic *= lerp(1.0, orm.b, uMetalRoughMap);
+    }
+    if (i.airburstStubMaxRadius.w == -4.0 && i.airburstStubMaxRadius.z >= 0.0)
+        baseRough = i.airburstStubMaxRadius.z;
+    baseRough = max(0.0525, baseRough);
     float3 viewNormal = mul((float3x3)uView, N);
     float3 normalGradient = max(abs(ddx(viewNormal)), abs(ddy(viewNormal)));
-    float baseRough = max(0.0525, (i.airburstStubMaxRadius.w == -4.0 && i.airburstStubMaxRadius.z >= 0.0) ? i.airburstStubMaxRadius.z : i.matMR.y);
     // 0.15m wet stone curb darkening & rain/wetness specular micro-contrast near active water level
     float envWet = saturate(uImportedWaterStrength.y);
     float waterPlaneY = uOpticalParams.y;
@@ -2025,7 +2110,7 @@ R"HLSL(
         float3 keyCol = uKeyRadTwilight.rgb * uSceneFogColor.w;
         float shadow = 1.0;
         float nl = dot(N, L);
-        [branch] if (uClipReflParams.x <= 0.5 && nl > -0.25 && any(keyCol != 0.0)) {
+        [branch] if ((uClipReflParams.x <= 0.5 || uKeyDirShadow.w < 1.0) && nl > -0.25 && any(keyCol != 0.0)) {
             shadow = nl > 0.0 ? sampleShadow(i.worldPos, N) : 0.0;
         }
         [branch] if (rmode > 0.5 && rmode < 1.5) {
@@ -2128,7 +2213,11 @@ R"HLSL(
                 float horizonOcc = saturate(1.0 + dot(reflect(-V, N), normalize(i.worldNormal)));
                 horizonOcc *= horizonOcc;
                 if (uEnvironmentView.x > 0.5) {
-                    ibl += environmentPbr(N, V, albedo, roughness, effMetal, dfgV) * (lerp(0.24, 0.92, horizonOcc) * lerp(0.24, 1.0, sunEl0));
+                    // PMREM already includes diffuse sky. Retain only a ground
+                    // bounce from the analytic fallback when the atlas is live.
+                    ibl *= lerp(0.89, 0.35, weight * sunEl0);
+                    ibl += environmentPbr(N, V, albedo, roughness, effMetal, dfgV) *
+                           (lerp(0.24, 0.92, horizonOcc) * lerp(0.24, 1.0, sunEl0) * contact);
                 } else {
                     const float3 F0 = lerp(float3(0.04, 0.04, 0.04), albedo, effMetal);
                     const float3 H = normalize(L + V);
@@ -2143,6 +2232,9 @@ R"HLSL(
         }
     }
 
+    // glTF occlusion applies to indirect lighting only, never to projectors,
+    // the sun, authored emissive surfaces or actual fixture output.
+    ibl *= cavity;
     float3 lampLit = evalFixtureLamps(i.worldPos, N, V, albedo, roughness, metallic, dfgV);
     )HLSL" R"HLSL(
     [branch] if (uFixturePoolSettings.x > 0.5) {
@@ -2353,8 +2445,37 @@ MrtOut ps_ocean(OceanVsOut i) {
     const float2 fine = n2.xz / max(n2.y, 0.25);
     float2 extra = fine * (1.5 * fine_resolved);
     extra *= 0.08 / max(0.08, length(extra));
+    const bool lamp_only = uMiscFlags.y > 0.5;
+    const bool underwater = uCamPosTime.y < i.worldPos.y - 0.12;
+    const bool open_surface = !lamp_only && !underwater && uProj[3][3] < 0.5 && uWaterParams.y > 0.0;
+    const bool planar_enabled = (((uint)(uMoonDirFlags.w + 0.5)) & 8u) != 0u;
+    const bool sky_only = open_surface && !planar_enabled;
+    const float wave_weight = open_surface ? saturate(uWaterParams.y * 2.0) : 0.0;
+    // The short FFT tile repeats every four metres. Bend a second train around
+    // the long waves and shelter its lee side. Sample its existing mip chain
+    // with the undisturbed footprint so camera motion cannot move the pattern.
+    const float windward = saturate(0.5 + dot(n1.xz, float2(0.94, 0.342)) * 3.2);
+    const float near_wave = 1.0 - smoothstep(5.0, 18.0, footprint);
+    [branch] if (open_surface && planar_enabled && near_wave > 0.0) {
+        const float2 along = float2(0.51, 0.86017);
+        const float2 across = float2(-along.y, along.x);
+        float2 cross_uv = float2(dot(i.oceanUv, along), dot(i.oceanUv, across)) * float2(0.307, 0.159);
+        cross_uv += n0.xz * 0.38 + n1.zx * 0.16 + float2(0.37, 0.61);
+        const float mip = log2(max(1.0, footprint * 0.90));
+        const float3 wave = gOceanNormal.SampleLevel(gLinearWrap, float3(cross_uv, 2), mip).xyz;
+        const float2 secondary = (along * wave.x + across * (wave.z * 0.52)) / max(0.35, wave.y);
+        extra *= lerp(0.56, 1.18, windward);
+        extra += secondary * (near_wave * lerp(0.28, 0.68, windward)) * rsqrt(1.0 + 12.0 * dot(secondary, secondary));
+    }
     slope = (n0.xz / max(n0.y, 0.25) + n1.xz / max(n1.y, 0.25) * exp(-dist * 0.0004)
              + (fine + extra) * exp(-dist * 0.0015)) * uWaterParams.y;
+    // Without a planar mirror the sky lookup doubles each change in normal
+    // angle. Retain the long swell but filter the shorter wind waves before
+    // adding authored normals, rain and local jet impacts at full strength.
+    [branch] if (sky_only) {
+        const float2 swell = n0.xz / max(n0.y, 0.25) * uWaterParams.y;
+        slope = slope * lerp(0.38, 0.52, near_wave) + swell * 0.32;
+    }
     [branch] if (uImportedWaterStrength.x != 0.0) {
         const float2 local = p - uImportedWaterOriginPeriod.xy;
         const float2 u = uImportedWaterTangents.xy, v = uImportedWaterTangents.zw;
@@ -2384,8 +2505,6 @@ MrtOut ps_ocean(OceanVsOut i) {
         }
     }
 
-    const bool lamp_only = uMiscFlags.y > 0.5;
-    const bool underwater = uCamPosTime.y < i.worldPos.y - 0.12;
     const float3 normal = normalize(float3(slope.x, 1.0, slope.y)) * (underwater ? -1.0 : 1.0);
     const float3 view_dir = waterViewDir(i.worldPos);
     const float incidence = dot(view_dir, normal);
@@ -2436,7 +2555,7 @@ MrtOut ps_ocean(OceanVsOut i) {
     float3 reflection = lerp(water_color * (0.08 + 0.2 * daylight),
         ocean_sky(i.worldPos, sky_sample_dir), smoothstep(-0.12, 0.12, sky_sample_dir.y));
     float planarCoverage = 0.0;
-    if (!underwater && (((uint)(uMoonDirFlags.w + 0.5)) & 8u) != 0u) {
+    if (!underwater && planar_enabled) {
         const float3 mirror_point = float3(i.worldPos.x, 2.0 * uWaterParams.x - i.worldPos.y, i.worldPos.z);
         const float3 mirror_view = mul(uView, float4(mirror_point, 1.0)).xyz;
         const float projectionW = waterProjectionW(mirror_view.z);
@@ -2447,16 +2566,25 @@ MrtOut ps_ocean(OceanVsOut i) {
             // view * mirror_y reverses Reflector's camera X, and DX texture rows reverse WebGL Y.
             float2 mirror_uv = float2(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5)
                 - perturbation.xy * (0.035 + 0.18 / max(dist, 8.0));
-            // At grazing angles view-space Y loses almost the entire wave slope.
-            // Restore its projected component from the filtered spectrum, not screen noise.
-            [branch] if (auroraNight() > 0.0) {
-                float glancing = 1.0 - smoothstep(0.34, 0.82, view_dir.y);
-                float ripple = clamp(perturbation.z * 0.48, -0.022, 0.022);
-                mirror_uv.y += ripple * glancing * auroraNight();
+            // Looking across the basin, most of the vertical reflection shift
+            // lives in view Z. A soft limit keeps crests from forming flat
+            // plateaus, while the waterline stays pinned to the reflected bank.
+            [branch] if (open_surface) {
+                const float glancing = 1.0 - smoothstep(0.20, 0.86, abs(view_dir.y));
+                const float room = smoothstep(0.05, 1.25, thickness);
+                const float ripple = perturbation.z * lerp(0.19, 0.43, auroraNight());
+                const float tilt = ripple * rsqrt(1.0 + 1650.0 * ripple * ripple);
+                mirror_uv.y += tilt * glancing * room;
+                // A displaced projection can leave the mirror near the frame
+                // boundary. Compress only that axis towards its undistorted
+                // sample instead of exposing a bright strip of unrelated sky.
+                const float2 margin = max(min(pixel_uv, 1.0 - pixel_uv), 0.00001);
+                const float2 shift = mirror_uv - pixel_uv;
+                mirror_uv = pixel_uv + shift * margin * rsqrt(margin * margin + shift * shift);
             }
             if (all(mirror_uv >= 0.0) && all(mirror_uv <= 1.0)) {
                 const float2 edge = min(mirror_uv, 1.0 - mirror_uv);
-                planarCoverage = smoothstep(0.0, 0.04, min(edge.x, edge.y));
+                planarCoverage = open_surface ? 1.0 : smoothstep(0.0, 0.04, min(edge.x, edge.y));
                 reflection = lerp(reflection, gReflTex.SampleLevel(gLinearClamp, mirror_uv, 0).rgb, planarCoverage);
             }
         }
@@ -2464,24 +2592,45 @@ MrtOut ps_ocean(OceanVsOut i) {
     const float fresnel_base = 0.0204 + 0.9796 * pow(1.0 - facing, 5.0);
     float fresnel = fresnel_base * smoothstep(0.0, 0.18, incidence);
     fresnel = lerp(fresnel, fresnel_base * 0.84, planarCoverage * auroraNight());
+    // When a pixel spans several crests, use the mean plane to estimate
+    // masking. Do not let back-facing microfacets erase the distant mirror.
+    const float plane_facing = saturate(abs(view_dir.y));
+    const float grazing = 1.0 - smoothstep(0.055, 0.32, plane_facing);
+    const float resolved_facing = lerp(facing, plane_facing, 0.35 + 0.42 * (1.0 - near_wave));
+    const float mirror_fresnel = 0.0204 + 0.9796 * pow(1.0 - resolved_facing, 5.0);
+    const float resolved_weight = sky_only ? 0.42 : planarCoverage;
+    fresnel = lerp(fresnel, mirror_fresnel * 0.86, wave_weight * resolved_weight * grazing * 0.78);
     float3 col = lerp(through, reflection, fresnel);
     const float3 half_dir = normalize(view_dir + sun);
     const float nh = max(dot(normal, half_dir), 0.0);
     const float nl = max(dot(normal, sun), 0.0);
     const float vh = max(dot(view_dir, half_dir), 0.001);
-    const float roughness = 0.18 + min(uOceanOptics.w / 30.0, 1.0) * 0.05;
+    const float roughness = 0.18 + min(uOceanOptics.w / 30.0, 1.0) * 0.05
+        + wave_weight * (0.024 * (windward - 0.5) + 0.018 * (1.0 - near_wave));
     const float alpha2 = pow(roughness, 4.0);
     const float denominator = nh * nh * (alpha2 - 1.0) + 1.0;
     const float distribution = alpha2 / (3.14159265 * denominator * denominator);
     const float sun_fresnel = 0.0204 + 0.9796 * pow(1.0 - vh, 5.0);
     const float geometry = min(1.0, min(2.0 * nh * facing / vh, 2.0 * nh * nl / vh));
     col += sun_color * min(distribution * sun_fresnel * geometry / (4.0 * max(facing, 0.08)), 6.0) * daylight * 0.55;
+    // Limit transmission to the actual height above the local water plane.
+    // A constant cyan backlight turns the entire horizon into a glowing line
+    // at sunset, even on a warm lake. Keep the crest tint tied to the basin.
+    const float wave_height = open_surface ? i.worldPos.y - uWaterParams.x : i.worldPos.y;
+    const float3 tint = float3(0.04, 0.09, 0.12) + water_color * float3(0.20, 0.52, 0.69);
+    const float3 crest_tint = tint * (0.165 / (0.14 + max(tint.r, max(tint.g, tint.b))));
+    const float3 transmitted_tint = open_surface ? crest_tint : float3(0.025, 0.30, 0.28);
+    const float3 back_tint = open_surface ? crest_tint * 0.65 : float3(0.008, 0.16, 0.13);
     const float backlight = pow(max(dot(view_dir, -sun), 0.0), 4.0);
     const float crestSss = pow(saturate(dot(view_dir, normalize(-sun + normal * 0.6))), 3.0) *
-        saturate(0.35 + max(i.worldPos.y, 0.0) * 1.8) * (1.0 - facing) * (0.12 + 0.88 * daylight);
-    col += float3(0.008, 0.16, 0.13) * backlight * max(i.worldPos.y + 0.15, 0.0) * daylight * (1.0 - facing);
-    col += float3(0.025, 0.30, 0.28) * crestSss;
-    const float shore = (1.0 - smoothstep(0.0, 1.15, thickness)) * smoothstep(0.04, 0.25, thickness);
+        saturate(0.35 + max(wave_height, 0.0) * 1.8) * (1.0 - facing) * (0.12 + 0.88 * daylight);
+    col += back_tint * backlight * max(wave_height + 0.15, 0.0) * daylight * (1.0 - facing);
+    col += transmitted_tint * crestSss;
+    // Depth is measured along the camera ray. Shorten the apparent foam
+    // band near eye level, with small breaks on the sheltered side of swells.
+    const float shore_width = lerp(1.15, 0.46 + 0.60 * plane_facing + 0.26 * windward, wave_weight);
+    const float shore = (1.0 - smoothstep(0.0, shore_width, thickness)) * smoothstep(0.04, 0.25, thickness)
+        * lerp(1.0, 0.48 + windward, wave_weight);
     const float foam = ocean_foam_coverage(i.oceanUv, breaking, shore, impact_foam);
     const float3 foam_color = float3(0.84, 0.93, 0.96) * (0.14 + daylight * 0.86);
     col = lerp(col, foam_color, foam);
@@ -3469,6 +3618,7 @@ float4 ps_volumetric(LampVolumeVertex i) : SV_Target {
     bool useShadow = uRimLightDirAndFlags.z > 0.5;
     uint sw = 0u, sh = 0u;
     if (useShadow) gBloomMip2.GetDimensions(sw, sh);
+    sw /= 2u; // Volumetric fixture march uses the local (left) sun tile.
     useShadow = useShadow && sw >= 4u && sh >= 4u;
     float rmode = uLampInfo.w;
     float shadowVis = 1.0;
@@ -3649,7 +3799,14 @@ float4 ps_bloom_prefilter(FsOut i) : SV_Target {
     float soft = max(uParams1.y, 0.08);
     float l = luma3(c);
     float contrib = smoothstep(threshold, threshold + soft, l);
-    return float4(c * contrib, 1.0);
+    // A hard switch makes small moving highlights flicker. A quadratic
+    // shoulder extracts excess radiance continuously for photographic bloom.
+    if (uParams1.w > 0.5) {
+        float width = 0.55 * threshold;
+        float excess = clamp(l - threshold + width, 0.0, 2.0 * width);
+        contrib = max(l - threshold, excess * excess / (4.0 * width)) / max(l, 1e-5);
+    }
+    return float4(c * contrib, log2(max(l, 0.00025)));
 }
 
 // ---------------- CoD:AW (Jimenez 2014) 13-Tap Downsample + 9-Tap 3x3 Tent Upsample ----------------
@@ -3671,43 +3828,58 @@ float4 ps_bloom_blur(FsOut i) : SV_Target {
         float3 g = gTex0.SampleLevel(gLinearClamp, i.uv + float2(-2.0,  2.0) * tx, 0).rgb;
         float3 h = gTex0.SampleLevel(gLinearClamp, i.uv + float2( 0.0,  2.0) * tx, 0).rgb;
         float3 ii = gTex0.SampleLevel(gLinearClamp, i.uv + float2( 2.0,  2.0) * tx, 0).rgb;
-        float3 j = gTex0.SampleLevel(gLinearClamp, i.uv + float2(-1.0, -1.0) * tx, 0).rgb;
-        float3 k = gTex0.SampleLevel(gLinearClamp, i.uv + float2( 1.0, -1.0) * tx, 0).rgb;
-        float3 l = gTex0.SampleLevel(gLinearClamp, i.uv + float2(-1.0,  1.0) * tx, 0).rgb;
-        float3 m = gTex0.SampleLevel(gLinearClamp, i.uv + float2( 1.0,  1.0) * tx, 0).rgb;
+        float4 j = gTex0.SampleLevel(gLinearClamp, i.uv + float2(-1.0, -1.0) * tx, 0);
+        float4 k = gTex0.SampleLevel(gLinearClamp, i.uv + float2( 1.0, -1.0) * tx, 0);
+        float4 l = gTex0.SampleLevel(gLinearClamp, i.uv + float2(-1.0,  1.0) * tx, 0);
+        float4 m = gTex0.SampleLevel(gLinearClamp, i.uv + float2( 1.0,  1.0) * tx, 0);
+        // The unused FP16 alpha carries log scene luminance, filtered
+        // independently of the highlight threshold and Karis weights.
+        float meter = (j.a + k.a + l.a + m.a) * 0.25;
         if (uParams1.z < -1.5) {
-            float3 g0 = karisBox4(j, k, l, m) * 0.5;
+            float3 g0 = karisBox4(j.rgb, k.rgb, l.rgb, m.rgb) * 0.5;
             float3 g1 = karisBox4(a, b, d, e) * 0.125;
             float3 g2 = karisBox4(b, c, e, f) * 0.125;
             float3 g3 = karisBox4(d, e, g, h) * 0.125;
             float3 g4 = karisBox4(e, f, h, ii) * 0.125;
-            return float4(max(g0 + g1 + g2 + g3 + g4, 0.0), 1.0);
+            return float4(max(g0 + g1 + g2 + g3 + g4, 0.0), meter);
         }
         float3 down = e * 0.125
                     + (a + c + g + ii) * 0.03125
                     + (b + d + f + h) * 0.0625
-                    + (j + k + l + m) * 0.125;
-        return float4(max(down, 0.0), 1.0);
+                    + (j.rgb + k.rgb + l.rgb + m.rgb) * 0.125;
+        return float4(max(down, 0.0), meter);
     }
     // 9-tap 3x3 Tent Upsample combining coarser mip (gTex0) with finer mip (gTex1)
     float radius = max(uParams1.x, 1.0);
     float2 r = tx * radius;
-    float3 tent = gTex0.SampleLevel(gLinearClamp, i.uv + float2(-r.x, -r.y), 0).rgb * (1.0 / 16.0)
-                + gTex0.SampleLevel(gLinearClamp, i.uv + float2( 0.0, -r.y), 0).rgb * (2.0 / 16.0)
-                + gTex0.SampleLevel(gLinearClamp, i.uv + float2( r.x, -r.y), 0).rgb * (1.0 / 16.0)
-                + gTex0.SampleLevel(gLinearClamp, i.uv + float2(-r.x,  0.0), 0).rgb * (2.0 / 16.0)
-                + gTex0.SampleLevel(gLinearClamp, i.uv, 0).rgb                        * (4.0 / 16.0)
-                + gTex0.SampleLevel(gLinearClamp, i.uv + float2( r.x,  0.0), 0).rgb * (2.0 / 16.0)
-                + gTex0.SampleLevel(gLinearClamp, i.uv + float2(-r.x,  r.y), 0).rgb * (1.0 / 16.0)
-                + gTex0.SampleLevel(gLinearClamp, i.uv + float2( 0.0,  r.y), 0).rgb * (2.0 / 16.0)
-                + gTex0.SampleLevel(gLinearClamp, i.uv + float2( r.x,  r.y), 0).rgb * (1.0 / 16.0);
-    float3 baseFine = uParams1.y > 0.0 ? gTex1.SampleLevel(gLinearClamp, i.uv, 0).rgb * uParams1.y : float3(0.0, 0.0, 0.0);
-    return float4(max(baseFine + tent * max(uParams1.z, 0.0), 0.0), 1.0);
+    float4 tent = gTex0.SampleLevel(gLinearClamp, i.uv + float2(-r.x, -r.y), 0) * (1.0 / 16.0)
+                + gTex0.SampleLevel(gLinearClamp, i.uv + float2( 0.0, -r.y), 0) * (2.0 / 16.0)
+                + gTex0.SampleLevel(gLinearClamp, i.uv + float2( r.x, -r.y), 0) * (1.0 / 16.0)
+                + gTex0.SampleLevel(gLinearClamp, i.uv + float2(-r.x,  0.0), 0) * (2.0 / 16.0)
+                + gTex0.SampleLevel(gLinearClamp, i.uv, 0)                        * (4.0 / 16.0)
+                + gTex0.SampleLevel(gLinearClamp, i.uv + float2( r.x,  0.0), 0) * (2.0 / 16.0)
+                + gTex0.SampleLevel(gLinearClamp, i.uv + float2(-r.x,  r.y), 0) * (1.0 / 16.0)
+                + gTex0.SampleLevel(gLinearClamp, i.uv + float2( 0.0,  r.y), 0) * (2.0 / 16.0)
+                + gTex0.SampleLevel(gLinearClamp, i.uv + float2( r.x,  r.y), 0) * (1.0 / 16.0);
+    float4 fine = gTex1.SampleLevel(gLinearClamp, i.uv, 0);
+    float3 glow = fine.rgb * uParams1.y + tent.rgb * max(uParams1.z, 0.0);
+    return float4(max(glow, 0.0), lerp(tent.a, fine.a, 0.18));
 }
 
 float4 ps_bloom_composite(FsOut i) : SV_Target {
     if (uParams1.z > 0.5) {
-        return float4(gTex0.SampleLevel(gLinearClamp, i.uv, 0).rgb * max(uParams1.x, 0.01), 1.0);
+        float4 wide = gTex0.SampleLevel(gLinearClamp, i.uv, 0);
+        float3 glow = wide.rgb * max(uParams1.x, 0.01);
+        if (uParams1.w < 0.5) return float4(glow, 1.0);
+        // Reuse the finest level for the adapting field. Fade the high-pass
+        // term across large exposure jumps to avoid halos against open sky.
+        float4 nearField = gTex1.SampleLevel(gLinearClamp, i.uv, 0);
+        float detail = nearField.a - wide.a;
+        float micro = detail * (1.0 - smoothstep(0.75, 2.8, abs(detail)));
+        float compensation = clamp((-2.9 - wide.a) * 0.11, -0.26, 0.35);
+        float gain = exp2(compensation + 0.33 * micro);
+        // A tighter highlight kernel overlays the broad diffusion lobe.
+        return float4(glow + nearField.rgb * 0.65, gain);
     }
     float3 bloom = 0.8 * gTex0.SampleLevel(gLinearClamp, i.uv, 0).rgb +
                    0.7 * gTex1.SampleLevel(gLinearClamp, i.uv, 0).rgb +
@@ -3832,20 +4004,26 @@ float ps_painter_sunrays(FsOut i) : SV_Target {
     float dist = length(delta * float2(uOutputSize.x / uOutputSize.y, 1.0));
     [branch] if (dist > 0.90) return 0.0;
     const int taps = 28;
+    bool photographic = uParams0.w > 0.5;
     float2 stride = delta * (0.85 / taps);
     float jitter = interleavedGradientNoise(i.pos.xy);
     float2 uv = i.uv + stride * jitter;
     float accumulated = 0.0;
     float decay = 1.0;
     [loop] for (int tap = 0; tap < taps; ++tap) {
+        if (photographic && any(abs(uv - 0.5) > 0.5)) break;
         float2 sampleUv = saturate(uv);
         int2 px = min(int2(sampleUv * uInputSize.xy), int2(uInputSize.xy) - 1);
         [branch] if (gDepth.Load(int3(px, 0)) == 1.0) {
             float4 sky = gTex0.Load(int3(px, 0));
-            if (sky.a == 1.0)
+            if (photographic) {
+                // Only a visible patch of sky near the key can scatter.
+                float brightness = min(luma3(sky.rgb), 5.0);
+                accumulated += brightness * smoothstep(0.38, 1.9, brightness) * decay;
+            } else if (sky.a == 1.0)
                 accumulated += min(luma3(sky.rgb), 6.0) * decay;
         }
-        decay *= 0.955;
+        decay *= photographic ? 0.978 : 0.955;
         uv += stride;
     }
     return accumulated * (0.16 / taps) * exp(-1.6 * dist) * (1.0 - smoothstep(0.60, 0.90, dist)) * uParams0.z;
@@ -3864,7 +4042,7 @@ float3 agxDefaultContrastApprox(float3 x) {
 }
 
 float3 acesFilmic(float3 color) {
-    // Troy Sobotka / Blender 4.x AgX Filmic (MIT) converted back to LINEAR + Stylized-AAA Fantasy split-tone
+    // AgX (Troy Sobotka, MIT) with a neutral display transform.
     static const float3x3 agxMat = float3x3(
         0.842479062253094, 0.0784335999999992, 0.0792237451477643,
         0.0423282422610123, 0.878468636469772,  0.0791661274605434,
@@ -3880,15 +4058,16 @@ float3 acesFilmic(float3 color) {
     v = (v - minEv) / (maxEv - minEv);
     v = agxDefaultContrastApprox(v);
     float l = luma3(v);
-    v = max(l + 1.12 * (v - l), 0.0);
+    v = max(l + 1.045 * (v - l), 0.0);
     float3 linOut = pow(saturate(mul(agxMatInv, v)), 2.2);
     // Keep the AgX toe continuous. A constant RGB subtraction erased low
     // radiance channels individually, leaving black bands on twilight rock.
-    float toe = smoothstep(0.0, 0.16, luma3(linOut));
-    linOut = pow(saturate(linOut * 1.04), lerp(1.055, 1.18, toe));
+    // Work on luminance so a neutral projector remains neutral under the
+    // same view transform as the landscape. Roll contrast off at both ends.
     float lum = luma3(linOut);
-    float3 graded = linOut * lerp(float3(0.84, 0.92, 1.16), float3(1.06, 1.00, 0.92), saturate(lum * 1.65));
-    return saturate(graded);
+    float contrast = smoothstep(0.002, 0.055, lum) * (1.0 - smoothstep(0.45, 1.0, lum));
+    float gain = pow(max(1e-5, lum), 0.055 + 0.088 * contrast);
+    return saturate(linOut * (gain * 1.025));
 }
 
 float3 reconstructWorldPosAt(int2 px, uint dw, uint dh, out float outDepth) {
@@ -3915,11 +4094,18 @@ float evalCreviceAo(float2 uv, float2 screenPx, float hdrLuma) {
     float eyeDist = length(toEye);
     if (eyeDist > 260.0 || eyeDist < 1e-4) return 1.0;
     float3 V = toEye / eyeDist;
-    // Reconstruct local geometric surface normal from 1px depth cross
-    float dR, dU;
-    float3 pR = reconstructWorldPosAt(cPx + int2(1, 0), dw, dh, dR);
-    float3 pU = reconstructWorldPosAt(cPx + int2(0, -1), dw, dh, dU);
-    float3 N = normalize(cross(pR - cPos, pU - cPos) + float3(0.0, 1e-5, 0.0));
+    // One-sided derivatives across the sky or an unrelated building create
+    // a dark ink edge. Use the nearest surface on each axis, including at
+    // the viewport boundary. Both candidate differences keep the same sign.
+    float dR, dU, dL, dD;
+    float3 right = reconstructWorldPosAt(cPx + int2(1, 0), dw, dh, dR) - cPos;
+    float3 up = reconstructWorldPosAt(cPx + int2(0, -1), dw, dh, dU) - cPos;
+    float3 left = cPos - reconstructWorldPosAt(cPx - int2(1, 0), dw, dh, dL);
+    float3 down = cPos - reconstructWorldPosAt(cPx - int2(0, -1), dw, dh, dD);
+    float3 dx = cPx.x == maxPx.x || (cPx.x > 0 && abs(dL - dc) < abs(dR - dc)) ? left : right;
+    float3 dy = cPx.y == 0 || (cPx.y < maxPx.y && abs(dD - dc) < abs(dU - dc)) ? down : up;
+    float3 axis = cross(dx, dy);
+    float3 N = axis * rsqrt(max(1e-18, dot(axis, axis)));
     if (dot(N, V) < 0.0) N = -N;
 
     static const float2 kGtaoDirs[5] = {
@@ -3931,7 +4117,8 @@ float evalCreviceAo(float2 uv, float2 screenPx, float hdrLuma) {
     float s, c;
     sincos(phi, s, c);
     float2x2 rot = float2x2(c, -s, s, c);
-    float2 baseStep = max(float2(2.0, 2.0), float2(dw, dh) * (0.014 / max(1.0, eyeDist * 0.05)));
+    // Circular pixel footprint on wide and portrait render targets alike.
+    float baseStep = max(2.0, float(dh) * (0.017 / max(1.0, eyeDist * 0.05)));
     float occ = 0.0;
     float wSum = 0.0;
     [unroll] for (uint k = 0u; k < 5u; ++k) {
@@ -3949,7 +4136,8 @@ float evalCreviceAo(float2 uv, float2 screenPx, float hdrLuma) {
         occ += nDotH * falloff;
         wSum += 1.0;
     }
-    float ao = saturate(1.0 - (occ / max(wSum, 1.0)) * 1.42);
+    float strength = 1.35 * (1.0 - smoothstep(95.0, 260.0, eyeDist));
+    float ao = saturate(1.0 - (occ / max(wSum, 1.0)) * strength);
     return lerp(ao, 1.0, saturate(hdrLuma * 0.35));
 }
 
@@ -4126,7 +4314,19 @@ float3 compositeSceneColor(float2 uv, float2 screenPx, float targetMode) {
     float3 hdr = gTex0.SampleLevel(gLinearClamp, uv, 0).rgb;
     float ao = evalCreviceAo(uv, screenPx, luma3(hdr));
     float3 vol = sampleVolumetricBilateral(uv);
-    float3 bloom = uParams0.y > 0.0 ? gTex1.SampleLevel(gLinearClamp, uv, 0).rgb : float3(0.0, 0.0, 0.0);
+    float4 film = uParams0.y > 0.0 ? gTex1.SampleLevel(gLinearClamp, uv, 0) : float4(0, 0, 0, 1);
+    float3 bloom = film.rgb;
+    [branch] if (targetMode < 0.5) {
+        // Apply local exposure before diffraction and fog. Leave bright
+        // jets, luminaires and true black alone, including HDR export.
+        float lum = luma3(hdr);
+        float weight = smoothstep(0.001, 0.013, lum) * (1.0 - smoothstep(0.85, 3.5, lum));
+        hdr *= lerp(1.0, film.a, weight);
+        if (uLampInfo.y > 0.5) {
+            float shafts = gBloomMip4.SampleLevel(gLinearClamp, uv, 0).r;
+            vol += shafts * float3(1.0, 0.74, 0.46) * (1.0 - smoothstep(0.28, 1.35, lum));
+        }
+    }
     [branch] if (targetMode >= 1.5) {
         if (max(vol.r, max(vol.g, vol.b)) < 0.002) {
             if (uLampInfo.x > 0.5) hdr = painterBrush(uv, hdr);
@@ -4394,7 +4594,8 @@ bool ShaderPipelineSet::initialize(Dx12Device& dev, std::string& out_error) {
             {D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 38, 0, 0},
         };
         D3D12_DESCRIPTOR_RANGE pbr_normal_range{D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 30, 0, 0};
-        D3D12_ROOT_PARAMETER params[33]{};
+        D3D12_DESCRIPTOR_RANGE surface_range{D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 39, 0, 0};
+        D3D12_ROOT_PARAMETER params[35]{};
         params[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
         params[0].Descriptor = {0, 0};
         params[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
@@ -4476,7 +4677,14 @@ bool ShaderPipelineSet::initialize(Dx12Device& dev, std::string& out_error) {
             params[29 + k].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
         }
 
-        D3D12_STATIC_SAMPLER_DESC samplers[5]{};
+        params[33].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
+        params[33].DescriptorTable = {1, &surface_range};
+        params[33].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+        params[34].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
+        params[34].Constants = {9, 0, 2};
+        params[34].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+
+        D3D12_STATIC_SAMPLER_DESC samplers[6]{};
         samplers[0].Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
         samplers[0].AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
         samplers[0].AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
@@ -4506,6 +4714,13 @@ bool ShaderPipelineSet::initialize(Dx12Device& dev, std::string& out_error) {
         samplers[3].ShaderRegister = 6; /* gProjectorClamp (s6) */
         samplers[4] = samplers[1];
         samplers[4].ShaderRegister = 7; /* gProjectorDepthCmp (s7) */
+        // Keep displacement and foam trilinear. Only glancing material
+        // footprints need anisotropy, including alpha-tested depth.
+        samplers[5] = samplers[2];
+        samplers[5].ShaderRegister = 3;
+        samplers[5].Filter = D3D12_FILTER_ANISOTROPIC;
+        samplers[5].MaxAnisotropy = 4;
+        samplers[5].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
         D3D12_ROOT_SIGNATURE_DESC rs{};
         rs.NumParameters = _countof(params);

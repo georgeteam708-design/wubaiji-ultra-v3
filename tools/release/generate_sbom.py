@@ -9,7 +9,7 @@ Scans:
    is actually bundled).
 4. C++20 DX12 engine third-party dependencies in `native/wubaiji_engine3d/third_party/`
    (only when `wubaiji_engine3d.dll` is actually bundled).
-5. Shipped assets, including the individual menu edits and the original JPEGs inside world GLBs.
+5. Shipped assets, including the individual menu edits and the embedded JPEGs inside world GLBs.
 
 Enforces ZERO GPL/AGPL components and ZERO banned dev/bloat artifacts inside `_internal/`.
 """
@@ -42,7 +42,8 @@ _STAGE_MUSIC = (
     ("sleep", "Sleep", "sleep"),
     ("unraveling", "Unraveling", "unraveling"),
 )
-_TERRAIN_IMAGE = re.compile(r"(rock_face(?:_03)?|cliff_side)_(ao|nor_gl)_1k")
+# Keep the two-map layout readable for audits of previous frozen releases.
+_TERRAIN_IMAGE = re.compile(r"(rock_face(?:_03)?|cliff_side)_(diff|nor_gl|arm|ao)_1k")
 
 # Matches GPL / AGPL tokens while NOT matching LGPL (because of the preceding 'L').
 _FORBIDDEN_GPL_RE = re.compile(r"(?<![A-Za-z])A?GPL(?:[-_ ]?[0-9.]+)?(?![A-Za-z])", re.IGNORECASE)
@@ -702,6 +703,27 @@ def _stage_audio(root: Path, violations: list[str]) -> Iterator[dict[str, object
         violations.append(f"Uncredited menu music: {tracks[filename].relative_to(root).as_posix()}")
 
 
+def _terrain_inventory(images: Sequence[dict[str, str]], credit: str) -> Iterator[tuple[int, str, str]]:
+    """Reject partial sets so a broken embedded map cannot disappear from the inventory."""
+    channels: dict[str, set[str]] = {}
+    for index, image in enumerate(images):
+        name = image.get("name", "")
+        match = _TERRAIN_IMAGE.fullmatch(name)
+        if not match:
+            continue
+        slug, kind = match.groups()
+        seen = channels.setdefault(slug, set())
+        if kind in seen or image.get("mimeType") != "image/jpeg":
+            raise ValueError(f"invalid or duplicate terrain image {name}")
+        seen.add(kind)
+        yield index, slug, kind
+    if "polyhaven.com/a/" in credit and credit.rsplit("/", 1)[-1] not in channels:
+        raise ValueError("declared terrain source has no matching images")
+    for slug, kinds in channels.items():
+        if kinds not in ({"diff", "nor_gl", "arm"}, {"ao", "nor_gl"}):
+            raise ValueError(f"incomplete terrain map set for {slug}")
+
+
 def _embedded_maps(scene: Path) -> Iterator[tuple[str, str, str]]:
     """Read the image buffer views written by tools.world_surface, without a renderer or authoring assets."""
     with scene.open("rb") as stream:
@@ -709,43 +731,48 @@ def _embedded_maps(scene: Path) -> Iterator[tuple[str, str, str]]:
         if (magic, version, length, kind) != (b"glTF", 2, scene.stat().st_size, b"JSON") or size > length - 20:
             raise ValueError("invalid GLB header")
         doc = json.loads(stream.read(size))
-        if not doc.get("images"):
+        images = doc.get("images", [])
+        inventory = tuple(_terrain_inventory(images, doc.get("asset", {}).get("copyright", "")))
+        if not inventory:
             return
         binary_size, tag = struct.unpack("<I4s", stream.read(8))
         start = stream.tell()
         if tag != b"BIN\0" or start + binary_size > length:
             raise ValueError("invalid GLB binary chunk")
-        for image in doc["images"]:
-            match = _TERRAIN_IMAGE.fullmatch(image.get("name", ""))
-            if not match or image.get("mimeType") != "image/jpeg":
-                continue
-            view = doc["bufferViews"][image["bufferView"]]
+        for index, slug, channel in inventory:
+            view = doc["bufferViews"][images[index]["bufferView"]]
             offset = view.get("byteOffset", 0)
             count = view["byteLength"]
             if view["buffer"] != 0 or offset < 0 or count <= 0 or offset + count > binary_size:
                 raise ValueError("invalid terrain image range")
             stream.seek(start + offset)
-            yield match[1], match[2], hashlib.sha256(stream.read(count)).hexdigest()
+            yield slug, channel, hashlib.sha256(stream.read(count)).hexdigest()
 
 
 def _stage_surfaces(root: Path, violations: list[str]) -> Iterator[dict[str, object]]:
-    # Two pairs are reused by multiple worlds. Attribute the image bytes, never the whole GLB.
+    # Two sets are reused by multiple worlds. Attribute each distinct embedded image once.
+    labels = {
+        "diff": "white-balanced diffuse",
+        "nor_gl": "OpenGL tangent-space normal",
+        "arm": "recompressed ambient occlusion, roughness and metalness",
+        "ao": "ambient occlusion",
+    }
     uses: dict[tuple[str, str, str], list[str]] = {}
     for scene in sorted((root / "assets/worlds").glob("*.glb")):
         relative = scene.relative_to(root).as_posix()
         try:
-            for key in _embedded_maps(scene):
+            # Finish validation before recording any claims about this scene.
+            for key in tuple(_embedded_maps(scene)):
                 uses.setdefault(key, []).append(relative)
         except (ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error, OSError) as error:
             violations.append(f"Cannot identify embedded textures in {relative}: {error}")
     if uses:
-        # The authoring-side terrain/NOTICE.md stays with the original JPGs. LICENSES.md ships.
+        # The authoring-side terrain/NOTICE.md stays with the local JPGs. LICENSES.md ships.
         _require_notice(root, root / "LICENSES.md", violations)
     for (slug, kind, digest), paths in sorted(uses.items()):
-        label = "ambient occlusion" if kind == "ao" else "OpenGL normal"
         yield _stage_component(
             f"poly-haven-{slug}-{kind}-{digest[:12]}",
-            f"Poly Haven {slug} ({label})",
+            f"Poly Haven {slug} ({labels[kind]})",
             "Poly Haven",
             "CC0-1.0",
             paths,

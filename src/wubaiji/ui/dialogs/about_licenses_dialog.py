@@ -57,7 +57,8 @@ https://kenney.nl/assets/interface-sounds
 assets/ui_mode_audio/Kenney-Interface-Sounds/License.txt
 
 舞台地表贴图 · Poly Haven · CC0 1.0
-五个 GLB 场景内嵌以下三套 1K JPG 环境光遮蔽（AO）与 OpenGL 法线贴图。
+五个 GLB 场景各内嵌三张 1K 岩石贴图。我们调整了漫反射贴图的白平衡和亮度，
+保留原版 OpenGL 法线贴图，并按原尺寸重新压缩了 ARM 贴图（环境光遮蔽、粗糙度、金属度）。
 
 Rock Face · Dario Barresi、Greg Zaal · aurora.glb
 https://polyhaven.com/a/rock_face

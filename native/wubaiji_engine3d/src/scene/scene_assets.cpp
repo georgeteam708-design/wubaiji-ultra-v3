@@ -40,6 +40,33 @@ using Microsoft::WRL::ComPtr;
 namespace e3d::dx12 {
 namespace {
 
+enum class GltfMap : size_t { Color, Normal, Orm };
+
+struct GltfImageViews {
+    int first = -1;
+    int indices[3]{-1, -1, -1};
+};
+
+// PbrVertex has one UV stream. Compare effective coordinates, including
+// KHR_texture_transform overrides, before sharing it across maps.
+struct GltfUv {
+    int set = 0;
+    glm::vec2 offset{0.0f};
+    glm::mat2 matrix{1.0f};
+
+    GltfUv() = default;
+    explicit GltfUv(const cgltf_texture_view& view) : set(view.texcoord) {
+        if (!view.has_transform) return;
+        const auto& t = view.transform;
+        if (t.has_texcoord) set = t.texcoord;
+        offset = glm::vec2(t.offset[0], t.offset[1]);
+        const float c = std::cos(t.rotation), s = std::sin(t.rotation);
+        // Match the bundled GLTFLoader's Texture.updateMatrix with flipY disabled.
+        matrix = glm::mat2(t.scale[0] * c, -t.scale[1] * s, t.scale[0] * s, t.scale[1] * c);
+    }
+    bool operator==(const GltfUv&) const = default;
+};
+
 std::string geometry_key(const std::string& format, const std::string& path) {
     return format + "|" + path;
 }
@@ -454,23 +481,24 @@ bool SceneAssetManager::load_gltf(const std::string& local_path, SceneAssetGeome
     out.local_bounds = AABB{};
     out.total_triangles = 0;
 
-    /* Decode embedded / referenced images once per (cgltf_image, is_srgb) */
-    std::unordered_map<const cgltf_image*, int> image_to_tex_idx;
-    std::unordered_map<const cgltf_image*, int> image_to_linear_idx;
-    std::unordered_set<const cgltf_image*> normal_images;
-    for (cgltf_size mi = 0; mi < data->materials_count; ++mi) {
-        const auto& m = data->materials[mi];
-        if (m.normal_texture.texture && m.normal_texture.texture->image) {
-            normal_images.insert(m.normal_texture.texture->image);
-        }
-    }
+    // Decode on first actual use. One source may need several incompatible
+    // mip chains, but duplicated texture handles never require another decode.
+    std::unordered_map<const cgltf_image*, GltfImageViews> images;
     const fs::path base_dir = path_from_utf8(local_path).parent_path();
-    for (cgltf_size ii = 0; ii < data->images_count; ++ii) {
-        if (cancelled && cancelled()) return false;
-        const cgltf_image* img = &data->images[ii];
+    auto get_texture = [&](const cgltf_image* img, GltfMap role) -> int {
+        auto [it, inserted] = images.try_emplace(img);
+        auto& views = it->second;
+        auto& index = views.indices[static_cast<size_t>(role)];
+        if (!inserted && (index >= 0 || views.first < 0)) return index;
+        if (cancelled && cancelled()) return -1;
         DecodedSceneTexture decoded;
         bool got = false;
-        if (img->buffer_view && img->buffer_view->buffer && img->buffer_view->buffer->data) {
+        if (!inserted) {
+            decoded = out.textures[static_cast<size_t>(views.first)];
+            got = true;
+        } else if (img->buffer_view && img->buffer_view->buffer && img->buffer_view->buffer->data) {
+            const auto& view = *img->buffer_view;
+            if (view.offset > view.buffer->size || view.size > view.buffer->size - view.offset) return -1;
             const auto* raw = static_cast<const uint8_t*>(img->buffer_view->buffer->data) + img->buffer_view->offset;
             got = decode_image_wic_rgba8(raw, img->buffer_view->size, 1024u, decoded);
         } else if (img->uri && img->uri[0] != '\0') {
@@ -493,27 +521,30 @@ bool SceneAssetManager::load_gltf(const std::string& local_path, SceneAssetGeome
             }
         }
         if (got && !decoded.rgba8.empty()) {
-            const bool is_norm = normal_images.count(img) > 0;
-            decoded.is_srgb = !is_norm;
-            const int idx = static_cast<int>(out.textures.size());
+            decoded.is_srgb = role == GltfMap::Color;
+            decoded.is_linear_data = role == GltfMap::Orm;
+            index = static_cast<int>(out.textures.size());
+            if (inserted) views.first = index;
             out.textures.push_back(std::move(decoded));
-            if (is_norm) image_to_linear_idx[img] = idx;
-            else image_to_tex_idx[img] = idx;
         }
-    }
+        return index;
+    };
 
     // Group primitives per distinct named/semantic glTF material (preserving named surfaces like 'water', 'Glass_Windows*', '*LightCore*'),
     // while still batching anonymous Standard/default primitives that share identical texture/emissive/alpha state.
-    std::map<std::tuple<int, int, int, float, float, float, bool, uint8_t, float, float>, size_t> material_submeshes;
+    using MaterialKey = std::tuple<int, int, int, int, float, bool, float, float, float, bool, uint8_t, float, float>;
+    std::map<MaterialKey, size_t> material_submeshes;
     auto get_submesh = [&](int mat_idx, const std::string& mat_name, bool has_explicit_name, int tex_idx, int norm_tex_idx,
+                           int orm_idx, float occlusion, bool has_mr,
                            const glm::vec3& emissive, const glm::vec3& base_col, float metallic,
                            bool double_sided, SceneAlphaMode alpha_mode, float alpha_cutoff, float base_alpha) -> ImportedSceneSubMesh& {
         const SurfaceSemantic sem = classify_surface_semantic(mat_name, emissive, metallic, base_alpha, alpha_mode);
         const bool keep_distinct = has_explicit_name ||
             (sem != SurfaceSemantic::Standard && sem != SurfaceSemantic::Metal);
         const int bucket_mat_idx = keep_distinct ? mat_idx : -1;
-        const auto key = std::tuple{bucket_mat_idx, tex_idx, norm_tex_idx, emissive.r, emissive.g, emissive.b,
-                                    double_sided, static_cast<uint8_t>(alpha_mode), alpha_cutoff, base_alpha};
+        const MaterialKey key{bucket_mat_idx, tex_idx, norm_tex_idx, orm_idx, occlusion, has_mr,
+                              emissive.r, emissive.g, emissive.b, double_sided,
+                              static_cast<uint8_t>(alpha_mode), alpha_cutoff, base_alpha};
         const auto [group, inserted] = material_submeshes.try_emplace(key, out.submeshes.size());
         if (inserted) {
             auto& sm = out.submeshes.emplace_back();
@@ -522,6 +553,9 @@ bool SceneAssetManager::load_gltf(const std::string& local_path, SceneAssetGeome
             sm.base_color_hint = base_col;
             sm.texture_index = tex_idx;
             sm.normal_texture_index = norm_tex_idx;
+            sm.orm_texture_index = orm_idx;
+            sm.occlusion_strength = occlusion;
+            sm.has_metallic_roughness_map = has_mr;
             sm.emissive_radiance = emissive;
             sm.double_sided = double_sided;
             sm.alpha_mode = alpha_mode;
@@ -705,9 +739,25 @@ bool SceneAssetManager::load_gltf(const std::string& local_path, SceneAssetGeome
             float roughness = 1.0f;
             int tex_idx = -1;
             int norm_tex_idx = -1;
-            int uv_set = 0;
-            glm::vec2 uv_offset(0.0f);
-            glm::mat2 uv_matrix(1.0f);
+            int orm_idx = -1;
+            float occlusion = 0.0f;
+            bool has_mr = false;
+            GltfUv mapping;
+            const cgltf_accessor* uv_acc = nullptr;
+            auto bind_texture = [&](const cgltf_texture_view& view, GltfMap role) -> int {
+                if (!view.texture || !view.texture->image) return -1;
+                const GltfUv uv(view);
+                if (uv_acc && uv != mapping) return -1;
+                const auto* coords = uv_acc ? uv_acc :
+                    cgltf_find_accessor(&prim, cgltf_attribute_type_texcoord, uv.set);
+                if (!coords || coords->type != cgltf_type_vec2 || coords->count != pos_acc->count) return -1;
+                const int index = get_texture(view.texture->image, role);
+                if (index >= 0) {
+                    mapping = uv;
+                    uv_acc = coords;
+                }
+                return index;
+            };
             const bool double_sided = prim.material && prim.material->double_sided != 0;
             SceneAlphaMode alpha_mode = SceneAlphaMode::Opaque;
             float alpha_cutoff = 0.5f;
@@ -718,36 +768,36 @@ bool SceneAssetManager::load_gltf(const std::string& local_path, SceneAssetGeome
                 } else if (prim.material->alpha_mode == cgltf_alpha_mode_blend) {
                     alpha_mode = SceneAlphaMode::Blend;
                 }
-                if (prim.material->normal_texture.texture && prim.material->normal_texture.texture->image) {
-                    auto ntit = image_to_linear_idx.find(prim.material->normal_texture.texture->image);
-                    if (ntit != image_to_linear_idx.end()) norm_tex_idx = ntit->second;
-                }
             }
             if (prim.material && prim.material->has_pbr_metallic_roughness) {
                 const auto& pbr = prim.material->pbr_metallic_roughness;
-                const auto& base_color = pbr.base_color_texture;
                 mat_color = glm::vec3(pbr.base_color_factor[0], pbr.base_color_factor[1], pbr.base_color_factor[2]);
                 base_alpha = std::clamp(pbr.base_color_factor[3], 0.0f, 1.0f);
                 metallic = pbr.metallic_factor;
                 roughness = std::max(0.04f, pbr.roughness_factor);
-                if (base_color.texture && base_color.texture->image) {
-                    auto tit = image_to_tex_idx.find(base_color.texture->image);
-                    if (tit != image_to_tex_idx.end()) tex_idx = tit->second;
-                    uv_set = base_color.texcoord;
-                    if (base_color.has_transform) {
-                        const auto& transform = base_color.transform;
-                        if (transform.has_texcoord) uv_set = transform.texcoord;
-                        const float c = std::cos(transform.rotation);
-                        const float s = std::sin(transform.rotation);
-                        const float sx = transform.scale[0];
-                        const float sy = transform.scale[1];
-                        uv_offset = glm::vec2(transform.offset[0], transform.offset[1]);
-                        // Match the bundled GLTFLoader's Texture.updateMatrix with flipY disabled.
-                        uv_matrix = glm::mat2(sx * c, -sy * s, sx * s, sy * c);
+                tex_idx = bind_texture(pbr.base_color_texture, GltfMap::Color);
+            }
+            if (const auto* mat = prim.material) {
+                norm_tex_idx = bind_texture(mat->normal_texture, GltfMap::Normal);
+                const auto& mr = mat->pbr_metallic_roughness.metallic_roughness_texture;
+                const auto& ao = mat->occlusion_texture;
+                if (mat->has_pbr_metallic_roughness) orm_idx = bind_texture(mr, GltfMap::Orm);
+                has_mr = orm_idx >= 0;
+                // One linear slot. Never infer AO from the red channel of a
+                // different texture, or from the same image at different UVs.
+                if (ao.texture && ao.scale > 0.0f &&
+                    (!has_mr || ao.texture->image == mr.texture->image)) {
+                    const int ao_idx = bind_texture(ao, GltfMap::Orm);
+                    if (ao_idx >= 0) {
+                        orm_idx = ao_idx;
+                        occlusion = std::min(ao.scale, 1.0f);
                     }
                 }
             }
-            const auto* uv_acc = cgltf_find_accessor(&prim, cgltf_attribute_type_texcoord, uv_set);
+            if (!uv_acc) {
+                const auto* uv = cgltf_find_accessor(&prim, cgltf_attribute_type_texcoord, 0);
+                if (uv && uv->type == cgltf_type_vec2 && uv->count == pos_acc->count) uv_acc = uv;
+            }
 
             glm::vec3 emissive(0.0f);
             int mat_idx = -1;
@@ -768,7 +818,8 @@ bool SceneAssetManager::load_gltf(const std::string& local_path, SceneAssetGeome
                     emissive = glm::make_vec3(mat->emissive_factor) * strength;
                 }
             }
-            auto& sm = get_submesh(mat_idx, mat_name, has_explicit_name, tex_idx, norm_tex_idx, emissive, mat_color, metallic,
+            auto& sm = get_submesh(mat_idx, mat_name, has_explicit_name, tex_idx, norm_tex_idx, orm_idx, occlusion, has_mr,
+                                   emissive, mat_color, metallic,
                                    double_sided, alpha_mode, alpha_cutoff, base_alpha);
             const size_t submesh_idx = static_cast<size_t>(&sm - out.submeshes.data());
             const uint32_t base_v = static_cast<uint32_t>(sm.vertices.size());
@@ -882,7 +933,7 @@ bool SceneAssetManager::load_gltf(const std::string& local_path, SceneAssetGeome
                 if (uv_acc) uv_rdr.read(vi, uv);
 
                 const glm::vec3 wp = glm::vec3(xform * glm::vec4(p[0], p[1], p[2], 1.0f));
-                const glm::vec2 mapped_uv = uv_matrix * glm::vec2(uv[0], uv[1]) + uv_offset;
+                const glm::vec2 mapped_uv = mapping.matrix * glm::vec2(uv[0], uv[1]) + mapping.offset;
                 PbrVertex v{};
                 v.pos[0] = wp.x; v.pos[1] = wp.y; v.pos[2] = wp.z;
                 if (nrm_acc) {

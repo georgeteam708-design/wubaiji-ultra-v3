@@ -411,10 +411,9 @@ R"HLSL(    float4 localWeather = pow(localWeatherTexture.SampleLevel(_localWeath
     // The unused weather A channel separates cloud banks across both low layers.
     const float clearing = smoothstep(0.25f, 0.56f, localWeather.a);
     const float openness = lerp(clearing, 1.0f, smoothstep(0.58f, 0.94f, _214_coverage));
-    const float2 core = smoothstep(float2(0.12f, 0.12f), float2(0.72f, 0.72f),
-        localWeather.rg * 0.75f + localWeather.aa * 0.25f);
-    const float2 bankBase = _214_minLayerHeights.xy + lerp(float2(195.0f, 290.0f), float2(33.0f, 75.0f), core);
-    const float2 bankTop = lerp(_214_minLayerHeights.xy, _214_maxLayerHeights.xy, 0.66f + 0.34f * core);
+    const float2 core = smoothstep(0.16f, 0.83f, localWeather.rg * 0.68f + localWeather.aa * 0.32f);
+    const float2 bankBase = _214_minLayerHeights.xy + lerp(float2(210.0f, 325.0f), float2(28.0f, 65.0f), core);
+    const float2 bankTop = lerp(_214_minLayerHeights.xy, _214_maxLayerHeights.xy, 0.52f + 0.48f * core);
     weather.heightFraction.xy = saturate((height - bankBase) / (bankTop - bankBase));
     float4 heightScale = shapeAlteringFunction(weather.heightFraction, _214_shapeAlteringBiases);
     float4 factor = 1.0f.xxxx - (heightScale * _214_coverage);
@@ -449,18 +448,19 @@ MediaSample sampleMedia(WeatherSample weather, float3 position, float2 uv, float
     float3 shapePosition = (((position + evolution) + turbulence) * _214_shapeRepeat) + _214_shapeOffset;
     float shape = shapeTexture.SampleLevel(_shapeTexture_sampler, shapePosition, 0).x;
     density = remapClamped(density, (1.0f - shape).xxxx * _214_shapeAmounts, 1.0f.xxxx);
-    if (((mipLevel * 0.5f) + ((jitter - 0.5f) * 0.5f)) < 0.5f)
+    if (mipLevel < 1.0f)
     {
         float3 detailPosition = ((position + turbulence) * _214_shapeDetailRepeat) + _214_shapeDetailOffset;
         float detail = shapeDetailTexture.SampleLevel(_shapeDetailTexture_sampler, detailPosition, 0).x;
-        float4 modifier = lerp(pow(detail, 6.0f).xxxx, (1.0f - detail).xxxx, remapClamped(weather.heightFraction, 0.20000000298023223876953125f.xxxx, 0.4000000059604644775390625f.xxxx));
-        modifier = lerp(0.0f.xxxx, modifier, _214_shapeDetailAmounts);
-        density = remapClamped(density * 2.0f, modifier * 0.5f, 1.0f.xxxx);
+        float4 lift = smoothstep(0.15f, 0.53f, weather.heightFraction);
+        float4 cut = lerp(pow(detail, 6.0f).xxxx, (1.0f - detail).xxxx, lift) * _214_shapeDetailAmounts * 0.36f;
+        float4 eroded = saturate((density * 1.74f - cut) / (1.0f - cut));
+        density = lerp(density, eroded, 1.0f - smoothstep(0.15f, 1.0f, mipLevel));
     }
     density = clamp((density * _214_densityScales) * getLayerDensity(weather.heightFraction), 0.0f.xxxx, 1.0f.xxxx);
     float densitySum = ((density.x + density.y) + density.z) + density.w;
     MediaSample media;
-    media.weight = density / densitySum.xxxx;
+    media.weight = density / max(densitySum, 1e-7f);
     media.scattering = densitySum * _214_scatteringCoefficient;
     media.extinction = (densitySum * _214_absorptionCoefficient) + media.scattering;
     return media;
@@ -1652,10 +1652,9 @@ WeatherSample sampleWeather(float2 uv, float height, float mipLevel)
     // The unused weather A channel separates cloud banks across both low layers.
     const float clearing = smoothstep(0.25f, 0.56f, localWeather.a);
     const float openness = lerp(clearing, 1.0f, smoothstep(0.58f, 0.94f, _748_coverage));
-    const float2 core = smoothstep(float2(0.12f, 0.12f), float2(0.72f, 0.72f),
-        localWeather.rg * 0.75f + localWeather.aa * 0.25f);
-    const float2 bankBase = _748_minLayerHeights.xy + lerp(float2(195.0f, 290.0f), float2(33.0f, 75.0f), core);
-    const float2 bankTop = lerp(_748_minLayerHeights.xy, _748_maxLayerHeights.xy, 0.66f + 0.34f * core);
+    const float2 core = smoothstep(0.16f, 0.83f, localWeather.rg * 0.68f + localWeather.aa * 0.32f);
+    const float2 bankBase = _748_minLayerHeights.xy + lerp(float2(210.0f, 325.0f), float2(28.0f, 65.0f), core);
+    const float2 bankTop = lerp(_748_minLayerHeights.xy, _748_maxLayerHeights.xy, 0.52f + 0.48f * core);
     weather.heightFraction.xy = saturate((height - bankBase) / (bankTop - bankBase));
     float4 heightScale = shapeAlteringFunction(weather.heightFraction, _748_shapeAlteringBiases);
     float4 factor = 1.0f.xxxx - (heightScale * _748_coverage);
@@ -1691,18 +1690,19 @@ MediaSample sampleMedia(WeatherSample weather, float3 position, float2 uv, float
     float3 shapePosition = (((position + evolution) + turbulence) * _748_shapeRepeat) + _748_shapeOffset;
     float shape = shapeTexture.SampleLevel(_shapeTexture_sampler, shapePosition, 0).x;
     density = remapClamped(density, (1.0f - shape).xxxx * _748_shapeAmounts, 1.0f.xxxx);
-    if (((mipLevel * 0.5f) + ((jitter - 0.5f) * 0.5f)) < 0.5f)
+    if (mipLevel < 1.0f)
     {
         float3 detailPosition = ((position + turbulence) * _748_shapeDetailRepeat) + _748_shapeDetailOffset;
         float detail = shapeDetailTexture.SampleLevel(_shapeDetailTexture_sampler, detailPosition, 0).x;
-        float4 modifier = lerp(pow(detail, 6.0f).xxxx, (1.0f - detail).xxxx, remapClamped(weather.heightFraction, 0.20000000298023223876953125f.xxxx, 0.4000000059604644775390625f.xxxx));
-        modifier = lerp(0.0f.xxxx, modifier, _748_shapeDetailAmounts);
-        density = remapClamped(density * 2.0f, modifier * 0.5f, 1.0f.xxxx);
+        float4 lift = smoothstep(0.15f, 0.53f, weather.heightFraction);
+        float4 cut = lerp(pow(detail, 6.0f).xxxx, (1.0f - detail).xxxx, lift) * _748_shapeDetailAmounts * 0.36f;
+        float4 eroded = saturate((density * 1.74f - cut) / (1.0f - cut));
+        density = lerp(density, eroded, 1.0f - smoothstep(0.15f, 1.0f, mipLevel));
     }
     density = clamp((density * _748_densityScales) * getLayerDensity(weather.heightFraction), 0.0f.xxxx, 1.0f.xxxx);
     float densitySum = ((density.x + density.y) + density.z) + density.w;
     MediaSample media;
-    media.weight = density / densitySum.xxxx;
+    media.weight = density / max(densitySum, 1e-7f);
     media.scattering = densitySum * _748_scatteringCoefficient;
     media.extinction = (densitySum * _748_absorptionCoefficient) + media.scattering;
     return media;
@@ -2054,7 +2054,9 @@ float4 marchClouds(float3 rayOrigin, float3 rayDirection, float2 rayNearFar, flo
     float transmittanceSum = 0.0f;
     float maxRayDistance = rayNearFar.y - rayNearFar.x;
     float stepSize = _748_minStepSize + ((_748_perspectiveStepScale - 1.0f) * rayNearFar.x);
-    float rayDistance = (stepSize * jitter) * 2.0f;
+    // Stratify the first in-layer sample over one step. A two-step offset
+    // randomly skipped thin portions of the lower deck near the horizon.
+    float rayDistance = stepSize * jitter;
     int3 param;
     float3 param_1;
     float param_2;
@@ -2103,10 +2105,15 @@ float4 marchClouds(float3 rayOrigin, float3 rayDirection, float2 rayNearFar, flo
                 float3 groundRadiance = approximateRadianceFromGround(position, surfaceNormal, height, mipLevel, jitter);
                 radiance += ((groundRadiance * 0.079577468335628509521484375f) * _748_groundBounceScale);
             }
-            float skyGradient = dot((weather.heightFraction * 0.5f) + 0.5f.xxxx, media.weight);
+            // Reuse the light march to separate exposed crowns from shaded cloud bases.
+            float level = dot(weather.heightFraction, media.weight);
+            float skyAccess = rcp(1.0f + 0.22f * max(0.0f, opticalDepth));
+            float skyGradient = (0.42f + 0.78f * level) * (0.81f + 0.36f * skyAccess);
             radiance += (((skyIrradiance * 0.079577468335628509521484375f) * skyGradient) * _748_skyLightScale);
             radiance *= media.scattering;
-            radiance *= (1.0f - (_748_powderScale * exp((-media.extinction) * _748_powderExponent)));
+            // Keep forward-scattered light in the translucent rim.
+            float powder = _748_powderScale * (1.0f - 0.40f * saturate(cosTheta));
+            radiance *= 1.0f - powder * exp(-media.extinction * _748_powderExponent);
             float transmittance = exp((-media.extinction) * stepSize);
 )HLSL"
 R"HLSL(            float clampedExtinction = max(media.extinction, 1.0000000116860974230803549289703e-07f);
@@ -2753,17 +2760,13 @@ float4 getClosestFragment(int2 coord)
 
 float4 clipAABB(float4 current, float4 history, float4 minColor, float4 maxColor)
 {
-    float3 pClip = (maxColor.xyz + minColor.xyz) * 0.5f;
-    float3 eClip = ((maxColor.xyz - minColor.xyz) * 0.5f) + 1.0000000116860974230803549289703e-07f.xxx;
-    float4 vClip = history - float4(pClip, current.w);
-    float3 vUnit = vClip.xyz / eClip;
-    float3 aUnit = abs(vUnit);
-    float maUnit = max(aUnit.x, max(aUnit.y, aUnit.z));
-    if (maUnit > 1.0f)
-    {
-        return float4(pClip, current.w) + (vClip / maUnit.xxxx);
-    }
-    return history;
+    // Clip premultiplied radiance and opacity together. A twilight bank can
+    // move against dark sky without appreciably changing the RGB bounds.
+    float4 extent = (maxColor - minColor) * 0.5f + float4(1e-6f, 1e-6f, 1e-6f, 0.003f);
+    float4 delta = history - current;
+    float4 unit = abs(delta) / extent;
+    float maximum = max(max(unit.x, unit.y), max(unit.z, unit.w));
+    return current + delta / max(1.0f, maximum);
 }
 
 float4 varianceClipping(Texture2D<float4> inputBuffer, SamplerState _inputBuffer_sampler, float2 coord, float4 current, float4 history, float gamma)
@@ -2791,13 +2794,18 @@ float4 varianceClipping(Texture2D<float4> inputBuffer, SamplerState _inputBuffer
 
 void temporalUpscale(int2 coord, int2 lowResCoord, bool currentFrame, out float4 outputColor_1, float outputShadowLength)
 {
-    float4 currentColor = colorBuffer.Load(int3(lowResCoord, 0));
-    if (currentFrame)
+    // Each ray represents a jittered point, not a constant 3x3 tile. Centre
+    // the reconstruction and variance taps on that same subpixel footprint.
+    uint lowWidth, lowHeight;
+    colorBuffer.GetDimensions(lowWidth, lowHeight);
+    float2 rayUv = (float2(coord) + 0.5f - _367_jitterOffset) / (3.0f * float2(lowWidth, lowHeight));
+    float4 currentColor = colorBuffer.SampleLevel(_colorBuffer_sampler, rayUv, 0);
+    if (_367_frame <= 1)
     {
         outputColor_1 = currentColor;
         return;
     }
-    float4 depthVelocity = getClosestFragment(lowResCoord);
+    float4 depthVelocity = currentFrame ? depthVelocityBuffer.Load(int3(lowResCoord, 0)) : getClosestFragment(lowResCoord);
     float2 velocity = depthVelocity.yz;
     float2 prevUv = vUv - velocity;
     bool _330 = prevUv.x < 0.0f;
@@ -2834,8 +2842,12 @@ void temporalUpscale(int2 coord, int2 lowResCoord, bool currentFrame, out float4
         return;
     }
     float4 historyColor = colorHistoryBuffer.SampleLevel(_colorHistoryBuffer_sampler, prevUv, 0);
-    float4 clippedColor = varianceClipping(colorBuffer, _colorBuffer_sampler, vUv, currentColor, historyColor, _367_varianceGamma);
-    outputColor_1 = clippedColor;
+    float4 clippedColor = varianceClipping(colorBuffer, _colorBuffer_sampler, rayUv, currentColor, historyColor, _367_varianceGamma);
+    // Do not overwrite one pixel in nine with a single noisy ray. Retain
+    // more of a new exact sample than its interpolated neighbours.
+    float change = smoothstep(0.15f, 0.65f, abs(currentColor.a - historyColor.a));
+    float blend = lerp(currentFrame ? 0.38f : 0.115f, 0.72f, change);
+    outputColor_1 = lerp(clippedColor, currentColor, blend);
 }
 
 void frag_main()

@@ -76,7 +76,21 @@ def test_original_effects_keep_a_separate_mit_notice() -> None:
         assert path.name in notice
 
 
-def test_credited_poly_haven_sources_are_embedded_verbatim() -> None:
+def test_surface_notices_distinguish_original_and_processed_jpegs() -> None:
+    notice = (_TERRAIN / "NOTICE.md").read_text(encoding="utf-8")
+    for text in (notice, (_ROOT / "LICENSES.md").read_text(encoding="utf-8")):
+        for word in ("white-balanced", "OpenGL", "recompressed", "ambient occlusion", "roughness", "metalness"):
+            assert word in text
+    files = list(_TERRAIN.glob("*.jpg"))
+    assert len(files) == 9
+    for path in files:
+        original = _credit(notice, path.name).split("`")[3]
+        assert len(bytes.fromhex(original)) == 32
+        unmodified = path.stem.endswith("_nor_gl_1k")
+        assert (hashlib.sha256(path.read_bytes()).hexdigest() == original) is unmodified, path.name
+
+
+def test_worlds_embed_the_credited_local_surface_jpegs_verbatim() -> None:
     text = (_ROOT / "LICENSES.md").read_text(encoding="utf-8")
     notice = (_TERRAIN / "NOTICE.md").read_text(encoding="utf-8")
     assert "https://creativecommons.org/publicdomain/zero/1.0/" in notice
@@ -93,10 +107,11 @@ def test_credited_poly_haven_sources_are_embedded_verbatim() -> None:
             doc = json.loads(stream.read(size))
             binary_start = stream.tell() + 8
             images = doc["images"]
-            source = next(image["name"].removesuffix("_ao_1k") for image in images if image["name"].endswith("_ao_1k"))
+            source = doc["asset"]["copyright"].rsplit("/", 1)[-1]
             assert f"(https://polyhaven.com/a/{source})" in row, path.name
             assert f"(https://polyhaven.com/a/{source})" in notice
-            assert {img["name"] for img in images} == {f"{source}_ao_1k", f"{source}_nor_gl_1k"}
+            assert len(images) == 3
+            assert {img["name"] for img in images} == {f"{source}_{kind}_1k" for kind in ("diff", "nor_gl", "arm")}
             for image in images:
                 original = _TERRAIN / (image["name"] + ".jpg")
                 assert image["mimeType"] == "image/jpeg"

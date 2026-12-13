@@ -39,15 +39,21 @@ uint8_t byte(float x) {
     return static_cast<uint8_t>(std::clamp(x + 0.5f, 0.0f, 255.0f));
 }
 
-template<bool Color>
+enum class Filter { Srgb, Normal, Linear };
+
+template<Filter F>
 struct Average {
     float x{}, y{}, z{}, a{};
 
     void add(const uint8_t* pixel, float weight, const SrgbTables& tables) {
-        if constexpr (Color) {
+        if constexpr (F == Filter::Srgb) {
             x += weight * tables.linear[pixel[0]];
             y += weight * tables.linear[pixel[1]];
             z += weight * tables.linear[pixel[2]];
+        } else if constexpr (F == Filter::Linear) {
+            x += weight * pixel[0];
+            y += weight * pixel[1];
+            z += weight * pixel[2];
         } else {
             x += weight * (pixel[0] - 127.5f);
             y += weight * (pixel[1] - 127.5f);
@@ -57,13 +63,17 @@ struct Average {
     }
 
     void store(uint8_t* pixel, float scale, const SrgbTables& tables) const {
-        if constexpr (Color) {
+        if constexpr (F == Filter::Srgb) {
             auto encode = [&](float value) {
                 return tables.srgb[std::min(kLinearMax, static_cast<uint32_t>(value * scale + 0.5f))];
             };
             pixel[0] = encode(x);
             pixel[1] = encode(y);
             pixel[2] = encode(z);
+        } else if constexpr (F == Filter::Linear) {
+            pixel[0] = byte(x * scale);
+            pixel[1] = byte(y * scale);
+            pixel[2] = byte(z * scale);
         } else {
             const float length = std::sqrt(x*x + y*y + z*z);
             if (length * scale < 1.0f) {
@@ -83,7 +93,7 @@ struct Average {
 
 uint32_t half_size(uint32_t size) { return std::max(1u, size >> 1); }
 
-template<bool Color>
+template<Filter F>
 bool downsample(const uint8_t* src, uint8_t* dest, uint32_t w, uint32_t h,
                 const SrgbTables& tables, const std::function<bool()>& cancelled) {
     const uint32_t dw = half_size(w), dh = half_size(h);
@@ -94,7 +104,7 @@ bool downsample(const uint8_t* src, uint8_t* dest, uint32_t w, uint32_t h,
         if (pairs) {
             const auto* top = src + y * 2 * w * 4;
             for (uint32_t x = 0; x < dw; ++x, top += 8, dest += 4) {
-                Average<Color> value;
+                Average<F> value;
                 value.add(top, 1.0f, tables);
                 value.add(top + 4, 1.0f, tables);
                 value.add(top + w * 4, 1.0f, tables);
@@ -108,7 +118,7 @@ bool downsample(const uint8_t* src, uint8_t* dest, uint32_t w, uint32_t h,
         const uint32_t y0 = y * h, y1 = y0 + h;
         for (uint32_t x = 0; x < dw; ++x, dest += 4) {
             const uint32_t x0 = x * w, x1 = x0 + w;
-            Average<Color> value;
+            Average<F> value;
             for (uint32_t j = y0 / dh; j * dh < y1; ++j) {
                 const auto wy = std::min(y1, (j + 1) * dh) - std::max(y0, j * dh);
                 for (uint32_t i = x0 / dw; i * dw < x1; ++i) {
@@ -152,7 +162,8 @@ bool build_scene_texture_mips(std::span<DecodedSceneTexture> textures,
         const auto* src = texture.rgba8.data();
         auto* dest = chain.data();
         uint32_t w = width, h = height;
-        const auto reduce = texture.is_srgb ? downsample<true> : downsample<false>;
+        const auto reduce = texture.is_srgb ? downsample<Filter::Srgb> :
+            (texture.is_linear_data ? downsample<Filter::Linear> : downsample<Filter::Normal>);
         for (uint16_t mip = 1; mip < count; ++mip) {
             if (!reduce(src, dest, w, h, tables, cancelled)) return false;
             src = dest;

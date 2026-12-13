@@ -839,10 +839,9 @@ WeatherSample sampleWeather(float2 uv, float height, float mipLevel)
     // The unused weather A channel separates cloud banks across both low layers.
     const float clearing = smoothstep(0.25f, 0.56f, localWeather.a);
     const float openness = lerp(clearing, 1.0f, smoothstep(0.58f, 0.94f, _748_coverage));
-    const float2 core = smoothstep(float2(0.12f, 0.12f), float2(0.72f, 0.72f),
-        localWeather.rg * 0.75f + localWeather.aa * 0.25f);
-    const float2 bankBase = _748_minLayerHeights.xy + lerp(float2(195.0f, 290.0f), float2(33.0f, 75.0f), core);
-    const float2 bankTop = lerp(_748_minLayerHeights.xy, _748_maxLayerHeights.xy, 0.66f + 0.34f * core);
+    const float2 core = smoothstep(0.16f, 0.83f, localWeather.rg * 0.68f + localWeather.aa * 0.32f);
+    const float2 bankBase = _748_minLayerHeights.xy + lerp(float2(210.0f, 325.0f), float2(28.0f, 65.0f), core);
+    const float2 bankTop = lerp(_748_minLayerHeights.xy, _748_maxLayerHeights.xy, 0.52f + 0.48f * core);
     weather.heightFraction.xy = saturate((height - bankBase) / (bankTop - bankBase));
     float4 heightScale = shapeAlteringFunction(weather.heightFraction, _748_shapeAlteringBiases);
     float4 factor = 1.0f.xxxx - (heightScale * _748_coverage);
@@ -878,18 +877,19 @@ MediaSample sampleMedia(WeatherSample weather, float3 position, float2 uv, float
     float3 shapePosition = (((position + evolution) + turbulence) * _748_shapeRepeat) + _748_shapeOffset;
     float shape = shapeTexture.SampleLevel(_shapeTexture_sampler, shapePosition, 0).x;
     density = remapClamped(density, (1.0f - shape).xxxx * _748_shapeAmounts, 1.0f.xxxx);
-    if (((mipLevel * 0.5f) + ((jitter - 0.5f) * 0.5f)) < 0.5f)
+    if (mipLevel < 1.0f)
     {
         float3 detailPosition = ((position + turbulence) * _748_shapeDetailRepeat) + _748_shapeDetailOffset;
         float detail = shapeDetailTexture.SampleLevel(_shapeDetailTexture_sampler, detailPosition, 0).x;
-        float4 modifier = lerp(pow(detail, 6.0f).xxxx, (1.0f - detail).xxxx, remapClamped(weather.heightFraction, 0.20000000298023223876953125f.xxxx, 0.4000000059604644775390625f.xxxx));
-        modifier = lerp(0.0f.xxxx, modifier, _748_shapeDetailAmounts);
-        density = remapClamped(density * 2.0f, modifier * 0.5f, 1.0f.xxxx);
+        float4 lift = smoothstep(0.15f, 0.53f, weather.heightFraction);
+        float4 cut = lerp(pow(detail, 6.0f).xxxx, (1.0f - detail).xxxx, lift) * _748_shapeDetailAmounts * 0.36f;
+        float4 eroded = saturate((density * 1.74f - cut) / (1.0f - cut));
+        density = lerp(density, eroded, 1.0f - smoothstep(0.15f, 1.0f, mipLevel));
     }
     density = clamp((density * _748_densityScales) * getLayerDensity(weather.heightFraction), 0.0f.xxxx, 1.0f.xxxx);
     float densitySum = ((density.x + density.y) + density.z) + density.w;
     MediaSample media;
-    media.weight = density / densitySum.xxxx;
+    media.weight = density / max(densitySum, 1e-7f);
     media.scattering = densitySum * _748_scatteringCoefficient;
     media.extinction = (densitySum * _748_absorptionCoefficient) + media.scattering;
     return media;
@@ -1241,7 +1241,9 @@ float4 marchClouds(float3 rayOrigin, float3 rayDirection, float2 rayNearFar, flo
     float transmittanceSum = 0.0f;
     float maxRayDistance = rayNearFar.y - rayNearFar.x;
     float stepSize = _748_minStepSize + ((_748_perspectiveStepScale - 1.0f) * rayNearFar.x);
-    float rayDistance = (stepSize * jitter) * 2.0f;
+    // Stratify the first in-layer sample over one step. A two-step offset
+    // randomly skipped thin portions of the lower deck near the horizon.
+    float rayDistance = stepSize * jitter;
     int3 param;
     float3 param_1;
     float param_2;
@@ -1290,10 +1292,15 @@ float4 marchClouds(float3 rayOrigin, float3 rayDirection, float2 rayNearFar, flo
                 float3 groundRadiance = approximateRadianceFromGround(position, surfaceNormal, height, mipLevel, jitter);
                 radiance += ((groundRadiance * 0.079577468335628509521484375f) * _748_groundBounceScale);
             }
-            float skyGradient = dot((weather.heightFraction * 0.5f) + 0.5f.xxxx, media.weight);
+            // Reuse the light march to separate exposed crowns from shaded cloud bases.
+            float level = dot(weather.heightFraction, media.weight);
+            float skyAccess = rcp(1.0f + 0.22f * max(0.0f, opticalDepth));
+            float skyGradient = (0.42f + 0.78f * level) * (0.81f + 0.36f * skyAccess);
             radiance += (((skyIrradiance * 0.079577468335628509521484375f) * skyGradient) * _748_skyLightScale);
             radiance *= media.scattering;
-            radiance *= (1.0f - (_748_powderScale * exp((-media.extinction) * _748_powderExponent)));
+            // Keep forward-scattered light in the translucent rim.
+            float powder = _748_powderScale * (1.0f - 0.40f * saturate(cosTheta));
+            radiance *= 1.0f - powder * exp(-media.extinction * _748_powderExponent);
             float transmittance = exp((-media.extinction) * stepSize);
 )HLSL"
 R"HLSL(            float clampedExtinction = max(media.extinction, 1.0000000116860974230803549289703e-07f);

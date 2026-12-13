@@ -1,6 +1,7 @@
 #include "render/dx12_renderer.hpp"
 #include "render/three_dfg_lut.hpp"
 #include "render/fixture_light_bounds.hpp"
+#include "render/sun_shadow.hpp"
 
 #ifdef QASCADE_ENABLE_TRACY
 #  include <tracy/Tracy.hpp>
@@ -356,7 +357,7 @@ bool Dx12Renderer::initialize(
         return false;
     }
     if (!ocean_spectrum_.initialize(dev_, out_error, resource_root)) return false;
-    if (!create_depth_target_2d(dev_, 1024, 1024, shadow_depth_)) {
+    if (!create_depth_target_2d(dev_, 2u * kSunTileSize, kSunTileSize, shadow_depth_)) {
         out_error = "Failed to create DX12 shadow depth map";
         return false;
     }
@@ -2075,12 +2076,14 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
     const bool use_ortho = is_cad || in.ortho_override;
     const bool draw_water = !is_cad && in.env->water_enabled;
     bool model_has_water = false;
+    bool has_landscape = false;
     float model_water_y = in.env->water_y;
     if (!is_cad && in.scene_assets) {
         double sum_y = 0.0;
         size_t cnt_y = 0;
         for (const auto& [_, asset] : in.scene_assets->entries()) {
             if (!asset.visible || !asset.loaded || !asset.geometry) continue;
+            has_landscape |= asset.world_bounds.valid() && asset.world_bounds.radius() > 32.0f;
             for (const auto& sm : asset.render_submeshes()) {
                 const auto* sov = asset.find_surface_override(sm);
                 if (sov && sov->has_visible && !sov->visible) continue;
@@ -2353,7 +2356,7 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
     const Frustum frustum = Frustum::from_view_proj(vp);
     const glm::vec3 cam_eye = in.camera->eye();
 
-    // Texel-snapped bounds-fitted directional shadow frustum (eliminates orbit shimmer & wastes zero resolution!)
+    // Preserve fixture detail even when a large landscape surrounds the stage.
     const glm::vec3 key_dir = glm::normalize(in.look->key_direction);
     glm::vec3 shadow_center(0.0f);
     float shadow_half_extent = 56.0f;
@@ -2364,19 +2367,11 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
         shadow_center = glm::vec3(in.camera->target.x, 0.0f, in.camera->target.z);
         shadow_half_extent = std::clamp(in.camera->distance * 1.15f, 24.0f, 88.0f);
     }
-    glm::vec3 shadow_up = std::abs(key_dir.y) > 0.99f ? glm::vec3(0.0f, 0.0f, 1.0f) : glm::vec3(0.0f, 1.0f, 0.0f);
-    glm::vec3 shadow_eye = shadow_center + key_dir * (shadow_half_extent * 1.85f);
-    glm::mat4 light_view = glm::lookAtRH(shadow_eye, shadow_center, shadow_up);
-    const float shadow_texel_world = (2.0f * shadow_half_extent) / 1024.0f;
-    glm::vec4 center_ls = light_view * glm::vec4(shadow_center, 1.0f);
-    center_ls.x = std::floor(center_ls.x / shadow_texel_world) * shadow_texel_world;
-    center_ls.y = std::floor(center_ls.y / shadow_texel_world) * shadow_texel_world;
-    const glm::vec3 snapped_center = glm::vec3(glm::inverse(light_view) * center_ls);
-    light_view = glm::lookAtRH(snapped_center + key_dir * (shadow_half_extent * 1.85f), snapped_center, shadow_up);
-    const glm::mat4 light_proj = glm::orthoRH_ZO(
-        -shadow_half_extent, shadow_half_extent, -shadow_half_extent, shadow_half_extent,
-        1.0f, shadow_half_extent * 4.2f);
-    const glm::mat4 light_vp = light_proj * light_view;
+    const bool wide_shadows = has_landscape && in.categories.models && !in.orbit_preview &&
+                              !in.quality->live_performance_mode && !in.env->lighting_policy.night_lamp_only;
+    if (wide_shadows && !(in.rig && in.rig->configured_bounds.valid())) shadow_half_extent = 64.0f;
+    const auto sun_shadow = fit_sun_shadow(shadow_center, key_dir, shadow_half_extent, wide_shadows);
+    const glm::mat4& light_vp = sun_shadow.local;
 
     const float water_y = draw_water ? (in.simulation ? in.simulation->effective_water_y() : in.env->water_y) : model_water_y;
     const bool do_planar_refl = has_any_water && in.env->reflection_enabled && cam_eye.y > water_y;
@@ -2625,7 +2620,7 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
         fcb->sky_lower_night = glm::vec4(in.look->sky_lower, in.look->night);
         fcb->ambient_cloud = glm::vec4(in.look->ambient, in.look->cloud);
         fcb->sun_dir_golden = glm::vec4(in.look->sun, in.look->golden);
-        fcb->key_dir_shadow = glm::vec4(key_dir, (!is_cad && !in.env->lighting_policy.night_lamp_only) ? 1.0f : 0.0f);
+        fcb->key_dir_shadow = glm::vec4(key_dir, (!is_cad && !in.env->lighting_policy.night_lamp_only) ? sun_shadow.scale : 0.0f);
         fcb->key_rad_twilight = glm::vec4(in.look->key_radiance, in.look->twilight);
         fcb->moon_dir_flags = glm::vec4(in.look->moon, static_cast<float>(sky_bits));
         fcb->water_color_emit = glm::vec4(in.look->water_body, in.look->water_emit_scale);
@@ -3248,6 +3243,8 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
             bool double_sided = false;
             SceneAlphaMode alpha_mode = SceneAlphaMode::Opaque;
             uint32_t normal_tex_id = 0;
+            uint32_t orm_tex_id = 0;
+            glm::vec2 orm_factors{};
             D3D12_GPU_VIRTUAL_ADDRESS dynamic_vb_gpu = 0;
             uint32_t dynamic_vertex_count = 0;
         };
@@ -3506,18 +3503,13 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
                         : sm.gpu_mesh_id;
                     if (static_gpu_mesh_id == 0) continue;
                     const SurfaceSemantic eff_sem = (sov && sov->has_semantic) ? sov->semantic : sm.semantic;
-                    uint32_t tex_id = 0u;
-                    uint32_t norm_tex_id = 0u;
-                    if (!for_shadow) {
-                        if (sm.texture_index >= 0 &&
-                            static_cast<size_t>(sm.texture_index) < asset.geometry->textures.size()) {
-                            tex_id = asset.geometry->textures[static_cast<size_t>(sm.texture_index)].gpu_tex_id;
-                        }
-                        if (sm.normal_texture_index >= 0 &&
-                            static_cast<size_t>(sm.normal_texture_index) < asset.geometry->textures.size()) {
-                            norm_tex_id = asset.geometry->textures[static_cast<size_t>(sm.normal_texture_index)].gpu_tex_id;
-                        }
-                    }
+                    const auto texture_id = [&](int index) -> uint32_t {
+                        if (for_shadow || index < 0 || static_cast<size_t>(index) >= asset.geometry->textures.size())
+                            return 0u;
+                        return asset.geometry->textures[static_cast<size_t>(index)].gpu_tex_id;
+                    };
+                    const uint32_t tex_id = texture_id(sm.texture_index);
+                    const uint32_t norm_tex_id = texture_id(sm.normal_texture_index);
                     glm::vec3 eff_emissive = sm.emissive_radiance;
                     if (eff_sem == SurfaceSemantic::Lamp) {
                         const glm::vec3 base_c = (sov && sov->has_emissive_color) ? sov->emissive_color
@@ -3584,6 +3576,8 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
                     meta.double_sided = sm.double_sided;
                     meta.alpha_mode = eff_alpha_mode;
                     meta.normal_tex_id = norm_tex_id;
+                    meta.orm_tex_id = texture_id(sm.orm_texture_index);
+                    meta.orm_factors = glm::vec2(sm.occlusion_strength, sm.has_metallic_roughness_map ? 1.0f : 0.0f);
                     if (has_dynamic && meta.dynamic_vb_gpu == 0 && !sm.vertices.empty()) {
                         meta.dynamic_vb_gpu = upload_array(sm.vertices.data(), sm.vertices.size(), sizeof(PbrVertex));
                         meta.dynamic_vertex_count = static_cast<uint32_t>(sm.vertices.size());
@@ -3609,6 +3603,7 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
             if (mit == uploaded_meshes_.end()) continue;
             D3D12_GPU_DESCRIPTOR_HANDLE srv_gpu = default_white_tex_.srv.gpu;
             D3D12_GPU_DESCRIPTOR_HANDLE norm_srv_gpu = default_normal_tex_.srv.gpu;
+            D3D12_GPU_DESCRIPTOR_HANDLE orm_srv_gpu{};
             if (!for_shadow && tid != 0u) {
                 auto tit = uploaded_textures_.find(tid);
                 if (tit != uploaded_textures_.end()) srv_gpu = tit->second.srv.gpu;
@@ -3620,10 +3615,15 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
                 auto ntit = uploaded_textures_.find(meta.normal_tex_id);
                 if (ntit != uploaded_textures_.end()) norm_srv_gpu = ntit->second.srv.gpu;
             }
+            if (!for_shadow && meta.orm_tex_id != 0u) {
+                auto it = uploaded_textures_.find(meta.orm_tex_id);
+                if (it != uploaded_textures_.end()) orm_srv_gpu = it->second.srv.gpu;
+            }
             out_batches.push_back({&mit->second, srv_gpu, upload_array(vec.data(), vec.size(), sizeof(GpuPbrInstance)),
                                    static_cast<uint32_t>(vec.size()), d2,
                                    meta.is_scene_asset, meta.double_sided, meta.alpha_mode,
-                                   norm_srv_gpu, meta.dynamic_vb_gpu, meta.dynamic_vertex_count});
+                                   norm_srv_gpu, meta.dynamic_vb_gpu, meta.dynamic_vertex_count,
+                                   orm_srv_gpu, meta.orm_factors});
         }
         if (!fallback_nozzles.empty()) {
             out_batches.push_back({&fallback_nozzle_mesh_, default_white_tex_.srv.gpu,
@@ -3929,28 +3929,27 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
         if (mark_subpasses) gpu_water_fx_mark(WaterFxPoint::AfterFxGas);
     };
 
-    /* ---------------- PASS 1: Shadow Depth Map (1024x1024, light-frustum casters + dirty-flag skip) ---------------- */
+    /* ---------------- PASS 1: Cached directional shadow atlas ---------------- */
     const uint64_t cur_pose_rev = in.models ? in.models->pose_revision() : 0ull;
     const uint64_t cur_rig_pose_rev = in.rig ? in.rig->pose_revision : 0ull;
     const uint64_t cur_assets_rev = in.scene_assets ? in.scene_assets->revision() : 0ull;
     const uint64_t cur_point_layout = in.point_layout_models ? in.point_layout_models->revision : 0ull;
+    // Visibility switches don't advance mesh/pose revisions. Cache the caster
+    // set per tile, as some projectors or fixture lights may be inactive.
+    const uint8_t casters = static_cast<uint8_t>((in.categories.models ? 1 : 0) | (in.categories.lights ? 2 : 0));
     const bool shadow_dirty = (frame_counter_ == 0) || (light_vp != prev_light_vp_) ||
+                              (casters != last_sun_casters_) ||
                               meshes_synced_dirty_ || (cur_pose_rev != last_shadow_pose_rev_) ||
                               (cur_rig_pose_rev != last_shadow_rig_pose_rev_) ||
                               (cur_assets_rev != last_shadow_assets_rev_) ||
                               (cur_point_layout != last_shadow_point_layout_);
     const bool meshes_changed = meshes_synced_dirty_;
-    const auto draw_shadow_map = [&](RenderTarget2D& target, uint32_t size,
-                                     D3D12_GPU_VIRTUAL_ADDRESS frame_cb) {
-        transition_resource(cmd, target.resource.Get(), target.state, D3D12_RESOURCE_STATE_DEPTH_WRITE);
-        const float extent = static_cast<float>(size);
-        const auto right = static_cast<LONG>(size);
-        const D3D12_VIEWPORT viewport{0.0f, 0.0f, extent, extent, 0.0f, 1.0f};
-        const D3D12_RECT scissors{0, 0, right, right};
+    const auto draw_shadow_tile = [&](LONG x, D3D12_GPU_VIRTUAL_ADDRESS frame_cb) {
+        constexpr LONG size = kSunTileSize;
+        const D3D12_VIEWPORT viewport{static_cast<float>(x), 0.0f, size, size, 0.0f, 1.0f};
+        const D3D12_RECT scissors{x, 0, x + size, size};
         cmd->RSSetViewports(1, &viewport);
         cmd->RSSetScissorRects(1, &scissors);
-        cmd->OMSetRenderTargets(0, nullptr, FALSE, &target.dsv.cpu);
-        cmd->ClearDepthStencilView(target.dsv.cpu, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
         cmd->SetGraphicsRootSignature(pipelines_.main_root_sig.Get());
         cmd->SetPipelineState(pipelines_.pso_shadow.Get());
         cmd->SetGraphicsRootConstantBufferView(0, frame_cb);
@@ -3963,27 +3962,41 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
             cmd->DrawIndexedInstanced(b.mesh->index_count, b.instance_count, 0, 0, 0);
             ++draw_calls;
         }
-        transition_resource(cmd, target.resource.Get(), target.state, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     };
-    bool update_shadow = !is_cad && shadow_dirty;
+    const bool update_shadow = !is_cad && shadow_dirty;
+    last_shadow_skipped_ = !update_shadow;
     if (update_shadow) {
-        const Frustum light_frustum = Frustum::from_view_proj(light_vp);
+        const Frustum light_frustum = Frustum::from_view_proj(sun_shadow.landscape);
         gather_pbr_batches(
             light_frustum, true, FixtureLodPass::Main, shadow_batches_scratch_, shadow_mesh_instances_scratch_, nullptr,
             shadow_fallback_nozzles_scratch_, shadow_fallback_lamps_scratch_,
             nullptr, nullptr);
-        update_shadow = !shadow_batches_scratch_.empty() || cur_point_layout != last_shadow_point_layout_;
-    }
-    last_shadow_skipped_ = !update_shadow;
-    if (update_shadow) {
+        D3D12_GPU_VIRTUAL_ADDRESS landscape_cb = 0;
+        if (wide_shadows) {
+            landscape_cb = write_frame_cb(view, proj, prev_vp, kSunTileSize, kSunTileSize, cam_eye,
+                                          glm::vec4(0.0f), 0, false, &sun_shadow.landscape);
+            if (!landscape_cb) {
+                cmd->Close();
+                out_error = "DX12 frame upload arena exhausted while writing landscape shadow";
+                return false;
+            }
+        }
         prev_light_vp_ = light_vp;
+        last_sun_casters_ = casters;
         last_shadow_pose_rev_ = cur_pose_rev;
         last_shadow_rig_pose_rev_ = cur_rig_pose_rev;
         last_shadow_assets_rev_ = cur_assets_rev;
         last_shadow_point_layout_ = cur_point_layout;
         meshes_synced_dirty_ = false;
 
-        draw_shadow_map(shadow_depth_, 1024, main_fcb_gpu);
+        // Clear even for an empty list so deleting the last caster cannot leave a ghost.
+        auto& target = shadow_depth_;
+        transition_resource(cmd, target.resource.Get(), target.state, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+        cmd->OMSetRenderTargets(0, nullptr, FALSE, &target.dsv.cpu);
+        cmd->ClearDepthStencilView(target.dsv.cpu, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+        draw_shadow_tile(0, main_fcb_gpu);
+        if (wide_shadows) draw_shadow_tile(kSunTileSize, landscape_cb);
+        transition_resource(cmd, target.resource.Get(), target.state, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     }
 
     // 4-tile dirty-cached 1024x1024 spot shadow atlas (2x2 x 512x512 tiles; skipped cleanly in Live Performance Mode!)
@@ -4000,6 +4013,7 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
         for (size_t slot = 0; slot < kFixtureLightPoolSize; ++slot) {
             if ((fixture_atlas_mask & (1u << static_cast<uint32_t>(slot))) == 0u) continue;
             const bool vp_or_src_changed =
+                (casters != last_fixture_casters_[slot]) ||
                 (fixture_atlas_sources[slot] != last_fixture_atlas_src_[slot]) ||
                 (fixture_atlas_vps[slot] != last_fixture_atlas_vp_[slot]);
             if (vp_or_src_changed || atlas_scene_dirty || (atlas_rig_dirty && !update_shadow)) {
@@ -4039,6 +4053,7 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
                     ++draw_calls;
                 }
                 last_fixture_shadow_draws_ += static_cast<uint32_t>(shadow_batches_scratch_.size());
+                last_fixture_casters_[slot] = casters;
                 last_fixture_atlas_src_[slot] = fixture_atlas_sources[slot];
                 last_fixture_atlas_vp_[slot] = fixture_atlas_vps[slot];
             }
@@ -4100,6 +4115,12 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
         return b.double_sided ? pipelines_.pso_scene_pbr_double.Get()
                               : pipelines_.pso_scene_pbr_cull.Get();
     };
+    const auto bind_surface_maps = [&](const DrawBatch& batch) {
+        const auto factors = batch.orm_srv.ptr ? batch.orm_factors : glm::vec2(0.0f);
+        cmd->SetGraphicsRootDescriptorTable(23, batch.normal_srv.ptr ? batch.normal_srv : default_normal_tex_.srv.gpu);
+        cmd->SetGraphicsRootDescriptorTable(33, batch.orm_srv.ptr ? batch.orm_srv : default_white_tex_.srv.gpu);
+        cmd->SetGraphicsRoot32BitConstants(34, 2, &factors, 0);
+    };
     auto draw_pbr_batches = [&](const std::vector<DrawBatch>& batches, bool motion_data, bool is_refl,
                                 bool depth_prepass, bool depth_equal, bool bind_material, bool draw_blend) {
         ID3D12PipelineState* active_pso = nullptr;
@@ -4112,10 +4133,11 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
                 active_pso = wanted;
             }
             cmd->SetGraphicsRootShaderResourceView(2, b.instances_gpu);
-            if (bind_material) {
+            // The dense-rig depth pass and EQUAL shading must discard exactly
+            // the same texels. Opaque meshes don't need any maps during depth.
+            if (bind_material || (depth_prepass && b.alpha_mode == SceneAlphaMode::Mask))
                 cmd->SetGraphicsRootDescriptorTable(6, b.albedo_srv);
-                cmd->SetGraphicsRootDescriptorTable(23, b.normal_srv.ptr != 0 ? b.normal_srv : default_normal_tex_.srv.gpu);
-            }
+            if (bind_material) bind_surface_maps(b);
             if (b.dynamic_vb_gpu != 0) {
                 D3D12_VERTEX_BUFFER_VIEW dyn_vbv{
                     b.dynamic_vb_gpu, b.dynamic_vertex_count * static_cast<UINT>(sizeof(PbrVertex)), sizeof(PbrVertex)};
@@ -4156,7 +4178,8 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
             if (!proj_p->params.allow_models && !proj_p->params.allow_ground) continue;
             const bool vp_changed = (last_proj_depth_vp_[pi] != proj_p->params.world_to_clip);
             const bool rig_throttled_dirty = (last_proj_depth_rig_rev_ != cur_rig_pose_rev) && ((frame_counter_ & 127ull) == (pi * 32ull));
-            if (!static_proj_geo_dirty && !dynamic_wall_caster && !vp_changed && !rig_throttled_dirty &&
+            if (casters == last_proj_casters_[pi] && !static_proj_geo_dirty && !dynamic_wall_caster &&
+                !vp_changed && !rig_throttled_dirty &&
                 projector_depths_[pi].state == D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE) {
                 continue;
             }
@@ -4178,7 +4201,7 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
             cmd->SetGraphicsRootSignature(pipelines_.main_root_sig.Get());
             cmd->SetGraphicsRootConstantBufferView(0, proj_depth_fcb);
             cmd->SetGraphicsRootDescriptorTable(6, default_white_tex_.srv.gpu);
-            cmd->SetGraphicsRootDescriptorTable(23, default_normal_tex_.srv.gpu);
+            bind_surface_maps({});
             if (main_proj_cb_gpu != 0) cmd->SetGraphicsRootConstantBufferView(24, main_proj_cb_gpu);
             for (uint32_t k = 0; k < 4u; ++k) {
                 cmd->SetGraphicsRootDescriptorTable(25u + k, main_proj_video_srvs[k]);
@@ -4190,6 +4213,7 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
             }
             draw_video_walls(false, false, true);
             transition_resource(cmd, projector_depths_[pi].resource.Get(), projector_depths_[pi].state, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+            last_proj_casters_[pi] = casters;
             last_proj_depth_vp_[pi] = proj_p->params.world_to_clip;
         }
         last_proj_depth_pose_rev_ = cur_pose_rev;
@@ -4247,7 +4271,7 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
         cmd->SetGraphicsRootDescriptorTable(17, sky_table);
         cmd->SetGraphicsRootDescriptorTable(19, sky_view_table);
         cmd->SetGraphicsRootDescriptorTable(21, fixture_shadow_srv);
-        cmd->SetGraphicsRootDescriptorTable(23, default_normal_tex_.srv.gpu);
+        bind_surface_maps({});
         if (main_proj_cb_gpu != 0) cmd->SetGraphicsRootConstantBufferView(24, main_proj_cb_gpu);
         for (uint32_t k = 0; k < 4u; ++k) {
             cmd->SetGraphicsRootDescriptorTable(25u + k, main_proj_video_srvs[k]);
@@ -4307,7 +4331,7 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
         cmd->SetGraphicsRootDescriptorTable(17, sky_table);
         cmd->SetGraphicsRootDescriptorTable(19, sky_view_table);
         cmd->SetGraphicsRootDescriptorTable(21, fixture_shadow_srv);
-        cmd->SetGraphicsRootDescriptorTable(23, default_normal_tex_.srv.gpu);
+        bind_surface_maps({});
         if (main_proj_cb_gpu != 0) cmd->SetGraphicsRootConstantBufferView(24, main_proj_cb_gpu);
         for (uint32_t k = 0; k < 4u; ++k) {
             // A projector may use the IMAG target that this pass is currently writing.
@@ -4613,7 +4637,7 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
                 cmd->SetPipelineState(scene_motion_data ? pipelines_.pso_pbr.Get() : pipelines_.pso_pbr_refl.Get());
                 cmd->SetGraphicsRootShaderResourceView(2, proxy_gpu);
                 cmd->SetGraphicsRootDescriptorTable(6, default_white_tex_.srv.gpu);
-                cmd->SetGraphicsRootDescriptorTable(23, default_normal_tex_.srv.gpu);
+                bind_surface_maps({});
                 cmd->IASetVertexBuffers(0, 1, &proxy_box_mesh_.vbv);
                 cmd->IASetIndexBuffer(&proxy_box_mesh_.ibv);
                 cmd->DrawIndexedInstanced(proxy_box_mesh_.index_count, static_cast<uint32_t>(proxy_instances_scratch_.size()), 0, 0, 0);
@@ -4775,8 +4799,13 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
     }
 
     glm::vec2 sun_ndc(0.0f);
+    // A skyless inspection view must be invariant to the viewport token.
+    // Only atmospherically lit environments use the local exposure pyramid.
+    const bool photographic = environment_enabled && !use_ortho && render_mode == 0 &&
+                              !in.orbit_preview && !in.quality->live_performance_mode;
+    const bool shafts = photographic && in.quality->bloom && in.look->sun.y > 0.0f && in.look->sun.y < 0.55f;
     bool run_painter_sunrays = false;
-    if (painter_mode && environment_enabled && !use_ortho && in.look->daylight > 0.02f) {
+    if ((painter_mode || shafts) && environment_enabled && !use_ortho && in.look->daylight > 0.02f) {
         const glm::vec4 sun_clip = vp * glm::vec4(cam_eye + in.look->sun * 1000.0f, 1.0f);
         const float clip_margin = sun_clip.w * 1.35f;
         run_painter_sunrays = sun_clip.w > 1e-5f &&
@@ -4794,7 +4823,9 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
         PostCBData pcb{};
         pcb.input_size = glm::vec4(scene_hdr_.width, scene_hdr_.height, 0.0f, 0.0f);
         pcb.output_size = glm::vec4(target.width, target.height, 0.0f, 0.0f);
-        pcb.params0 = glm::vec4(sun_ndc.x * 0.5f + 0.5f, 0.5f - sun_ndc.y * 0.5f, in.look->daylight, 0.0f);
+        const float scattering = shafts ? std::clamp(1.0f - in.look->sun.y * 1.82f, 0.0f, 1.0f) : 1.0f;
+        pcb.params0 = glm::vec4(sun_ndc.x * 0.5f + 0.5f, 0.5f - sun_ndc.y * 0.5f,
+                                in.look->daylight * scattering, shafts ? 1.0f : 0.0f);
         set_post_cb(pcb);
         cmd->SetGraphicsRootDescriptorTable(1, scene_hdr_.srv.gpu);
         cmd->SetGraphicsRootDescriptorTable(4, scene_depth_.srv.gpu);
@@ -4830,8 +4861,8 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
         const auto& key = in.look->key_radiance;
         const float day_thresh = 0.95f + 0.85f * std::min(1.0f, (key.r + key.g + key.b) / 9.0f);
         // Petalwake src/core/pipeline.js, 25443ce (MIT), adapted to the native Karis prefilter.
-        pcb.params1 = glm::vec4(painter_mode ? 0.85f : day_thresh,
-                                painter_mode ? 0.16f : 0.08f, 0.0f, 0.0f);
+        pcb.params1 = glm::vec4(painter_mode ? 0.85f : day_thresh * (photographic ? 0.68f : 1.0f),
+                                painter_mode ? 0.16f : 0.08f, 0.0f, photographic ? 1.0f : 0.0f);
         cmd->SetGraphicsRootDescriptorTable(1, scene_hdr_.srv.gpu);
         cmd->SetGraphicsRootDescriptorTable(2, volumetric_rt_.srv.gpu);
         draw_bloom(bloom_a_, pipelines_.pso_bloom_prefilter.Get(), scene_hdr_.width, scene_hdr_.height);
@@ -4855,8 +4886,9 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
             up_src = &bloom_vertical_[idx];
         }
         // Final fast scale pass into bloom_a_
-        pcb.params1 = glm::vec4(1.65f, 0.0f, 1.0f, 0.0f);
+        pcb.params1 = glm::vec4(photographic ? 1.90f : 1.65f, 0.0f, 1.0f, photographic ? 1.0f : 0.0f);
         cmd->SetGraphicsRootDescriptorTable(1, bloom_vertical_[0].srv.gpu);
+        cmd->SetGraphicsRootDescriptorTable(2, bloom_horizontal_[0].srv.gpu);
         draw_bloom(bloom_a_, pipelines_.pso_bloom_composite.Get(), bloom_vertical_[0].width, bloom_vertical_[0].height);
     }
 

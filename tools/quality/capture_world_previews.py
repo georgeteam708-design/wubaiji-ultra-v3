@@ -193,7 +193,8 @@ def _examples() -> dict[WorldQuality, dict[str, Rect]]:
         rows.setdefault(replace(native, scale=value), {})[f"scale_{value}"] = scale
     for name, rect in (
         ("reflection", (224, 227, 512, 288)),
-        ("bloom", (108, 16, 320, 180)),
+        # Lamp highlights just above the waterline make the halo visible in both crops.
+        ("bloom", (338, 241, 320, 180)),
     ):
         rows[native][name + "_on"] = rect
         rows.setdefault(replace(native, **{name: False}), {})[name + "_off"] = rect

@@ -57,10 +57,9 @@ CloudWeather cloud_sample_weather(float2 uv, float height, float mip, float2 off
     float4 local_weather = gCloudWeather.SampleLevel(gCloudRepeat, uv * 100.0 + offset, mip);
     const float clearing = smoothstep(0.25, 0.56, local_weather.a);
     const float openness = lerp(clearing, 1.0, smoothstep(0.58, 0.94, coverage));
-    const float2 core = smoothstep(float2(0.12, 0.12), float2(0.72, 0.72),
-        local_weather.rg * 0.75 + local_weather.aa * 0.25);
-    const float2 bank_base = bottom.xy + lerp(float2(195.0, 290.0), float2(33.0, 75.0), core);
-    const float2 bank_top = lerp(bottom.xy, top.xy, 0.66 + 0.34 * core);
+    const float2 core = smoothstep(0.16, 0.83, local_weather.rg * 0.68 + local_weather.aa * 0.32);
+    const float2 bank_base = bottom.xy + lerp(float2(210.0, 325.0), float2(28.0, 65.0), core);
+    const float2 bank_top = lerp(bottom.xy, top.xy, 0.52 + 0.48 * core);
     weather.height_fraction.xy = saturate((height - bank_base) / (bank_top - bank_base));
     const float4 biased = pow(weather.height_fraction, 0.35);
     const float4 x = clamp(biased * 2.0 - 1.0, -1.0, 1.0);
@@ -85,17 +84,18 @@ CloudMedia cloud_sample_media(CloudWeather weather, float3 position, float mip, 
     const float3 shape_position = (position + evolution) * 0.0003 + shape_offset;
     const float shape = gCloudShape.SampleLevel(gCloudRepeat, shape_position, 0);
     float4 density = cloud_remap(weather.density, (1.0 - shape) * float4(1.0, 1.0, 0.4, 1.0), 1.0);
-    if (mip * 0.5 + (jitter - 0.5) * 0.5 < 0.5) {
+    if (mip < 1.0) {
         const float detail = gCloudDetail.SampleLevel(gCloudRepeat, position * 0.006, 0);
-        const float4 mix_height = cloud_remap(weather.height_fraction, 0.2, 0.4);
-        const float4 modifier = lerp(pow(detail, 6.0), 1.0 - detail, mix_height) * float4(1.0, 1.0, 0.0, 1.0);
-        density = cloud_remap(density * 2.0, modifier * 0.5, 1.0);
+        const float4 lift = smoothstep(0.15, 0.53, weather.height_fraction);
+        const float4 cut = lerp(pow(detail, 6.0), 1.0 - detail, lift) * float4(0.36, 0.36, 0.0, 0.36);
+        const float4 eroded = saturate((density * 1.74 - cut) / (1.0 - cut));
+        density = lerp(density, eroded, 1.0 - smoothstep(0.15, 1.0, mip));
     }
     const float4 height_profile = 0.75 * weather.height_fraction + 0.25;
     density = saturate(density * float4(0.2, 0.2, 0.003, 0.2) * height_profile);
     const float total = density.x + density.y + density.z + density.w;
     CloudMedia media;
-    media.weight = density / total;
+    media.weight = density / max(total, 1e-7f);
     media.scattering = total;
     media.extinction = media.scattering;
     return media;

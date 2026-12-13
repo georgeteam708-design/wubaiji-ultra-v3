@@ -151,7 +151,13 @@ The Wubaiji Team trimmed the original MP3 recordings to the intervals above, res
 
 ### 5.2 Stage Terrain Textures
 
-[Poly Haven](https://polyhaven.com/license) publishes these maps under [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Each world embeds the original 1K ambient occlusion (`_ao_1k.jpg`) and OpenGL normal (`_nor_gl_1k.jpg`) maps from `tools/asset_pipeline/terrain/` unchanged.
+[Poly Haven](https://polyhaven.com/license) publishes these surface maps under [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Each world embeds three 1024 × 1024 JPEGs from `tools/asset_pipeline/terrain/`.
+
+* The diffuse map (`_diff_1k.jpg`) is white-balanced and lightened so that the vertex colours still set the rock palette.
+* The OpenGL tangent-space normal map (`_nor_gl_1k.jpg`) is unchanged.
+* The ARM map (`_arm_1k.jpg`) was recompressed at the original resolution. Red stores ambient occlusion, green stores roughness and blue stores metalness.
+
+The release SBOM hashes the embedded JPEGs. The [source notice](tools/asset_pipeline/terrain/NOTICE.md) lists checksums for the original Poly Haven downloads.
 
 | Texture set | Photography | Processing | Files in `assets/worlds/` |
 |---|---|---|---|

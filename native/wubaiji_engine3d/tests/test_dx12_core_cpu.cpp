@@ -14,6 +14,7 @@
 #include "render/drone_airframe_mesh.hpp"
 #include "render/precipitation_pass.hpp"
 #include "render/fixture_light_bounds.hpp"
+#include "render/sun_shadow.hpp"
 #include "render/video_gpu_transfer.hpp"
 #include "render/video_projection_pass.hpp"
 #include "rhi/dx12_device.hpp"
@@ -52,6 +53,27 @@ using namespace e3d::dx12;
     } while (0)
 
 #define REQUIRE_NEAR(a, b, eps) REQUIRE(std::abs((a) - (b)) <= (eps))
+
+static void test_sun_shadow() {
+    const glm::vec3 key(0, 0, 1);
+    const auto local = fit_sun_shadow({}, key, 32, false);
+    REQUIRE(local.scale == 1 && local.local == local.landscape);
+    const auto atlas = fit_sun_shadow({}, key, 32, true);
+    const glm::vec4 bank(123, 23, -25, 1);
+    const auto near_ndc = atlas.local * bank;
+    const auto far_ndc = atlas.landscape * bank;
+    REQUIRE(near_ndc.x > 1 && far_ndc.x < 1 && far_ndc.z > 0 && far_ndc.z < 1);
+    REQUIRE_NEAR(near_ndc.x * atlas.scale, far_ndc.x, 1e-6f);
+    REQUIRE_NEAR(near_ndc.y * atlas.scale, far_ndc.y, 1e-6f);
+    REQUIRE_NEAR(near_ndc.z, far_ndc.z, 1e-6f);
+    const float texel = 64.0f / kSunTileSize;
+    const auto drift = fit_sun_shadow({0.4f * texel, 0, 0}, key, 32, true);
+    REQUIRE(drift.local == atlas.local && drift.landscape == atlas.landscape);
+    const auto moved = fit_sun_shadow({0.7f * texel, 0, 0}, key, 32, true);
+    REQUIRE_NEAR(near_ndc.x - (moved.local * bank).x, 2.0f / kSunTileSize, 1e-6f);
+    const auto noon = fit_sun_shadow({10, 5, 20}, {0, 1, 0}, 22, true);
+    REQUIRE(glm::abs((noon.local * glm::vec4(10, 5, 20, 1)).x) < 1.0f / kSunTileSize);
+}
 
 static void test_imported_light_bulk_order() {
     SceneAssetManager assets;
@@ -2356,6 +2378,7 @@ static void test_environment_to_json_and_xess_oss_defaults() {
 }
 
 int main() {
+    test_sun_shadow();
     test_environment_to_json_and_xess_oss_defaults();
     test_descriptor_heap_exhaustion();
     test_show_package_utf8_chinese_asset_path();

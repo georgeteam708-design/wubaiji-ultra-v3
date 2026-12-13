@@ -15,15 +15,27 @@ type Record = dict[str, Any]
 type Point = tuple[float, float, float]
 
 _SOURCE = Path(__file__).parent / "asset_pipeline" / "terrain"
-_ROCK = frozenset(("Mineral", "Ice bounce", "Vitreous basalt"))
+_ROCK = frozenset(("Mineral", "Ice bounce", "Vitreous basalt", "Golden mist", "Marine haze", "Volcanic ash"))
 # The larger ridges use a broader bedding period than individual foreground blocks.
 _PROFILES = {
-    "tide": ("rock_face_03", 12.0, 1.16),
-    "cloud": ("cliff_side", 14.5, 1.06),
-    "aurora": ("rock_face", 17.5, 1.07),
-    "forest": ("cliff_side", 11.0, 1.08),
-    "ember": ("rock_face_03", 15.0, 1.18),
+    "tide": ("rock_face_03", 10.0, 1.68),
+    "cloud": ("cliff_side", 12.5, 1.62),
+    "aurora": ("rock_face", 15.5, 1.59),
+    "forest": ("cliff_side", 9.5, 1.6),
+    "ember": ("rock_face_03", 11.0, 1.71),
 }
+
+
+def _period_for(name: str, period: float) -> float:
+    # Broad beds in the distance, finer breaks at the surf line. Use one scale
+    # per outcrop to keep shared edges in the same UV island.
+    if name.endswith(" / watershed"):
+        return 2.7 * period
+    if name.endswith(" / ridgeline"):
+        return 1.37 * period
+    if name.endswith((" / tidal arch", " / fault scarps", " / sea cliffs", " / hanging gardens", " / travertine")):
+        return 0.56 * period
+    return period
 
 
 def _append(doc: Record, body: bytearray, payload: bytes, *, vertex: bool = False) -> int:
@@ -73,7 +85,18 @@ def _tint_bank(vertices: bytearray, compensation: float) -> list[Point]:
     return points
 
 
-def _stone_uv(doc: Record, body: bytearray, prim: Record, period: float, compensation: float) -> tuple[int, bytearray]:
+def _strata(point: Point, axis: int) -> tuple[float, float]:
+    # A shared height field offsets the beds on every projection face.
+    # Keep gradients shallow so joins stay continuous along narrow spurs.
+    x, y, z = point
+    u, v = _project(point, axis)
+    fold = 2.4 * math.sin(0.086 * x + 0.058 * z) + 1.2 * math.cos(0.118 * z - 0.064 * y)
+    return u + 0.13 * y, v + 0.12 * x - 0.09 * z + fold
+
+
+def _stone_uv(
+    doc: Record, body: bytearray, prim: Record, period: float, compensation: float, *, folded: bool
+) -> tuple[int, bytearray]:
     attrs = prim["attributes"]
     accessors = doc["accessors"]
     vertex_view = accessors[attrs["POSITION"]]["bufferView"]
@@ -96,7 +119,7 @@ def _stone_uv(doc: Record, body: bytearray, prim: Record, period: float, compens
                     raise ValueError("Terrain seam split exceeds the 16-bit index budget")
                 remap[key] = len(remap)
                 rebuilt.extend(vertices[source * 32 : source * 32 + 32])
-                u, v = _project(points[source], axis)
+                u, v = (_strata if folded else _project)(points[source], axis)
                 coords.extend(struct.pack("<2f", u / period, v / period))
             struct.pack_into("<H", body, offset + 2 * corner, remap[key])
     for attribute in attrs.values():
@@ -126,21 +149,31 @@ def bake_surface(doc: Record, body: bytearray, landscape: str) -> None:
     source, period, compensation = _PROFILES[landscape]
     doc["images"], doc["textures"] = [], []
     doc["samplers"] = [{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497}]
-    for i, kind in enumerate(("ao", "nor_gl")):
+    for i, kind in enumerate(("diff", "nor_gl", "arm")):
         path = _SOURCE / f"{source}_{kind}_1k.jpg"
         view = _append(doc, body, path.read_bytes())
         doc["images"].append({"bufferView": view, "mimeType": "image/jpeg", "name": path.stem})
         doc["textures"].append({"source": i, "sampler": 0})
     for material in doc["materials"]:
         if material["name"] in _ROCK:
-            # Multiply the vertex albedo by the cavity map in the existing glTF base colour pass.
-            material["pbrMetallicRoughness"]["baseColorTexture"] = {"index": 0}
+            # Store the pigment in sRGB and sample the two data maps as linear textures.
+            pbr = material["pbrMetallicRoughness"]
+            pbr["baseColorTexture"] = {"index": 0}
+            pbr["metallicRoughnessTexture"] = {"index": 2}
+            material["occlusionTexture"] = {"index": 2, "strength": 0.92}
             material["normalTexture"] = {"index": 1}
     replacements = {}
     for mesh in doc["meshes"]:
         for prim in mesh["primitives"]:
             if doc["materials"][prim["material"]]["name"] in _ROCK:
-                index, vertices = _stone_uv(doc, body, prim, period, compensation)
+                index, vertices = _stone_uv(
+                    doc,
+                    body,
+                    prim,
+                    _period_for(mesh["name"], period),
+                    compensation,
+                    folded=mesh["name"].endswith(" / ridgeline"),
+                )
                 replacements[index] = vertices
     _repack(doc["bufferViews"], body, replacements)
     doc["buffers"][0]["byteLength"] = len(body)

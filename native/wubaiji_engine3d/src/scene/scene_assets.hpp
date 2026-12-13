@@ -80,6 +80,9 @@ struct ImportedSceneSubMesh {
     std::vector<glm::vec3> auto_light_centroids;
     int texture_index = -1; /* index into SceneAssetGeometry::textures (-1 = untextured) */
     int normal_texture_index = -1; /* tangent-space normal map index (-1 = geometric normal) */
+    int orm_texture_index = -1; /* linear: occlusion (R), roughness (G), metallic (B) */
+    float occlusion_strength = 0.0f;
+    bool has_metallic_roughness_map = false;
     glm::vec3 emissive_radiance{0.0f}; /* Linear, including the material's emissive strength. */
     bool double_sided = false;
     SceneAlphaMode alpha_mode = SceneAlphaMode::Opaque;

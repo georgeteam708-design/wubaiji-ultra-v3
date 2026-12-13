@@ -277,6 +277,31 @@ def test_shore_colour_is_continuous_across_split_normals() -> None:
     assert len(set(colours.values())) > 1
 
 
+def test_each_corner_keeps_an_eroded_shelf_above_the_join() -> None:
+    rows = vertices("land")
+    setbacks = []
+    for i in range(6):
+        x, z = math.cos(i * math.tau / 6), math.sin(i * math.tau / 6)
+        corner = [v for v in rows if abs(v[0] * z - v[2] * x) < 1e-6 and v[0] * x + v[2] * z > 0]
+        top = [math.hypot(v[0], v[2]) for v in corner if 0.25 < v[1] < 0.45 - 1e-6]
+        assert max(top) == pytest.approx(1)
+        setbacks.append(1 - min(top))
+    assert min(setbacks) > 0.03
+    assert max(setbacks) - min(setbacks) > 0.08
+
+
+def test_bank_texture_has_a_darker_tide_band_below_the_dry_shelf() -> None:
+    doc, data = read_glb("brush/land")
+    bank = next(image for image in doc["images"] if image["name"] == "bank")
+    pixels = _png(doc, _slices(doc, data), bank)
+    height = pixels.shape[0]
+    # At normal brush scale the wall spans the waterline near V=0.46.
+    wet = pixels[round(height * 0.39) : round(height * 0.49)]
+    shelf = pixels[round(height * 0.18) : round(height * 0.26)]
+    assert wet.mean() < 0.78 * shelf.mean()
+    assert wet.std() > 8
+
+
 def test_village_fits_its_tiles_and_triangle_budget() -> None:
     # This village includes a full-size maple. A bounding circle covers all
     # rotations and matches the margin reserved around the fountain.

@@ -69,32 +69,44 @@ class Grain:
 
     def bank(self) -> Maps:
         """Wet strata below the turf, broken by recessed joints and hanging moss."""
-        gap, variation = self.rock(167, 2.15)
-        joint = np.clip(gap * 5.6, 0, 1) ** 0.52
-        grit = self.fine * 8 + 7 * self.mid + 5 * self.wide
-        slope = self.v + 0.059 * self.wide + 0.018 * self.mid + 0.008 * self.fine
-        lichen = np.clip((0.175 - slope) * 13 + self.noise(5) * 0.24, 0, 1)
-        bed = np.array((116, 112, 103)) + (grit + 21 * variation + 36 * (joint - 0.85))[..., None]
-        moss = np.array((106, 121, 79)) + (1.15 * grit)[..., None]
+        gap, variation = self.rock(105, 2.7)
+        joint = np.clip(gap * 4.8, 0, 1) ** 0.6
+        grit = self.fine * 6 + 6 * self.mid + 7 * self.wide
+        roots = self.noise(12, 1.7)
+        slope = self.v + 0.045 * self.wide + 0.014 * self.mid + 0.011 * roots
+        lichen = np.clip((0.143 - slope) * 17 + 0.38 * roots, 0, 1)
+        bed = np.array((152, 140, 116)) + (grit + 28 * variation + 51 * (joint - 0.85))[..., None]
+        moss = np.array((113, 137, 72)) + (1.12 * grit + 9 * roots)[..., None]
         rgb = _mix(bed, moss, lichen)
-        damp = np.clip((self.v - 0.38) * 5 + 0.12 * self.mid, 0, 1)
-        rgb *= 1 - damp[..., None] * np.array((0.36, 0.27, 0.17))
-        return rgb, 4.4 * joint + 1.5 * variation + 0.27 * self.mid + 0.10 * self.fine + 1.4 * lichen
+        # The standard stage plane falls at v=0.46. Water wicks higher
+        # through fissures, leaving mineral deposits below the drier shelf.
+        tide = self.v + 0.024 * self.wide + 0.012 * self.mid + 0.035 * (1 - joint)
+        wash = np.clip((tide - 0.295) * 12, 0, 1)
+        salt = np.exp(-(((tide - 0.292) / 0.013) ** 2)) * np.clip(0.58 + self.mid * 0.43, 0, 1)
+        rgb *= 1 - wash[..., None] * np.array((0.53, 0.36, 0.30))
+        rgb += (salt * 52)[..., None]
+        relief = 3.2 * joint + 1.18 * variation + 0.24 * self.mid + 0.07 * self.fine
+        return rgb, relief + (1.5 + 0.27 * roots) * lichen + 0.38 * salt
 
     def meadow(self) -> Maps:
         """Dry grass, bare earth and clusters of gravel on a continuous lattice."""
         gap, gravel = self.rock(2100, 1.15)
-        soil = np.clip(0.09 + 0.35 * self.wide + 0.16 * self.mid + 0.12 * self.fine, 0, 1)
+        soil = np.clip(0.02 + 0.32 * self.wide + 0.16 * self.mid + 0.12 * self.fine, 0, 1)
         blade = self.noise(1.7, 0.45)
-        green = np.array((104, 124, 79)) + (9 * self.wide + 9 * self.mid + 11 * blade + 7 * self.fine)[..., None]
+        green = np.array((97, 133, 66)) + (11 * self.wide + 8 * self.mid + 11 * blade + 6 * self.fine)[..., None]
         grit = np.array((153, 132, 100)) + (10 * self.mid + 13 * self.fine + 17 * gravel)[..., None]
-        height = 0.18 * blade + 0.09 * self.fine + 0.4 * self.mid + soil * (0.67 * np.minimum(1, gap * 4) - 0.8)
-        # Worn, partly buried pavers appear only where the topsoil has eroded.
-        joint, slab = self.rock(157, 1.25)
-        bedding = np.clip(joint * 6.5, 0, 1)
-        worn = np.clip((self.noise(40) + 0.21 * self.mid + 0.25 * soil - 0.87) * 1.7, 0, 1)
-        path = np.array((152, 143, 127)) + (14 * slab + 8 * self.fine + 6 * self.mid)[..., None]
-        return _mix(_mix(green, grit, soil), path, worn * bedding), height + 1.6 * worn * bedding
+        height = 0.13 * blade + 0.07 * self.fine + 0.28 * self.mid + soil * (0.43 * np.minimum(1, gap * 4) - 0.5)
+        # Stone clusters follow the lattice across plot boundaries. A broad,
+        # winding tread leaves broken runs of paving visible through the turf.
+        joint, slab = self.rock(83, 1.25)
+        bedding = np.clip(joint * 6, 0, 1) ** 0.58
+        track = np.cos(tau * (self.u + self.v + 0.092 * np.sin(tau * self.u)))
+        wear = track + 0.56 * self.noise(32) + 0.42 * slab + 0.14 * self.mid
+        worn = np.clip((wear - 0.28) * 1.38, 0, 1)
+        path = np.array((181, 168, 140)) + (25 * slab + 7 * self.fine + 6 * self.mid)[..., None]
+        soil = np.maximum(soil, worn * 0.75)
+        rgb = _mix(_mix(green, grit, soil), path, worn * bedding)
+        return rgb, height * (1 - 0.6 * worn) + 1.25 * worn * bedding
 
     def scree(self) -> Maps:
         """Feldspar flecks in the small stones at the base of a maple."""
