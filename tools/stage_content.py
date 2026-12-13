@@ -24,6 +24,15 @@ from wubaiji.ui.shell._godot_player import studio_routes
 from wubaiji.ui.shell.registry import STUDIO_PANEL_SPECS
 
 ROOT: Final = Path(__file__).resolve().parents[1]
+# Only these public shows can ship. A project copied into examples for local
+# testing must not silently end up in another user's game.
+PUBLIC_SHOWS: Final = (
+    "to_the_moon_fountain.dmxt",
+    "narcissus_moored_in_dreams.dmxt",
+    "signal_workshop_pump_branch.dmxt",
+    "snezhnaya_grand_fountain.dmxt",
+    "waterscreen_arc_cinema.dmxt",
+)
 JET: Final = "a37cd608d259c9162f51fb4913176581eb42b2d183a252dfb1676bb74eb7f0f3"
 
 
@@ -57,10 +66,11 @@ def build(content: Path) -> None:
     build_motion(content)
     build_cap(content)
     build_oase_rig(content)
-    demo = ROOT / "examples/to_the_moon_fountain.dmxt"
+    demo = ROOT / "examples" / PUBLIC_SHOWS[0]
     document = DmxtCodec().decode(demo.read_bytes()).document
-    for example in demo.parent.glob("*.dmxt"):
-        shutil.copy2(example, content / example.name)
+    for name in PUBLIC_SHOWS:
+        shutil.copy2(demo.parent / name, content / name)
+    shutil.copy2(assets / "stage" / "NOTICE.md", content / "NOTICE.md")
     build_studio(content)
     raw = content / "demo.json"
     export_preview(with_world(document, "tide"), raw, project_file=str(demo))

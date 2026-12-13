@@ -9,6 +9,7 @@ from PySide6.QtCore import QEvent, QPointF, Qt
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QComboBox, QPushButton, QWidget
+from pytestqt.qtbot import QtBot
 from tests.harness import ScenarioHarness
 from tests.unit.test_scene_snapshot import payload
 
@@ -43,7 +44,9 @@ def _click(surface: QWidget, x: float, y: float) -> None:
 
 @pytest.mark.parametrize("ending", ["cancel", "stale", "hide", "commit"])
 @pytest.mark.parametrize("mode", ["curve", "stroke"])
-def test_stage_preserves_a_ready_draft_until_it_is_released(gui: QApplication, ending: str, mode: str) -> None:
+def test_stage_preserves_a_ready_draft_until_it_is_released(
+    gui: QApplication, ending: str, mode: str, qtbot: QtBot
+) -> None:
     kind = CommandPayloadKind.CMD_SET_SPATIAL_OVERLAYS
     with ScenarioHarness(load_builtins=False) as harness:
         packets = harness.render3d.submitted_commands_fb
@@ -91,7 +94,9 @@ def test_stage_preserves_a_ready_draft_until_it_is_released(gui: QApplication, e
             _hover(surface, 480)
             _click(surface, 550, 200)
             gui.sendEvent(surface, QEvent(QEvent.Type.Leave))
-            QTest.qWait(68)
+            # The 30 Hz preview coalesces input. Read the last packet only
+            # after its trailing timer has drained, including any rearm.
+            qtbot.waitUntil(lambda: not bar._trailing_move.isActive(), timeout=2000)
             assert confirm.isEnabled()
             markers = payload(packets[-1], kind).table_vec(2)
             assert len(markers) == 8

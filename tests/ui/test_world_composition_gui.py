@@ -9,8 +9,8 @@ from ctypes import wintypes
 import pytest
 from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
 from PySide6.QtGui import QEnterEvent, QImage, QKeyEvent
-from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QPushButton, QWidget
+from pytestqt.qtbot import QtBot
 
 from wubaiji.ui.shell import _world_composition as composition
 from wubaiji.ui.shell import _world_settings_key as settings
@@ -60,7 +60,7 @@ def _verify_settings_hit(host: QWidget, key: settings.OrbitSettingsKey, point: Q
 
 
 def test_settings_uses_only_the_glyphs_and_keeps_the_entire_click_target(
-    gui: QApplication, monkeypatch: pytest.MonkeyPatch
+    gui: QApplication, monkeypatch: pytest.MonkeyPatch, qtbot: QtBot
 ) -> None:
     host = QWidget()
     host.resize(430, 180)
@@ -104,7 +104,8 @@ def test_settings_uses_only_the_glyphs_and_keeps_the_entire_click_target(
             _verify_settings_hit(host, key, point)
         pos = QPointF(key.rect().center())
         gui.sendEvent(key, QEnterEvent(pos, pos, key.mapToGlobal(pos)))
-        QTest.qWait(160)
+        # A busy event loop may not have delivered even one animation tick yet.
+        qtbot.waitUntil(lambda: key._hover.currentValue() == 1.0, timeout=2000)
         assert key.grab().toImage() != idle
         gui.sendEvent(key, QEvent(QEvent.Type.Leave))
         key.setFocus(Qt.FocusReason.TabFocusReason)
