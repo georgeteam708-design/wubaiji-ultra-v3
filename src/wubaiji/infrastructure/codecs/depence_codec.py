@@ -32,8 +32,6 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Final
 
-from scipy.spatial.transform import Rotation
-
 from wubaiji.domain.enums import ABSOLUTE_HOME_MOTOR_CHANNELS, TrackKind
 from wubaiji.domain.fixtures import (
     ChannelModeRange,
@@ -443,6 +441,8 @@ def _normalized_quat(values: list[Any]) -> tuple[float, float, float, float] | N
 
 
 def _euler_quat(rx: float, ry: float, rz: float) -> tuple[float, float, float, float]:
+    from scipy.spatial.transform import Rotation
+
     rot = Rotation.from_euler("ZYX", [rz, ry, rx], degrees=True)
     q = rot.as_quat()
     return (float(q[0]), float(q[1]), float(q[2]), float(q[3]))
@@ -465,6 +465,8 @@ class _ObjNode:
 
 
 def _world_pos(guid: str, nodes: dict[str, _ObjNode]) -> tuple[float, float, float]:
+    from scipy.spatial.transform import Rotation
+
     node = nodes.get(guid)
     if node is None:
         return (0.0, 0.0, 0.0)
@@ -482,6 +484,8 @@ def _world_pos(guid: str, nodes: dict[str, _ObjNode]) -> tuple[float, float, flo
 
 
 def _world_quat(guid: str, nodes: dict[str, _ObjNode]) -> tuple[float, float, float, float] | None:
+    from scipy.spatial.transform import Rotation
+
     node = nodes.get(guid)
     if node is None:
         return None

@@ -14,8 +14,6 @@ from enum import StrEnum
 from typing import Any, Final, Literal
 
 import numpy as np
-from scipy.optimize import linear_sum_assignment
-from scipy.spatial import KDTree
 
 from wubaiji.ports.services import SpatialPoseOverride
 
@@ -975,12 +973,16 @@ def assign_formation_targets(
     n = min(len(source_positions), len(target_positions))
     if n == 0:
         return []
+    from scipy.optimize import linear_sum_assignment
+
     src = np.asarray(source_positions[:n], dtype=np.float64)[:, :2]
     dst = np.asarray(target_positions[:n], dtype=np.float64)[:, :2]
     if n <= 256 or sparse_k >= n:
         diff = src[:, None, :] - dst[None, :, :]
         cost = np.sum(diff * diff, axis=2)
     else:
+        from scipy.spatial import KDTree
+
         tree = KDTree(dst)
         k = min(n, max(8, sparse_k))
         dists, idxs = tree.query(src, k=k)

@@ -12,11 +12,11 @@ import json
 import os
 import time
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any, Final, cast
+from threading import Lock
+from typing import TYPE_CHECKING, Any, Final, cast
 
 import httpx
 import msgspec
-import openai
 import pluggy
 
 from wubaiji.domain.ai import LocalModelManifest
@@ -31,6 +31,9 @@ from wubaiji.ports.registries import (
 from wubaiji.ports.services import IClock
 
 from .llama_runtime import LlamaServerManager
+
+if TYPE_CHECKING:
+    import openai
 
 DEEPSEEK_DEFAULT_BASE_URL: Final[str] = "https://api.deepseek.com/v1"
 DEEPSEEK_DEFAULT_MODEL: Final[str] = "deepseek-chat"
@@ -167,12 +170,29 @@ class OpenAICompatibleProvider:
         self._clock = clock
         self._env = env
         self._owns_client = http_client is None
-        self._http_client = http_client or httpx.Client(
-            timeout=config.timeout_s,
-            transport=transport,
-            headers=dict(config.extra_headers) if config.extra_headers else None,
-            trust_env=not config.require_loopback,
-        )
+        self._client_lock = Lock()
+        self._closed = False
+        self._http_client = http_client
+        self._transport = transport
+
+    def _client(self) -> httpx.Client:
+        # Register providers without parsing cloud proxies or loading CA stores at desktop startup.
+        with self._client_lock:
+            if self._closed:
+                raise AIProviderError(f"Provider {self.provider_id!r} is closed")
+            if self._http_client is None:
+                try:
+                    self._http_client = httpx.Client(
+                        timeout=self._config.timeout_s,
+                        transport=self._transport,
+                        headers=dict(self._config.extra_headers) or None,
+                        trust_env=not self._config.require_loopback,
+                    )
+                except (httpx.InvalidURL, OSError, ValueError) as exc:
+                    raise AIProviderError(
+                        f"Provider {self.provider_id!r} could not start HTTP client. Check proxy and TLS settings."
+                    ) from exc
+            return self._http_client
 
     @property
     def config(self) -> ProviderConfig:
@@ -222,13 +242,15 @@ class OpenAICompatibleProvider:
         return extra_body
 
     def _make_sdk_client(self, timeout_s: float) -> openai.OpenAI:
+        import openai
+
         key = self._resolve_api_key() or "wubaiji-local-no-key"
         return openai.OpenAI(
             api_key=key,
             base_url=self._base_url,
             timeout=timeout_s,
             max_retries=0,
-            http_client=cast(Any, self._http_client),
+            http_client=cast(Any, self._client()),
         )
 
     def _validate_response_model(self, expected_model: str, returned_model: str) -> None:
@@ -246,6 +268,8 @@ class OpenAICompatibleProvider:
         model = request.model or self._config.default_model
         if not model:
             raise AIProviderError(f"Provider {self.provider_id!r} requires a non-empty model name")
+
+        from openai import APIError
 
         extra_body = self._build_extra_body(request)
         sdk = self._make_sdk_client(timeout_s=max(0.5, float(request.timeout_s)))
@@ -274,7 +298,7 @@ class OpenAICompatibleProvider:
             )
         except AIProviderCancelledError:
             raise
-        except (openai.APIError, httpx.HTTPError, ValueError) as exc:
+        except (APIError, httpx.HTTPError, ValueError) as exc:
             raise AIProviderError(f"Provider {self.provider_id!r} request failed: {exc}") from exc
 
         latency_ms = max(0.0, self._now_ms() - started_ms)
@@ -352,8 +376,13 @@ class OpenAICompatibleProvider:
         )
 
     def close(self) -> None:
-        if self._owns_client:
-            self._http_client.close()
+        with self._client_lock:
+            if not self._owns_client or self._closed:
+                return
+            self._closed = True
+            resource = self._http_client if self._http_client is not None else self._transport
+        if resource is not None:
+            resource.close()
 
 
 class LocalQwenProvider(OpenAICompatibleProvider):

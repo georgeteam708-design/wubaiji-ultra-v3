@@ -25,8 +25,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final
 
-import jsonschema
-
 from wubaiji.domain.enums import TrackKind
 from wubaiji.domain.project import ProjectDocument, ProjectMetadata
 from wubaiji.domain.timeline import (
@@ -680,6 +678,8 @@ def parse_vdl_description(vdl: str) -> tuple[str, str, float]:
 
 def validate_qfpyro_schema(data: Mapping[str, Any], *, schema_path: Path | str | None = None) -> None:
     """Validate a QFPYRO v1.0 JSON object against `qfpyro.v1.schema.json`."""
+    import jsonschema
+
     schema = QFPYRO_V1_SCHEMA
     if schema_path is not None:
         p = Path(schema_path)

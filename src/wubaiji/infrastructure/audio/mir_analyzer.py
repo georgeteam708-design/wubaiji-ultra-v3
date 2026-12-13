@@ -33,8 +33,6 @@ import numpy as np
 import soundfile as sf
 import soxr
 from numpy.typing import NDArray
-from scipy.ndimage import gaussian_filter1d
-from scipy.signal import find_peaks, stft
 
 from wubaiji.domain.audio import (
     AUDIO_FEATURE_VERSION,
@@ -273,6 +271,8 @@ def _compute_stft_and_rms(
     hop_length: int = STFT_HOP,
 ) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
     """Compute Hann STFT magnitude, frequency axis, frame times, and per-frame RMS purely with SciPy/NumPy."""
+    from scipy.signal import stft
+
     y = np.asarray(samples, dtype=np.float64)
     if y.size < n_fft:
         y = np.pad(y, (0, n_fft - y.size), mode="constant")
@@ -302,6 +302,8 @@ def _compute_stft_and_rms(
 
 def _compute_onset_envelope(mag: NDArray[np.float64]) -> NDArray[np.float64]:
     """Half-wave rectified log-spectral flux onset strength envelope."""
+    from scipy.ndimage import gaussian_filter1d
+
     log_mag = np.log1p(10.0 * mag)
     diff = np.diff(log_mag, axis=1, prepend=log_mag[:, :1])
     pos = np.maximum(diff, 0.0)
@@ -376,6 +378,8 @@ def _track_beats_dp(
     tightness: float = 100.0,
 ) -> tuple[float, ...]:
     """Ellis (2007) dynamic-programming beat tracker snapped to onset strength peaks."""
+    from scipy.ndimage import gaussian_filter1d
+
     n = onset_env.size
     period_frames = max(2.0, 60.0 * frame_rate / max(DEFAULT_MIN_BPM, bpm))
     if n < 4 or float(onset_env.max()) <= 1e-9:
@@ -440,6 +444,8 @@ def _detect_sections_scipy(
     min_gap_s: float = DEFAULT_MIN_SECTION_GAP_S,
 ) -> tuple[float, ...]:
     """Pure SciPy/NumPy checkerboard-kernel novelty section boundary detector on beat-sync features."""
+    from scipy.signal import find_peaks
+
     n_beats = len(beat_times)
     if n_beats < 16 or beat_matrix.shape[0] != n_beats:
         return ()

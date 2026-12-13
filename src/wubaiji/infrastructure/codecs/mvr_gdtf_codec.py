@@ -23,7 +23,6 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 import numpy as np
 import pygdtf
-from scipy.spatial.transform import Rotation
 
 from wubaiji.domain.fixtures import FixtureInstance, FixtureProfile, resolve_fixture_position_m
 from wubaiji.domain.project import ProjectDocument, ProjectMetadata
@@ -99,6 +98,8 @@ def _fixture_uuid(value: str) -> str:
 
 
 def _fixture_quaternion(fixture: FixtureInstance) -> tuple[float, float, float, float]:
+    from scipy.spatial.transform import Rotation
+
     raw = fixture.installation_quaternion
     if raw is not None and len(raw) == 4:
         arr = np.asarray(raw, dtype=np.float64)
@@ -114,6 +115,8 @@ def _fixture_to_mvr_matrix(
     fixture: FixtureInstance,
     owned_positions: Mapping[str, tuple[float, float, float]],
 ) -> tuple[tuple[float, ...], ...]:
+    from scipy.spatial.transform import Rotation
+
     x_m, height_m, depth_m = resolve_fixture_position_m(fixture, owned_positions)
     tx_mm = x_m * 1000.0
     ty_mm = -depth_m * 1000.0
@@ -133,6 +136,8 @@ def _fixture_to_mvr_matrix(
 def _mvr_matrix_to_fixture_pose(
     world_matrix: Sequence[Sequence[float]],
 ) -> tuple[float, float, float, tuple[float, float, float], tuple[float, float, float, float]]:
+    from scipy.spatial.transform import Rotation
+
     arr = np.asarray(world_matrix, dtype=np.float64)
     tx_mm, ty_mm, tz_mm = float(arr[0, 3]), float(arr[1, 3]), float(arr[2, 3])
     x_cm = tx_mm / 10.0
