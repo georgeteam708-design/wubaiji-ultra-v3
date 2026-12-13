@@ -14,6 +14,7 @@ from random import Random
 import numpy as np
 from estuary import Geometry
 from mathutils import Vector
+from quay_frontage import STOREY, loggia, penthouse, recess
 
 UP = Vector((0, 0, 1)).freeze()
 STONE = (0.214, 0.195, 0.179)
@@ -61,6 +62,8 @@ class Districts:
         self.q = quay
         self.rng = Random(78641)
         self.architecture = Random(149288)
+        # Facade detail must never change parcel positions, trees or bridge clearance.
+        self.frontage = Random(58312)
         self.walls = Panels()
         self.road = Panels()
 
@@ -151,9 +154,9 @@ class Districts:
                 True,
             )
 
-    def wall(self, x, y, z, w, d, floors, c, bevel):
+    def wall(self, x, y, z, w, d, floors, c, bevel, bay=None):
         q = self.q
-        h = floors * 3.57
+        h = floors * STOREY
         w *= 0.5
         d *= 0.5
         path = (
@@ -170,18 +173,30 @@ class Districts:
             if bevel
             else [(-w, -d), (w, -d), (w, d), (-w, d)]
         )
+        if bay:
+            path[1:1] = bay.outline(-d)
         points = [q.pos(x + a, y + b, z) for a, b in path]
         roof = [p + UP * h for p in points]
         q.shell.faces.append(tuple(q.shell.point(p, SLATE) for p in roof))
         # Avoid fractional window cells on corners. Integer offsets distinguish
         # lit rooms on opposite facades even if two buildings are the same height.
         for i, p in enumerate(points):
-            u = self.rng.randrange(1, 120) * 32
-            v = self.rng.randrange(1, 120) * 32
+            face = (points[i - 1], p, roof[i], roof[i - 1])
+            if bay and i in (2, 4):
+                # Inner returns shade the recessed glass from either side.
+                q.shell.faces.append(
+                    tuple(
+                        q.shell.point(point, SLATE, shade)
+                        for point, shade in zip(face, (0.44, 0.39, 0.72, 0.86), strict=True)
+                    )
+                )
+                continue
+            rng = self.frontage if bay and 1 <= i <= 4 else self.rng
+            u = rng.randrange(1, 120) * 32
+            v = rng.randrange(1, 120) * 32
             n = max(1, round((p - points[i - 1]).length / 1.62))
-            self.walls.panel(
-                (points[i - 1], p, roof[i], roof[i - 1]), c, ((u, v), (u + n, v), (u + n, v + floors), (u, v + floors))
-            )
+            tint = GLASS[0] if bay and i == 3 else c
+            self.walls.panel(face, tint, ((u, v), (u + n, v), (u + n, v + floors), (u, v + floors)))
         return z + h
 
     def tower(self, floors, w, d, base):
@@ -191,8 +206,13 @@ class Districts:
         style = rng.randrange(4)
         step = round(floors * 0.32) if floors > 10 and style in (1, 2) else 0
         corner = w * 0.14 if style == 3 else 0
-        h = self.wall(0, 0, base, w, d, floors - step, tint, corner)
-        self.reveal(w, d, h, floors - step, corner, style)
+        near = q.origin.length < 200
+        detailed = near or (floors > 6 and q.origin.length < 400 and self.frontage.random() < 0.72)
+        bay = recess(self.frontage, w, corner, near, style) if detailed else None
+        h = self.wall(0, 0, base, w, d, floors - step, tint, corner, bay)
+        if bay:
+            loggia(q, self.frontage, bay, base, floors - step, d, style, near)
+        self.reveal(w, d, h, floors - step, corner, style, bay)
         shift = 0
         if step:
             shift = rng.choice((-1, 1)) * w * 0.11
@@ -212,6 +232,7 @@ class Districts:
                 q.box(q.shell, (shift - w * 0.13, 0, h + 4.26), (w * 0.41, d * 0.51, 0.24), SLATE)
             crown = rng.choice(ACCENTS)
             q.box(q.shell, (shift, 0, h + 1.13), (w * 0.81, d * 0.71, 2.34), SLATE)
+            penthouse(q, self.frontage, shift, -d * 0.355, h, w * 0.81, 2.27, near)
             if style in (0, 2):
                 q.box(q.copper, (shift, 0, h - 0.23), (w + 0.31, d + 0.28, 0.53), STONE)
                 q.panel(q.letters, (shift, -d * 0.5 - 0.174, h - 0.23), w, 0.37, crown)
@@ -224,6 +245,7 @@ class Districts:
         q = self.q
         if style == 1:
             q.box(q.shell, (x, 0, h + 3.1), (w * 0.46, d * 0.48, 5.21), SLATE)
+            penthouse(q, self.frontage, x, -d * 0.24, h + 2.32, w * 0.46, 3.34, False)
             q.box(q.letters, (x, 0, h + 5.77), (w * 0.465, d * 0.485, 0.37), c)
         elif style == 3:
             q.shell.sweep(((q.pos(x, 0, h), w * 0.35), (q.pos(x, 0, h + 5), w * 0.25)), SLATE, 12)
@@ -334,7 +356,7 @@ class Districts:
 
     def grass(self, a, r, z, h):
         q = self.q
-        from aether_groves import _spray
+        from quay_grove import crown_shoots
 
         p = polar(a, r, z)
         q.shell.sweep(((p, 0.24), (p + UP * h * 0.77, 0.17)), SLATE, 4)
@@ -349,7 +371,7 @@ class Districts:
                 green,
                 4,
             )
-            _spray(q.sprays, rng, center, (radius * 1.38, radius * 1.42), (0.095, 0.154, 0.062), 2)
+            crown_shoots(q, center, radius, count=4)
 
     def plant_room(self, x, y, z, w, d, floors):
         """Group rooftop equipment over the service cores."""
@@ -360,6 +382,8 @@ class Districts:
             p = (x - w * 0.16, y, z + 0.51)
             q.box(q.shell, p, (w * 0.4, d * 0.67, 1.11), SLATE)
             q.box(q.iron, (p[0], p[1], z + 1.13), (w * 0.42, d * 0.71, 0.27), STONE)
+            if q.origin.length < 200:
+                penthouse(q, self.frontage, p[0], y - d * 0.335, z, w * 0.4, 0.99, True)
             if rng.random() < 0.5:
                 q.box(q.shell, (x + w * 0.25, y, z + 0.33), (w * 0.22, d * 0.6, 0.81), STONE)
             return
@@ -384,6 +408,8 @@ class Districts:
             q.box(q.iron, (x - w * 0.15, y, z + h * 0.5 - 0.1), (w * 0.49, d * 0.74, h), SLATE)
             q.box(q.shell, (x + w * 0.26, y, z + 1.07), (w * 0.26, d * 0.56, 2.29), STONE)
             q.box(q.shell, (x - w * 0.15, y, z + h), (w * 0.52, d * 0.77, 0.37), STONE)
+            if floors > 7 or q.origin.length < 200:
+                penthouse(q, self.frontage, x - w * 0.15, y - d * 0.37, z, w * 0.49, h - 0.19, q.origin.length < 200)
             if floors > 12:
                 q.iron.rail(p + UP * (h - 0.1), p + UP * (h + 6), 0.18, SLATE)
         # The skyline carries narrow mechanical service levels and setback brows.
@@ -391,7 +417,7 @@ class Districts:
             for k in range(3, floors, 5):
                 q.panel(q.copper, (x, y - d * 0.5 - 0.07, z - 3.57 * k), w, 0.72, SLATE)
 
-    def reveal(self, w, d, h, floors, corner, style):
+    def reveal(self, w, d, h, floors, corner, style, bay):
         q = self.q
         r = self.architecture
         # Keep a 2.6 m deep covered entrance between the street and the lobby.
@@ -405,9 +431,17 @@ class Districts:
         if floors < 4:
             return
         if style in (0, 2):
-            for k in range(1, floors, 3):
-                q.box(q.shell, (0, -depth - 0.29, 1.59 + 3.57 * k), (w + 0.25, 0.91, 0.49), SLATE)
-                q.panel(q.iron, (0, -depth - 0.76, 1.76 + 3.57 * k), w, 0.125, STONE)
+            # For a recessed facade, stagger sunshades over the solid wings.
+            bottom = h - floors * STOREY
+            for k in range(2, floors, 4):
+                span = w + 0.25
+                center = 0
+                if bay:
+                    side = 1 if k % 8 == 2 else -1
+                    span = 0.5 * (w - bay.width) - side * bay.x
+                    center = side * (w - span) * 0.5
+                q.box(q.shell, (center, -depth - 0.29, bottom + STOREY * k), (span, 0.91, 0.39), SLATE)
+                q.panel(q.iron, (center, -depth - 0.76, bottom + 0.11 + STOREY * k), span, 0.124, STONE)
         else:
             for side in (-1, 1):
                 q.box(
@@ -478,7 +512,7 @@ class Districts:
 
     def copse(self, a, r, z, h):
         """Layered silhouettes read as soft canopies from the far shore."""
-        from aether_groves import _spray
+        from quay_grove import crown_shoots
 
         q = self.q
         rng = self.architecture
@@ -497,7 +531,7 @@ class Districts:
                 (0.027, 0.057, 0.018),
                 4,
             )
-            _spray(q.sprays, rng, center, (extent * 1.54, extent * 1.48), tint, 3)
+            crown_shoots(q, center, extent, count=5, tint=tint)
 
     def outskirts(self):
         """Fill service parcels beyond the arterial, clear of the four bridge approaches."""

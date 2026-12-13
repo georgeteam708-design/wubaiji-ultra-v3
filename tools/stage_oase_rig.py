@@ -1,4 +1,4 @@
-"""Bake the workshop's four-light OASE adaptation into the live motion catalog.
+"""Bake the workshop's coaxial three-light OASE rig into the live motion catalog.
 
 Run after stage_rig.build. The reference project places the traditional dual
 assembly by its anchor, 2.351 m below the outlet. Only the replacement anchor
@@ -16,7 +16,7 @@ import msgspec
 import numpy as np
 
 from tools import stage_oase as geometry
-from tools.generate_worlds import ZERO, X, Y, Z, add, aligned, mul
+from tools.generate_worlds import ZERO, X, Y, Z, aligned
 from tools.stage_rig import _outlet_pose
 
 _KEY: Final = "jet_oase"
@@ -39,27 +39,25 @@ def _bindings() -> dict[str, Any]:
                 "control_semantic": semantic,
             }
         )
-    for i, pivot in enumerate(geometry.LAMP_PIVOTS):
-        outer = 10 + i * 4
-        for node, driver, axis in ((outer, 1, X), (outer + 1, 2, Z)):
-            nodes.append(
-                {
-                    "node_id": node,
-                    "name": f"lamp_{i + 1}_{'outer' if driver == 1 else 'inner'}",
-                    "parent_id": 0,
-                    "kind": "authored_frame_follow",
-                    "pivot_bind": pivot,
-                    "axis_bind": axis,
-                }
-            )
-            followers.append(
-                {"node_id": node, "driver_node_id": driver, "target_pivot_bind": pivot, "driver_pivot_bind": hub}
-            )
+    # Each material mask receives the complete nozzle pose. Coincident pivots
+    # make the follower translation exactly zero, including at full tilt.
+    for i, (node, center) in enumerate(zip(geometry.LAMP_NODES, geometry.LENS_CENTERS, strict=True), 1):
+        nodes.append(
+            {
+                "node_id": node,
+                "name": f"lamp_{i}",
+                "parent_id": 0,
+                "kind": "authored_frame_follow",
+                "pivot_bind": hub,
+                "axis_bind": Z,
+            }
+        )
+        followers.append({"node_id": node, "driver_node_id": 2, "target_pivot_bind": hub, "driver_pivot_bind": hub})
         lamps.append(
             {
-                "lamp_id": f"lamp_{i + 1}",
-                "mount_node_id": outer + 1,
-                "lens_center_bind": add(pivot, mul(Y, geometry.LAMP_ARM)),
+                "lamp_id": f"lamp_{i}",
+                "mount_node_id": node,
+                "lens_center_bind": center,
                 "front_normal_bind": Y,
                 "source_radius_reference": geometry.LENS_RADIUS,
             }

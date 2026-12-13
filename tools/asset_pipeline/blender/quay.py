@@ -6,8 +6,10 @@ Pass --masters reports/quay to republish the edited master into another folder.
 The light levels are for the game's night exposure, with the water rendered separately.
 
 Architectural references: https://heatherwick.com/project/bund-finance-centre/
-and https://www.kingscrossstation.co.uk/things-to-do/granary-square-fountains/
-The buildings, signs and geometry are original. The basalt uses the project's
+https://www.kingscrossstation.co.uk/things-to-do/granary-square-fountains/
+https://www.snohetta.com/projects/shanghai-grand-opera-house and
+https://www.dpa.com.sg/projects/esplanade-theatres-on-the-bay/
+The buildings, lighting and geometry are original. The basalt uses the project's
 packed Poly Haven CC0 scan, as documented in tools/asset_pipeline/terrain/NOTICE.md.
 """
 
@@ -21,7 +23,6 @@ from pathlib import Path
 from random import Random
 
 import bpy
-import numpy as np
 from mathutils import Vector
 
 # Coordinates in the local frame of each facade. +Y is away from the basin.
@@ -62,7 +63,7 @@ class Quay:
         self.strip = Geometry()
         self.letters = Geometry()
         self.leaves = Geometry()
-        self.sprays = Geometry()
+
         self.spray_rng = Random(94741)
         self.interiors = Random(6640)
         self.frame(0, 0)
@@ -302,119 +303,292 @@ class Quay:
         # Recess plant rooms into the shopping roofs. The sculpted theatre
         # already roofs the first three blocks with its continuous cornice.
         if i not in (0, 1, 17):
-            self.sign(i, top + 0.56)
+            self.arcade(i, top + 0.56, width)
             self.box(self.shell, (2, 9, top + 1.76), (10.21, 5.1, 1.19), SLATE)
             for j in range(4):
                 self.box(self.iron, (-8.7 + 3.6 * j, 3.31, top + 1.72), (2.46, 3.39, 0.97), STONE)
                 self.box(self.shell, (-8.7 + 3.6 * j, 3.31, top + 2.17), (2.25, 3.12, 0.19), SLATE)
 
-    def sign(self, index, z):
-        # Hand-drawn monoline venue signs. Each stroke is a narrow, real
-        # emissive strip set slightly proud of the dark parapet.
-        letters = {
-            "A": "072 35",
-            "C": "8763012",
-            "E": "8763012 35",
-            "F": "87630 35",
-            "G": "876301254",
-            "I": "17",
-            "L": "60 02",
-            "M": "06482",
-            "N": "0628",
-            "O": "012587630",
-            "P": "0678543",
-            "R": "0678543 42",
-            "S": "876345210",
-            "T": "678 71",
-            "U": "6301258",
-            "V": "618",
-        }
-        words = {
-            2: "MUSE",
-            3: "PIER",
-            5: "CAFE",
-            7: "PORT",
-            10: "RIVE",
-            12: "ORION",
-            14: "LUMEN",
-            16: "ATELIER",
-            17: "PIER",
-        }
-        if index not in words:
+    def arcade(self, i, z, width):
+        """Shade the shops with fabric awnings and inset cornice lights."""
+        # The main entry stays open. The smaller galleries have no advertising boards.
+        self.panel(self.iron, (0, -1.972, z), width - 1.52, 0.76, CHARCOAL)
+        self.panel(self.copper, (0, -2.002, z + 0.24), width - 1.31, 0.064, COPPER)
+        self.panel(self.lit, (0, -2.014, z - 0.16), width - 1.20, 0.12, (0.115, 0.077, 0.044))
+        for k in (-1, 1):
+            x = k * (width * 0.5 - 2.71)
+            self.box(self.stone, (x, -1.93, z), (0.41, 0.42, 1.06), STONE)
+            self.panel(self.lit, (x, -2.15, z), 0.19, 0.56, (0.39, 0.31, 0.24))
+        if i % 3 == 0:
             return
-        word = words[index]
-        color = (0.264, 0.545, 1) if index in (2, 12) else (0.77, 0.73, 0.61)
-        for j, character in enumerate(word):
-            x = (j - (len(word) - 1) * 0.5) * 1.21
-            for stroke in letters[character].split():
-                path = [self.pos(x + ((int(c) % 3) - 1) * 0.38, -1.973, z + (int(c) // 3 - 1) * 0.442) for c in stroke]
-                for a, b in pairwise(path):
-                    offset = (b - a).cross(self.n).normalized() * 0.041
-                    self.letters.faces.append(
-                        tuple(self.letters.point(v, color) for v in (a - offset, b - offset, b + offset, a + offset))
-                    )
+        paint = (0.205, 0.149, 0.111) if i % 2 else (0.095, 0.113, 0.141)
+        for side in (-1, 1):
+            x = side * width * 0.256
+            tip = HEIGHT + 3.72
+            rail = width * 0.174
+            pts = [
+                self.pos(x + s * rail, t, h)
+                for s, t, h in ((-1, -3.74, tip), (1, -3.74, tip), (1, -1.87, tip + 0.73), (-1, -1.87, tip + 0.73))
+            ]
+            self.shell.faces.append(tuple(self.shell.point(p, paint) for p in pts))
+            self.panel(self.shell, (x, -3.74, tip - 0.111), 2 * rail, 0.224, paint)
+            self.panel(self.lit, (x, -3.747, tip - 0.19), 2 * rail, 0.038, (0.47, 0.34, 0.18))
+            for j in (-1, 1):
+                ledge = self.pos(x + rail * j * 0.88, -3.69, tip - 0.092)
+                self.iron.rail(ledge, self.pos(x + rail * j * 0.88, -1.819, tip + 0.72), 0.048, FRAME)
+                self.iron.rail(ledge, self.pos(x + rail * j * 0.88, -1.821, tip - 0.55), 0.039, FRAME)
+
+    def _foyer_section(self, i, a, y, h, e):
+        # A curved back wall behind the glass. The brighter bands are local
+        # grazers, not one constant glow across the whole frontage.
+        u = i / 152
+        floor = e + 1.14
+        ceiling = h - 0.39
+        depth = 1.31 + 0.43 * sin(7 * tau * u)
+        warmth = 0.46 + 0.39 * sin(tau * u * 3.47 + 0.83) + 0.15 * sin(13 * tau * u)
+        timber = (0.89, 0.61, 0.37)
+        glazed = (0.48, 0.655, 0.89)
+        mat = tuple(
+            t * (0.31 + 0.69 * warmth) + g * (0.69 - 0.69 * warmth) for t, g in zip(timber, glazed, strict=True)
+        )
+        fan = 0.44 + 0.34 * cos(15 * tau * u) + 0.22 * cos(9 * tau * u - 0.71)
+        row = []
+        for v in (0, 0.04, 0.126, 0.33, 0.63, 0.85, 0.954, 1):
+            r = y + depth - 0.51 * sin(pi * v)
+            z = floor + v * (ceiling - floor)
+            # The stone parapet hides the uplight. Diffuse skylight in the
+            # centre is intentionally darker than the first row of shops.
+            spread = exp(-(((v - 0.095) / 0.162) ** 2))
+            bounce = exp(-(((v - 0.928) / 0.196) ** 2))
+            intensity = (0.016 + 0.084 * spread + 0.097 * bounce + 0.024 * v) * (0.37 + 0.78 * fan)
+            row.append(self.lit.point(polar(a, r, z), mat, intensity))
+        return row
+
+    def _structure(self, i, a, y, h, e):
+        """Forked load-bearing ribs sit behind the raised leading edge."""
+        self.frame(a, y)
+        # A thin shadow gap and a deeper bronze mullion share the same reveal.
+        lower = e + 1.11
+        upper = h - 0.295
+        if i % 4 == 0:
+            self.iron.rail(self.pos(0, 0.006, lower), self.pos(0, -0.561, upper), 0.057, FRAME)
+            if i % 8 == 0:
+                self.copper.rail(self.pos(0, -0.078, lower), self.pos(0, -0.667, upper), 0.038, COPPER)
+        if i % 16 != 4:
+            return
+        # Outer stone footing and an open V-head between the two balcony rails.
+        base = self.pos(0, 0.48, HEIGHT)
+        fork = self.pos(0, 0.23, e - 0.82)
+        self.stone.sweep(
+            ((base, 0.521), (base + UP * 0.41, 0.521), (base + UP * 0.53, 0.386), (fork, 0.267)), STONE, 10
+        )
+        self.copper.sweep(((fork - UP * 0.12, 0.289), (fork + UP * 0.155, 0.331)), COPPER, 10)
+        self.copper.sweep(((base + UP * 0.405, 0.527), (base + UP * 0.475, 0.527)), COPPER, 10)
+        # A floor washer is aimed along the column. Its projected falloff
+        # follows the taper so the stone still reads at night.
+        pairs = []
+        for t, intensity in ((0.05, 0.05), (0.12, 0.22), (0.36, 0.071), (0.69, 0.021), (1, 0.013)):
+            p = base.lerp(fork, t) - self.n * (0.43 - 0.144 * t)
+            w = 0.059 + 0.125 * t
+            pairs.append([self.lit.point(p + self.t * w * s, WARM, intensity) for s in (-1, 1)])
+        for left, right in pairwise(pairs):
+            self.lit.faces.append((left[0], left[1], right[1], right[0]))
+        for side in (-1, 1):
+            tip = self.pos(side * 2.22, 0.04, e + 1.13)
+            self.stone.sweep(((fork, 0.211), (tip, 0.138)), STONE, 8)
+            self.copper.rail(fork - self.n * 0.21, tip - self.n * 0.16, 0.041, COPPER)
+        if i not in (4, 148):
+            pendant = self.pos(0, -0.57, e - 1.47)
+            self.iron.rail(self.pos(0, -0.57, e + 0.29), pendant, 0.034, FRAME)
+            self.copper.sweep(((pendant - UP * 0.18, 0.40), (pendant + UP * 0.14, 0.18)), COPPER, 10)
+            self.lit.sweep(((pendant - UP * 0.275, 0.32), (pendant - UP * 0.174, 0.376)), (0.49, 0.38, 0.26), 10)
+
+    @staticmethod
+    def _balcony(a, y, e):
+        return [
+            (a, y - 0.055, e + 1.141),
+            (a, y - 0.61, e + 1.022),
+            (a, y - 0.685, e + 0.966),
+            (a, y - 0.68, e + 0.806),
+            (a, y - 0.291, e + 0.782),
+            (a, y - 0.315, e + 0.147),
+            (a, y - 0.409, e + 0.068),
+            (a, y - 0.405, e - 0.052),
+            (a, y + 2.06, e - 0.11),
+        ]
+
+    @staticmethod
+    def _roof(a, y, h):
+        return [
+            (a, y - 0.667, h - 0.411),
+            (a, y - 1.415, h - 0.249),
+            (a, y - 1.423, h - 0.044),
+            (a, y - 1.336, h + 0.222),
+            (a, y + 0.04, h + 0.209),
+            (a, y + 6, max(13.69, h - 1.36)),
+            (a, 111.5, 14),
+            (a, 111.5, 13.43),
+            (a, y + 6, max(13.23, h - 1.82)),
+            (a, y - 0.667, h - 0.411),
+        ]
+
+    def _balcony_bays(self, curtain, roof, foyer):
+        for i, (first, second) in enumerate(pairwise(curtain)):
+            for j in range(8):
+                layer = self.copper
+                color = _shade(COPPER, 0.54 + 0.31 * cos(i * 0.17))
+                if j in (2, 6):
+                    layer = self.strip
+                    color = (0.34, 0.21, 0.099) if j == 2 else (0.082, 0.047, 0.019)
+                elif j == 4:
+                    layer = self.lit
+                    color = _shade((0.096, 0.049, 0.028), 0.68 + 0.24 * sin(i * 0.26))
+                points = [first[j + 1], second[j + 1], second[j], first[j]]
+                layer.faces.append(tuple(layer.point(polar(*p), color) for p in points))
+            pane = [first[0], second[0], roof[i + 1][0], roof[i][0]]
+            self.glass.faces.append(tuple(self.glass.point(polar(*p), (0.112, 0.171, 0.241)) for p in pane))
+            # Handrail within the recessed upper gallery. The glass can be
+            # seen between rails even at a grazing angle from the promenade.
+            a, b = (polar(*v[0]) + UP * 0.47 for v in (first, second))
+            self.iron.faces.append(tuple(self.iron.point(p, FRAME) for p in (a, b, b + UP * 0.065, a + UP * 0.065)))
+            if i % 8 == 0:
+                theta, radius, z = first[0]
+                self.frame(theta, radius)
+                self.box(self.iron, (0, 0.06, z + 0.293), (0.088, 0.21, 0.62), FRAME)
+            for j in range(len(foyer[i]) - 1):
+                left, right = foyer[i], foyer[i + 1]
+                self.lit.faces.append((left[j], right[j], right[j + 1], left[j + 1]))
+
+    def _cornice(self, roof):
+        """Continuous folded roof. Wind slabs outwards on both faces."""
+        for i, (first, second) in enumerate(pairwise(roof)):
+            for j in range(9):
+                layer = self.copper if j in (0, 2, 3, 7) else self.shell
+                color = COPPER if layer is self.copper else SLATE
+                if j == 1:
+                    layer = self.strip
+                    color = (0.384, 0.268, 0.159)
+                elif j == 8:
+                    layer = self.lit
+                    color = (0.065, 0.042, 0.027)
+                elif j in (4, 5):
+                    color = _shade((0.121, 0.157, 0.183), 0.92 + 0.056 * sin(i * 0.72))
+                points = [first[j], second[j], second[j + 1], first[j + 1]]
+                layer.faces.append(tuple(layer.point(polar(*p), color) for p in points))
+            if i % 4 == 0:
+                for j in (4, 5):
+                    p, q = polar(*first[j]), polar(*first[j + 1])
+                    self.iron.rail(p + UP * 0.057, q + UP * 0.057, 0.067, FRAME)
+                p, q = polar(*first[8]), polar(*first[9])
+                self.copper.rail(p - UP * 0.111, q - UP * 0.116, 0.145, FRAME)
+
+    def _rib(self, path, widths, glow):
+        """A tapered champagne bronze section with a recessed luminous arris."""
+        # Path runs upwards and then across the front. Keep the section
+        # perpendicular to the centreline on the local tangent plane.
+        profiles = []
+        for j, (point, width) in enumerate(zip(path, widths, strict=True)):
+            tangent = (path[min(j + 1, len(path) - 1)] - path[max(0, j - 1)]).normalized()
+            out = Vector((-point.x, -point.y, 0)).normalized()
+            side = tangent.cross(out).normalized()
+            normal = side.cross(tangent).normalized()
+            shape = ((-1, -0.16), (-1, 0.102), (-0.57, 0.152), (0.41, 0.152), (1, 0.084), (1, -0.16))
+            profiles.append([point + side * (x * width) + normal * z for x, z in shape])
+        for a, b in pairwise(profiles):
+            for i in range(6):
+                pts = (a[i - 1], a[i], b[i], b[i - 1])
+                layer = self.lit if i == 3 and glow else self.copper
+                paint = (0.137, 0.096, 0.06) if layer is self.lit else _shade(COPPER, 0.48 if i in (1, 5) else 1.1)
+                layer.faces.append(tuple(layer.point(p, paint) for p in pts))
+
+    def _fan_roof(self, curtain, roof):
+        # Each branch joins its neighbour above one of nine structural bays.
+        # The ribbon is offset in front of the glazing along the entire arc.
+        for i in range(4, 149, 16):
+            for sign in (-1, 1):
+                if not 0 <= i + sign * 8 < len(roof):
+                    continue
+                path = []
+                widths = []
+                for k in range(9):
+                    j = i + k * sign
+                    a = roof[j][0][0]
+                    t = k / 8
+                    curve = (2 * t - t * t) ** 0.533
+                    foot = polar(*curtain[j][0])
+                    ridge = polar(*roof[j][0])
+                    p = foot.lerp(ridge, curve * 0.956)
+                    path.append(p - polar(a, 0.216, 0))
+                    widths.append(0.222 - 0.125 * curve)
+                self._rib(path, widths, True)
+            # A recessed bronze shoe spans the two roots at the balcony.
+            a, r, z = curtain[i][0]
+            self.frame(a, r)
+            self.box(self.copper, (0, -0.289, 0.08 + z), (0.54, 0.62, 0.51), COPPER)
+            self.panel(self.lit, (0, -0.609, z + 0.092), 0.32, 0.164, (0.34, 0.24, 0.13))
+
+    def _esplanade(self):
+        """Two bands of edge-set stone with flush brass lighting on the upper terrace."""
+        self.band(self.stone, [(83.58, HEIGHT + 0.017, 0.67), (84.04, HEIGHT + 0.017, 0.95)], (0.22, 0.192, 0.162))
+        self.band(self.iron, [(84.05, HEIGHT + 0.019, 0.53), (84.183, HEIGHT + 0.019, 0.57)], FRAME)
+        for i in range(88):
+            a = FRONT + tau * i / 88
+            self.frame(a, 83.82)
+            # A wide radial course and short ribs divide the paving. The
+            # sockets clear the handrails and stop before the first planter.
+            self.box(self.stone, (0, 1.52, HEIGHT + 0.012), (0.32, 2.89, 0.029), (0.189, 0.165, 0.137))
+            if i % 2:
+                continue
+            self.box(self.iron, (0, -0.026, HEIGHT + 0.022), (0.65, 0.32, 0.042), CHARCOAL)
+            self.box(self.lit, (0, -0.026, HEIGHT + 0.052), (0.45, 0.155, 0.026), (0.29, 0.209, 0.145))
+        for sign in (-1, 1):
+            self.frame(FRONT, 89.7)
+            for side in (-1, 1):
+                x = sign * 5.98 + 0.063 * side
+                low = self.pos(x, -0.094, HEIGHT + 1.01)
+                high = self.pos(x, 2.71, HEIGHT + 1.917)
+                self.copper.rail(low, high, 0.049, COPPER)
+                for t in (0.05, 0.55, 0.98):
+                    p = low.lerp(high, t)
+                    self.iron.rail(p - UP * 0.975, p, 0.038, SLATE)
+            self.box(self.iron, (sign * 8.53, 3.86, HEIGHT + 0.989), (1.54, 1.51, 0.16), CHARCOAL)
+            self.box(self.stone, (sign * 8.53, 3.86, HEIGHT + 1.36), (1.42, 1.39, 0.62), STONE)
+            self.box(self.strip, (sign * 8.53, 3.86, HEIGHT + 1.695), (1.44, 1.41, 0.071), (0.27, 0.17, 0.088))
+            self.box(self.copper, (sign * 8.53, 3.86, HEIGHT + 1.769), (1.53, 1.5, 0.093), FRAME)
 
     def theatre(self):
-        # A folded cornice and an independently hung screen of bronze blades.
-        # Do not put a tower behind the tallest jet in the programme.
-        edge = []
+        # Transparent entrance above the balcony with a sheltered colonnade.
+        roof = []
         curtain = []
+        foyer = []
         for i in range(153):
             u = i / 152
             a = FRONT + (u - 0.5) * 1.052
             y = 94.25 + 1.34 * cos(2 * tau * u)
             h = 14.18 + 1.38 * cos(2 * tau * u + 1.71) + 5.15 * sin(pi * u) ** 1.2
             e = 8.2 + 1.17 * cos(2 * tau * u - 0.38) + 1.05 * sin(4 * tau * u)
-            self.frame(a, y)
-            curtain.append(
-                [
-                    (a, y - 0.18, h - 0.33),
-                    (a, y - 0.22, e + 1.21),
-                    (a, y - 0.39, e + 1.01),
-                    (a, y - 0.39, e + 0.89),
-                    (a, y - 0.147, e + 0.83),
-                    (a, y - 0.18, e + 0.12),
-                    (a, y - 0.096, e),
-                    (a, y + 0.71, e),
-                ]
-            )
-            if i % 7 == 0:
-                self.box(self.copper, (0, 0, (h + e) * 0.5), (0.131, 0.79, h - e), FRAME)
-            if i in (12, 13, 43, 89, 133, 134):
-                self.panel(self.lit, (0, -0.416, e + 0.67), 0.092, 1.15, (0.16, 0.084, 0.027))
-            if i % 8 == 0:
-                self.box(self.shell, (0, 1.87, (h + HEIGHT) / 2), (0.38, 0.62, h - HEIGHT), SLATE)
-                self.box(self.copper, (0, 2.32, h - 0.66), (0.42, 5.11, 0.42), FRAME)
-            edge.append(
-                [
-                    (a, y - 0.42, h + 0.18),
-                    (a, y - 0.42, h - 0.15),
-                    (a, y + 6, h - 1.6),
-                    (a, 111.5, 14),
-                    (a, 111.5, 13.21),
-                    (a, y + 6, h - 1.96),
-                    (a, y - 0.58, h - 0.47),
-                ]
-            )
-        for i, (first, second) in enumerate(pairwise(curtain)):
-            for j in range(7):
-                mesh = self.copper if j in (1, 2, 3, 5) else self.shell
-                c = FRAME if not j else _shade(COPPER, 0.45 + 0.22 * sin(i * 0.21))
-                if j == 2 and (i in range(6, 24) or i in range(39, 56) or i in range(125, 149)):
-                    mesh = self.strip
-                    c = (0.177, 0.093, 0.047)
-                points = [first[j + 1], second[j + 1], second[j], first[j]]
-                mesh.faces.append(tuple(mesh.point(polar(*p), c) for p in points))
-        for first, second in pairwise(edge):
-            for j in range(6):
-                mesh = self.strip if not j else self.copper if j in (1, 5) else self.shell
-                c = (0.158, 0.102, 0.067) if not j else COPPER if j in (1, 5) else SLATE
-                points = [first[j], first[j + 1], second[j + 1], second[j]]
-                mesh.faces.append(tuple(mesh.point(polar(*p), c) for p in points))
+            roof.append(self._roof(a, y, h))
+            curtain.append(self._balcony(a, y, e))
+            foyer.append(self._foyer_section(i, a, y, h, e))
+            self._structure(i, a, y, h, e)
+        self._balcony_bays(curtain, roof, foyer)
+        self._cornice(roof)
+        self._fan_roof(curtain, roof)
+        self._esplanade()
+        for index in (0, -1):
+            # Close the gable at the boundary of the two arcades.
+            profile = roof[index][:-1]
+            if index == -1:
+                profile = profile[::-1]
+            self.copper.faces.append(tuple(self.copper.point(polar(*p), FRAME) for p in profile))
         for i in (-1, 1):
             self.frame(FRONT + i * 0.52, 96)
             self.box(self.stone, (0, 2.6, 7.37), (2.12, 8.4, 12.19), STONE)
-            self.panel(self.strip, (0, -1.62, 7.6), 0.098, 9.12, (0.75, 0.53, 0.34))
+            self.box(self.iron, (0, -1.624, 7.43), (1.31, 0.23, 11.12), FRAME)
+            for k in (-1, 0, 1):
+                self.box(self.copper, (0.46 * k, -1.776, 7.6), (0.113, 0.239, 10.91), COPPER)
+            self.panel(self.strip, (0, -1.9, 7.6), 0.098, 9.12, (0.75, 0.53, 0.34))
+            self.box(self.iron, (0, 2.6, 13.51), (2.55, 8.62, 0.341), FRAME)
         self.frame(FRONT, 89.7)
         for i in range(6):
             self.box(
@@ -437,22 +611,26 @@ class Quay:
             self.panel(self.lit, ((k - 3) * 2.07, 4.82, 2.91), 0.14, 0.18, WARM)
 
     def trees(self):
+        from estuary import Geometry
 
         for i in range(21):
             theta = i * tau / 21 - 0.09
             self.frame(theta, 88.4 + self.rng.uniform(-1.33, 1.24))
             c = self.pos(0, 0, HEIGHT + 0.45)
             self.box(self.stone, (0, 0, HEIGHT + 0.21), (4.2, 2.81, 0.42), SLATE)
-            self.box(self.copper, (0, 0, HEIGHT + 0.44), (4.38, 2.99, 0.089), FRAME)
+            # Soil beds are the authoring anchors for both tree levels. Their
+            # bounds move with a revised promenade without a second layout file.
+            for sign in (-1, 1):
+                self.box(self.copper, (0, sign * 1.43, HEIGHT + 0.44), (4.38, 0.13, 0.09), FRAME)
+                self.box(self.copper, (sign * 2.12, 0, HEIGHT + 0.44), (0.14, 2.76, 0.09), FRAME)
             self.panel(self.strip, (0, -1.41, 1.69), 3.67, 0.045, (0.21, 0.17, 0.13))
-            stem = c + UP * self.rng.uniform(1.88, 2.83)
-            self.shell.sweep(((c, 0.16), (stem, 0.108)), FRAME, 7)
-            for k in range(7):
-                d = polar(k * tau / 7 + self.rng.random(), self.rng.uniform(1.16, 2.164), self.rng.uniform(1.21, 2.44))
-                self.shell.rail(stem - UP * 0.4, stem + d, 0.065, FRAME)
-                for j in range(3):
-                    crown = stem + d + polar(j * tau / 3, 0.56, 0.53 if j > 0 else -0.17)
-                    self.crown(crown, self.rng.uniform(0.74, 1.14))
+            soil = Geometry()
+            self.box(soil, (0, 0, HEIGHT + 0.43), (4.1, 2.7, 0.04), (0.054, 0.038, 0.018))
+            soil.output(f"Tree well {i:02d}", 0.96)
+            for _ in range(7):
+                a = self.rng.uniform(0.0, tau)
+                q = c + polar(a, self.rng.uniform(0.47, 1.13), 0.04)
+                self.stone.sweep(((q - UP * 0.04, 0.099), (q + UP * 0.055, 0.061)), SLATE, 6)
             self.frame(theta + 0.042, 85.9)
             base = self.pos(0, 0, HEIGHT)
             self.iron.sweep(
@@ -462,9 +640,9 @@ class Quay:
             self.iron.sweep(((base + UP * 4.17, 0.371), (base + UP * 4.29, 0.29)), FRAME, 8)
 
     def crown(self, p, r):
-        from aether_groves import _spray
+        from quay_grove import crown_shoots
 
-        _spray(self.sprays, self.spray_rng, p, (r * 1.29, r * 1.17), _shade(CANOPY, 1.87), 4)
+        crown_shoots(self, p, r)
         r *= 0.80
         rng = self.rng
         color = _shade(CANOPY, rng.uniform(0.47, 1.66))
@@ -487,11 +665,6 @@ class Quay:
         from aether import _projection
         from surfaces import _nodes
 
-        sprig = self.sprays.output("Platanus sprays", 0.76)
-        sprig.data.materials[0] = bpy.data.materials["Maple foliage"]
-        uv = np.array(((0, 0), (1, 0), (1, 1), (0, 1)), np.float32)
-        sprig.data.uv_layers.new().data.foreach_set("uv", np.tile(uv, (len(self.sprays.faces), 1)).ravel())
-        sprig.data.update()
         wall = self.sea.output("Basalt waterline")
         wall.data.materials[0] = bpy.data.materials["Mineral"]
         _projection(wall.data, 3.22)
@@ -512,6 +685,8 @@ class Quay:
         self.copper.output("Bronze gallery", 0.285, 0.77)
         self.shell.output("Basalt ceramic", 0.49, 0.11)
         foliage = self.leaves.output("Terraces / wisteria and cypresses")
+        # Each branch and leaf is a closed shell, including its underside.
+        foliage.data.materials[0].use_backface_culling = True
         for face in foliage.data.polygons:
             face.use_smooth = True
         glass = self.glass.output("Solar glass", 0.126, 0.29)
@@ -556,15 +731,13 @@ def _studio(target):
 
 
 def build(output):
-    from aether_groves import _leaf_material
+
     from build import LAYOUTS, export
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if "FINISHED" not in bpy.ops.import_scene.gltf(filepath=str(LAYOUTS / "tide.glb")):
         raise ValueError("Missing source basalt scan")
-    if "FINISHED" not in bpy.ops.import_scene.gltf(filepath=str(LAYOUTS / "brush/tree.glb")):
-        raise ValueError("Missing tree material")
-    _leaf_material()
+
     for obj in list(bpy.context.scene.objects):
         bpy.data.objects.remove(obj, do_unlink=True)
     quay = Quay()
@@ -577,6 +750,12 @@ def build(output):
     quay.theatre()
     quay.trees()
     quay.output()
+    from sky_visibility import bake_sky
+
+    bake_sky(
+        bpy.context.scene.objects,
+        {"Promenade limestone", "Blackened mullions", "Basalt ceramic", "Bronze gallery", "Harbour curtain walls"},
+    )
     bpy.context.scene.name = "Quay"
     export(output / "quay.glb")
     _studio(output / "quay.blend")

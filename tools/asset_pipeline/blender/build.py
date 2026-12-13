@@ -65,6 +65,12 @@ def studio(path, preview, brush=False):
 
 
 def build(name: str, output: Path, preview: bool):
+    if name == "tree":
+        from brush_tree import build_tree
+
+        build_tree(output, preview)
+        return
+
     from geology import finish_rock
 
     # Aether reuses only the packed basalt material of the tide layout.
@@ -135,6 +141,13 @@ def publish(path: Path, target: Path):
             bpy.data.objects.remove(obj, do_unlink=True)
     if not any(obj.type == "MESH" for obj in scene.objects):
         raise ValueError(f"No meshes in {path.name}")
+    if path.stem == "tree":
+        from brush_tree import export_lod, validate_master
+
+        validate_master(scene)
+        export(target)
+        export_lod(target.parent)
+        return
     export(target)
 
 

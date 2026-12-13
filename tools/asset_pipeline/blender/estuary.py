@@ -19,10 +19,18 @@ DRUMS = ((77, 93, 27, 6.94, 16), (-16, 119, 16, 3.43, 12), (29, 133, 8, 1.64, 12
 HONEY = (0.68, 0.495, 0.332)
 COPPER = (0.29, 0.157, 0.07)
 IRON = (0.086, 0.058, 0.043)
+SPAN_START = Vector((-14, 117, 17.15)).freeze()
+SPAN_AXIS = Vector((88, -28, 11.15)).freeze()
+SPAN_SIDE = UP.cross(SPAN_AXIS).normalized().freeze()
 
 
 def radial(theta):
     return Vector((cos(theta), sin(theta), 0))
+
+
+def deck(t, offset=0, rise=0):
+    """Common alignment for the cables, abutments, walkway and lamps."""
+    return SPAN_START + SPAN_AXIS * t + SPAN_SIDE * offset + UP * (rise + 2.6 * t * (1 - t))
 
 
 class Geometry:
@@ -136,13 +144,10 @@ def _arcade(stone, metal, base, r, count):
 
 def _lanterns(metal, glass):
     for sign in (-1, 1):
-        axis = Vector((88, -28, 11.2))
-        side = UP.cross(axis).normalized()
-        for j in range(1, 19, 2):
-            t = j / 19
-            deck = Vector((-14, 117, 16.8)) + axis * t - UP * (24.8 * t * (1 - t)) + side * sign * 0.92
-            cap = deck + UP * 2.48
-            metal.rail(deck, cap, 0.068, IRON)
+        for t in (0.08, 0.235, 0.33, 0.43, 0.53, 0.63, 0.70, 0.856):
+            foot = deck(t, sign * 2.1, -0.08)
+            cap = foot + UP * 2.48
+            metal.rail(foot, cap, 0.092, IRON)
             metal.sweep(((cap - UP * 0.26, 0.132), (cap, 0.28), (cap + UP * 0.06, 0.26)), COPPER)
             glass.sweep(((cap, 0.185), (cap + UP * 0.55, 0.215)), (1, 0.438, 0.132))
             metal.sweep(((cap + UP * 0.54, 0.28), (cap + UP * 0.63, 0.28), (cap + UP * 0.87, 0.041)), IRON)
@@ -192,12 +197,16 @@ def _pine(wood, canopy, ico, rng, root, h):
         spoke = radial(tau * (i + rng.uniform(0, 0.46)) / 5)
         crown = fork + (UP * (0.42 if i == 0 else rng.uniform(0.18, 0.35)) + spoke * (0.07 if i == 0 else 0.26)) * h
         wood.sweep(((knee if i % 2 else fork, 0.014 * h), (crown, 0.005 * h)), IRON, 3)
+        first = len(canopy.vertices)
         for j in range(3):
             tufts = radial(j * tau / 3 + 0.69 * i)
             _needles(canopy, ico, rng, crown + 0.088 * h * tufts, rng.uniform(0.113, 0.197) * h, color)
-        for j in range(5):
-            d = radial(j * tau / 5 + i)
-            sprig = crown + h * (0.189 * d + rng.uniform(-0.039, 0.046) * UP)
+        tips = canopy.vertices[first:]
+        for j in range(2):
+            d = radial(j * pi + i)
+            # Grow each small sprig from the actual tuft surface, including on windward branches.
+            aim = crown + h * (0.189 * d + rng.uniform(-0.039, 0.046) * UP)
+            sprig = min(tips, key=lambda p: (p - aim).length_squared)
             _needles(canopy, ico, rng, sprig, rng.uniform(0.043, 0.097) * h, color)
 
 
@@ -219,7 +228,8 @@ def grove():
                 continue
             if any(math.hypot(x - pos.x, y - pos.y) < 1.45 * r + 1.1 for x, y, _, r, _ in DRUMS):
                 continue
-            if -17 < pos.x < 75 and abs(pos.y - 117 + (pos.x + 14) * 28 / 88) < 4:
+            t = (pos.x - SPAN_START.x) / SPAN_AXIS.x
+            if -0.04 < t < 1.012 and abs(pos.y - SPAN_START.y - t * SPAN_AXIS.y) < 7:
                 continue
             if any((pos - q).length < 2.4 for q in sites):
                 continue

@@ -1,9 +1,10 @@
 """OASE-inspired twin pump show rig, based on the 45076 and Comet Prec 30-30.
 
 https://www.oase-professional.com/en/family/product/p/45076-multi-directional-drive-xl-2d-dmx-02-int.html
-The four independent lamp mounts are an original stage adaptation, not the
-manufacturer's 45077 lighting accessory. Bearing positions and pump plumbing are
-illustrative. All geometry is authored in mm and converted once at export.
+https://www.oase.com/en/fountain-technology/led-modul-mdd-xl-2d-dmx02-int
+The 45077 lighting module surrounds the nozzle. Dimensions of the original
+workshop's three-light ring, bearings and twin pump plumbing are illustrative.
+All geometry is authored in mm and converted once at export.
 """
 
 from __future__ import annotations
@@ -19,11 +20,12 @@ _CENTER: Final = -185.0
 _THREAD: Final = 30.0
 _LIP: Final = 884.0 + 550.0 - _THREAD
 _AXLE: Final = 759.0
-_LAMP_Y: Final = 774.0
-_CENTERS: Final = ((325, 600), (-395, 600), (-395, -600), (325, -600))
 PIVOT: Final = (_CENTER / 1000, _AXLE / 1000, 0.0)
-LAMP_PIVOTS: Final = tuple((x / 1000, _LAMP_Y / 1000, z / 1000) for x, z in _CENTERS)
-LAMP_ARM: Final = 0.224
+# The centre bore remains unobstructed. The lens ids distinguish emission
+# masks, not mechanical joints. Each follows the exact same pivot as node 2.
+LAMP_NODES: Final = (11, 15, 19)
+_CENTERS: Final = tuple((_CENTER + 149 * sin(tau * i / 3), 149 * cos(tau * i / 3)) for i in range(3))
+LENS_CENTERS: Final = tuple((x / 1000, 0.998, z / 1000) for x, z in _CENTERS)
 LENS_RADIUS: Final = 0.072
 OUTLET: Final = (_CENTER / 1000, _LIP / 1000, 0.0)
 
@@ -73,7 +75,8 @@ def _frame(w: _Rig) -> None:
     # Folded long channels and the four independently levelled feet.
     for s in (-1, 1):
         z = 498 * s
-        housing(w, (-30, 139, z), (1360, 115, 74), _INOX)
+        # The centre web ends inside both flanges, away from the polished outer faces.
+        housing(w, (-30, 139, z), (1358, 111, 74), _INOX)
         housing(w, (-30, 86, z), (1360, 9, 89), _EDGE)
         housing(w, (-30, 192, z), (1360, 9, 89), _EDGE)
         for x in (-625, 565):
@@ -242,60 +245,30 @@ def _nozzle(w: _Rig) -> None:
             _screw(w, (_CENTER + 58 * cos(angle), 884, 58 * sin(angle)), Y, 4.8)
 
 
-def _socket(w: _Rig, x: int, z: int, outer: int) -> None:
-    """Fixed outrigger, rocking X yoke and Z spindle in the moving cradle."""
-    side = 1 if z > 0 else -1
-    w.part("0")
-    housing(w, (x, 194, side * 555), (337, 24, 150), _INOX)
-    for sign in (-1, 1):
-        leg = x + sign * 143
-        housing(w, (leg, 478, z), (31, 570, 39), _INOX)
-        housing(w, (leg, 213, z), (53, 22, 55), _CAST)
-        housing(w, (leg, _LAMP_Y, z), (39, 57, 53), _CAST)
-        _screw(w, (leg, 208, side * 515), Y, 5.3)
-        if w.detail:
-            housing(w, (leg, 479, z + side * 20), (15, 493, 4), _CAST)
-            rod(w, (leg, 204, side * 505), (leg, 330, z), 8, _EDGE, n=10)
-            for y in (265, 700):
-                _screw(w, (leg, y, z + side * 21), mul(Z, side), 4)
-            orbit(w, (leg + sign * 20, _LAMP_Y, z), X, 19, 9, 7, _EDGE, n=20)
-    w.part(str(outer))
-    for sign in (-1, 1):
-        housing(w, (x + sign * 109, _LAMP_Y, z), (18, 26, 210), _INOX)
-        housing(w, (x, _LAMP_Y, z + sign * 98), (208, 26, 18), _INOX)
-        rod(w, (x + sign * 106, _LAMP_Y, z), (x + sign * 168, _LAMP_Y, z), 14, _EDGE, n=20 if w.detail else 8)
-        if w.detail:
-            orbit(w, (x, _LAMP_Y, z + sign * 92), Z, 18, 11, 21, _CAST, n=20)
-            for dx in (-91, 91):
-                _screw(w, (x + dx, _LAMP_Y + 13, z + sign * 98), Y, 4)
-    w.part(str(outer + 1))
-    center = (x, _LAMP_Y, z)
-    rod(w, (x, _LAMP_Y, z - 111), (x, _LAMP_Y, z + 111), 13, _EDGE, n=18 if w.detail else 8)
-    lathe(
-        w,
-        center,
-        [(-21, 23), (-12, 28), (15, 28), (24, 20), (117, 20), (123, 43), (134, 43)],
-        _CAST,
-        24 if w.detail else 8,
-    )
-    if w.detail:
-        for y in (805, 877):
-            orbit(w, (x, y, z), Y, 21, 5, 6, _EDGE, n=24)
-        _line(
-            w,
-            [(x, 911, z), (x + 25, 886, z - 13), (x + 32, 839, z - 21), (x + 18, 798, z - 7), (x, 782, z)],
-            4.2,
-            _CABLE,
-        )
-
-
 def _lighting(w: _Rig) -> None:
-    for index, (x, z) in enumerate(_CENTERS):
-        _socket(w, x, z, 10 + index * 4)
+    """Split collar clamped to the 95 mm stem with three short radial seats."""
+    w.part("2")
+    # An annulus, not a capped cylinder. All three seats rotate with the stem.
+    orbit(w, (_CENTER, 917, 0), Y, 55, 15, 29, _CAST, n=48 if w.detail else 12, bevel=w.detail)
+    for node, (x, z) in zip(LAMP_NODES, _CENTERS, strict=True):
+        radial = unit((x - _CENTER, 0, z))
+        inner = add((_CENTER, 917, 0), mul(radial, 56))
+        rod(w, inner, (x, 908, z), 10, _INOX, n=16 if w.detail else 6)
+        if w.detail:
+            orbit(w, inner, radial, 12, 5, 16, _EDGE, n=16)
+            _screw(w, add(inner, (0, 14.5, 0)), Y, 4.6)
+            _line(
+                w,
+                [(x, 902, z), add((x, 886, z), mul(radial, -20)), add(inner, (0, -16, 0)), inner],
+                3.7,
+                _CABLE,
+            )
+        w.part(str(node))
         lathe(w, (x, 900, z), [(0, 50), (5, 57), (18, 59), (76, 79), (83, 92), (85, 92)], _INOX, 40 if w.detail else 12)
         orbit(w, (x, 992, z), Y, 82, 20, 16, _EDGE, n=48 if w.detail else 12, bevel=w.detail)
         if not w.detail:
             lathe(w, (x, 984, z), [(0, 72), (14, 72)], _GLASS, 12)
+            w.part("2")
             continue
         for h, r in ((930, 66), (946, 72), (962, 77)):
             orbit(w, (x, h, z), Y, r, 8, 5, _CAST, n=28)
@@ -303,7 +276,7 @@ def _lighting(w: _Rig) -> None:
         lathe(w, (x, 984, z), [(0, 72), (4, 72)], _GLASS, 40)
         for j in range(8):
             t = tau * j / 8
-            _screw(w, (x + 82 * sin(t), 996.5, z + 82 * cos(t)), Y, 3.7)
+            _screw(w, (x + 82 * sin(t), 1000, z + 82 * cos(t)), Y, 3.7)
         for j in range(7):
             t = tau * j / 6
             radius = 0 if j == 6 else 47
@@ -312,6 +285,7 @@ def _lighting(w: _Rig) -> None:
                 q = (x + radius * sin(t) + 11 * sin(u), 988, z + radius * cos(t) + 11 * cos(u))
                 lathe(w, q, [(0, 9.4), (5, 9.4), (8, 8.2)], _CAST, 12)
                 lathe(w, add(q, (0, 7.9, 0)), [(0, 7), (1, 5.7), (2.1, 2.9)], _DIODE, 12)
+        w.part("2")
 
 
 def _installation(w: _Rig) -> None:
@@ -396,7 +370,7 @@ def assembly(*, detail: bool) -> tuple[World, dict[Coat, bytearray]]:
     _lighting(w)
     _installation(w)
     merged = World(45076)
-    merged.part("OASE MDD XL 2D / four-lamp stage adaptation")
+    merged.part("OASE MDD XL 2D / integrated three-light ring")
     owners: dict[Coat, bytearray] = {}
     for node, part in w.parts.items():
         for coat, surface in part.items():
