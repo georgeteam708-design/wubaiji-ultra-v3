@@ -9,6 +9,10 @@ import msgspec
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
+from wubaiji.application.playback_service import PlaybackService
+from wubaiji.domain.project import ProjectDocument
+from wubaiji.infrastructure.world_maps import world_key
+
 from ._mcp_dispatcher import _McpDispatcher
 from ._mcp_types import McpRuntimeServices, PresetFamily
 
@@ -33,6 +37,42 @@ def _discover_workbench_rows(
     return {"section": section, **dispatcher._paginate(rows, max(0, offset), max(1, limit))}
 
 
+def _godot_stage(doc: ProjectDocument) -> dict[str, Any]:
+    """Describe inputs to a Godot preview. Do not export, load assets or poll a player."""
+    env = doc.substores.engine3d_state
+    return {
+        "source": "project_snapshot",
+        "live": False,
+        "revision": str(doc.revision),
+        "world": world_key(doc),
+        "water_y_m": env.water_y,
+        "fixture_count": len(doc.fixtures),
+        "visible_asset_count": sum(asset.get("visible") is not False for asset in env.scene_assets),
+        "fill_point_count": len(env.virtual_fill_points),
+        "duration_s": PlaybackService.compute_duration(doc),
+        "marker_count": len(doc.markers),
+    }
+
+
+def _godot_cues(doc: ProjectDocument, offset: int, limit: int) -> dict[str, Any]:
+    """Page only marker times. Never resolve a soundtrack path or disclose cue labels."""
+    active = doc.active_program()
+    start = max(0, offset)
+    total = len(doc.markers)
+    stop = min(total, start + max(1, min(500, limit)))
+    return {
+        "source": "project_snapshot",
+        "live": False,
+        "revision": str(doc.revision),
+        "audio_referenced": bool(doc.metadata.audio_path.strip() or (active and active.audio_path.strip())),
+        "loop": msgspec.to_builtins(doc.loop),
+        "items": [{"index": i, "time_s": doc.markers[i].t} for i in range(start, stop)],
+        "total": total,
+        "offset": start,
+        "next_offset": stop if stop < total else None,
+    }
+
+
 def _build_read_3d_view(
     dispatcher: _McpDispatcher,
     services: McpRuntimeServices,
@@ -42,6 +82,10 @@ def _build_read_3d_view(
     point: dict[str, Any] | None,
     workspace_id: str | None,
 ) -> dict[str, Any]:
+    if section == "godot_stage":
+        if workspace_id not in (None, "main"):
+            raise ValueError("Godot preview data belongs to the main project session")
+        return _godot_stage(dispatcher.doc)
     env3d = dispatcher.doc.substores.engine3d_state
     if section == "camera":
         return {"camera": msgspec.to_builtins(env3d.camera_rig), "workspace_id": workspace_id or "main"}
@@ -92,7 +136,7 @@ def _register_core_read_tools(
     @server.tool(annotations=read_hint)
     async def read_project(
         section: Literal[
-            "overview", "fixtures", "fixture_defs", "fixture_groups", "tracks", "programs", "state"
+            "overview", "fixtures", "fixture_defs", "fixture_groups", "tracks", "programs", "state", "godot_cues"
         ] = "overview",
         offset: int = 0,
         limit: int = 100,
@@ -101,7 +145,9 @@ def _register_core_read_tools(
         state_path: list[str | int] | None = None,
         keys_only: bool = False,
     ) -> dict[str, Any]:
-        """Read project overview, fixture patch, timeline metadata or persisted state."""
+        """Read project data. godot_cues pages this session's marker times (seconds), loop and audio reference flag."""
+        if section == "godot_cues":
+            return _godot_cues(dispatcher.doc, offset, limit)
         return dispatcher.read_project(section, offset, limit, state_field, state_path, keys_only)
 
     @server.tool(annotations=read_hint)
@@ -243,14 +289,14 @@ def _register_ui_3d_read_tools(
 
     @server.tool(annotations=read_hint)
     async def read_3d_view(
-        section: Literal["summary", "camera", "hardware", "point", "assets"] = "summary",
+        section: Literal["summary", "camera", "hardware", "point", "assets", "godot_stage"] = "summary",
         offset: int = 0,
         limit: int = 40,
         *,
         point: dict[str, Any] | None = None,
         workspace_id: str | None = None,
     ) -> dict[str, Any]:
-        """Read DX12 3D viewport summary, camera rig, hardware backend, or scene assets."""
+        """Read the DX12 view or godot_stage (this session's preview inputs, no live player telemetry)."""
         return _build_read_3d_view(dispatcher, services, section, offset, limit, point, workspace_id)
 
     @server.tool(annotations=read_hint)

@@ -8,12 +8,98 @@ from threading import Event
 from types import SimpleNamespace
 
 import pytest
+from tests.harness import ScenarioHarness
 
-from wubaiji.domain.transcription import TranscribedNote
+from wubaiji.application.music_guide import NoteIndex
+from wubaiji.application.music_phrase_selection import PhraseFilter, select_phrase
+from wubaiji.domain.transcription import NoteTranscript, TranscribedNote
 from wubaiji.infrastructure import _music_worker as worker
 from wubaiji.infrastructure import music_transcription as reader
 
 pytestmark = pytest.mark.unit
+
+
+def _key(dt: float, velocity: int, channel: int = 0, pitch: int = 60) -> SimpleNamespace:
+    return SimpleNamespace(type="note_on", time=dt, channel=channel, note=pitch, velocity=velocity)
+
+
+def _cc(dt: float, value: int, channel: int = 0, control: int = 64) -> SimpleNamespace:
+    return SimpleNamespace(type="control_change", time=dt, channel=channel, control=control, value=value)
+
+
+def test_midi_pedal_extends_only_released_keys_on_its_channel_and_skips_drums() -> None:
+    messages = [
+        _key(0, 90),
+        _key(0, 70, channel=1),
+        _key(0, 50, channel=9),
+        _cc(0.125, 64),
+        _cc(0, 127, channel=9),
+        _key(0.125, 0),
+        _key(0, 0, channel=1),
+        _key(0, 0, channel=9),
+        _cc(0.25, 100),
+        _key(0, 80, pitch=62),
+        _cc(0.5, 63),
+        _key(0.5, 0, pitch=62),
+    ]
+    assert sorted(worker._midi_notes(messages)) == [
+        (0, 0.25, 60, 50, 9, -1),
+        (0, 0.25, 60, 70, 1, -1),
+        (0, 1, 60, 90, 0, -1),
+        (0.5, 1.5, 62, 80, 0, -1),
+    ]
+
+
+def test_midi_pedal_retrigger_and_track_end_keep_original_attacks() -> None:
+    messages = [
+        _cc(0, 127),
+        _key(0, 80),
+        SimpleNamespace(type="note_off", time=0.25, channel=0, note=60),
+        SimpleNamespace(type="program_change", time=0, channel=0, program=0),
+        _key(0.25, 65),
+        _key(0.25, 0),
+        _key(0, 70, pitch=72),  # No matching release, even at end of file.
+        SimpleNamespace(type="end_of_track", time=0.75),
+    ]
+    assert worker._midi_notes(messages) == [(0, 0.5, 60, 80, 0, -1), (0.5, 1.5, 60, 65, 0, 0)]
+
+
+@pytest.mark.parametrize(
+    ("control", "released_end", "held_end"),
+    [(120, 0.5, 0.5), (121, 0.5, 0.75), (123, 1, 1)],
+)
+def test_midi_channel_modes_respect_pedal_and_held_keys(control: int, released_end: float, held_end: float) -> None:
+    messages = [
+        _cc(0, 127),
+        _key(0, 90),
+        _key(0, 90, pitch=62),
+        _key(0.25, 0),
+        _cc(0.25, 0, control=control),
+        _key(0.25, 0, pitch=62),
+        _cc(0.25, 0),
+    ]
+    assert sorted(worker._midi_notes(messages)) == [(0, released_end, 60, 90, 0, -1), (0, held_end, 62, 90, 0, -1)]
+
+
+def test_midi_overlapping_keys_sustain_only_the_last_release_without_extra_accents() -> None:
+    messages = [_cc(0, 64), _key(0, 90), _key(0.125, 75), _key(0.125, 0), _key(0.125, 0), _cc(0.625, 0)]
+    notes = tuple(TranscribedNote(*row) for row in worker._midi_notes(messages))
+    assert notes == (TranscribedNote(0, 0.25, 60, 90, 0, -1), TranscribedNote(0.125, 1, 60, 75, 0, -1))
+    with ScenarioHarness(load_builtins=False) as h:
+        before = h.ctx.session.document
+        guide = h.ctx.music_guide
+        job = guide.begin()
+        assert job is not None
+        assert guide.finish(job, NoteIndex(NoteTranscript(notes, "MIDI")))
+        index = guide.index
+        assert index is not None
+        assert index.between(0.75, 1) == (notes[1],)
+        assert not index.between(1, 2)
+        assert index.accents(0, 2, gap=0.1) == (0, 0.125)
+        assert select_phrase(index, (0, 0.25), PhraseFilter.SUSTAIN).notes == (notes[1],)
+        assert h.ctx.session.document is before
+        assert not h.ctx.session.is_dirty
+        assert not h.sent_dmx_frames()
 
 
 def test_midi_pairs_overlaps_per_channel_and_remembers_program_at_onset() -> None:
