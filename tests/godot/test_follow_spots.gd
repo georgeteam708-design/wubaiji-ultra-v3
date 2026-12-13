@@ -6,6 +6,11 @@ const Streams := preload("res://water/streams.gdshader")
 const BASE := Vector3(-2.0, 1.0, -17.0)
 const ANGLES := Vector3(14.0, 31.0, -17.0)
 const RGB := Color8(73, 147, 226)
+const SLEEVE := [
+    Vector3(0, 0.239, 0.149),
+    Vector3(0.129037785, 0.239, -0.0745),
+    Vector3(-0.129037785, 0.239, -0.0745),
+]
 var _checks := 0
 var _failures := 0
 var _eye := Camera3D.new()
@@ -30,30 +35,55 @@ func _active(rig: Spots) -> Array[SpotLight3D]:
     return result
 
 
-func _pose(rig: Spots, pivots: PackedVector3Array, arm: float, axis: Vector3, rgb: Color) -> void:
+func _pose(rig: Spots, kind: String, bind: PackedVector3Array, axis: Vector3, rgb: Color) -> void:
+    var mount := Basis.from_euler(ANGLES * (PI / 180.0))
+    var hub := BASE - mount.y * 0.645
+    # Independent Rx * Rz reference. The Z axis stays in the local YZ plane
+    # under the inner rotation. Rebuild the remaining axis by cross product.
+    var local := mount.transposed() * axis
+    var z := Vector3.RIGHT.cross(local).normalized()
+    var rotation := Basis(local.cross(z), local, z)
+    var direction := axis if kind in ["sleeve", "frame"] else mount.y
     var lamps := _active(rig)
-    _check(lamps.size() == 4, "exactly four live lenses")
-    for k in lamps.size():
+    _check(lamps.size() == bind.size(), "%s lens count" % kind)
+    for k in mini(lamps.size(), bind.size()):
         var lamp := lamps[k]
-        _check((-lamp.global_basis.z).is_equal_approx(axis), "light axis %d" % k)
-        _check(lamp.global_position.is_equal_approx(pivots[k] + arm * axis), "independent pivot %d" % k)
+        var target := bind[k]
+        if kind == "sleeve":
+            target = hub + mount * rotation * SLEEVE[k]
+        elif kind == "frame":
+            target += (axis - mount.y) * 0.25
+        _check((-lamp.global_basis.z).distance_to(direction) < 0.00002, "%s axis %d" % [kind,k])
+        _check(lamp.global_position.distance_to(target) < 0.00002, "%s lens position %d" % [kind,k])
+        _check(is_equal_approx(lamp.spot_angle, 15.5 if kind == "sleeve" else 23.5), "cone %d" % k)
         _check(lamp.light_color.is_equal_approx(rgb), "fixture RGB %d" % k)
         _check(is_equal_approx(lamp.light_energy, 5.4), "near-field energy %d" % k)
+        _check(lamp.shadow_enabled, "nearest fixture casts shadow %d" % k)
 
 
-func _fixture(key: String, arm: float) -> void:
+func _fixture(kind: String) -> void:
     var mount := Basis.from_euler(ANGLES * (PI / 180.0))
-    var pivots := PackedVector3Array()
+    var bind := PackedVector3Array()
+    var hub := BASE - mount.y * 0.645
+    if kind == "sleeve":
+        for offset: Vector3 in SLEEVE:
+            bind.append(hub + mount * offset)
+    else:
+        for x in [-0.5, 0.5]:
+            for z in [-0.7, 0.7]:
+                bind.append(BASE + mount * Vector3(x, -0.25, z))
     var lenses := []
-    for x in [-0.5, 0.5]:
-        for z in [-0.7, 0.7]:
-            var pivot := BASE + mount * Vector3(x, -0.5, z)
-            var lens := pivot + mount.y * arm
-            pivots.append(pivot)
-            lenses.append([lens.x, lens.y, lens.z])
+    for lens in bind:
+        lenses.append([lens.x, lens.y, lens.z])
     # Fixture slot 1 is driven by motor 0. An unrelated first slot has no motor.
-    var rows := [{}, {"equipment_id":key, "direction_index":0, "position":[BASE.x, BASE.y, BASE.z],
-        "rotation_deg":[ANGLES.x, ANGLES.y, ANGLES.z], "lamp_positions":lenses}]
+    var fixture := {"direction_index":0, "position":[BASE.x, BASE.y, BASE.z],
+        "rotation_deg":[ANGLES.x, ANGLES.y, ANGLES.z], "lamp_positions":lenses}
+    fixture.equipment_id = "jet_oase" if kind == "sleeve" else "jet_dual_rig"
+    if kind != "unspecified":
+        fixture.lamp_mount = kind
+    if kind == "sleeve":
+        fixture.pivot_position = [hub.x, hub.y, hub.z]
+    var rows := [{}, fixture]
     var flow := Image.create_empty(2, 4, false, Image.FORMAT_RGBA8)
     flow.fill(Color8(255, 0, 0, 0))
     flow.set_pixel(1, 0, Color8(0, 73, 147, 226))
@@ -75,28 +105,28 @@ func _fixture(key: String, arm: float) -> void:
     rig.sample(0)
     rig._process(0.12)
     var axis := Vector3(60, 80, -60).normalized()
-    _pose(rig, pivots, arm, axis, RGB)
+    _pose(rig, kind, bind, axis, RGB)
     rig.sample(1)
     rig._process(0.01)
-    _pose(rig, pivots, arm, Vector3.UP, Color.RED)
+    _pose(rig, kind, bind, Vector3.UP, Color.RED)
     rig.sample(2)
     rig._process(0.01)
     _check(_active(rig).is_empty(), "zero RGB turns lights off despite full water")
     rig.sample(3)
     rig._process(0.01)
-    _pose(rig, pivots, arm, mount.y, RGB)
+    _pose(rig, kind, bind, mount.y, RGB)
     _eye.position = BASE + Vector3.RIGHT * 19.0
     rig._process(0.12)
     var fading := _active(rig)
-    _check(fading.size() == 4, "still in range")
+    _check(fading.size() == bind.size(), "still in range")
     for lamp in fading:
         _check(lamp.light_energy > 0.0 and lamp.light_energy < 5.4, "smooth distance attenuation")
     _eye.position = BASE + Vector3.RIGHT * (Spots.RANGE + 1.0)
     rig._process(0.12)
-    _check(_active(rig).is_empty(), "camera exit releases all four without a new sample")
+    _check(_active(rig).is_empty(), "camera exit releases all lenses without a new sample")
     _eye.position = BASE
     rig._process(0.12)
-    _check(rig.get_children() == pool and _active(rig).size() == 4, "camera return reuses original nodes")
+    _check(rig.get_children() == pool and _active(rig).size() == bind.size(), "camera return reuses original nodes")
     rig.free()
     var low := Spots.new()
     var fallback := ShaderMaterial.new()
@@ -106,7 +136,7 @@ func _fixture(key: String, arm: float) -> void:
     _check(not low.is_processing() and low.get_child_count() == 0, "low tier allocates no spot lights")
     _check(fallback.get_shader_parameter("has_lamp_rigs") == true, "low tier retains shader lighting")
     var points := fallback.get_shader_parameter("lamp_pivots") as ImageTexture
-    _check(points != null and points.get_size() == Vector2(2, 4), "low tier keeps a four-row pivot texture")
+    _check(points != null and points.get_size() == Vector2(2, 8), "low tier carries lenses, hub and mount basis")
     low.free()
     var absent := Spots.new()
     root.add_child(absent)
@@ -114,13 +144,20 @@ func _fixture(key: String, arm: float) -> void:
     _check(not absent.is_processing() and absent.get_child_count() == 0, "missing axes have no local lights")
     _check(material.get_shader_parameter("has_lamp_rigs") == false, "no stale pivots without motor data")
     absent.free()
+    if kind == "unspecified":
+        fixture.erase("equipment_id")
+        var unknown := Spots.new()
+        root.add_child(unknown)
+        unknown.setup(rows, material, flow, axes, true)
+        _check(unknown.get_child_count() == 0, "lens count cannot imply a moving quartet")
+        unknown.free()
 
 
 func _run() -> void:
     root.add_child(_eye)
     _eye.current = true
-    for key in ["jet_dual_rig", "jet_duckbill", "jet_phoenix", "jet_oase"]:
-        _fixture(key, 0.224 if key == "jet_oase" else 0.25)
+    for kind in ["frame", "sleeve", "fixed", "unspecified"]:
+        _fixture(kind)
     _eye.free()
     print("FOLLOW_SPOTS checks=", _checks, " failures=", _failures)
     quit(0 if _failures == 0 else 1)

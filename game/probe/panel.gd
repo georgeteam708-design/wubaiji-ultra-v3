@@ -25,7 +25,8 @@ var _title: Font
 var _heading_face: Font
 var _heading_size := 22
 var _heading := ""
-var _detail_size := 16
+var properties := preload("res://probe/settings.gd").new()
+var _properties_button: Button
 var _hits := PackedInt32Array()
 var _cursor := 0
 var _start := 0
@@ -44,8 +45,11 @@ func setup(app: Node, index: RefCounted) -> void:
     mouse_filter = MOUSE_FILTER_STOP
     mouse_force_pass_scroll_events = false
     clear_button = _action("关闭", Rect2(290, 6, 42, 40), clear_requested.emit)
-    focus_button = _action("聚焦", Rect2(222, 119, 102, 36), focus_requested.emit)
-    _search_button = _action("查找", Rect2(122, 119, 92, 36), search_requested.emit)
+    add_child(properties)
+    properties.setup(app)
+    _properties_button = _action("属性", Rect2(15, 94, 102, 36), toggle_properties)
+    focus_button = _action("聚焦", Rect2(222, 94, 102, 36), focus_requested.emit)
+    _search_button = _action("查找", Rect2(122, 94, 92, 36), search_requested.emit)
     _prev = _action("上一页", Rect2(232, 0, 42, 36), _page.bind(-1))
     _next = _action("下一页", Rect2(276, 0, 42, 36), _page.bind(1))
     for i in PAGE:
@@ -101,7 +105,8 @@ func _setup_query() -> void:
 
 func _place() -> void:
     var viewport := get_viewport_rect().size
-    position = Vector2(16 if _left else viewport.x - size.x - 16, _header.get_global_rect().end.y + 12)
+    var inset := preload("res://hud/navigation_layout.gd").INSET
+    position = Vector2(inset if _left or searching else viewport.x - size.x - 16, _header.get_global_rect().end.y + 12)
 
 
 func avoid(point: Vector2) -> void:
@@ -110,7 +115,20 @@ func avoid(point: Vector2) -> void:
         _place()
 
 
+func toggle_properties() -> void:
+    if searching or _row.is_empty(): return
+    if properties.visible:
+        properties.dismiss()
+    else:
+        properties.present(_row)
+    size.y = properties.position.y + properties.size.y if properties.visible else 142.0
+    _place()
+    queue_redraw()
+
+
 func open_search() -> void:
+    properties.dismiss()
+    _properties_button.hide()
     searching = true
     tooltip_text = ""
     show()
@@ -125,6 +143,7 @@ func open_search() -> void:
 
 
 func close() -> void:
+    properties.dismiss()
     searching = false
     if query.has_focus():
         query.release_focus()
@@ -147,11 +166,12 @@ func show_device(row: Dictionary) -> void:
     _next.hide()
     for button in results:
         button.hide()
+    _properties_button.show()
     focus_button.show()
     _search_button.show()
     clear_button.tooltip_text = "清除选择   Esc"
     clear_button.queue_redraw()
-    size = Vector2(WIDTH, 168)
+    size = Vector2(WIDTH, 142)
     _place()
     show()
     queue_redraw()
@@ -159,11 +179,6 @@ func show_device(row: Dictionary) -> void:
 
 func update_live(live: Dictionary) -> void:
     if not searching and live != _live:
-        var detail: String = live.get("detail", "")
-        if detail != _live.get("detail"):
-            _detail_size = 16
-            while _detail_size > 13 and _font.get_string_size(detail, 0, -1, _detail_size).x > 302:
-                _detail_size -= 1
         _live = live
         queue_redraw()
 
@@ -268,13 +283,11 @@ func _draw() -> void:
 func _draw_device() -> void:
     draw_line(Vector2(17, 37), Vector2(26, 15), Style.ORANGE, 5, true)
     draw_string(_heading_face, Vector2(36, 34), _heading, HORIZONTAL_ALIGNMENT_LEFT, 248, _heading_size, Style.INK)
-    draw_string(_font, Vector2(18, 62), _live.get("detail", ""), HORIZONTAL_ALIGNMENT_LEFT, 302, _detail_size, Color(Style.INK, 0.76))
-    draw_circle(Vector2(26, 85), 8, _live.get("color", Style.IVORY), true, -1, true)
-    draw_circle(Vector2(26, 85), 8, Color(Style.INK, 0.45), false, 1, true)
-    draw_string(_font, Vector2(44, 91), _live.get("status", ""), HORIZONTAL_ALIGNMENT_LEFT, 280, 17, Style.INK)
-    draw_rect(Rect2(18, 105, 304, 3), Color(Style.INK, 0.14))
-    draw_rect(Rect2(18, 105, 304 * clampf(_live.get("level", 0), 0, 1), 3), Style.ORANGE)
-    draw_string(_font, Vector2(18, 143), _row.type, HORIZONTAL_ALIGNMENT_LEFT, 100, 16, Style.INK)
+    draw_circle(Vector2(26, 60), 8, _live.get("color", Style.IVORY), true, -1, true)
+    draw_circle(Vector2(26, 60), 8, Color(Style.INK, 0.45), false, 1, true)
+    draw_string(_font, Vector2(44, 66), _live.get("status", ""), HORIZONTAL_ALIGNMENT_LEFT, 280, 17, Style.INK)
+    draw_rect(Rect2(18, 80, 304, 3), Color(Style.INK, 0.14))
+    draw_rect(Rect2(18, 80, 304 * clampf(_live.get("level", 0), 0, 1), 3), Style.ORANGE)
 
 
 func _draw_result(i: int) -> void:
@@ -287,9 +300,8 @@ func _draw_result(i: int) -> void:
     if current or btn.is_hovered():
         btn.draw_rect(Rect2(Vector2.ZERO, btn.size), Style.INK if current else Color(Style.ORANGE, 0.20))
         btn.draw_rect(Rect2(0, 0, 4, btn.size.y), Style.ORANGE)
-    var name_text := _fit_name(row.name, _font, 17, 219)
-    btn.draw_string(_font, Vector2(12, 26), name_text, HORIZONTAL_ALIGNMENT_LEFT, 219, 17, ink)
-    btn.draw_string(_font, Vector2(234, 25), row.type, HORIZONTAL_ALIGNMENT_RIGHT, 74, 15, Color(ink, 0.78))
+    var name_text := _fit_name(row.name, _font, 17, 292)
+    btn.draw_string(_font, Vector2(12, 26), name_text, HORIZONTAL_ALIGNMENT_LEFT, 292, 17, ink)
 
 
 func _draw_action(btn: Button, title: String) -> void:
@@ -317,6 +329,11 @@ func _draw_action(btn: Button, title: String) -> void:
                 btn.draw_arc(p, 7, 0, TAU, 28, tint, 1.65, true)
                 for v in [Vector2.LEFT, Vector2.UP, Vector2.RIGHT, Vector2.DOWN]:
                     btn.draw_line(p + v * 5, p + v * 11, tint, 1.6, true)
+            elif btn == _properties_button:
+                for line in 3:
+                    var y := 12 + 6 * line
+                    btn.draw_line(Vector2(14,y), Vector2(31,y), tint, 1.5, true)
+                    btn.draw_circle(Vector2(19 if line != 1 else 26, y), 2.5, tint, true, -1, true)
             else:
                 _glass(btn, Vector2(22, 18), tint)
             btn.draw_string(_font, Vector2(39, 24), title, HORIZONTAL_ALIGNMENT_LEFT, 48, 17, tint)

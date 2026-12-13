@@ -650,6 +650,8 @@ class StageWorld(QWidget):
         self.view = win.dx12_viewport
         self.dock = BorrowedDock(dock)
         self.view.setParent(self)
+        if hasattr(self.view, "set_stage_navigation"):
+            self.view.set_stage_navigation(True)
         self.view.show_edit_tools(False)
         self.view.show()
         self._old = [
@@ -793,6 +795,8 @@ class StageWorld(QWidget):
         self.close_tool()
         self.active = False
         self.hide()
+        if hasattr(self.view, "set_stage_navigation"):
+            self.view.set_stage_navigation(False)
         self.view.show_edit_tools(True)
         if self.dock is not None:
             self.dock.restore()

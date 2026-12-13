@@ -2,8 +2,8 @@ extends Node3D
 ## One metre-space plane plus screen-space ticks. No viewport or scene traversal.
 const GRID := preload("res://sandbox/metric_grid.gdshader")
 const SURFACE_LAYER := 1 << 19  # Mirror exclusion shared with water/basin.gd.
-const TOP := 58.0
-const BOTTOM := 135.0
+const Bar := preload("res://sandbox/bar.gd")
+const TOP := Bar.HUD
 const AMBER := Color("ffbf6d")
 const BLUE := Color("87cdff")
 
@@ -167,22 +167,32 @@ func _refresh() -> void:
     _plane.position = Vector3(snappedf(center.x, major), _level, snappedf(center.z, major))
     _plane.scale = Vector3(radius, 1.0, radius)
     _plane.show()
-    _layer.visible = area.y > TOP + BOTTOM + 54.0 and area.x >= 180.0
+    _layer.visible = area.y > TOP + Bar.bottom_reserve(area) + 63.0 and area.x >= 180.0
     if _layer.visible:
         var horizontal := 0 if absf(dx.x) >= absf(dx.z) else 2
         _ruler(horizontal, true, major)
         _ruler(2 - horizontal, false, major)
 
 
+static func label_area(view: Vector2) -> Rect2:
+    # Include the text outline and the tick stroke in the navigation clearance.
+    return Bar.navigation_area(view).grow_individual(
+        0, -TOP, 0, -Bar.bottom_reserve(view) - 9.0).grow(-5)
+
+
 func _ruler(axis: int, horizontal: bool, major: float) -> void:
-    # Narrow shelves wrap their tools onto a second rail.
-    var inset := BOTTOM + (22.0 if _area.x < 692.0 else 0.0)
-    var bottom := _area.y - inset - 30
-    var start := Vector2(72, bottom) if horizontal else Vector2(20, TOP + 26)
+    var safe := label_area(_area)
+    if safe.size.x < 100 or safe.size.y < 64:
+        return
+    var bottom := safe.end.y - 30
+    var start := safe.position + Vector2(5, 22)
+    if horizontal:
+        start = Vector2(safe.position.x + 40, bottom)
     var direction := Vector2.RIGHT if horizontal else Vector2.DOWN
-    var span := _area.x - 144 if horizontal else bottom - TOP - 56
+    var span := safe.size.x - 80 if horizontal else bottom - start.y - 20
+    if span <= 0:
+        return
     var count := clampi(ceili(span / (140 if horizontal else 95)), 1, 9 if horizontal else 5)
-    var safe := Rect2(6, TOP, _area.x - 12, _area.y - TOP - inset).grow(-2)
     for i in count:
         var pixel := start + direction * (span * (i + 0.5) / count)
         var here := _hit(pixel)
@@ -203,7 +213,8 @@ func _ruler(axis: int, horizontal: bool, major: float) -> void:
         var size := _marks.face.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14)
         var offset := Vector2(-size.x / 2, 7) if horizontal else Vector2(9, -size.y / 2)
         var box := Rect2((point + offset).round(), size)
-        if not safe.encloses(box) or not safe.has_point(point):
+        var end := point + direction.orthogonal().abs() * 5
+        if not safe.encloses(box) or not safe.has_point(point) or not safe.has_point(end):
             continue
         var overlap := false
         for existing in _marks.ticks:
@@ -212,4 +223,4 @@ func _ruler(axis: int, horizontal: bool, major: float) -> void:
                 break
         if not overlap:
             _marks.ticks.append({"box": box, "text": label, "ink": AMBER if axis == 0 else BLUE,
-                "point": point, "end": point + (Vector2.DOWN if horizontal else Vector2.RIGHT) * 5})
+                "point": point, "end": end})

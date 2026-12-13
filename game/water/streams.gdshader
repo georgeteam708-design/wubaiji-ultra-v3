@@ -7,22 +7,27 @@ uniform sampler2D launches : filter_nearest, repeat_disable;
 uniform sampler2D axes : filter_nearest, repeat_disable;
 uniform sampler2D lamp_pivots : filter_nearest, repeat_disable;
 uniform bool has_lamp_rigs;
+uniform sampler2D fixture_lenses : filter_nearest, repeat_disable;
+uniform bool has_fixture_lenses;
+uniform vec4 cluster_heads = vec4(-1.0);
+uniform vec4 cluster_weights = vec4(0.0);
+varying float scatter_response;
 global uniform vec4 stage_weather;
 varying vec3 lens_axis;
 uniform sampler2D turbulence : filter_linear_mipmap, repeat_enable;
 uniform float water_y;
 uniform float clock;
+uniform float park_visibility = 1.0;
 uniform float launch_hz;
 uniform int row;
 uniform float subtick;
 global uniform float stage_daylight;
 global uniform vec4 stage_haze;
-uniform vec3 sun_dir = vec3(-0.45, 0.29, -0.84);
-uniform vec3 sunlight = vec3(1.7, 1.45, 1.1);
+varying float drop_scale;
 varying vec3 tint;
 varying vec4 film;
 varying vec3 point;
-varying vec3 parcel;
+varying float fraction_along;
 
 vec4 spray_random(float id) {
     vec4 p = fract(id * vec4(0.1031, 0.1099, 0.0973, 0.1277));
@@ -64,24 +69,66 @@ float slot_fall(float age, float drift) {
                     : (age - drift) / 0.12;
 }
 
-// A lamp points with the head now. Water leaves on the recorded axis at launch.
-// Four separate cones therefore sweep across old parcels as the head turns.
-float illumination(vec3 world,int slot,int motor,vec3 up) {
-    if (!has_lamp_rigs || motor < 0) return 1.0;
-    vec4 first = texelFetch(lamp_pivots,ivec2(slot,0),0);
-    if (first.w <= 0.0) return 1.0;
-    vec3 aim = orientation_at(0.0,motor,up);
-    float sum = 0.0;
-    for (int i=0;i<4;i++) {
-        vec4 pivot = texelFetch(lamp_pivots,ivec2(slot,i),0);
-        vec3 delta = world - (pivot.xyz + aim*pivot.w);
-        float along = dot(delta,aim);
-        vec3 lateral = delta - along*aim;
-        float radius = max(0.15,0.15+0.435*along);
-        float r2 = dot(lateral,lateral)/(radius*radius);
-        sum += (1.0-smoothstep(0.22,1.0,r2))*smoothstep(0.0,0.6,along)/(1.0+0.0045*along*along);
+// Relative Henyey-Greenstein phase, normalized to an isotropic scatterer.
+float spray_phase(float cosine) {
+    float d = max(0.01, 1.1225 - 0.70 * cosine);
+    return 0.8775 * inversesqrt(d * d * d);
+}
+
+// Evaluate the installed lenses outside the shadowed Forward+ pool.
+// The mechanical arm follows the current motor sample, never the historic
+// direction of a water parcel. Retire this term as real lights fade in.
+vec3 fixture_light(vec3 world, vec3 eye, int slot, int motor, vec3 up, vec3 base) {
+    vec4 installation = vec4(0.0);
+    if (has_lamp_rigs && motor >= 0) installation = texelFetch(lamp_pivots, ivec2(slot, 4), 0);
+    bool registered = installation.w != 0.0;
+    bool sleeve = installation.w < 0.0;
+    bool moving = registered && (sleeve || texelFetch(lamp_pivots, ivec2(slot, 0), 0).w > 0.0);
+    float share = 0.0;
+    if (registered) {
+        vec4 hit = vec4(1.0) - step(vec4(0.5), abs(cluster_heads - vec4(float(slot))));
+        share = dot(hit, cluster_weights);
+        if (share >= 1.0) return vec3(0.0);
     }
-    return 0.13+0.43*sum;
+    vec3 aim = moving ? orientation_at(0.0, motor, up) : up;
+    int count = int(abs(installation.w));
+    if (!registered && has_fixture_lenses) count = int(texelFetch(fixture_lenses, ivec2(slot, 0), 0).w);
+    vec2 lamp_profile = has_fixture_lenses ? texelFetch(fixture_lenses, ivec2(slot, 8), 0).xy : vec2(15.0, 5.4);
+    float range_sq = lamp_profile.x * lamp_profile.x;
+    float cutoff = sleeve ? 0.96363045 : 0.91706007;
+    mat3 pose = mat3(1.0);
+    if (sleeve) {
+        mat3 mount = mat3(texelFetch(lamp_pivots, ivec2(slot, 5), 0).xyz,
+                          texelFetch(lamp_pivots, ivec2(slot, 6), 0).xyz,
+                          texelFetch(lamp_pivots, ivec2(slot, 7), 0).xyz);
+        vec3 local = transpose(mount) * aim;
+        float r = length(local.yz);
+        vec2 cs = r > 0.0001 ? local.yz / r : vec2(1.0, 0.0);
+        pose = mount * mat3(vec3(r, -cs * local.x), local, vec3(0.0, -cs.y, cs.x));
+    }
+    vec3 irradiance = vec3(0.0);
+    for (int i = 0; i < max(1, count); i++) {
+        vec3 source = base - aim * 0.15;
+        if (registered) {
+            vec4 pivot = texelFetch(lamp_pivots, ivec2(slot, i), 0);
+            source = sleeve ? installation.xyz + pose * pivot.xyz : pivot.xyz + aim * pivot.w;
+        } else if (count > 0) {
+            source = texelFetch(fixture_lenses, ivec2(slot, i), 0).xyz;
+        }
+        vec3 delta = world - source;
+        float d2 = max(dot(delta, delta), 0.00001);
+        vec3 ray = delta * inversesqrt(d2);
+        float cosine = dot(ray, aim);
+        if (cosine <= cutoff || d2 >= range_sq) continue;
+        float cone = 1.0 - pow(max(0.0, 1.0 - cosine) / (1.0 - cutoff), 1.4);
+        float normalized = d2 / range_sq;
+        float window = 1.0 - normalized * normalized;
+        float power = lamp_profile.y * window * window * pow(max(0.16, d2), -0.775);
+        float path = clamp((water_y - source.y) / max(0.05, ray.y), 0.0, sqrt(d2));
+        vec3 transmission = exp(-vec3(0.32, 0.126, 0.046) * path);
+        irradiance += transmission * (power * cone * spray_phase(dot(ray, eye)));
+    }
+    return irradiance * (1.0 - share);
 }
 
 vec2 wind_deflection(float age) {
@@ -89,14 +136,20 @@ vec2 wind_deflection(float age) {
     return vec2(2.3,0.54)*max(0.0, stage_weather.z-0.1)*(age-jet_drift(age));
 }
 
+#include "airburst.gdshaderinc"
+
 void vertex() {
     lens_axis=vec3(1.0,0.0,0.0);
     vec3 origin = MODEL_MATRIX[3].xyz;
     float radius = length(MODEL_MATRIX[0].xyz);
+    float section_radius = length(MODEL_MATRIX[1].xyz);
+    drop_scale = 0.0;
     float height = INSTANCE_CUSTOM.w;
     int slot = int(INSTANCE_CUSTOM.x);
     int motor = int(INSTANCE_CUSTOM.y);
     int type_id = int(INSTANCE_CUSTOM.z);
+    bool curved_slot = type_id == 11;
+    if (curved_slot) type_id = 1;
     bool curtain = type_id == 4;
     bool airburst = type_id == 3;
     bool vario = type_id == 5;
@@ -115,12 +168,34 @@ void vertex() {
     float token = fract(UV2.y);
     // Stable fixture ID survives a change of order in the close-up pool.
     float key = mod(float(slot), 197.0) * 79.0 + token * 1652.0 + (micro ? 851.29 : 11.77);
+    if (airburst && has_burst_events && family < 4.5) {
+        if (family < 0.5) {
+            // Decode one stable quad from the two launch endpoints.
+            key += (VERTEX.y + VERTEX.z) * 1723.71 + (dispersed ? 443.0 : 0.0);
+            UV.y = float(VERTEX.y > VERTEX.z);
+        }
+        key += family * 43.337;
+        vec4 droplet;
+        float progress;
+        float scale;
+        vec3 light_flux;
+        point = burst_packet(slot, origin, axis, rise, period, CAMERA_POSITION_WORLD,
+            INV_VIEW_MATRIX[0].xyz, INV_VIEW_MATRIX[1].xyz,
+            abs(PROJECTION_MATRIX[1].y) * VIEWPORT_SIZE.y, key, micro,
+            CAMERA_POSITION_WORLD.y < water_y, vec2(UV.x, UV.y * 2.0 - 1.0),
+            droplet, progress, scale, light_flux);
+        film = droplet;
+        fraction_along = progress;
+        drop_scale = scale;
+        tint = light_flux;
+        VERTEX = (VIEW_MATRIX * vec4(point, 1.0)).xyz;
+    } else {
     vec4 seed = spray_random(key);
     // Stratified times keep neighbouring parcels on the steering curve.
     // Phase stays emitter-local when the particle budget changes.
     float spacing = VERTEX.x;
     float sample_t = seed.x;
-    if (family == 1.0 && compact) {
+    if ((family == 1.0 || family == 2.0) && compact) {
         sample_t = token + fract(float(slot) * 0.61803399) + (seed.x - 0.5) * 0.22 * spacing;
     }
     float cycle = fract(sample_t + clock / period);
@@ -155,9 +230,22 @@ void vertex() {
     // A moving nozzle and every parcel it emitted share a pivot, but
     // each parcel retains its direction and outlet at its own birth time.
     origin += axis * lever;
+    if (curved_slot) {
+        float u = family < 0.5 ? UV.x : seed.z * 2.0 - 1.0;
+        origin += across * (u * 0.260) - axis * (u * u * 0.043);
+    }
     gnd = max(0.0, origin.y - water_y);
     vec4 launch = flow_at(age, slot);
     float pressure = launch.x;
+    // When all four corners of a quad have zero flow, collapse the quad
+    // before any lighting, drag or noise. Retain old cohorts after a cut.
+    if (pressure <= 0.001 && family > 0.5 && family < 4.5) {
+        film = vec4(0.0);
+        fraction_along = 0.0;
+        tint = vec3(0.0);
+        point = origin;
+        VERTEX = vec3(0.0, 0.0, 1.0);
+    } else {
     float speed = rise * g * sqrt(pressure);
     float apex = max(speed * max(axis.y, 0.16) / g, 0.002);
     float vy = axis.y * speed / g;
@@ -205,12 +293,16 @@ void vertex() {
     vec3 parcel_v = axis*speed - vec3(0.0,g*age,0.0);
     float section = sqrt(clamp(speed/max(length(parcel_v),0.35),0.33,2.56));
     float bore = radius*section*(0.74+0.26*pressure);
-    float width = max(bore,0.69*pixel);
-    if (airburst) width *= 1.24;
+    // The hydraulic bore remains unchanged. Entrained air and ligaments
+    // broaden the optical section with distance from the physical lip.
+    float travel_m = age * speed;
+    float mixing = (airburst ? 0.065 : 0.054) * (1.0 - exp(-travel_m * 0.146));
+    float opening = smoothstep(0.0, 0.47, travel_m);
+    float width = mix(bore, section_radius * (0.72 + 0.28 * pressure) + mixing, opening);
     if (type_id == 2) width *= 2.2;
     float alpha = 1.0;
     vec2 corners = vec2(UV.x, UV.y * 2.0 - 1.0);
-    float brightness = seed.z;
+
     vec3 lamp = pow(current.yzw, vec3(2.2));
     float lamp_power = max(lamp.r, max(lamp.g, lamp.b));
     if (curtain && family < 0.5) {
@@ -219,9 +311,9 @@ void vertex() {
         float twist = (clock - age) * 20.0 + origin.x * 5.4 + seed.x * 6.2;
         world.xz += (sin(vec2(twist, twist * 0.83)) * 0.04 + vec2(0.14, 0.009)) * fall * fall;
         vec3 profile = normalize(cross(vec3(0.0, 1.0, 0.0), CAMERA_POSITION_WORLD - world) + vec3(0.00001));
-        world += profile * UV.x * max(radius, 0.049) * (0.79 + 0.58 * fall) * energy;
+        world += profile * UV.x * max(section_radius, 0.049) * (0.79 + 0.58 * fall) * energy;
         alpha = 0.46 - 0.09 * fall;
-        brightness = 0.21 + 0.17 * sin(twist * 2.0);
+
     } else if (family < 0.5) {
         // Continuous rising film separates into ribbons as it slows down.
         float t = clock - age;
@@ -256,13 +348,23 @@ void vertex() {
         edge = length(edge) > 0.001 ? normalize(edge) : camera_x;
         lens_axis = vec3(dot(camera_x,edge),dot(camera_y,edge),bore/max(pixel,0.0001));
         float end_fade = 1.0 - smoothstep(0.966, 1.0, age / max(landing, 0.001));
-        // Separate the optical penumbra from the hydraulic core. The
-        // feather is wider for an aerated pulse than for a laminar jet.
-        float penumbra = airburst ? (1.38 + 0.54 * tip) : (numeric ? 1.46 : 1.0);
-        float unresolved = smoothstep(0.43, 2.7, pixel / max(bore, 0.001));
-        width = max(width, pixel * (0.88 + night * 0.23));
-        penumbra *= 1.0 + 0.37 * night * unresolved;
-        float extent = width * (0.72 + tip * tip * 0.67 + ruffle * 0.28) * penumbra;
+        // Filter the full section at the parcel's depth. Width does not
+        // depend on the time of day, lamp colour or the glow post-process.
+        float footprint = min(0.31, 2.0 * distance(world, CAMERA_POSITION_WORLD) / scale_y);
+        float minimum = (airburst ? 2.32 : (numeric ? 1.86 : 2.25)) * footprint;
+        // Preserve the bore at the lip. Reduce the optical envelope only
+        // after the jet has lifted clear of the nozzle.
+        float envelope = compact ? mix(1.52, 1.29, opening) : 1.52;
+        float extent = max(minimum, width * envelope) * (0.96 + tip * tip * 0.15 + ruffle * 0.29);
+        if (compact && !dispersed) {
+            // The last continuous sheets fray into short, separated strands.
+            // Move their crests independently, retaining the launch anchor.
+            float fretting = smoothstep(0.16, 0.87, fraction);
+            float packet = sin(19.0 * t + phase) + 0.41 * sin(29.0 * t + 1.31 * phase);
+            world.xz += (wobble * 0.032 + vec2(packet, -packet) * 0.018) * fretting;
+            extent *= 1.0 + 0.21 * fretting * packet;
+        }
+        if (type_id == 1) extent = 0.0;
         if (dispersed) {
             float spreading = smoothstep(0.22, 1.27, fraction);
             // Bound the screen footprint in a close-up, and cull envelopes
@@ -294,7 +396,8 @@ void vertex() {
         if (type_id == 0 || airburst) {
             float column = upright * (1.0 - smoothstep(0.85, 1.03, fraction));
             alpha = mix(alpha, max(alpha, 0.69 + 0.16 * ruffle), column);
-            alpha *= 1.0 - upright * smoothstep(1.01, 1.29, fraction);
+            alpha *= 1.0 - upright * smoothstep(0.64, 0.976, fraction);
+            if (airburst) alpha *= 1.0 - 0.58 * smoothstep(0.17, 0.81, fraction);
             // The faster coherent phase gives way to atomized spray. Avoid
             // tracing the entire parabolic return with a continuous bright wire.
             if (numeric) {
@@ -312,7 +415,7 @@ void vertex() {
             float view_weight = smoothstep(1.8, 10.0, distance(world, CAMERA_POSITION_WORLD));
             alpha = scatter * below * end_fade * (0.32 + 0.68 * view_weight) * night;
         }
-        brightness = 0.25 + 0.36 * ruffle;
+
     } else if (family < 2.5) {
         float haze = step(1.5, family);
         float theta = seed.z * TAU;
@@ -320,14 +423,14 @@ void vertex() {
         if (type_id == 6) theta += (clock - age) * 4.0;
         vec2 radial = vec2(cos(theta), sin(theta));
         float plume = smoothstep(0.06, 0.86, fraction);
-        float variation = airburst ? 0.005 : (numeric ? mix(0.003, 0.007, plume) : 0.019);
+        float variation = airburst ? mix(0.015, 0.092, plume) : (numeric ? mix(0.003, 0.007, plume) : 0.019);
         float packet = sin((clock - age) * 28.1 + float(slot) * 8.2 + 0.8 * sin(17.31 * (clock - age)));
         // Fast and slow parcels cluster at the crest, then diverge during
         // descent. Breakup follows launch time so it travels with the stream.
         float aeration = numeric ? smoothstep(0.17, 0.87, fraction) : 0.0;
         variation += aeration * (0.031 + 0.014 * packet);
         float velocity = speed * (1.0 + variation * (seed.w - 0.5));
-        if (airburst) velocity *= 1.0 + 0.001 * packet;
+        if (airburst) velocity *= 1.0 + 0.013 * packet * plume;
         vec3 motion = axis * velocity;
         vec3 thin = cross(axis, across);
         vec3 side = across * radial.x + thin * radial.y;
@@ -352,7 +455,7 @@ void vertex() {
         float dispersion = radius * seed.y + breakup * drift_after_apex * drift_after_apex;
         if (airburst) {
             // A narrow clear spine surrounded by increasingly separated drops.
-            dispersion += plume * plume * (0.011 + 0.018 * seed.y) * age;
+            dispersion += plume * plume * (0.036 + 0.051 * seed.y) * age;
             dispersion += seed.x * seed.x * (0.016 + 0.036 * plume) * smoothstep(0.0, 0.32, age);
             dispersion *= 0.81 + 0.31 * packet;
             world.xz += vec2(packet, sin(4.7 * (clock - age) + float(slot))) * min(age, 1.2) * 0.016;
@@ -381,7 +484,15 @@ void vertex() {
             world.xz += vec2(0.147, 0.052) * gust * flight * (0.6 + stage_weather.z);
             dispersion += seed.y * flight * 0.039;
         }
-        dispersion += haze * (0.18 + 0.25 * seed.w) * plume * age;
+        // Fine spray stays near the emitting parcels at first. Drag entrains
+        // it farther downwind as the larger returning drops accelerate.
+        float entrainment = smoothstep(0.81, 1.6, fraction);
+        dispersion += haze * (0.18 + 0.25 * seed.w) * plume * age
+            * (numeric ? 0.28 + 0.53 * entrainment : 1.0);
+        if (numeric && haze > 0.5) {
+            float drift_time = max(0.0, age - 0.72 * apex);
+            world.xz += vec2(0.24, 0.068) * (0.75 + stage_weather.z) * min(2.7, drift_time);
+        }
         world.xz += radial * dispersion;
         vec2 screen_motion = vec2(dot(camera_x, motion), dot(camera_y, motion));
         float projected = length(screen_motion);
@@ -404,7 +515,7 @@ void vertex() {
         vec2 normal = vec2(tangent.y, -tangent.x);
         float bead = mix(0.012 + 0.039 * seed.w, 0.23 + 0.51 * seed.y, haze);
         float natural = bead * clamp(0.6 + radius * 5.0, 0.6, 1.65);
-        if (numeric && haze < 0.5) natural *= 1.27 + 0.56 * plume;
+        if (numeric && haze < 0.5) natural *= 1.12 + 0.48 * plume;
         if (airburst && haze < 0.5) natural *= 0.78 + 0.45 * plume;
         // A returning drop can pass the lens even if its emitter is far away.
         // Below 15 m resolve individual drops with a short exposure. Only
@@ -431,15 +542,29 @@ void vertex() {
         // Cap the angular diameter of distant returns, keeping the fluid
         // granular as a group of outlets recedes into the background.
         if (numeric && haze < 0.5) {
-            natural = min(natural, 0.009 + 0.00118 * range_m);
+            natural = min(natural, 0.008 + 0.00086 * range_m);
         }
-        bead = max(natural, pixel * (compact ? 0.91 : 0.63));
-        vec2 offset = normal * corners.x * bead + tangent * corners.y * (bead + elongation + haze * 0.42);
+        if (compact && haze < 0.5) {
+            // One far sample represents a small cluster of returning beads,
+            // not an isolated pixel. Keep individual drops in a close view.
+            float swarm = smoothstep(0.19, 0.88, fraction) * (1.0 - smoothstep(1.13, 1.74, fraction));
+            float far_field = smoothstep(9.0, 32.0, range_m);
+            natural *= 1.0 + far_field * swarm * (airburst ? 0.62 : 0.47);
+            elongation += far_field * 0.038 * swarm * seed.z;
+        }
+        bead = max(natural, pixel * (compact ? 0.92 : 0.63));
+        if (numeric && haze > 0.5) {
+            // Limit overdraw at the lens without capping the physical core.
+            bead = min(16.0 * pixel, bead * (0.63 + 0.49 * aeration));
+        }
+        if (haze < 0.5) drop_scale = smoothstep(1.05, 3.3, bead / max(pixel, 0.00001));
+        float halo_extent = numeric ? min(0.28, 11.0 * pixel) : 0.42;
+        vec2 offset = normal * corners.x * bead + tangent * corners.y * (bead + elongation + haze * halo_extent);
         // Keep the coherent core visible. A droplet loses contrast as
         // it diffuses after the apex and near its final water contact.
         alpha = mix(0.34 - 0.16 * smoothstep(0.90, 1.75, fraction), 0.004, haze);
         if (airburst) alpha *= 1.0 - 0.62 * smoothstep(1.20, 1.82, fraction);
-        if (airburst && haze < 0.5) alpha *= (0.56 + 0.64 * plume) * (0.86 + packet * 0.23);
+        if (airburst && haze < 0.5) alpha *= (0.58 + 1.68 * plume) * (0.86 + packet * 0.23);
         if (numeric && haze < 0.5) {
             alpha *= 1.06 + 0.66 * smoothstep(0.7, 1.4, fraction);
             alpha *= 0.68 + 0.48 * smoothstep(0.12, 0.65, fraction);
@@ -450,12 +575,17 @@ void vertex() {
             // around a backlit crest. Never lift the whole dark background.
             float saturation = lamp_power - min(lamp.r, min(lamp.g, lamp.b));
             float backlight = night * smoothstep(0.08, 0.75, saturation);
-            alpha += 0.46 * backlight * smoothstep(0.36, 0.88, fraction)
-                * (1.0 - smoothstep(1.14, 1.79, fraction));
+            float mist = smoothstep(0.19, 0.88, fraction) * (1.0 - smoothstep(1.1, 1.64, fraction));
+            float volume = min(1.0, speed / 9.0) * smoothstep(0.10, 0.55, pressure);
+            alpha += (0.008 + 0.094 * mist) * backlight * volume;
         }
         alpha *= max(0.34, natural / bead) * smoothstep(0.28, 1.3, range_m);
         if (haze > 0.5 && type_id != 2) {
-            alpha *= (1.0 - 0.94 * near_lens) * (compact ? 0.07 : 0.38);
+            if (numeric) {
+                alpha *= smoothstep(3.0, 21.0, range_m) * (0.70 + 0.30 * seed.y);
+            } else {
+                alpha *= (1.0 - 0.94 * near_lens) * (compact ? 0.07 : 0.38);
+            }
         }
         if (haze < 0.5 && (type_id == 0 || airburst)) {
             float down = smoothstep(1.09, 1.68, fraction);
@@ -534,41 +664,14 @@ void vertex() {
         world.xz += wind_deflection(flight);
     }
     if (family < 3.5) alpha *= smoothstep(water_y - 0.024, water_y + 0.018, world.y);
-    vec3 incident = normalize(world - CAMERA_POSITION_WORLD + vec3(0.00001));
-    float forward_phase = pow(max(0.0, dot(normalize(sun_dir), incident)), 5.0);
-    vec3 bounce = mix(vec3(0.057, 0.092, 0.163), vec3(0.118, 0.143, 0.203), stage_daylight);
-    vec3 key_light = min(vec3(3.6), sunlight) * pow(clamp(sunlight / max(0.001, max(max(sunlight.r, sunlight.b), sunlight.g)), vec3(0.0), vec3(1.0)), vec3(1.31))
-        * mix(0.027, 0.089, stage_daylight);
-    vec3 white = bounce + key_light * (0.71 + 1.69 * forward_phase);
-    float lift = max(world.y - origin.y, 0.0);
-    float scattering = exp(-lift * mix(0.032, 0.120, stage_daylight) * (numeric ? 0.68 : 1.0));
-    float chroma = lamp_power - min(lamp.x, min(lamp.y, lamp.z));
-    float focus = (numeric ? 1.48 : 1.0) * mix(0.79, 1.0, smoothstep(0.03, 0.57, chroma));
-    if (lamp_power>0.001 && family<4.5 && energy>0.0001) {
-        focus *= illumination(world,slot,motor,normalize(MODEL_MATRIX[1].xyz));
-    }
-    // Water absorbs red light faster than blue along the optical path.
-    vec3 filtered = lamp * exp(-vec3(0.32, 0.126, 0.046) * min(1.7, 0.32 + age * speed * 0.18));
-    // The direct cone alone misses the light guided inside a coherent
-    // column before breakup. Resolve that narrow component in HDR so only
-    // the brightest strands and individual glints trigger the lens bloom.
-    float coherent = (family < 0.5 && type_id == 0) ? 1.0 - smoothstep(0.8, 1.39, fraction) : 0.0;
-    float guide = coherent * max(0.0, 1.0 - detachment) * (0.61 + 0.39 * upright);
-    float direct = 1.0 + night * (0.37 + 0.23 * crown + 1.32 * exp(-lift * 1.6));
-    if (numeric && family > 0.5 && family < 1.5) {
-        // The crown sees both the direct beam and light carried up the core.
-        direct += night * (1.75 * crown + 0.48 * upright);
-    }
-    if (family > 1.5) direct = 1.0;
-    vec3 guided = lamp * guide * night * (2.05 + 4.5 * exp(-lift * 0.9));
-    tint = bounce * (0.18 + 0.36 * brightness)
-        + (filtered * mix(3.11, 1.95, stage_daylight) * focus * direct + guided) * scattering;
-    parcel = vec3(clamp(fraction, 0.0, 2.5), chroma, airburst ? 1.0 : 0.0);
+    fraction_along = clamp(fraction, 0.0, 2.5);
+    tint = vec3(0.0);
     if (family > 4.5) {
-        tint = white * (family > 5.5 ? 1.8 : 2.0) * smoothstep(0.0, 0.15, pressure)
-            + lamp * (family > 5.5 ? 3.15 : 11.0);
-    } else if (family > 3.5) {
-        tint *= 0.60;
+        // The lens itself and the low-cost reflection are separate meshes.
+        tint = lamp * (family > 5.5 ? 2.75 : 5.0);
+    } else if (lamp_power > 0.001 && alpha * energy > 0.00001) {
+        vec3 eye = normalize(CAMERA_POSITION_WORLD - world + vec3(0.00001));
+        tint = lamp * fixture_light(world, eye, slot, motor, normalize(MODEL_MATRIX[1].xyz), MODEL_MATRIX[3].xyz);
     }
     // A half-resolution mirror samples a larger footprint than the eye.
     // Limit subpixel energy there so nearby reflected jets remain separate.
@@ -588,13 +691,17 @@ void vertex() {
     film = vec4(alpha * energy, family_id, age, seed.w);
     point = world;
     VERTEX = (VIEW_MATRIX * vec4(world, 1.0)).xyz;
+    }
+    }
 }
 
 void fragment() {
     vec2 coord = vec2(UV.x, UV.y * 2.0 - 1.0);
     float fade;
-    vec3 radiance = tint;
-    float bubbles = smoothstep(0.12, 0.96, parcel.x);
+    float radiance = 1.0;
+    vec3 through = vec3(0.0);
+    float backing = 0.0;
+    float bubbles = smoothstep(0.12, 0.96, fraction_along);
     float rough = 0.23 + 0.17 * film.w;
     vec2 slope = coord;
     if (film.y > 8.5) {
@@ -651,13 +758,21 @@ void fragment() {
         float undulation = texture(turbulence, uv).r - 0.5;
         float ripple = sin(41.0 * t + film.w * 127.0 + undulation * 5.4);
         float curl = coord.x + (0.045 + 0.064 * bubbles) * ripple + undulation * 0.18;
+        // Sample the flow transversely as well as along the flight. Isolate
+        // thin backlit ligaments and gaps inside a wider aerated envelope.
+        vec2 jet_uv = vec2(coord.x * 0.27 + undulation * 0.14, t * 0.62) + film.w;
+        float eddy = texture(turbulence, jet_uv).r;
+        float grain = texture(turbulence, jet_uv * vec2(3.7, 5.2) + eddy * 0.088).r;
+        float open = smoothstep(0.31, 0.74, eddy * 0.57 + grain * 0.43);
+        curl += (eddy - 0.5) * (0.12 + 0.37 * bubbles);
         float r = abs(curl);
-        float rim = exp(-35.0 * (r - 0.37) * (r - 0.37));
-        float center = exp(-11.6 * r * r);
+        float rim = exp(-48.0 * (r - 0.59) * (r - 0.59));
+        float center = exp(-3.1 * r * r);
         float breakup = smoothstep(-0.63, 0.71, 2.7 * undulation + 0.65 * ripple);
-        fade = (0.24 * rim + 0.71 * center + 0.11 * exp(-3.0 * r * r))
+        fade = (0.27 * rim + 0.73 * center + 0.16 * exp(-2.0 * r * r))
             * (1.0 - smoothstep(0.77, 1.0, abs(coord.x)));
-        fade *= mix(0.76, 1.16, breakup) * (1.0 - 0.42 * bubbles * breakup);
+        float fragments = smoothstep(0.07, 0.68, fraction_along);
+        fade *= mix(0.82, 1.09, breakup) * mix(0.74 + 0.51 * open, 0.012 + 1.6 * open * open, fragments);
         float caustic = smoothstep(0.38, 0.98, sin(t * 96.0 + film.w * 61.0 + curl * 5.0));
         slope = vec2(curl * 1.93, undulation * 0.56 + 0.26 * ripple);
         rough = mix(0.08, 0.36, bubbles) + 0.045 * breakup;
@@ -674,24 +789,45 @@ void fragment() {
         vec3 transmitted = textureLod(background,clamp(lens,vec2(0.002),vec2(0.998)),0.0).rgb;
         slope = transverse*curl/max(0.2,chord) + tangent*slope.y*0.17;
         float filament = mix(0.39, 1.0, smoothstep(0.05, 0.72, breakup + 0.22*caustic));
-        radiance *= (0.36 + 0.43*rim + 0.83*center + 0.85*caustic*breakup) * filament;
-        radiance += min(transmitted,vec3(2.0))*vec3(0.33,0.43,0.46)*center*(1.0-fresnel);
-        radiance += fresnel*vec3(0.45,0.61,0.79)*(0.14+stage_daylight*0.62);
+        radiance *= (0.36 + 0.43*rim + 0.83*center + 0.85*caustic*breakup) * filament * (0.48 + 1.06 * open);
+        backing = dot(transmitted, vec3(0.2126, 0.7152, 0.0722));
+        through = min(transmitted, vec3(2.0)) * vec3(0.45, 0.51, 0.54) * center * (1.0 - fresnel);
     } else if (film.y < 3.5) {
         float rr = dot(coord, coord);
         fade = max(0.0, 1.0 - rr);
         fade *= fade;
+        if (drop_scale > 0.01) {
+            // A distant sample covers several beads. Resolve the gaps,
+            // not a solid disc. The cell pattern travels with each parcel.
+            vec2 pattern = coord * vec2(2.0, 2.7) + film.w * 12.0;
+            vec2 key = floor(pattern);
+            vec4 cells = spray_random(dot(key, vec2(1.0, 41.0)) + film.w * 73.0);
+            vec2 offset = fract(pattern) - (0.24 + 0.52 * cells.xy);
+            float glints = exp(-dot(offset, offset) * (9.0 + 13.0 * cells.z));
+            fade *= mix(1.0, 0.075 + 2.35 * glints, drop_scale);
+            radiance *= mix(1.0, 0.43 + 1.48 * cells.w, drop_scale);
+        }
         if (film.y > 1.5 && film.y < 2.5) {
             vec2 uv = vec2(point.x + point.z, point.y - point.z * 0.58) * 0.097;
             float vapor = texture(turbulence, uv + vec2(-0.01, 0.063) * clock + film.w).r;
             fade *= 0.29 + 1.35 * smoothstep(0.25, 0.75, vapor);
         }
+        if (stage_daylight > 0.01) {
+            // In daylight the sky occupies much more dynamic range than
+            // white LED light. Resolve a refracting bead's dark internal
+            // angles and its small specular rim against that sky.
+            vec2 shift = coord * (1.333 / VIEWPORT_SIZE);
+            vec3 beyond = textureLod(background, clamp(SCREEN_UV + shift, vec2(0.001), vec2(0.999)), 0.0).rgb;
+            backing = dot(beyond, vec3(0.2126, 0.7152, 0.0722));
+            through = min(beyond, vec3(1.6)) * vec3(0.085, 0.123, 0.142) * stage_daylight;
+        }
         float glitter = smoothstep(0.78, 1.0, film.w);
         float flash = 0.5 + 0.5 * sin(film.w * 117.0 + film.z * 19.0);
-        radiance *= (0.24 + 0.62 * flash + 1.65 * glitter * flash);
+        float bulk = step(1.5, film.y) * (1.0 - step(2.5, film.y));
+        radiance *= mix(0.24 + 0.62 * flash + 1.65 * glitter * flash, 0.74 + 0.18 * flash, bulk);
         // Refracted lamp highlights concentrate in a moving crescent.
         float bead_glint = smoothstep(0.76, 0.96, 1.0 - length(coord - vec2(-0.2, 0.24)));
-        radiance += tint * bead_glint * (0.90 + 1.81 * flash);
+        radiance += bead_glint * (0.90 + 1.81 * flash) * (1.0 - bulk);
         fade *= 0.92 + 0.27 * flash;
         slope += 0.37 * vec2(flash - 0.5, film.w - 0.5);
         rough = mix(0.34, 0.08, glitter);
@@ -707,42 +843,56 @@ void fragment() {
         fade += (1.0 - smoothstep(0.0, 0.41, radius)) * (0.14 + 0.47 * spray + 0.24 * breakup);
         radiance *= 0.58 + breakup;
     }
-    // Illumination from the actual environment, including occlusion and
-    // cast shadows. Surface glints and lens halos already include lighting.
-    float lit = film.y < 6.5 ? 1.0 : 0.0;
-    if (film.y > 4.5) {
+    // Only the fixture glass and simplified reflection can emit. Both
+    // the coherent jet and dispersed spray respond to scene illumination.
+    bool water = film.y < 6.5 || film.y > 8.5;
+    if (film.y > 4.5 && film.y < 8.5) {
         float phase = (clock - film.z) * 47.0 + film.w * 21.0;
         slope.y = 0.35 * sin(phase + coord.x);
     }
     NORMAL = normalize(VIEW + vec3(slope * 0.83, 0.0));
-    ROUGHNESS = mix(1.0, rough, lit);
-    SPECULAR = lit * 0.24;
-    ALBEDO = vec3(0.047, 0.082, 0.102) * lit * (0.51 + 1.1 * bubbles);
-    // Water transmits the already fogged background. Do not add a fresh
-    // layer of pale aerial scattering for every overlapping transparent bead.
+    ROUGHNESS = water ? rough : 1.0;
+    SPECULAR = water ? 0.24 : 0.0;
     float air = exp(-max(0.0, -VERTEX.z) * stage_haze.w);
-    float peak = max(radiance.x, max(radiance.y, radiance.z));
-    float colored = smoothstep(0.05, 0.72, parcel.y) * lit;
-    // Minimize cross-channel flare from highly saturated LED light.
-    // Preserve the dimmest blue and red channels through the AgX shoulder.
-    float purity = smoothstep(0.43, 0.94, parcel.y) * (1.0 - stage_daylight);
-    radiance += colored * (1.0 - purity) * vec3(0.032, 0.078, 0.092) * min(peak, 2.0);
-    vec3 ratio = radiance / max(0.01, peak);
-    radiance *= mix(vec3(1.0), smoothstep(vec3(0.0), vec3(0.38), ratio) * 0.62 + vec3(0.38), purity);
-    // Roll off only outliers before compositing. Tonemapping and glow
-    // operate on scene-linear intensity after alpha coverage is resolved.
-    float knee = mix(0.037 + 0.14 * purity, 0.14, stage_daylight);
-    EMISSION = radiance / (1.0 + knee * peak * lit);
-    ALPHA = clamp(film.x * fade * air, 0.0, 1.0);
+    // Adapt only the water phase to bright backgrounds. Keep isolated
+    // glints and the real sky exposure, never outline the screen silhouette.
+    float skylit = stage_daylight * smoothstep(0.18, 0.88, backing);
+    // More of the incident light scatters towards the viewer when the
+    // column breaks into drops. Both light paths use the same response.
+    float bulk = mix(0.86, mix(3.62, 2.8, stage_daylight), bubbles);
+    bulk *= mix(1.0, 0.28, skylit);
+    through *= mix(1.0, 0.31, skylit);
+    if (water) fade *= 1.0 + 0.43 * skylit;
+    scatter_response = water ? radiance * bulk : 0.0;
+    ALBEDO = water ? vec3(0.14, 0.17, 0.19) * (0.7 + 0.95 * bubbles) : vec3(0.0);
+    if (water) {
+        vec3 scatter = tint * scatter_response * mix(1.0, 0.42, stage_daylight);
+        float peak = max(scatter.r, max(scatter.g, scatter.b));
+        vec3 indirect = through + scatter / (1.0 + (0.326 + 0.71 * stage_daylight) * peak);
+        // Preserve the sky component as the analytic contribution vanishes.
+        float weight = clamp(5.0 * max(indirect.r, max(indirect.g, indirect.b)), 0.0, 1.0);
+        IRRADIANCE = vec4(indirect / (ALBEDO * max(weight, 0.001)), weight);
+    } else {
+        EMISSION = tint * radiance;
+    }
+    ALPHA = clamp(film.x * fade * air * park_visibility, 0.0, 1.0);
 }
 
 void light() {
-    if (film.y < 6.5) {
-        float forward = pow(max(0.0, -dot(VIEW, LIGHT)), 6.0);
-        float wrap = max(0.0, 0.45 + 0.55 * dot(NORMAL, LIGHT));
+    if (scatter_response > 0.0) {
         vec3 incident = LIGHT_COLOR * (ATTENUATION / PI);
-        DIFFUSE_LIGHT += incident * (0.09 + 0.46 * wrap + 0.95 * forward);
+        float phase = spray_phase(-dot(VIEW, LIGHT));
         vec3 h = normalize(LIGHT + VIEW + vec3(0.0001));
-        SPECULAR_LIGHT += incident * 0.82 * pow(max(0.0, dot(h, NORMAL)), 71.0);
+        float glint = pow(max(0.0, dot(h, NORMAL)), 71.0);
+        float response = scatter_response * phase;
+        if (LIGHT_IS_DIRECTIONAL) {
+            response *= 0.15;
+        } else {
+            response *= mix(1.0, 0.42, stage_daylight);
+        }
+        vec3 scatter = incident * response;
+        float peak = max(scatter.r, max(scatter.g, scatter.b));
+        float knee = LIGHT_IS_DIRECTIONAL ? 0.372 : 0.372 + 2.84 * stage_daylight;
+        SPECULAR_LIGHT += scatter / (1.0 + knee * peak) + incident * (0.82 * glint);
     }
 }

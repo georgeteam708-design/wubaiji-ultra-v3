@@ -117,12 +117,22 @@ func _check_motion(mesh: Mesh, streams: ShaderMaterial) -> bool:
         valid = valid and emitter and steel.get_shader_parameter("row") == 1
         if key in ["jet_duckbill", "jet_phoenix"]:
             valid = valid and hose and joints[3].w == 3.0
-        for k in 4:
-            var lens := Assets.vec(catalog.models[row.model_id].lamps[k])
-            var pivot := joints[11 + k * 4]
-            var arm: float = display.motion.arm(key, k)
-            valid = valid and pivot.w == 2.0 and joints[10 + k * 4].w == 1.0
-            valid = valid and lens.is_equal_approx(Vector3(pivot.x, pivot.y + arm, pivot.z))
+        var lenses: Array = catalog.models[row.model_id].lamps
+        var sleeve := key == "jet_oase"
+        valid = valid and lenses.size() == (3 if sleeve else 4)
+        valid = valid and display.motion.follows_lamps(key, row) == sleeve
+        var optics: PackedVector4Array = steel.get_shader_parameter("lens_optics")
+        for k in lenses.size():
+            var lens := Assets.vec(lenses[k])
+            var mount := 11 + k * 4
+            var pivot := joints[mount]
+            var optical := optics[mount]
+            valid = valid and pivot.w == 2.0 and optical.w > 0.0
+            valid = valid and lens.is_equal_approx(Vector3(optical.x, optical.y, optical.z))
+            if sleeve:
+                valid = valid and pivot.is_equal_approx(joints[2])
+            else:
+                valid = valid and joints[mount - 1].w == 1.0
     print("motion models=",fixtures.size()," linked=",valid)
     display.free()
     return valid

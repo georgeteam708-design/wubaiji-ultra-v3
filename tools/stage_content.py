@@ -21,7 +21,7 @@ from wubaiji.infrastructure.codecs.dmxt_codec import DmxtCodec
 from wubaiji.infrastructure.godot_stage import export_preview
 from wubaiji.infrastructure.world_maps import with_world
 from wubaiji.ui.shell._godot_player import studio_routes
-from wubaiji.ui.shell.registry import PANEL_SPECS
+from wubaiji.ui.shell.registry import STUDIO_PANEL_SPECS
 
 ROOT: Final = Path(__file__).resolve().parents[1]
 JET: Final = "a37cd608d259c9162f51fb4913176581eb42b2d183a252dfb1676bb74eb7f0f3"
@@ -36,7 +36,7 @@ def build_studio(content: Path) -> None:
         "quad": "layout-grid",
         "minimal_studio": "layout",
     }
-    icons.update({p.panel_id: p.icon_name for p in PANEL_SPECS})
+    icons.update({p.panel_id: p.icon_name for p in STUDIO_PANEL_SPECS})
     source = ROOT / "resources/icons/tabler"
     dest = content / "icons"
     dest.mkdir(exist_ok=True)

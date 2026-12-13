@@ -11,6 +11,7 @@ uniform bool reflect_scene;
 global uniform float stage_daylight;
 global uniform vec4 stage_haze;
 uniform bool clear_water;
+uniform bool inspect_equipment = false;
 global uniform vec4 stage_weather;
 uniform vec3 deep_tint;
 uniform vec3 sun_dir = vec3(-0.45, 0.29, -0.84);
@@ -224,4 +225,10 @@ void fragment() {
     vec4 horizon = INV_PROJECTION_MATRIX * vec4(0.0, 0.0, 0.0, 1.0);
     float far_plane = -horizon.z / max(0.00001, horizon.w);
     ALPHA = 1.0 - smoothstep(0.78 * far_plane, far_plane * 0.98, z);
+    // Reveal submerged geometry using the original depth, before refraction.
+    // Preserve the deep background, shore and horizon as spatial references.
+    if (inspect_equipment) {
+        float vertical = water_path * max(abs(toward.y), 0.08);
+        ALPHA *= mix(0.09, 1.0, smoothstep(1.8, 3.6, vertical));
+    }
 }

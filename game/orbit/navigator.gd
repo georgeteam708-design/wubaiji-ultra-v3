@@ -4,11 +4,12 @@ extends CanvasLayer
 
 signal focused(index: int)
 signal accepted
+signal import_requested
 signal back
 
 const Marks := preload("res://orbit/nav_marks.gd")
 const NAME_HEIGHT := 38.0
-const ACTION_WIDTH := 58.0
+const ACTION_WIDTH := 78.0
 const ACTION_GAP := 5.0
 const EDGE := Vector2(14, 14)
 # Each unit vector aims from the globe to the closest corner or edge of its caption.
@@ -25,7 +26,10 @@ var _target := -1
 var _aim: Tween
 var _tabs: Array[Button] = []
 var _enter: Button
+var _import: Button
 var _return: Button
+var _origin := -1
+var _has_custom := false
 var _index := -1
 var _hovered := -1
 var _moving := false
@@ -35,17 +39,20 @@ var _centers := PackedVector2Array()
 var _radii := PackedFloat32Array()
 
 
-func setup(worlds: Array, face: Font) -> void:
+func setup(worlds: Array, face: Font, origin: int, has_custom: bool) -> void:
     layer = 20
     _worlds = worlds
+    _origin = origin
+    _has_custom = has_custom
     _page.name = "OrbitNavigation"
+    _page.accessibility_name = "星图"
     _page.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _page.theme = Theme.new()
     if face:
         _page.theme.default_font = face
     add_child(_page)
     _page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    _page.draw.connect(Marks.brand.bind(_page))
+    _page.draw.connect(Marks.brand.bind(_page, false))
     _header()
     _sight.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _sight.modulate.a = 0.0
@@ -58,39 +65,48 @@ func setup(worlds: Array, face: Font) -> void:
     _names.visible = false
     for i in worlds.size():
         var tab := _button(_names, "World%d" % (i + 1), str(worlds[i].name), 19)
-        tab.pressed.connect(focused.emit.bind(i))
+        tab.pressed.connect(_activate.bind(i))
         _tabs.append(tab)
     _enter = _button(_names, "Enter", "", 17)
-    _enter.size = Vector2(ACTION_WIDTH, 32)
+    _enter.size = Vector2(ACTION_WIDTH, NAME_HEIGHT)
+    _enter.draw.connect(Marks.advance.bind(_enter))
     _enter.add_theme_constant_override("outline_size", 0)
     _enter.pressed.connect(accepted.emit)
     _tint(_enter, Marks.INK)
     _action_style("normal", Marks.ORANGE)
     _action_style("hover", Marks.ORANGE.lightened(0.25))
     _action_style("pressed", Marks.ORANGE.darkened(0.1))
-    select(0)
+    select(origin)
+
+
+func _activate(index: int) -> void:
+    if index == _index:
+        accepted.emit()
+    else:
+        focused.emit(index)
 
 
 func _header() -> void:
-    var title := Label.new()
-    title.text = "星图"
-    title.position = Vector2(83, 16)
-    title.size = Vector2(80, 40)
-    title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-    title.add_theme_font_size_override("font_size", 21)
-    title.add_theme_color_override("font_color", Marks.IVORY)
-    _page.add_child(title)
-    _return = _button(_page, "Back", "返回", 19)
-    _return.anchor_left = 1.0
-    _return.anchor_right = 1.0
-    _return.offset_left = -108
-    _return.offset_right = -18
-    _return.offset_top = 16
-    _return.offset_bottom = 56
-    _return.add_theme_color_override("font_hover_color", Marks.ORANGE)
+    # This action stays still and available even during a flyby or asset load.
+    _import = _header_action("ImportMap", "重新导入" if _has_custom else "导入地图", -247, -119)
+    _import.draw.connect(Marks.import_map.bind(_import))
+    _import.pressed.connect(import_requested.emit)
+    _return = _header_action("Back", "返回", -108, -18)
     _return.draw.connect(Marks.arrow.bind(_return))
     _return.pressed.connect(back.emit)
+
+
+func _header_action(id: String, text: String, left: float, right: float) -> Button:
+    var item := _button(_page, id, text, 18)
+    item.anchor_left = 1.0
+    item.anchor_right = 1.0
+    item.offset_left = left
+    item.offset_right = right
+    item.offset_top = 16
+    item.offset_bottom = 56
+    item.add_theme_color_override("font_hover_color", Marks.ORANGE)
+    item.add_theme_color_override("font_pressed_color", Marks.ORANGE.darkened(0.15))
+    return item
 
 
 func _button(parent: Control, id: String, text: String, pixels: int) -> Button:
@@ -103,7 +119,7 @@ func _button(parent: Control, id: String, text: String, pixels: int) -> Button:
     item.add_theme_constant_override("outline_size", 4)
     item.add_theme_color_override("font_outline_color", Color(0.03, 0.025, 0.02, 0.48))
     var empty := StyleBoxEmpty.new()
-    if id == "Back":
+    if id in ["Back", "ImportMap"]:
         empty.content_margin_left = 28
     for state in ["normal", "hover", "pressed"]:
         item.add_theme_stylebox_override(state, empty)
@@ -120,7 +136,8 @@ func _tint(item: Button, color: Color) -> void:
 func _action_style(state: String, color: Color) -> void:
     var box := StyleBoxFlat.new()
     box.bg_color = color
-    box.set_corner_radius_all(1)
+    box.content_margin_right = 15
+    box.set_corner_radius_all(3)
     _enter.add_theme_stylebox_override(state, box)
 
 
@@ -134,8 +151,13 @@ func select(index: int) -> void:
         tab.add_theme_font_size_override("font_size", pixels)
         var width := tab.get_theme_font("font").get_string_size(tab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x
         tab.size = Vector2(ceilf(width) + 14, NAME_HEIGHT)
-    _enter.text = "导入" if str(_worlds[index].key).is_empty() else "进入"
+    var custom := str(_worlds[index].key).is_empty()
+    # First import already has a permanent caption in the header.
+    var first_import := custom and not _has_custom
+    _enter.text = "" if first_import else ("继续" if custom or index == _origin else "进入")
+    _enter.accessibility_name = _import.text if first_import else _enter.text
     _enter.accessibility_description = _tabs[index].text
+    _enter.size.x = 44.0 if first_import else ACTION_WIDTH
 
 
 func project(centers: PackedVector2Array, radii: PackedFloat32Array, hovered: int, moving: bool) -> void:
@@ -154,7 +176,8 @@ func project(centers: PackedVector2Array, radii: PackedFloat32Array, hovered: in
     _radii = radii
     _track(-1 if moving else hovered)
     _reserved.clear()
-    _reserved.append(Rect2(15, 10, 124, 54))
+    _reserved.append(Rect2(15, 10, 62, 54))
+    _reserved.append(_import.get_rect())
     _reserved.append(_return.get_rect())
     # Reserve the current world's name and its action as a single unit first.
     for step in count:
@@ -162,12 +185,12 @@ func project(centers: PackedVector2Array, radii: PackedFloat32Array, hovered: in
         var item := _tabs[i]
         var extent := item.size
         if i == _index:
-            extent.x += ACTION_WIDTH + ACTION_GAP
+            extent.x += _enter.size.x + ACTION_GAP
         var bounds := _locate(i, extent)
         _reserved.append(bounds)
         item.position = bounds.position
         if i == _index:
-            _enter.position = bounds.position + Vector2(item.size.x + ACTION_GAP, 3)
+            _enter.position = bounds.position + Vector2(item.size.x + ACTION_GAP, 0)
 
 
 func _track(index: int) -> void:

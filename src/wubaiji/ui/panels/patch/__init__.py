@@ -12,7 +12,7 @@ from wubaiji.ui.panels.patch.viewmodel import (
     FixtureGroupViewModel,
     PatchViewModel,
 )
-from wubaiji.ui.widgets.common_chrome import register_simple_panel
+from wubaiji.ui.shell.registry import CHANNEL_CONTROLLER_DESCRIPTOR, register_simple_panel
 
 
 def register_panels(registry: Any, ctx: Any = None) -> tuple[str, ...]:
@@ -59,15 +59,7 @@ def register_panels(registry: Any, ctx: Any = None) -> tuple[str, ...]:
         ),
         register_simple_panel(
             registry,
-            PanelDescriptor(
-                panel_id="channel_controller",
-                title="通道直接测试",
-                icon_name="sliders",
-                default_dock_zone="bottom",
-                supported_ui_modes=(UiMode.CLASSIC,),
-                workspace_presets=("control",),
-                order=22,
-            ),
+            CHANNEL_CONTROLLER_DESCRIPTOR,
             ctx,
             vm_factory=lambda svc: ChannelControllerViewModel(mixer=svc.get("mixer")),
             widget_factory=ChannelControllerPanel,

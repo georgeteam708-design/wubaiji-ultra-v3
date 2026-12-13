@@ -384,6 +384,12 @@ func dirty() -> bool:
     return _model.dirty() or _tools.has_draft()
 
 
+func timeline_state() -> Dictionary:
+    _tools.finish_edit(true)
+    if not _can_submit: return {}
+    return {"markers": _model.markers, "loop": _model.loop}
+
+
 func export_changes() -> Dictionary:
     _tools.finish_edit(true)
     return _model.export_changes() if _can_submit else {}

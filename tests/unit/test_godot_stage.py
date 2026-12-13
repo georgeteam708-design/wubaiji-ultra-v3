@@ -88,6 +88,32 @@ def test_bay_show_matches_every_channel_at_cut_without_altering_project(tmp_path
         assert raw[i * 256 : (i + 1) * 256] == expected
 
 
+@pytest.mark.parametrize("mount", ["sleeve", "fixed", "frame", "unknown"])
+def test_snapshot_preserves_authored_installation_and_explicit_zero(tmp_path: Path, mount: str) -> None:
+    nozzle = FixtureProfile(id="n", channels=("valve", "R", "G", "B"))
+    instance = FixtureInstance(
+        id="unit",
+        def_id="n",
+        preview_physical={"lamp_mount": mount, "water": {"role": "fan", "nozzle_radius_m": 0.0}},
+    )
+    doc = _rig(bytes([255, 0, 0, 0]), (nozzle, instance))
+    row = _read(export_preview(doc, tmp_path / "nozzle.json"))["fixtures"][0]
+    assert row.get("lamp_mount") == (None if mount == "unknown" else mount)
+    assert row["nozzle_radius_authored"]
+    assert row["nozzle_radius_m"] == 0
+
+
+def test_sandbox_identity_separates_projects_without_exposing_paths(tmp_path: Path) -> None:
+    def identity(directory: str) -> str:
+        path = str(tmp_path / directory / "lake.dmxt")
+        return str(_read(export_preview(ProjectDocument(), tmp_path / "preview.json", project_file=path))["sandbox_id"])
+
+    first = identity("east")
+    assert first == identity("east/./")
+    assert first != identity("west")
+    assert len(bytes.fromhex(first)) == 32
+
+
 def test_hidden_pump_hydraulics_gate_and_dimming(tmp_path: Path) -> None:
     inlet = FixtureProfile(id="in", channels=("pump",))
     pump = FixtureInstance(id="supply", def_id="in", preview_physical={"water": {"emitter": False}})

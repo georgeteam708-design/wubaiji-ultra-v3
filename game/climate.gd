@@ -18,6 +18,10 @@ var _scale := 1.0
 var _index := 0
 var _daylight := 1.0
 
+func current_weather() -> Vector4:
+    return _wind
+
+
 func _ready() -> void:
     set_process(false)
 
@@ -62,16 +66,16 @@ func _lighting(v:Vector4) -> void:
     # The stage already scales the base densities for the venue. Preserve
     # close-range contrast while long sightlines pick up the sky colour.
     var low_sun:float=1.0-smoothstep(0.02,0.68,_sun.global_basis.z.y)
-    var path:float=1.0+_daylight*(0.78+0.68*low_sun)
+    var path:float=1.0+_daylight*(0.22+0.22*low_sun)
     _env.fog_density=_base.fog*path+density/_scale
-    _env.volumetric_fog_density=_base.volume*(1.0+low_sun*_daylight*0.32)+density*0.118/_scale
+    _env.volumetric_fog_density=_base.volume*(1.0+low_sun*_daylight*0.18)+density*0.118/_scale
     _env.fog_aerial_perspective=lerpf(0.5,0.32+0.22*cloud,_daylight)
     var overcast:=Color(0.18,0.25,0.35).lerp(Color(0.60,0.69,0.78),_daylight)
     _env.fog_light_color=_base.tint.lerp(overcast,cloud)
     var linear:=_env.fog_light_color.srgb_to_linear()
     RenderingServer.global_shader_parameter_set("stage_haze",Vector4(linear.r,linear.g,linear.b,_env.fog_density))
     _env.fog_sky_affect=0.04+v.w*0.30
-    _env.fog_sun_scatter=(0.10+0.12*low_sun*_daylight)*(1.0-cloud)
+    _env.fog_sun_scatter=(0.07+0.06*low_sun*_daylight)*(1.0-cloud)
     _env.background_energy_multiplier=_base.sky*(1.0-0.45*cloud)
     _sun.light_energy=_base.light*(1.0-cloud*lerpf(0.56,0.84,_daylight))
 

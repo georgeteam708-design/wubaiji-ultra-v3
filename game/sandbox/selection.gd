@@ -1,6 +1,7 @@
 extends Control
 ## Project just the selected object's world axes. Measurements stay in stage metres.
 const Bar := preload("res://sandbox/bar.gd")
+const Inspector := preload("res://sandbox/inspector.gd")
 const BLUE := Color("5297e0")
 const CREAM := Color("fff6e9")
 const DARK := Color("32241df0")
@@ -9,6 +10,13 @@ var active := ""
 var _font: Font
 var _row := {}
 var _origin := Vector2.ZERO
+var _anchor := Vector2.ZERO
+var _detail_size := Vector2.ZERO
+var _detail_pos := Vector2.ZERO
+var _navigation := Rect2()
+var _editing_area := Rect2()
+var _shifted := false
+var _reach := 74.0
 var _axis_x := Vector2.RIGHT
 var _axis_z := Vector2.DOWN
 var _basis_z := Vector2.DOWN
@@ -39,7 +47,40 @@ func setup(face: Font) -> void:
 
 func sync(row: Dictionary) -> void:
     _row = row
+    if _shifted:
+        _area = Vector2.ZERO
     queue_redraw()
+
+
+func _project_box(camera: Camera3D) -> Rect2:
+    var box := Rect2()
+    var first := true
+    var plane := Plane(-_view.basis.z, _view.origin - _view.basis.z * camera.near)
+    var clipped := false
+    var corners := PackedVector3Array()
+    for i in 8:
+        var corner := _transform * _bounds.get_endpoint(i)
+        corners.append(corner)
+        if plane.distance_to(corner) < 0:
+            clipped = true
+            continue
+        var pixel := camera.unproject_position(corner)
+        box = Rect2(pixel, Vector2.ZERO) if first else box.expand(pixel)
+        first = false
+    if first or not clipped:
+        return box
+    # Each bit flips one coordinate of an AABB endpoint.
+    for bit: int in [1, 2, 4]:
+        for i in 8:
+            if not (i & bit):
+                var cut: Variant = plane.intersects_segment(corners[i], corners[i ^ bit])
+                if cut != null:
+                    box = box.expand(camera.unproject_position(cut))
+    return box
+
+
+func _workspace() -> Rect2:
+    return Rect2(6, Bar.HUD + 5, size.x - 12, _bottom - Bar.HUD - 10)
 
 
 func follow(camera: Camera3D, model: Node3D, bounds: AABB, bottom: float) -> void:
@@ -48,63 +89,95 @@ func follow(camera: Camera3D, model: Node3D, bounds: AABB, bottom: float) -> voi
     if _bounds == bounds and _view == eye and project == _projection and _area == size \
             and _transform == model.global_transform and bottom == _bottom:
         return
+    if size != _area:
+        _navigation = Inspector.edit_area(size)
     _bottom = bottom
     _area = size
     _view = eye
     _bounds = bounds
     _projection = project
     _transform = model.global_transform
-    var box := Rect2()
-    for i in 8:
-        var corner := _transform * bounds.get_endpoint(i)
-        if camera.is_position_behind(corner):
-            _rect = Rect2()
-            queue_redraw()
-            return
-        var point := camera.unproject_position(corner)
-        box = box.expand(point) if i else Rect2(point, Vector2.ZERO)
-    _rect = box.grow(7)
+    _detail_size = Vector2.ZERO
+    _shifted = false
+    var area := _workspace()
+    var box := _project_box(camera)
+    _rect = box.grow(7).intersection(area) if box.has_area() else Rect2()
+    queue_redraw()
+    if not in_view():
+        return
     var anchor := _transform.origin
-    _origin = camera.unproject_position(anchor)
-    _axis_x = camera.unproject_position(anchor + Vector3.RIGHT) - _origin
-    _axis_z = camera.unproject_position(anchor + Vector3.BACK) - _origin
+    if camera.is_position_behind(anchor):
+        anchor = camera.project_position(_rect.get_center(), camera.near * 2)
+    _anchor = camera.unproject_position(anchor)
+    var step := clampf((eye.origin - anchor).dot(eye.basis.z) * 0.25, 0.001, 1.0)
+    _axis_x = (camera.unproject_position(anchor + Vector3.RIGHT * step) - _anchor) / step
+    _axis_z = (camera.unproject_position(anchor + Vector3.BACK * step) - _anchor) / step
     if _axis_x.length() < 0.2:
         _axis_x = Vector2.RIGHT
     if _axis_z.length() < 0.2:
         _axis_z = Vector2.DOWN
     _basis_z = _axis_z
-    if _axis_x.normalized().dot(_axis_z.normalized()) > 0.88:
-        # At grazing angles use the opposite end of Z, keeping the signed drag basis.
+    # A visible model may extend into the side gutters. Keep it selectable,
+    # but place its interactive handles inside the navigation rails.
+    _editing_area = area.intersection(_navigation)
+    _arrange(_editing_area)
+
+
+func _arrange(area: Rect2) -> void:
+    # Short work areas shrink the arms, keeping the clickable circles full size.
+    var lane := 38.0
+    _reach = clampf(floorf((area.size.y - lane) * 0.5) - 17, 36, 74)
+    var radius := _reach + 17
+    var above := _anchor.y >= area.position.y + radius + lane or _anchor.y >= area.get_center().y
+    var inner := area.grow(-radius)
+    if above:
+        inner.position.y += lane
+    inner.size.y -= lane
+    _origin = _anchor.clamp(inner.position, inner.end.max(inner.position))
+    # At grazing angles use the opposite end of Z, keeping the signed drag basis.
+    _axis_z = _basis_z
+    if _axis_end(_axis_x).distance_to(_axis_end(_axis_z)) < 35:
         _axis_z = -_axis_z
     # Put the dial and scale square in the two free quadrants opposite the axes.
     var away := -(_axis_x.normalized() + _axis_z.normalized()).normalized()
     if away.length_squared() < 0.5:
         away = _axis_x.normalized().orthogonal()
-    _ring = _origin + away.rotated(-0.58) * 58
-    _scale = _origin + away.rotated(0.61) * 72
-    _place_toolbar()
-    queue_redraw()
-
-
-func _place_toolbar() -> void:
-    var point := Vector2(_rect.get_center().x - 112, minf(_rect.position.y - 46, _origin.y - 120))
-    if point.y < Bar.HUD + 4:
-        point.y = maxf(_rect.end.y + 12, _origin.y + 91)
-    point.x = clampf(point.x, 8, size.x - 232)
-    point.y = clampf(point.y, Bar.HUD + 4, _bottom - 40)
-    _toolbar = Rect2(point.round(), Vector2(224,32))
+    _ring = _origin + away.rotated(-0.58) * minf(58, _reach)
+    _scale = _origin + away.rotated(0.61) * minf(72, _reach)
+    var x := clampf(_origin.x - 112, area.position.x, area.end.x - 224)
+    var y := minf(_rect.position.y - 40, _origin.y - radius - lane) if above else maxf(_rect.end.y + 8, _origin.y + radius + 6)
+    _toolbar = Rect2(Vector2(x, clampf(y, area.position.y, area.end.y - 32)).round(), Vector2(224,32))
 
 
 func details_position(extent: Vector2) -> Vector2:
-    var right := maxf(_toolbar.end.x + 9, _rect.end.x + 15)
-    var left := minf(_toolbar.position.x - 9, _rect.position.x - 15) - extent.x
-    var x := right if right + extent.x < size.x - 12 else left
-    return Vector2(clampf(x, 10, size.x - extent.x - 10),
-        clampf(_toolbar.position.y, Bar.HUD + 6, _bottom - extent.y - 6)).round()
+    if not in_view() or extent == _detail_size:
+        return _detail_pos
+    _detail_size = extent
+    var area := _editing_area
+    var right := _anchor.x < area.get_center().x
+    if area.size.x >= 224 + 8 + extent.x:
+        var x := maxf(_toolbar.end.x, _rect.end.x) + 8 if right else minf(_toolbar.position.x, _rect.position.x) - extent.x - 8
+        _detail_pos = Vector2(x, _toolbar.position.y).clamp(area.position, area.end - extent).round()
+        if _toolbar.grow(7).intersects(Rect2(_detail_pos, extent)):
+            area.size.x -= extent.x + 8
+            if not right:
+                area.position.x += extent.x + 8
+            _shifted = true
+    else:
+        var below := _anchor.y < area.get_center().y
+        _detail_pos = Vector2(area.get_center().x - extent.x / 2, area.end.y - extent.y if below else area.position.y).round()
+        area.size.y -= extent.y + 8
+        if not below:
+            area.position.y += extent.y + 8
+        _shifted = true
+    if _shifted:
+        _arrange(area)
+        queue_redraw()
+    return _detail_pos
 
 
 func _axis_end(axis: Vector2) -> Vector2:
-    return _origin + axis.normalized() * 74
+    return _origin + axis.normalized() * _reach
 
 
 func hit(point: Vector2) -> String:
@@ -188,8 +261,9 @@ func _handle(point: Vector2, id: String, tint: Color) -> void:
 
 
 func _draw_gizmo() -> void:
-    if _origin.y < Bar.HUD + 9:
-        return
+    var pivot := _anchor.clamp(_rect.position, _rect.end)
+    if pivot.distance_to(_origin) > 12.0:
+        draw_dashed_line(pivot, _origin, CREAM, 1.5, 5)
     for key in ["x","z"]:
         var axis := _axis_x if key == "x" else _axis_z
         var end := _axis_end(axis)
@@ -204,8 +278,9 @@ func _draw_gizmo() -> void:
     draw_circle(_origin, 5.2, CREAM, true,-1,true)
     if _ring.y > Bar.HUD + 14:
         var angle := (_ring-_origin).angle()
-        draw_arc(_origin,58,angle-0.52,angle+0.52,22,DARK,5,true)
-        draw_arc(_origin,58,angle-0.52,angle+0.52,22,Bar.ORANGE,3,true)
+        var radius := _ring.distance_to(_origin)
+        draw_arc(_origin,radius,angle-0.52,angle+0.52,22,DARK,5,true)
+        draw_arc(_origin,radius,angle-0.52,angle+0.52,22,Bar.ORANGE,3,true)
         _handle(_ring, "yaw", DARK)
         draw_arc(_ring,5,-1.8,2.86,18,CREAM,1.6,true)
         draw_colored_polygon([_ring+Vector2(-6,-5),_ring+Vector2(0,-8),_ring+Vector2(-1,-2)],CREAM)

@@ -6,7 +6,9 @@ bytes in fixture order. msgspec emits Base64 for Godot's Marshalls.base64_to_raw
 
 from __future__ import annotations
 
+import hashlib
 import math
+import os
 from dataclasses import asdict, dataclass
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
@@ -19,9 +21,11 @@ from wubaiji.application.playback_service import PlaybackService
 from wubaiji.domain.dmx import DMX_CHANNELS_PER_UNIVERSE, ZERO_UNIVERSE_BYTES
 from wubaiji.domain.project import ProjectDocument
 
+from ._godot_arrangement import arrangement
 from ._godot_audio import soundtrack
 from ._godot_models import validate_model
 from ._godot_motion import Motion
+from ._godot_vault import vault
 from .godot_cues import revision
 from .native_adapters import NativeTimelineBackend
 from .scene_rig import build_scene_fixtures
@@ -164,6 +168,15 @@ def _rig(document: ProjectDocument) -> _Rig:
             "role": role,
             "device_library_id": row["device_library_id"],
         }
+        if "lamp_mount" in row:
+            metadata["lamp_mount"] = row["lamp_mount"]
+        if role == "airburst":
+            # Match the native rig decoder. Absence keeps legacy playback,
+            # while an explicit zero refill means the next shot need not wait.
+            if "shot" in water:
+                metadata["shot_seconds"] = max(1e-5, _number(water["shot"], 0, 1e6))
+            if "refill" in water:
+                metadata["refill_seconds"] = _number(water["refill"], 0, 1e6)
         output = None
         if role not in ("pump", "none"):
             output = 4 * len(fixtures)
@@ -171,6 +184,7 @@ def _rig(document: ProjectDocument) -> _Rig:
                 {
                     "max_height_m": _number(water.get("height", 3.0), 0, 1e6),
                     "nozzle_radius_m": _number(water.get("nozzle_radius_m", 0.04), 0, 1e6),
+                    "nozzle_radius_authored": bool(row.get("nozzle_radius_authored", False)),
                 }
             )
             fixtures.append(metadata)
@@ -267,6 +281,12 @@ def _stage(document: ProjectDocument, project_file: str | None) -> _Row:
         "schema": 1,
         "name": name,
         "revision": revision(document),
+        "arrangement": arrangement(document),
+        "vault": vault(document),
+        # A named project survives edits and fresh exports to a temporary stage.
+        "sandbox_id": hashlib.sha256(os.fsencode(os.path.normcase(Path(project_file).resolve()))).hexdigest()
+        if project_file
+        else "",
         "markers": document.markers,
         "loop": document.loop,
         **soundtrack(document, project_file),

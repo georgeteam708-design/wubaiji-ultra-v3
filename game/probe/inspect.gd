@@ -2,6 +2,8 @@ extends CanvasLayer
 ## Read-only picking for the existing MultiMesh stage. No colliders or new
 ## render passes. Projection of the whole rig is only needed on a click.
 
+signal selection_changed(id: int)
+
 const Style := preload("res://hud/style.gd")
 const CLICK_SLOP := 6.0
 const HIT_RADIUS := 14.0
@@ -12,6 +14,7 @@ var panel := preload("res://probe/panel.gd").new()
 var marker := Node2D.new()
 var selected := -1
 var searching := false
+var _previous := -1
 var _app: Node
 var _camera: Camera3D
 var _anchors := PackedVector3Array()
@@ -40,13 +43,18 @@ func setup(app: Node) -> void:
     panel.setup(app, index)
     panel.selected.connect(_locate)
     panel.focus_requested.connect(focus)
-    panel.clear_requested.connect(clear)
+    panel.clear_requested.connect(_dismiss)
     panel.search_requested.connect(search)
     for overlay in [app.hud, app.hud.panel, app.studio, app.hud.bottom]:
         overlay.visibility_changed.connect(_sync)
     get_window().focus_exited.connect(_cancel_click)
     clear()
     _sync()
+
+
+func _dismiss() -> void:
+    if searching: cancel_search()
+    else: clear()
 
 
 func _blocked() -> bool:
@@ -59,7 +67,9 @@ func _sync() -> void:
     if not visible:
         _cancel_click()
         if searching:
-            clear()
+            panel.query.release_focus()
+    elif searching and not panel.query.has_focus():
+        panel.query.grab_focus()
     set_process(visible and (selected >= 0 or searching))
 
 
@@ -83,7 +93,7 @@ func _input(event: InputEvent) -> void:
             if panel.query.has_ime_text():
                 panel.query.cancel_ime()
             else:
-                clear()
+                cancel_search()
             get_viewport().set_input_as_handled()
 
 
@@ -94,7 +104,8 @@ func _unhandled_input(event: InputEvent) -> void:
         if searching:
             get_viewport().set_input_as_handled()
         elif selected >= 0 and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-            clear()
+            if panel.properties.visible: panel.toggle_properties()
+            else: clear()
             get_viewport().set_input_as_handled()
         return
     if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT:
@@ -103,7 +114,7 @@ func _unhandled_input(event: InputEvent) -> void:
         if _skip_press or event.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
             return
         if searching:
-            clear()
+            cancel_search()
             get_viewport().set_input_as_handled()
         elif _in_stage(event.position):
             _down = event.position
@@ -128,7 +139,7 @@ func _in_stage(point: Vector2, margin: float = 0.0) -> bool:
     if not get_viewport().get_visible_rect().grow(-margin).has_point(point):
         return false
     var hud: CanvasLayer = _app.hud
-    if hud.top.get_global_rect().grow(margin).has_point(point):
+    if hud.navigation_hit(point, margin):
         return false
     if hud.bottom.visible and hud.bottom.get_global_rect().grow(margin).has_point(point):
         return false
@@ -179,21 +190,36 @@ func search() -> void:
     if _blocked() or searching:
         return
     _cancel_click()
+    _previous = selected
     selected = -1
     marker.hide()
     searching = true
     # CameraRig already suspends WASDQE while a LineEdit owns focus.
     panel.open_search()
     _sync()
+    _app.hud.sync_camera()
+
+
+func cancel_search() -> void:
+    if _previous >= 0 and not _blocked():
+        _select(_previous)
+    else:
+        clear()
 
 
 func clear() -> void:
     _cancel_click()
     searching = false
+    _previous = -1
     selected = -1
     marker.hide()
     panel.close()
     set_process(false)
+    selection_changed.emit(-1)
+
+
+func select_device(id: int) -> void:
+    _select(id)
 
 
 func _locate(id: int) -> void:
@@ -208,6 +234,8 @@ func _select(id: int) -> void:
     selected = id
     _sample = -1
     panel.show_device(index.rows[id])
+    selection_changed.emit(id)
+    _app.hud.sync_camera()
     _sync()
     _update_selection()
 

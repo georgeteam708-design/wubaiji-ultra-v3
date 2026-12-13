@@ -32,7 +32,7 @@ static func title(key: String, world: String) -> String:
 
 
 static func decorate(root: Node3D, key: String, world: String) -> void:
-    if not root or not world in FINISH or not key in KEYS or root.has_node("BiomeTrim"):
+    if not root or not world in FINISH or not key in KEYS or root.has_node("BiomeTrim") or root.has_meta(&"solid_maple"):
         return
     var palette: Array = FINISH[world]
     var overrides := {}
@@ -45,9 +45,15 @@ static func decorate(root: Node3D, key: String, world: String) -> void:
         for i in part.mesh.get_surface_count():
             var source := part.get_active_material(i) as BaseMaterial3D
             if source:
+                if key == "tree" and source.resource_name == "Maple foliage" \
+                        and source.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
+                    root.set_meta(&"solid_maple", true)
                 if not overrides.has(source):
                     overrides[source] = _finish(source, world, palette)
                 part.set_surface_override_material(i, overrides[source])
+    # The solid brush has its own spreading roots. No legacy cone clumps at its foot.
+    if root.has_meta(&"solid_maple"):
+        return
     var trim := Trim.new()
     var accent := Color(palette[6])
     match key:
@@ -81,7 +87,7 @@ static func _finish(source: BaseMaterial3D, world: String, colors: Array) -> Bas
             mat.albedo_color = Color(colors[2] if source.resource_name == "Lagoon enamel" else colors[3])
         "Maple foliage":
             mat.albedo_color = Color(colors[4])
-            # Keep the thin, cutout leaf sprays legible against the low sun at the estuary.
+            # Warm backlighting through the canopy at low sun angles.
             mat.backlight_enabled = true
             mat.backlight = mat.albedo_color.darkened(0.58)
             if world in ["aurora", "aether", "ember"]:

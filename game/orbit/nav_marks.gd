@@ -6,7 +6,7 @@ const ORANGE := Color(1.0, 0.45, 0.11)
 const INK := Color(0.135, 0.078, 0.047)
 
 
-static func brand(on: Control) -> void:
+static func brand(on: Control, with_divider := true) -> void:
     for i in 3:
         var p := Vector2(26 + i * 11, 46)
         var shape := PackedVector2Array([
@@ -15,7 +15,8 @@ static func brand(on: Control) -> void:
         on.draw_colored_polygon(shape, ORANGE)
         shape.append(p)
         on.draw_polyline(shape, ORANGE, 1.0, true)
-    on.draw_line(Vector2(74, 25), Vector2(74, 47), Color(IVORY, 0.6), 1.4, true)
+    if with_divider:
+        on.draw_line(Vector2(74, 25), Vector2(74, 47), Color(IVORY, 0.6), 1.4, true)
 
 
 static func sight(on: Control) -> void:
@@ -33,3 +34,28 @@ static func arrow(on: Button) -> void:
     var line := PackedVector2Array([Vector2(20, 13), Vector2(13, 20), Vector2(20, 27)])
     on.draw_polyline(line, tint, 2.0, true)
     on.draw_line(Vector2(13, 20), Vector2(31, 20), tint, 2.0, true)
+
+
+static func import_map(on: Button) -> void:
+    _import_icon(on, ORANGE if on.is_hovered() else IVORY)
+    on.draw_line(Vector2(on.size.x + 5, 11), Vector2(on.size.x + 5, 29), Color(IVORY, 0.32))
+
+
+static func _import_icon(on: Button, tint: Color) -> void:
+    on.draw_line(Vector2(22, 10), Vector2(22, 22), tint, 2.0, true)
+    on.draw_polyline(PackedVector2Array([
+        Vector2(16, 17), Vector2(22, 23), Vector2(28, 17)
+    ]), tint, 2.0, true)
+    on.draw_polyline(PackedVector2Array([
+        Vector2(13, 23), Vector2(13, 28), Vector2(31, 28), Vector2(31, 23)
+    ]), tint, 2.0, true)
+
+
+static func advance(on: Button) -> void:
+    if on.text.is_empty():
+        _import_icon(on, INK)
+        return
+    var p := Vector2(on.size.x - 16, on.size.y * 0.5)
+    on.draw_polyline(PackedVector2Array([
+        p + Vector2(-4, -5), p + Vector2(1, 0), p + Vector2(-4, 5)
+    ]), INK, 1.8, true)

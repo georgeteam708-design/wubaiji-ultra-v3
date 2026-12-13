@@ -77,9 +77,9 @@ def build_arg_parser(*, stage_only: bool = False) -> argparse.ArgumentParser:
     parser.add_argument("--stage-id", metavar="ID", help="Godot request ID (32 lowercase hexadecimal digits)")
     if stage_only:
         return parser
-    from wubaiji.ui.shell.registry import ALL_LAYOUT_IDS, PANEL_SPECS
+    from wubaiji.ui.shell.registry import ALL_LAYOUT_IDS, STUDIO_PANEL_SPECS
 
-    parser.add_argument("--focus-panel", choices=tuple(s.panel_id for s in PANEL_SPECS))
+    parser.add_argument("--focus-panel", choices=tuple(s.panel_id for s in STUDIO_PANEL_SPECS))
     parser.add_argument("--stage-cues", metavar="ID")
 
     parser.add_argument(

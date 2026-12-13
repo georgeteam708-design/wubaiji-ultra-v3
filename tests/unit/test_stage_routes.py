@@ -15,6 +15,7 @@ from tools.stage_content import build_studio
 from wubaiji.app import parse_args
 from wubaiji.domain.enums import UiMode
 from wubaiji.domain.project import ProjectDocument
+from wubaiji.ui.panels.patch import register_panels
 from wubaiji.ui.shell import _godot_player, _world_workspace
 from wubaiji.ui.shell._godot_player import StagePlayer, focus_editor, player_command, studio_routes
 from wubaiji.ui.shell.registry import (
@@ -22,6 +23,7 @@ from wubaiji.ui.shell.registry import (
     MINIMAL_WORKSPACE_ID,
     PANEL_SPECS,
     WORKSPACE_LAYOUT_SPECS,
+    WorkspaceRegistry,
 )
 
 pytestmark = pytest.mark.unit
@@ -29,12 +31,26 @@ pytestmark = pytest.mark.unit
 
 def test_studio_catalogue_round_trips_all_layouts_and_panels(tmp_path: Path) -> None:
     rows = studio_routes()
-    keys = [*WORKSPACE_LAYOUT_SPECS, *(panel.panel_id for panel in PANEL_SPECS)]
+    keys = [*WORKSPACE_LAYOUT_SPECS, *(panel.panel_id for panel in PANEL_SPECS), "channel_controller"]
     assert [row["id"] for row in rows] == keys
     assert len(set(keys)) == len(rows)
     assert [row["code"] for row in rows] == list(range(20, 20 + len(rows)))
     build_studio(tmp_path)
     catalogue = json.loads((tmp_path / "studio.json").read_bytes())
+    registry = WorkspaceRegistry()
+    assert "channel_controller" in register_panels(registry)
+    direct = registry.get_spec("channel_controller")
+    patch = registry.get_spec("patch")
+    assert patch is not None
+    assert direct is not None
+    assert registry.has_plugin_widget(direct.panel_id)
+    assert catalogue[-1] == {
+        "code": 52,
+        "id": direct.panel_id,
+        "name": direct.title,
+        "icon": direct.icon_name,
+        "group": patch.catalog_group,
+    }
     for entry, row in zip(catalogue, rows, strict=True):
         icon = entry.pop("icon")
         assert (tmp_path / "icons" / f"{icon}.svg").is_file()
@@ -67,15 +83,25 @@ def test_panel_focus_preserves_the_current_host(monkeypatch: pytest.MonkeyPatch)
     dispatch = Mock()
     monkeypatch.setattr(_world_workspace, "dispatch_panel", dispatch)
     window = Mock()
+    panels = [*(spec.panel_id for spec in PANEL_SPECS), "channel_controller"]
     for active in (True, False):
         window.world.active = active
-        for panel in PANEL_SPECS:
-            focus_editor(window, panel.panel_id)
+        for panel in panels:
+            focus_editor(window, panel)
         focus_editor(window, "../unknown")
-    assert dispatch.call_args_list == [call(window.world, f"panel.{p.panel_id}", p.panel_id) for p in PANEL_SPECS]
-    assert window.dock_host.focus_panel.call_args_list == [call(p.panel_id) for p in PANEL_SPECS]
+    assert dispatch.call_args_list == [call(window.world, f"panel.{pid}", pid) for pid in panels]
+    assert window.dock_host.focus_panel.call_args_list == [call(pid) for pid in panels]
     window.world.enter.assert_not_called()
     window.activate_classic_workspace.assert_not_called()
+
+
+@pytest.mark.parametrize("active", [True, False])
+def test_missing_controller_plugin_is_not_opened_as_a_placeholder(active: bool) -> None:
+    window = Mock(registry=WorkspaceRegistry())
+    window.world.active = active
+    assert not focus_editor(window, "channel_controller")
+    window.dock_host.focus_panel.assert_not_called()
+    window.world.show_tool.assert_not_called()
 
 
 @pytest.mark.parametrize("active", [True, False])

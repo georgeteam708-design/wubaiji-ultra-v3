@@ -3,6 +3,7 @@ extends Control
 signal changed(field: String, value: float)
 signal action(command: String)
 
+const Bar := preload("res://sandbox/bar.gd")
 const FIELDS := ["x", "z", "yaw", "scale"]
 const LABELS := ["X 轴", "Z 轴", "旋转", "缩放"]
 const UNITS := ["m", "m", "°", "×"]
@@ -74,7 +75,7 @@ func _editor(i: int) -> LineEdit:
     var edit := LineEdit.new()
     edit.name = FIELDS[i]
     edit.accessibility_name = LABELS[i]
-    edit.tooltip_text = "%s   %s – %s %s" % [LABELS[i], _format(LOW[i]), _format(HIGH[i]), UNITS[i]]
+    edit.tooltip_text = "%s – %s %s" % [_format(LOW[i]), _format(HIGH[i]), UNITS[i]]
     edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
     edit.mouse_filter = MOUSE_FILTER_STOP
     edit.mouse_force_pass_scroll_events = false
@@ -169,6 +170,14 @@ func _unhandled_key_input(_event: InputEvent) -> void:
         get_viewport().set_input_as_handled()
 
 
+static func edit_area(view: Vector2) -> Rect2:
+    var area := Bar.navigation_area(view)
+    # Reserve the camera rail even at the outermost edge of the handle hit disk.
+    area.size.x -= 4
+    var required := 224 + 8 + (234 if view.x < 900 else 254)
+    return area if area.size.x >= required else Rect2(Vector2.ZERO, view)
+
+
 func _layout() -> void:
     if not is_inside_tree() or _edits.is_empty():
         return
@@ -177,11 +186,16 @@ func _layout() -> void:
     var margin := 12.0 if narrow else 26.0
     var top := 101.0 if view.y < 540 else 115.0
     var w := minf(234 if narrow else 254, view.x - 2 * margin)
-    var h := clampf(view.y - top - (182.0 if narrow else 225.0), 180.0, 268.0)
-    position = Vector2(view.x - margin - w, top)
+    var room := view.y - Bar.HUD - Bar.bottom_reserve(view) - 10
+    var h := clampf(view.y - top - (182.0 if narrow else 225.0), clampf(room, 164, 180), 268)
+    if narrow and view.x < w + 244:
+        # In portrait mode the controls and the property editor stack vertically.
+        h = clampf(view.y - 376.0, 180.0, h)
+    position = Vector2(edit_area(view).end.x - margin - w, top)
     size = Vector2(w, h)
-    var header := roundf(h * 0.18)
-    var footer := roundf(h * 0.19)
+    var header := maxf(32, roundf(h * 0.18))
+    # Copy/delete also live on the selection toolbar. Keep space for the edits.
+    var footer := roundf(h * 0.19) if h >= 180 else 0.0
     var stride := (h - header - footer) / 4.0
     var side := minf(32, floorf(stride - 3))
     _close.position = Vector2(w - 41, roundf((header - 32) / 2))
@@ -198,6 +212,9 @@ func _layout() -> void:
         e.size = Vector2(w - 85 - 2 * side, side)
     for i in 2:
         var b := _copy if i == 0 else _delete
+        b.visible = footer > 0
+        if not b.visible:
+            continue
         b.position = Vector2(11 + i * (w / 2 - 8), h - footer + 5)
         b.size = Vector2(w / 2 - 14, footer - 12)
     queue_redraw()
@@ -245,10 +262,12 @@ func _draw() -> void:
     for i in FIELDS.size():
         _draw_field(i)
     for b in [_copy, _delete]:
+        if not b.visible:
+            continue
         var r: Rect2 = b.get_rect()
         draw_rect(r, Color("f0e5d7"))
         var tint := _tint(b, INK if b == _copy else RED)
-        _text("复制" if b == _copy else "删除", Rect2(r.position + Vector2(16,0), r.size - Vector2(16,0)), 14, tint)
+        _text(b.accessibility_name, Rect2(r.position + Vector2(16,0), r.size - Vector2(16,0)), 14, tint)
         var icon := r.get_center() - Vector2(17, 0)
         if b == _copy:
             draw_rect(Rect2(icon - Vector2(6, 6), Vector2(9, 9)), tint, false, 1.3)

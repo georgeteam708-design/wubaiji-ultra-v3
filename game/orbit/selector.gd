@@ -3,6 +3,7 @@ extends Node3D
 signal chosen(key: String)
 signal closed
 
+const RESUME_CUSTOM := "@custom"
 const Decode := preload("res://orbit/loader.gd")
 const Atmosphere := preload("res://orbit/atmosphere.gd")
 const Navigator := preload("res://orbit/navigator.gd")
@@ -10,16 +11,21 @@ const Aether := preload("res://orbit/aether.gd")
 const Tracks := preload("res://orbit/tracks.gd")
 const DOME := -1
 const PANORAMA := -2
-const RADIUS := 5.5
+const RADIUS := Atmosphere.RADIUS
 const SUN := Vector3(-0.84, 0.39, 0.34)
 const Course := preload("res://orbit/path.gd")
 const SPACE := -2
 const FRONT := Vector3(0.0, 0.0, -30.0)
+# Minimum angle from the featured world to its neighbours at rest. Ensures
+# both side silhouettes fit the horizontal field at the closest camera stop.
+const FRONT_ARC := deg_to_rad(57.0)
 
 var _worlds: Array
 var _index := 0
+var _has_custom := false
 var _camera := Camera3D.new()
 var _planets: Array[Node3D] = []
+var _shell_meshes: Dictionary[float, SphereMesh] = {}
 var _environment := Environment.new()
 var _hud := Navigator.new()
 var _pending: Dictionary = {}
@@ -28,6 +34,7 @@ var _loading_path := ""
 var _sky: Node3D
 var _travel: Tween
 var _angle := 0.0
+var _placed_angle := INF
 var _age := 0.0
 var _zoom := 1.0
 var _zoom_target := 1.0
@@ -47,9 +54,10 @@ var _target_pitch := 0.0
 var _pass := 0.0
 
 
-func setup(worlds: Array, index: int, content_root: String, face: Font) -> void:
+func setup(worlds: Array, index: int, content_root: String, face: Font, has_custom := false) -> void:
+    _has_custom = has_custom
     _worlds = worlds.duplicate()
-    _worlds.append({"key": "", "name": "自由存档", "subtitle": "自定义场地"})
+    _worlds.append({"key": "", "name": "自由存档" if has_custom else "自定义场地"})
     _centers.resize(_worlds.size())
     _radii.resize(_worlds.size())
     _index = clampi(index, 0, _worlds.size() - 1)
@@ -70,11 +78,11 @@ func setup(worlds: Array, index: int, content_root: String, face: Font) -> void:
     _pending[DOME] = folder.path_join("sky.glb")
     _pending[PANORAMA] = content_root.path_join("skies/rogland_clear_night.hdr")
     add_child(_hud)
-    _hud.setup(_worlds, face)
+    _hud.setup(_worlds, face, _index, has_custom)
     _hud.focused.connect(_select)
     _hud.accepted.connect(_accept)
+    _hud.import_requested.connect(_choose.bind(""))
     _hud.back.connect(_back)
-    _hud.select(_index)
     _active = true
     if is_inside_tree():
         _layout()
@@ -162,7 +170,7 @@ func _mount(slot: int, model: Node3D) -> void:
     pivot.add_child(model)
     var air := Atmosphere.new()
     pivot.add_child(air)
-    air.setup(str(pivot.name), model, SUN.normalized())
+    air.setup(str(pivot.name), model, SUN.normalized(), _shell_meshes)
     if pivot.name == &"aether":
         model.rotation = Vector3(0.0, -0.31, 0.0)
         model.add_child(Aether.new())
@@ -210,6 +218,8 @@ func _process(delta: float) -> void:
     if not _job and not _pending.is_empty():
         _start_next()
     _age += delta
+    if _pressed == SPACE and _dragging:
+        _pass *= exp(-12.0 * delta)
     _pitch = lerpf(_pitch, _target_pitch, 1.0 - exp(-11.0 * delta))
     _zoom = lerpf(_zoom, _zoom_target, 1.0 - exp(-9.0 * delta))
     _layout()
@@ -221,6 +231,19 @@ func _process(delta: float) -> void:
             model.rotation.y += delta * rate
     if _sky:
         _sky.rotation = Vector3(-0.08, 0.37 + _angle * 0.047 + _age * 0.001, 0.16)
+
+
+func _place_planets() -> void:
+    if _placed_angle == _angle:
+        return
+    _placed_angle = _angle
+    var spacing := TAU / _planets.size()
+    # Redistribute the crowded flanks continuously along the same rail. The
+    # sine is zero at both poles, so the featured planet remains on its ring.
+    var spread := (FRONT_ARC - spacing) / sin(spacing) if spacing < FRONT_ARC else 0.0
+    for i in _planets.size():
+        var phase := (i - _angle) * spacing
+        _planets[i].position = Course.center(phase + spread * sin(phase))
 
 
 func _layout() -> void:
@@ -238,11 +261,10 @@ func _layout() -> void:
     _camera.position = FRONT + view.rotated(Vector3.RIGHT, _pitch)
     _camera.look_at(to_global(FRONT))
     _camera.rotate_object_local(Vector3.BACK, 0.023 * lift)
-    var n := _planets.size()
+    _place_planets()
     var focal := 0.5 * size.y / tangent
-    for i in n:
+    for i in _planets.size():
         var pivot := _planets[i]
-        pivot.position = Course.center((i - _angle) * TAU / n)
         # Off-axis spheres project to ellipses. Account for the shift of the
         # silhouette centre and its vertical tangent, especially at full zoom.
         var v := _camera.to_local(pivot.global_position)
@@ -258,17 +280,28 @@ func _layout() -> void:
     _hud.project(_centers, _radii, hovered, is_moving)
 
 
-func _select(index: int) -> void:
+func _select(index: int, snap := false) -> void:
     if not _active:
         return
     var n := float(_planets.size())
     var step := wrapf(float(index) - _angle, -n * 0.5, n * 0.5)
-    if index == _index and is_zero_approx(step):
+    if index == _index and is_zero_approx(step) and not snap:
         return
     _index = index
     _hud.select(index)
     if _travel:
         _travel.kill()
+    if snap:
+        # A drag has already travelled the rail. Only settle its remainder.
+        if is_zero_approx(step) and is_zero_approx(_pass):
+            _angle += step
+            _pass = 0.0
+            return
+        var settle := 0.12 + 0.22 * maxf(absf(step), _pass)
+        _travel = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+        _travel.tween_property(self, "_angle", _angle + step, settle)
+        _travel.parallel().tween_property(self, "_pass", 0.0, settle)
+        return
     _travel = create_tween().set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
     var duration := 0.34 + minf(0.62, sqrt(absf(step)) * 0.36)
     _travel.tween_property(self, "_angle", _angle + step, duration)
@@ -297,9 +330,15 @@ func _pick(pixel: Vector2) -> int:
 
 
 func _accept() -> void:
+    var key := str(_worlds[_index].key)
+    # Keep the asset key empty (free.glb). Only the host understands @custom.
+    _choose(RESUME_CUSTOM if key.is_empty() and _has_custom else key)
+
+
+func _choose(key: String) -> void:
     if _active:
         _active = false
-        chosen.emit(str(_worlds[_index].key))
+        chosen.emit(key)
 
 
 func _back() -> void:
@@ -314,20 +353,27 @@ func _input(event: InputEvent) -> void:
     if event is InputEventMouse:
         _pointer = event.position
     if event is InputEventKey and event.pressed and not event.echo:
+        if event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
+            return
+        if event.keycode in [KEY_ESCAPE, KEY_BACKSPACE, KEY_M]:
+            get_viewport().set_input_as_handled()
+            _back()
+            return
+        if _pressed != -1:
+            return
         match event.keycode:
             KEY_LEFT, KEY_UP, KEY_A:
                 _select(posmod(_index - 1, _worlds.size()))
             KEY_RIGHT, KEY_DOWN, KEY_D:
                 _select((_index + 1) % _worlds.size())
             KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
-                _select(mini(event.keycode - KEY_1, _worlds.size() - 1))
+                var slot: int = event.keycode - KEY_1
+                if slot >= _worlds.size():
+                    return
+                _select(slot)
             KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
                 get_viewport().set_input_as_handled()
                 _accept()
-                return
-            KEY_ESCAPE, KEY_BACKSPACE:
-                get_viewport().set_input_as_handled()
-                _back()
                 return
             _:
                 return
@@ -338,7 +384,14 @@ func _input(event: InputEvent) -> void:
     elif _pressed != -1 and event is InputEventMouseButton and not event.pressed:
         if event.button_index == _grab_button:
             get_viewport().set_input_as_handled()
-            _release(event.position)
+            if event.canceled:
+                _cancel_grab()
+            else:
+                _release(event.position)
+    elif event is InputEventMouseButton and event.pressed and not event.canceled:
+        if event.button_index == MOUSE_BUTTON_RIGHT and _pressed == -1:
+            get_viewport().set_input_as_handled()
+            _back()
 
 
 func _drag(event: InputEventMouseMotion) -> void:
@@ -351,7 +404,8 @@ func _drag(event: InputEventMouseMotion) -> void:
             if _travel:
                 _travel.kill()
             _swipe_angle = _angle
-            _pass = 0.0
+            # sin(PI * pass) has the same lift on either side of the apex.
+            _pass = minf(_pass, 1.0 - _pass)
     if _pressed == SPACE:
         var size := get_viewport().get_visible_rect().size
         _angle = _swipe_angle - 4.0 * displacement.x / maxf(1.0, size.x)
@@ -375,7 +429,7 @@ func _release(pixel: Vector2) -> void:
     _recent_pick = -1
     if hit == SPACE:
         if _dragging:
-            _select(posmod(roundi(_angle), _worlds.size()))
+            _select(posmod(roundi(_angle), _worlds.size()), true)
     elif not _dragging and hit == _pick(pixel):
         if hit == _index:
             _accept()
@@ -386,16 +440,23 @@ func _release(pixel: Vector2) -> void:
 
 func _notification(what: int) -> void:
     if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and _active:
-        if _pressed == SPACE and _dragging:
-            _select(posmod(roundi(_angle), _worlds.size()))
-        _pressed = -1
-        _recent_pick = -1
-        _target_pitch = 0.0
+        _cancel_grab()
         _pointer = Vector2(-1, -1)
+
+
+func _cancel_grab() -> void:
+    if _pressed == SPACE and _dragging:
+        _select(posmod(roundi(_angle), _worlds.size()), true)
+    _pressed = -1
+    _recent_pick = -1
+    _grab_button = MOUSE_BUTTON_NONE
+    _target_pitch = 0.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
     if not _active or not event is InputEventMouseButton or not event.pressed:
+        return
+    if event.canceled or _pressed != -1:
         return
     match event.button_index:
         MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE:
@@ -406,13 +467,10 @@ func _unhandled_input(event: InputEvent) -> void:
                 _pressed = SPACE
             _down = event.position
             _dragging = false
-        MOUSE_BUTTON_RIGHT:
-            get_viewport().set_input_as_handled()
-            _back()
-            return
         MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
             var step := 0.055 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -0.055
-            _zoom_target = clampf(_zoom_target + step, 0.70, 1.14)
+            var ticks: float = event.factor if event.factor > 0.0 else 1.0
+            _zoom_target = clampf(_zoom_target + step * ticks, 0.70, 1.14)
         _:
             return
     get_viewport().set_input_as_handled()

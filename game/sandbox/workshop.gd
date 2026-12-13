@@ -29,6 +29,7 @@ var _bodies: Array[Node3D] = []
 var _entries: Array[Dictionary] = []
 var _bar: Bar
 var _layer: CanvasLayer
+var _surface: Control
 var _ghost: Node3D
 var _key := ""
 var _yaw := 0.0
@@ -60,6 +61,8 @@ var _draft: Draft
 var _grid: Grid
 var _grid_on := true
 var _pending := {}
+var _recalled := {}
+var _redo_layouts: Array[Dictionary] = []
 var _batch: Batch
 var _selected := -1
 var _moving := false
@@ -69,16 +72,23 @@ var _bounds: Dictionary[String, AABB] = {}
 
 
 func _init() -> void:
-    set_process(false)
-    set_process_unhandled_input(false)
     _history.max_steps = 96
+
+
+func _ready() -> void:
+    set_process(_active)
+    set_process_unhandled_input(_active)
 
 
 func setup(camera: Camera3D, water_y: float, content_root: String, save_id: String,
         face: Font, world_key := "") -> void:
+    if not prepare_leave():
+        return
     set_active(false)
     _clear_models()
     _history.clear_history()
+    _recalled = {}
+    _redo_layouts.clear()
     _camera = camera
     _water = water_y
     var parts := save_id.rsplit("/", true, 2)
@@ -103,14 +113,20 @@ func setup(camera: Camera3D, water_y: float, content_root: String, save_id: Stri
         add_child(_grid)
         _batch = Batch.new()
         add_child(_batch)
+        _surface = Control.new()
+        _surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        _surface.clip_contents = true
+        _layer.add_child(_surface)
+        _surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        get_viewport().size_changed.connect(_clip_guides)
         _draft = Draft.new()
-        _layer.add_child(_draft)
+        _surface.add_child(_draft)
         _draft.changed.connect(_draft_changed)
         _draft.apply.connect(_action.bind("apply"))
         _draft.notice.connect(notice.emit)
         _marker = Selection.new()
         _guide = Guide.new()
-        _layer.add_child(_guide)
+        _surface.add_child(_guide)
         _guide.hide()
         _marker.visible = false
         _layer.add_child(_marker)
@@ -124,6 +140,8 @@ func setup(camera: Camera3D, water_y: float, content_root: String, save_id: Stri
         _layout.visible = false
         _layer.add_child(_layout)
         _layout.changed.connect(_layout_changed)
+        _layout.adjustment_started.connect(_draft.start_adjustment)
+        _layout.adjustment_finished.connect(_draft.finish)
         _layout.command.connect(_action)
         _studio.ready_image.connect(_image_ready)
         _bar.picked.connect(select)
@@ -140,18 +158,28 @@ func setup(camera: Camera3D, water_y: float, content_root: String, save_id: Stri
     _marker.setup(face)
     _layout.setup(face)
     _grid.setup(camera, water_y, face)
-    _draft.setup(camera, water_y, face, _layout, _batch, _pose)
+    _draft.setup(camera, water_y, face, _layout, _batch, _pose, _sites)
+    _clip_guides()
     var saved := _store.load_items()
     _pending = _store.draft
+    _draft.load_paused(_store.paused)
     _blocked = _store.last_error
     if _pending and not _models.is_device(_pending.key):
-        _blocked = "草稿设备暂不可用，原存档已保留。"
-        _pending = {}
+        _blocked = "草稿设备不可用，已保留原存档"
     if _blocked.is_empty() and not _replace(saved):
-        _blocked = "沙盘模型暂不可用，原存档已保留。"
-    if not _blocked.is_empty():
-        notice.emit(_blocked)
+        _blocked = "模型加载失败，已保留原存档"
+    # The HUD may not be connected yet. Report the issue once on entry.
     _sync()
+
+
+func _clip_guides() -> void:
+    # Keep projection coordinates in viewport space while clipping the drawn lines.
+    var bottom := Bar.bottom_reserve(get_viewport().get_visible_rect().size)
+    _surface.offset_top = Bar.HUD
+    _surface.offset_bottom = -bottom
+    for overlay: Control in [_draft, _guide]:
+        overlay.offset_top = -Bar.HUD
+        overlay.offset_bottom = bottom
 
 
 func _request_page(keys: Array) -> void:
@@ -165,7 +193,7 @@ func _image_ready(key: String, image: Texture2D) -> void:
 
 
 func _layout_changed() -> void:
-    if _draft.points.size():
+    if _draft.points.size() or _layout.mode() in _draft.paused_modes():
         _dirty = true
     _yaw = _layout.yaw()
     _size = _layout.factor()
@@ -174,15 +202,37 @@ func _layout_changed() -> void:
 
 func _draft_changed() -> void:
     _dirty = true
-    _sync()
+    _layout_changed()
 
 
 var _entrance:Tween
 
+func _restore_on_entry() -> bool:
+    # Never start an edit that a protected save would prevent us from leaving.
+    if not _blocked.is_empty():
+        notice.emit(_blocked)
+        return false
+    if _pending.is_empty() or _resume_layout(_pending, false):
+        return true
+    if _dirty:
+        # A failed temporary save is retryable, including while hidden.
+        notice.emit("草稿模型加载失败，修改尚未保存")
+    else:
+        _blocked = "草稿模型加载失败，已保留原存档"
+        notice.emit(_blocked)
+    return false
+
+
 func set_active(value: bool) -> void:
     if _active == value or not _bar:
         return
+    if not value:
+        _finish_input()
     _active = value
+    if value and not _restore_on_entry():
+        _active = false
+        closed.emit()
+        return
     set_process(value)
     set_process_unhandled_input(value)
     _layer.visible = value
@@ -194,33 +244,29 @@ func set_active(value: bool) -> void:
         _entrance.tween_property(_bar,"scale",Vector2.ONE,0.28).from(Vector2(0.985,0.94))
         _request_page(_bar.visible_keys())
         if _pending:
-            select(_pending.key)
-            _layout.restore_draft(_pending)
-            _layout_changed()
-            _draft.resume(_pending)
             _pending = {}
         elif _editing:
             _sync()
         else:
             var initial := "jet_oase" if _models.has_item("jet_oase") else str(_entries[0].key)
             select(initial if _key.is_empty() else _key)
-        if not _blocked.is_empty():
-            notice.emit(_blocked)
     else:
         _studio.stop()
-        _finish()
         _pending = _draft.snapshot()
         _pointer = Vector2(-1, -1)
-        if _dirty:
-            save()
         _drop_ghost()
+        # A temporary hide may proceed after a failed write. Keep all dirty
+        # state in memory and retry before any destructive stage transition.
+        if _dirty and not _write_snapshot():
+            return
 
 
 func _exit_tree() -> void:
     if _studio:
         _studio.stop()
-    if (_dirty or _drawing or _moving) and _blocked.is_empty():
-        _store.save_items(_items, _draft.snapshot() if _active else _pending)
+    if (_dirty or _drawing or _moving or (_draft and _draft.dragging)) and _blocked.is_empty():
+        var active := _draft.snapshot() if _active else _pending
+        _store.save_items(_items, active, _draft.paused_data(active))
     _models.clear()
 
 
@@ -234,11 +280,13 @@ func restore(items: Array) -> bool:
         notice.emit(_store.last_error)
         return false
     if not _replace(clean):
-        notice.emit("有模型无法载入，沙盘未改变。")
+        notice.emit("模型加载失败，沙盘未变")
         return false
     _before = []
     _drawing = false
     _pending = {}
+    _recalled = {}
+    _redo_layouts.clear()
     _draft.reset()
     _history.clear_history()
     _dirty = true
@@ -246,17 +294,44 @@ func restore(items: Array) -> bool:
     return true
 
 
-func save() -> bool:
+func _finish_input() -> void:
+    if is_inside_tree() and _layout and _inspector:
+        var focus := get_viewport().gui_get_focus_owner()
+        if focus is LineEdit and (_layout.is_ancestor_of(focus) or _inspector.is_ancestor_of(focus)):
+            focus.release_focus()
     _finish()
+
+
+## Call before replacing the stage or quitting. Leaves the live tools intact on failure.
+func prepare_leave() -> bool:
+    _finish_input()
+    return not _dirty or _write_snapshot()
+
+
+func _write_snapshot() -> bool:
     if not _blocked.is_empty():
         notice.emit(_blocked)
         return false
-    if not _store.save_items(_items, _draft.snapshot() if _active else _pending):
+    var active := _draft.snapshot() if _active else _pending
+    if not _store.save_items(_items, active, _draft.paused_data(active)):
         notice.emit(_store.last_error)
         return false
     _dirty = false
-    notice.emit("本地沙盘已保存 · %d 件" % _items.size())
     return true
+
+
+func save() -> bool:
+    _finish_input()
+    if not _write_snapshot():
+        return false
+    notice.emit("已保存到本地")
+    return true
+
+
+## Share the packaged tree pair and its wind materials with the venue.
+## Scenery is owned by the venue and never enters the player's undo stack.
+func scenery_tree(factor: float) -> Node3D:
+    return _models.placed("tree", _bounds, factor)
 
 
 func _clear_models() -> void:
@@ -274,7 +349,7 @@ func _replace(rows: Array) -> bool:
     # Prepare all nodes off-tree before replacing even one existing object.
     var fresh: Array[Node3D] = []
     for row: Dictionary in rows:
-        var model := _model(row.key)
+        var model := _models.placed(row.key, _bounds, row.scale)
         if not model:
             for pending in fresh:
                 pending.free()
@@ -315,7 +390,7 @@ func _pose(point: Vector2, key: String, yaw: float, factor: float) -> Transform3
 
 
 func _drop_ghost() -> void:
-    _draft.reset()
+    _draft.suspend()
     _guide.hide()
     _arc.clear()
     _copy_preview(0)
@@ -336,13 +411,23 @@ func _copy_preview(count: int) -> void:
         add_child(extra)
 
 
-func select(key: String) -> void:
+func select(key: String, report_failure := true) -> void:
     if _active and _ghost and not _editing and _key == key:
         return
     _finish()
     if key != "" and not _models.has_item(key):
-        notice.emit("没有这个建造项目。")
+        if report_failure:
+            notice.emit("找不到该模型")
         return
+    var next: Node3D
+    if _active and not key.is_empty():
+        next = _models.ghost(key, _bounds)
+        if not next:
+            if report_failure:
+                notice.emit("模型加载失败，请检查场景资源")
+            return
+    if _key != key and (_draft.points.size() or _layout.mode() in _draft.paused_modes()):
+        _dirty = true
     _drop_ghost()
     _editing = false
     _selected = -1
@@ -350,30 +435,32 @@ func select(key: String) -> void:
         _yaw = 0.0
         _size = 1.0
     _key = key
-    if _active and key != "":
-        _ghost = _model(key)
-        if _ghost:
-            Models.preview(_ghost, Bar.ORANGE)
-            add_child(_ghost)
-        else:
-            _key = ""
-            notice.emit("模型未就绪，请检查场景资源。")
+    if next:
+        _ghost = next
+        Models.preview(_ghost, Bar.ORANGE)
+        add_child(_ghost)
     _sync()
 
 
 func _sync() -> void:
     if _bar:
-        _bar.sync("@edit" if _editing else _key, _items.size(), _yaw, _size, _snap,
-            _history.has_undo() or _draft.can_undo(), _history.has_redo() or _draft.can_redo(), _grid_on)
         _marker.visible = _selected >= 0
         if _selected < 0:
             _details = false
         _inspector.visible = _details
         var device := _ghost != null and _models.is_device(_key)
-        _layout.set_item(_key)
+        _layout.set_item(_key, _items.size())
         _layout.sync(device, _models.title(_key), _studio.get_image(_key),
             _bounds[_key].size if device else Vector3.ZERO, _yaw, _size)
-        _draft.configure(_key, _ghost, device)
+        _draft.configure(_key, _ghost, device, Storage.LIMIT - _items.size())
+        _layout.set_paused(_draft.paused_modes())
+        if _draft.mode:
+            _yaw = _layout.yaw()
+            _size = _layout.factor()
+        var travel := _can_replay()
+        _bar.sync("@edit" if _editing else _key, _items.size(), _yaw, _size, _snap,
+            _draft.can_undo() or (travel and _history.has_undo()),
+            _draft.can_redo() or (travel and _history.has_redo()), _grid_on)
         _arc = _layout.offsets()
         _copy_preview(maxi(0, _arc.size() - 1))
         if _selected >= 0:
@@ -489,25 +576,53 @@ func _place_arc(point: Vector3) -> void:
 
 func _commit_layout(arc_rows: Array[Dictionary]) -> void:
     if arc_rows.is_empty():
-        notice.emit("布置点不足。")
+        notice.emit("先选圆心" if _draft.mode == "circle" else "路径至少需要 2 个点")
         return
     if _items.size() + arc_rows.size() > Storage.LIMIT or _draft.overflow:
-        notice.emit("空间不足 · 最多 %d 件" % Storage.LIMIT)
+        var remaining := Storage.LIMIT - _items.size()
+        notice.emit("仅余 %d 件" % remaining if remaining > 0 else Storage.LIMIT_ERROR % Storage.LIMIT)
         return
     var seen := {}
     for row in arc_rows:
         var at := Vector2(row.x,row.z)
         if seen.has(at) or not _available(row):
-            notice.emit("曲线超出范围或位置已占用。")
+            notice.emit("位置重合或越界")
             return
         seen[at] = true
-    var previous := _items.duplicate()
-    for row in arc_rows:
-        if not _put(row, -1):
-            _replay(previous)
-            return
+    var start := _items.size()
+    if not _append_layout(arc_rows):
+        return
+    var layout := _draft.snapshot()
     _draft.clear_points(false)
-    _record(previous, "曲线布置")
+    _history.create_action("曲线布置")
+    _history.add_do_method(_append_layout.bind(arc_rows))
+    _history.add_undo_method(_remove_layout.bind(start))
+    if layout:
+        _history.add_undo_method(_recall_layout.bind(layout))
+    _commit_history()
+
+
+func _append_layout(rows: Array[Dictionary]) -> bool:
+    var start := _items.size()
+    for row in rows:
+        if not _put(row, -1):
+            _remove_layout(start)
+            return false
+    _selected = -1
+    _dirty = true
+    return true
+
+
+func _remove_layout(start: int) -> void:
+    # Only devices are appended. Earlier indices and terrain heights stay valid.
+    while _items.size() > start:
+        var i := _items.size() - 1
+        _sites.index_item(i, _items.pop_back(), true)
+        _remove_body(i)
+        _bodies.pop_back()
+    _selected = -1
+    _last_hit = Vector3.INF
+    _dirty = true
 
 
 func _drag(hit: Vector3) -> void:
@@ -530,7 +645,7 @@ func _drag(hit: Vector3) -> void:
 func _stamp(point: Vector3) -> void:
     if absf(point.x) > 10000 or absf(point.z) > 10000:
         _finish()
-        notice.emit("超出建造范围。")
+        notice.emit("超出建造范围")
         return
     if _stroke_count >= STROKE_LIMIT:
         _finish()
@@ -539,9 +654,13 @@ func _stamp(point: Vector3) -> void:
     var slot := _sites.slot(_key, Vector2(point.x, point.z))
     if slot >= 0 and _items[slot] == row:
         return
+    if not _available(row, slot):
+        _finish()
+        notice.emit("树干与已有物件重叠")
+        return
     if slot == -1 and _items.size() >= Storage.LIMIT:
         _finish()
-        notice.emit("沙盘已满 · 最多 %d 件" % Storage.LIMIT)
+        notice.emit(Storage.LIMIT_ERROR % Storage.LIMIT)
         return
     if not _put(row, slot):
         _finish()
@@ -550,8 +669,9 @@ func _stamp(point: Vector3) -> void:
 
 
 func _put(row: Dictionary, slot: int) -> bool:
-    var body := _model(row.key)
+    var body := _models.placed(row.key, _bounds, row.scale)
     if not body:
+        notice.emit("模型加载失败，未放置")
         return false
     add_child(body)
     if slot < 0:
@@ -571,6 +691,8 @@ func _update_row(index: int, row: Dictionary) -> void:
     if not old.is_empty():
         if old.key in TILES:
             _sites.dependents(old, affected)
+        if old.scale != row.scale:
+            Models.update_detail(_bodies[index], row.scale)
         _sites.index_item(index, old, true)
     _items[index] = row
     _sites.index_item(index, row)
@@ -599,6 +721,8 @@ func _pick() -> int:
         var inverse := _bodies[i].global_transform.affine_inverse()
         var box := _bounds[str(_items[i].key)]
         var local: Variant = box.intersects_ray(inverse * eye, inverse.basis * ray)
+        if local != null and _items[i].key == "tree":
+            local = _models.tree_hit(inverse * eye, inverse.basis * ray, local)
         if local != null:
             var distance := eye.distance_to(_bodies[i].global_transform * local)
             if distance <= closest:
@@ -649,15 +773,14 @@ func _move(point: Vector3) -> void:
 func _available(row: Dictionary, except_index := -1) -> bool:
     if absf(row.x) > 10000 or absf(row.z) > 10000:
         return false
-    var existing := _sites.slot(row.key, Vector2(row.x, row.z))
-    return existing < 0 or existing == except_index
+    return _sites.available(row.key, Vector2(row.x, row.z), except_index, row.scale)
 
 
 func _duplicate_selection() -> void:
     if _selected < 0:
         return
     if _items.size() >= Storage.LIMIT:
-        notice.emit("沙盘已满 · 最多 %d 件" % Storage.LIMIT)
+        notice.emit(Storage.LIMIT_ERROR % Storage.LIMIT)
         return
     var source: Dictionary = _items[_selected]
     var row := source.duplicate()
@@ -672,7 +795,7 @@ func _duplicate_selection() -> void:
                 _selected = _items.size() - 1
                 _record(previous, "复制")
             return
-    notice.emit("没有可用位置。")
+    notice.emit("无可用位置")
 
 
 func _change(field: String, value: float) -> void:
@@ -682,7 +805,7 @@ func _change(field: String, value: float) -> void:
     var row: Dictionary = _items[_selected].duplicate()
     row[field] = wrapf(value, 0.0, 360.0) if field == "yaw" else value
     if row.scale < 0.25 or row.scale > 4.0 or not _available(row, _selected):
-        notice.emit("位置已占用或数值超出范围。")
+        notice.emit("位置已占用或数值越界")
         _sync()
         return
     if row != _items[_selected]:
@@ -710,6 +833,8 @@ func _adjust(code: Key, reverse: bool) -> void:
         row[field] = value
         _yaw = row.yaw
         _size = row.scale
+        if not _draft.points.is_empty():
+            _dirty = true
         _sync()
 
 
@@ -746,6 +871,12 @@ func _record(previous: Array, title: String) -> void:
     _history.create_action(title)
     _history.add_do_method(_replay.bind(_items.duplicate()))
     _history.add_undo_method(_replay.bind(previous))
+    _commit_history()
+
+
+func _commit_history() -> void:
+    _recalled = {}
+    _redo_layouts.clear()
     _history.commit_action(false)
     _dirty = true
     _sync()
@@ -778,7 +909,7 @@ func _replay(rows: Array) -> void:
         if available.has(row) and not available[row].is_empty():
             body = available[row].pop_back()
         else:
-            body = _model(row.key)
+            body = _models.placed(row.key, _bounds, row.scale)
             add_child(body)
         bodies.append(body)
     for group: Array in available.values():
@@ -791,11 +922,57 @@ func _replay(rows: Array) -> void:
     _dirty = true
 
 
+func _resume_layout(data: Dictionary, report_failure := true) -> bool:
+    select(data.key, report_failure)
+    if not _ghost or _key != data.key:
+        return false
+    _layout.restore_draft(data)
+    _yaw = _layout.yaw()
+    _size = _layout.factor()
+    _sync()
+    if _draft.snapshot() != data:
+        _draft.resume(data)
+        _sync()
+    return true
+
+
+func _recall_layout(data: Dictionary) -> void:
+    # Undoing an older placement in Edit must not destroy a newer parked sketch.
+    if data.mode in _draft.paused_modes():
+        return
+    _recalled = data
+    if _active:
+        _resume_layout(data)
+    else:
+        _pending = data
+
+
+func _can_replay() -> bool:
+    # A changed sketch owns the next edit. Never overwrite it with an older batch.
+    if not _active:
+        return _pending.is_empty() or _pending == _recalled
+    if _draft.points.is_empty():
+        # Clearing the last point is a local edit, even though nothing is drawn.
+        return not _draft.can_undo()
+    return not _recalled.is_empty() and _draft.snapshot() == _recalled
+
+
+func _leave_recalled() -> void:
+    if _recalled:
+        _draft.discard_recalled(_recalled)
+        _recalled = {}
+        _pending = {}
+        _draft.clear_points(false)
+
+
 func undo() -> void:
     _finish()
     if _draft.history(false):
         return
-    if _history.has_undo():
+    if _history.has_undo() and _can_replay():
+        # Redo must return to the next uncommitted layout after consecutive undos.
+        _redo_layouts.append(_recalled if not _draft.points.is_empty() or _pending else {})
+        _leave_recalled()
         _history.undo()
         _sync()
 
@@ -804,8 +981,12 @@ func redo() -> void:
     _finish()
     if _draft.history(true):
         return
-    if _history.has_redo():
+    if _history.has_redo() and _can_replay():
+        _leave_recalled()
         _history.redo()
+        var next: Dictionary = _redo_layouts.pop_back()
+        if next:
+            _recall_layout(next)
         _sync()
 
 
@@ -837,12 +1018,13 @@ func _action(command: String) -> void:
         "redo": redo()
         "save": save()
         "close":
+            if not prepare_leave():
+                return
             set_active(false)
             closed.emit()
         "snap":
             _snap = not _snap
             _sync()
-            notice.emit("吸附 · 地形六角格，设备半米格" if _snap else "自由放置")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -855,11 +1037,14 @@ func _unhandled_input(event: InputEvent) -> void:
     if not event is InputEventMouse:
         return
     _pointer = event.position
-    if _draft.mode and _draft.on_pointer(event, _point(_pointer)):
-        get_viewport().set_input_as_handled()
-        return
     if event.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
         _finish()
+        return
+    if not _editing and event is InputEventMouseButton and event.pressed \
+            and event.button_index == MOUSE_BUTTON_LEFT and event.shift_pressed and _pick() >= 0:
+        _action("edit")
+    if _draft.mode and _draft.on_pointer(event, _point(_pointer)):
+        get_viewport().set_input_as_handled()
         return
     if event is InputEventMouseMotion:
         if _selected >= 0:
@@ -880,9 +1065,7 @@ func _unhandled_input(event: InputEvent) -> void:
         return
     if not event.pressed:
         _finish()
-    elif _editing or (event.shift_pressed and _pick() >= 0):
-        if not _editing:
-            _action("edit")
+    elif _editing:
         _pick_and_move()
         if event.double_click and _selected >= 0:
             _action("details")
@@ -891,7 +1074,7 @@ func _unhandled_input(event: InputEvent) -> void:
         if point.is_finite():
             _begin(point)
         else:
-            notice.emit("超出建造范围。")
+            notice.emit("超出建造范围")
     get_viewport().set_input_as_handled()
 
 

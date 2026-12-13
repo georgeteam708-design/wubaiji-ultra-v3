@@ -178,18 +178,11 @@ func _jet(row: Dictionary) -> Dictionary:
     if offset + 3 >= samples.size():
         return _missing()
     var pressure := samples[offset] / 255.0
-    var height := float(fixture.get("max_height_m", 12.0))
-    var diameter := float(fixture.get("nozzle_radius_m", 0.05)) * 2000.0
-    var detail := "喷高上限 %s m · 口径 %s mm" % [height, diameter]
     var status := "水压 %d%%" % roundi(pressure * 100.0)
-    if fixture.get("role") == "curtain":
-        detail = "落差 %.2f m · 口径 %s mm" % [maxf(0.0, row.origin.y - _water_y), diameter]
-    else:
+    if fixture.get("role") != "curtain":
         status += " · 仰角 %.1f°" % _elevation(fixture)
-        if row.origin.y < _water_y - 0.1:
-            detail = "上限 %s m · 口径 %s mm" % [String.num(height, 2), String.num(diameter, 2)] + _depth(row.origin.y)
     return {
-        "detail": detail, "status": status, "level": pressure,
+        "status": status, "level": pressure,
         "color": Color8(samples[offset + 1], samples[offset + 2], samples[offset + 3]),
     }
 

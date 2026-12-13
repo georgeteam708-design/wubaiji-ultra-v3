@@ -5,6 +5,12 @@ const _FLATNESS := 0.001
 const _MAX_STEPS := 192
 
 
+class PathSample:
+    var line := PackedVector2Array()
+    var poses: Array[Vector3] = []
+    var length := 0.0
+
+
 static func circle(center: Vector2, radius: float, count: int, start_degrees: float) -> Array[Vector3]:
     var poses: Array[Vector3] = []
     if count < 3 or radius <= 0.0 or not center.is_finite() or not is_finite(radius) or not is_finite(start_degrees):
@@ -81,6 +87,23 @@ static func path(points: PackedVector2Array, spacing: float, smooth: bool, limit
         return poses
     var directions := PackedVector2Array()
     var line := _sample(points, smooth, directions)
+    _walk(line, directions, spacing, limit, poses, false)
+    return poses
+
+
+## One tessellation for the guide, its full length and the capped device preview.
+static func sample_path(points: PackedVector2Array, spacing: float, smooth: bool, limit: int = 512) -> PathSample:
+    var sample := PathSample.new()
+    var directions := PackedVector2Array()
+    sample.line = _sample(points, smooth, directions)
+    if spacing <= 0.0 or not is_finite(spacing):
+        limit = 0
+    sample.length = _walk(sample.line, directions, spacing, limit, sample.poses, true)
+    return sample
+
+
+static func _walk(line: PackedVector2Array, directions: PackedVector2Array, spacing: float,
+        limit: int, poses: Array[Vector3], measure_full: bool) -> float:
     var distance := 0.0
     var epsilon := minf(0.00001, spacing * 0.000001)
     for i in range(1, line.size()):
@@ -102,7 +125,7 @@ static func path(points: PackedVector2Array, spacing: float, smooth: bool, limit
                     tangent = direction
             var yaw := wrapf(-rad_to_deg(tangent.angle()), 0.0, 360.0)
             poses.append(Vector3(point.x, yaw, point.y))
-        if poses.size() == limit:
-            break
         distance = end
-    return poses
+        if not measure_full and poses.size() == limit:
+            break
+    return distance

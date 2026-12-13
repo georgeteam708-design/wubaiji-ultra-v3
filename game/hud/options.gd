@@ -15,6 +15,8 @@ var _host: Node
 var _scaling := Scaling.new()
 var _mode: Button
 var _output: Button
+var _library: Button
+var _music_page := preload("res://hud/music.gd").new()
 var _card := Control.new()
 var _paper := StyleBoxFlat.new()
 var _hot: Dictionary[Button, float] = {}
@@ -78,6 +80,15 @@ func setup(stage: Node) -> void:
         _switches.append(b)
         _travel.append(0.0)
         _motion.append(null)
+    var sound := _switches[4]
+    sound.text = ""
+    sound.position.x = 297
+    sound.size.x = 63
+    sound.tooltip_text = LABELS[4]
+    _library = _button("MusicLibrary", "", Rect2(10, sound.position.y, 287, ROW))
+    _library.accessibility_name = "选择氛围音乐"
+    _library.draw.connect(_draw_library)
+    _library.pressed.connect(open_music)
     _build_exposure()
     _build_weather()
     var photo := _button("Photo", "拍摄", Rect2(20, 416 + EXTRA, 106, 35), true)
@@ -87,6 +98,7 @@ func setup(stage: Node) -> void:
     done.pressed.connect(hide)
     done.draw.connect(_draw_action.bind(done, true))
     _navigation.assign(_switches)
+    _navigation.insert(4, _library)
     _navigation.insert(3, _output)
     if _scaling.available:
         _navigation.insert(1, _mode)
@@ -105,10 +117,49 @@ func setup(stage: Node) -> void:
         item.focus_entered.connect(_select.bind(i))
         item.focus_exited.connect(item.queue_redraw)
         item.draw.connect(_draw_focus.bind(item))
+    _card.add_child(_music_page)
+    _music_page.setup(stage)
+    _music_page.closed.connect(_music_closed)
+    stage.music.changed.connect(_sync_music)
     visibility_changed.connect(_sync_visibility)
     get_window().size_changed.connect(_window_resized, CONNECT_DEFERRED)
     _update_font_sampling()
     _sync_visibility()
+
+
+func open_music() -> void:
+    _music_page.open()
+
+
+func _music_closed() -> void:
+    if is_visible_in_tree():
+        _library.grab_focus()
+
+
+func _sync_music() -> void:
+    if not is_visible_in_tree():
+        return
+    var on: bool = _host.music.enabled()
+    if _switches[4].button_pressed != on:
+        if _motion[4]:
+            _motion[4].kill()
+        _switches[4].set_pressed_no_signal(on)
+        _set_travel(1.0 if on else 0.0, 4)
+    _library.queue_redraw()
+
+
+func _draw_library() -> void:
+    var b := _library
+    var heat := _hot[b]
+    if heat > 0.0:
+        b.draw_rect(Rect2(0, 1, b.size.x, ROW - 1), Color(Style.ORANGE, 0.075 * heat))
+    b.draw_string(_host.face, Vector2(10, 24), LABELS[4], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Style.INK)
+    var ink := Style.INK.lerp(Style.ORANGE.darkened(0.18), heat)
+    var title := "选曲" if _host.music.selected.is_empty() else "本地配乐"
+    b.draw_string(_host.face, Vector2(100, 24), title, HORIZONTAL_ALIGNMENT_RIGHT, 159, 15, ink)
+    var center := Vector2(271 + 2 * heat, 18)
+    b.draw_polyline(PackedVector2Array([center + Vector2(-3, -5), center + Vector2(2, 0),
+        center + Vector2(-3, 5)]), ink, 1.6, true)
 
 
 func _click_selector(b: Button) -> void:
@@ -304,12 +355,13 @@ func _sync_visibility() -> void:
         if tween:
             tween.kill()
     if not is_visible_in_tree():
+        _music_page.dismiss()
         return
     var mode := DisplayServer.window_get_mode()
     var states := [
         _host.high, get_viewport().use_taa, _host.weather.environment.glow_enabled,
         mode in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN],
-        _host.music.playing,
+        _host.music.enabled(),
     ]
     for i in _switches.size():
         _switches[i].set_pressed_no_signal(states[i])
@@ -339,8 +391,11 @@ func _apply_switch(on: bool, index: int) -> void:
             _scaling.set_fullscreen(on)
             _sync_output()
         4:
+            var reason: String = _host.music.blocked()
+            if not reason.is_empty():
+                _host.hud.notice(reason)
             _host.sound(on)
-            _switches[index].set_pressed_no_signal(_host.music.playing)
+            _switches[index].set_pressed_no_signal(_host.music.enabled())
     if _motion[index]:
         _motion[index].kill()
     var target := 1.0 if _switches[index].button_pressed else 0.0
@@ -373,29 +428,50 @@ func _draw_focus(item: Control) -> void:
         item.draw_line(Vector2(2, 9), Vector2(2, item.size.y - 9), Style.ORANGE, 2.0)
 
 
+func _move_focus(step: int, weather_row: bool) -> void:
+    # Treat the radio group as one Tab stop. Arrows choose a specific preset.
+    var index := _selected
+    if weather_row:
+        index = _navigation.find(_weather.front() if step < 0 else _weather.back())
+    for i in _navigation.size():
+        index = posmod(index + step, _navigation.size())
+        var item := _navigation[index]
+        if not item.is_visible_in_tree() or (item is Button and item.disabled):
+            continue
+        if item is Button and item.button_group == _weather_group:
+            _weather[_host.climate_index].grab_focus()
+        else:
+            item.grab_focus()
+        return
+
+
 func _input(event: InputEvent) -> void:
-    if not event is InputEventKey or not event.pressed or _navigation.is_empty():
+    if not event is InputEventKey or not is_visible_in_tree() or _navigation.is_empty():
+        return
+    # Keep all key events here, including releases and unbound stage shortcuts.
+    get_viewport().set_input_as_handled()
+    if not event.pressed or event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
+        return
+    var key: Key = event.keycode
+    if event.echo and key not in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
+        return
+    if key == KEY_F2:
+        hide()
+        return
+    if _music_page.visible:
+        _music_page.handle_key(event)
         return
     var current := _navigation[_selected]
     var weather_row: bool = current is Button and current.button_group == _weather_group
-    var key: Key = event.keycode
-    # Release native button focus before the stage receives playback and view keys.
-    if key in [KEY_SPACE, KEY_TAB]:
-        current.release_focus()
-        return
-    if event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
-        return
-    var step := -1 if key in [KEY_LEFT, KEY_UP] else 1
+    var step := -1 if key in [KEY_LEFT, KEY_UP] or (key == KEY_TAB and event.shift_pressed) else 1
     match key:
-        KEY_UP, KEY_DOWN:
-            var next := posmod(_selected + step, _navigation.size())
-            if weather_row:
-                next = _navigation.find(_exposure) if step < 0 else _navigation.find(_weather.back()) + 1
-            if _navigation[next] is Button and _navigation[next].button_group == _weather_group:
-                _weather[_host.climate_index].grab_focus()
-            else:
-                _navigation[next].grab_focus()
+        KEY_ESCAPE:
+            hide()
+        KEY_TAB, KEY_UP, KEY_DOWN:
+            _move_focus(step, weather_row)
         KEY_LEFT, KEY_RIGHT:
+            if current is Button and current.disabled:
+                return
             current.grab_focus()
             if current == _mode or current == _output:
                 if not event.echo:
@@ -409,9 +485,9 @@ func _input(event: InputEvent) -> void:
             elif _switches.has(current):
                 current.button_pressed = step > 0
             else:
-                _navigation[posmod(_selected + step, _navigation.size())].grab_focus()
-        KEY_ENTER, KEY_KP_ENTER:
-            if not event.echo and current is Button:
+                _move_focus(step, weather_row)
+        KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+            if current is Button and not current.disabled:
                 if current == _mode or current == _output:
                     _cycle_selector(current, 1)
                 elif weather_row:
@@ -420,9 +496,6 @@ func _input(event: InputEvent) -> void:
                     current.button_pressed = not current.button_pressed
                 else:
                     current.pressed.emit()
-        _:
-            return
-    get_viewport().set_input_as_handled()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -465,13 +538,14 @@ func _draw_switch(index: int) -> void:
     var b := _switches[index]
     var heat := _hot[b]
     if heat > 0:
-        b.draw_rect(Rect2(0, 1, 350, ROW - 1), Color(Style.ORANGE, 0.075 * heat))
+        b.draw_rect(Rect2(0, 1, b.size.x, ROW - 1), Color(Style.ORANGE, 0.075 * heat))
     var progress := _travel[index]
     var rail := Color(Style.INK, 0.36).lerp(Style.ORANGE, progress)
-    b.draw_rect(Rect2(314, 10, 18, 17), rail)
-    b.draw_arc(Vector2(314, 18.5), 4.25, PI / 2, PI * 1.5, 24, rail, 8.5, true)
-    b.draw_arc(Vector2(332, 18.5), 4.25, -PI / 2, PI / 2, 24, rail, 8.5, true)
-    var center := Vector2(314 + 18 * progress, 18.5)
+    var start := b.size.x - 36
+    b.draw_rect(Rect2(start, 10, 18, 17), rail)
+    b.draw_arc(Vector2(start, 18.5), 4.25, PI / 2, PI * 1.5, 24, rail, 8.5, true)
+    b.draw_arc(Vector2(start + 18, 18.5), 4.25, -PI / 2, PI / 2, 24, rail, 8.5, true)
+    var center := Vector2(start + 18 * progress, 18.5)
     b.draw_circle(center, 5.2 if _held == index else 6.1 + heat * 0.5, Style.IVORY, true, -1, true)
 
 

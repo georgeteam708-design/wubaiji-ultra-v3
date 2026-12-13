@@ -4,6 +4,7 @@ extends RefCounted
 const Assets := preload("res://assets.gd")
 const Biomes := preload("res://sandbox/biomes.gd")
 const Nozzle := preload("res://water/nozzle.gd")
+const TreeDetail := preload("res://sandbox/tree_detail.gd")
 const TITLES := {
     "land": "地块",
     "water": "水面",
@@ -22,6 +23,8 @@ const TILE_RADIUS := 3.0
 var _root := ""
 var _assets := Assets.new()
 var _templates: Dictionary[String, Node3D] = {}
+var _reduced: Dictionary[String, Mesh] = {}
+var _tree: TreeDetail
 var _jet_mesh: Mesh
 var _jet_checked := false
 var _world := ""
@@ -229,6 +232,8 @@ static func _free_templates(templates: Dictionary[String, Node3D]) -> void:
 
 func clear() -> void:
     _free_templates(_templates)
+    _reduced.clear()
+    _tree = null
     _equipment.clear()
     _assets.clear()
     _jet_mesh = null
@@ -256,6 +261,116 @@ func measured(key: String, bounds_cache: Dictionary) -> Node3D:
             box = box.merge(local * bounds)
         bounds_cache[key] = box
     return model
+
+
+static func _single_mesh(node: Node3D) -> MeshInstance3D:
+    # The equipment bake produces one rigid mesh at the placement origin.
+    while node and node.transform.is_equal_approx(Transform3D.IDENTITY):
+        if node is MeshInstance3D:
+            if node.get_child_count() == 0 and node.mesh and not node.skin \
+                    and node.mesh.get_surface_count() and not node.mesh.get_blend_shape_count():
+                return node
+            return null
+        if node.get_child_count() != 1:
+            return null
+        node = node.get_child(0) as Node3D
+    return null
+
+
+func _load_reduced(key: String, box: AABB) -> Mesh:
+    # Motion exports use the same neutral bind pose. The extra UV data is inert here.
+    for folder in ["equipment/lod", "equipment/motion/lod"]:
+        var path := _root.path_join(folder).path_join(key + ".glb")
+        if not FileAccess.file_exists(path) or not _has_glb_header(path):
+            continue
+        var source := _assets.load_glb(path, false)
+        if not source:
+            continue
+        var part := _single_mesh(source)
+        var mesh: Mesh = part.mesh if part else null
+        source.free()
+        if not mesh:
+            continue
+        var other := mesh.get_aabb()
+        if other.has_volume() and absf(other.position.y - box.position.y) <= 0.001 \
+                and other.get_center().distance_to(box.get_center()) <= 0.01 \
+                and (other.size - box.size).abs().length() <= minf(0.025, box.get_longest_axis_size() * 0.03):
+            return mesh
+    return null
+
+
+func _detail_pair(body: Node3D, key: String) -> MeshInstance3D:
+    if not body or not _equipment.has(key):
+        return null
+    var high := _single_mesh(body)
+    if not high:
+        return null
+    if not _reduced.has(key):
+        _reduced[key] = _load_reduced(key, high.mesh.get_aabb())
+    return high if _reduced[key] else null
+
+
+func _load_tree_lod() -> Node3D:
+    var path := _root.path_join("brush/tree_lod.glb")
+    if not FileAccess.file_exists(path) or not _has_glb_header(path):
+        return null
+    return _assets.load_glb(path, false)
+
+
+func _tree_detail(body: Node3D) -> TreeDetail:
+    if not _tree:
+        _tree = TreeDetail.new()
+        _tree.setup(body, _load_tree_lod)
+    return _tree
+
+
+func tree_hit(origin: Vector3, direction: Vector3, box_hit: Vector3) -> Variant:
+    return _tree.hit(origin, direction.normalized(), box_hit) if _tree else box_hit
+
+
+func ghost(key: String, bounds_cache: Dictionary) -> Node3D:
+    var body := measured(key, bounds_cache)
+    if body and key == "tree":
+        _tree_detail(body).preview(body)
+        return body
+    var high := _detail_pair(body, key)
+    if high:
+        high.mesh = _reduced[key]
+    return body
+
+
+func placed(key: String, bounds_cache: Dictionary, factor: float) -> Node3D:
+    var body := measured(key, bounds_cache)
+    if body and key == "tree":
+        var pairs := _tree_detail(body).place(body)
+        if not pairs.is_empty():
+            body.set_meta(&"detail_pair", pairs)
+            update_detail(body, factor)
+        return body
+    var high := _detail_pair(body, key)
+    if high:
+        var low := MeshInstance3D.new()
+        low.mesh = _reduced[key]
+        high.custom_aabb = high.mesh.get_aabb().merge(low.mesh.get_aabb())
+        low.custom_aabb = high.custom_aabb
+        body.add_child(low)
+        body.set_meta(&"detail_pair", [high, low])
+        update_detail(body, factor)
+    return body
+
+
+static func update_detail(body: Node3D, factor: float) -> void:
+    if not body or not body.has_meta(&"detail_pair"):
+        return
+    var pairs: Array = body.get_meta(&"detail_pair")
+    for i in range(0, pairs.size(), 2):
+        var high: MeshInstance3D = pairs[i]
+        var low: MeshInstance3D = pairs[i + 1]
+        var distance := maxf(2.0, high.custom_aabb.get_longest_axis_size() * 6.0) * factor
+        high.visibility_range_end = distance
+        low.visibility_range_begin = distance
+        high.visibility_range_end_margin = distance * 0.04
+        low.visibility_range_begin_margin = distance * 0.04
 
 
 static func preview(ghost: Node3D, accent: Color) -> void:

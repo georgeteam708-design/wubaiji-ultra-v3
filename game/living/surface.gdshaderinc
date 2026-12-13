@@ -97,6 +97,19 @@ vec3 relief_layer(vec3 broad, vec3 fine, float weight) {
     return 0.5 + 0.5 * n;
 }
 
+// Mikkelsen's surface gradient in view space. Derive the unfiltered
+// displacement first so no second-order screen derivatives are needed.
+vec3 stone_normal(vec3 pos, vec3 n, float height, float coverage) {
+    vec3 dx = dFdx(pos);
+    vec3 dy = dFdy(pos);
+    vec3 across = cross(dy, n);
+    vec3 along = cross(n, dx);
+    float area = dot(dx, across);
+    vec3 gradient = across * dFdx(height) + along * dFdy(height);
+    gradient *= sign(area) / max(abs(area), 1e-9);
+    return normalize(n - gradient * coverage / max(1.0, 2.5 * length(gradient)));
+}
+
 void fragment() {
     vec3 base = tint.rgb * COLOR.rgb;
     if (painted) {
@@ -106,10 +119,12 @@ void fragment() {
     if (packed_pbr) {
         channels = texture(orm, UV).rgb;
     }
-    if (occlusion) {
-        AO = channels.r;
-        AO_LIGHT_AFFECT = ao_light;
-    }
+    // Opaque quay meshes store sky visibility in their vertex alpha.
+    // This must not enable transparency or shadow the direct sun twice.
+    float access = occlusion ? channels.r : 1.0;
+    if (quay) access *= clamp(COLOR.a, 0.19, 1.0);
+    AO = access;
+    AO_LIGHT_AFFECT = occlusion ? ao_light : (quay ? 0.08 : 0.0);
     if (!FRONT_FACING) {
         NORMAL = -NORMAL;
     }
@@ -217,6 +232,9 @@ void fragment() {
                 float resolve = 1.0 - smoothstep(0.06, 0.42, max(pixel.x, pixel.y));
                 float porosity = fault(plane * 17.0 + wear) - 0.5;
                 float variation = fault(floor(q) + vec2(1.0, 52.0)) - 0.5;
+                vec2 edge = smoothstep(vec2(0.458, 0.416), vec2(0.5), mortar);
+                float height = porosity * 0.004 - max(edge.x, edge.y) * 0.012;
+                NORMAL = stone_normal(VERTEX, NORMAL, height, resolve);
                 base *= 1.0 + resolve * (-0.41 * joints + 0.16 * variation + 0.115 * porosity);
                 grain = clamp(grain + resolve * (joints * 0.17 + 0.12 * porosity), 0.27, 1.0);
             }
@@ -298,8 +316,9 @@ void fragment() {
         float street = urban * (1.0 - smoothstep(3.0, 57.0, place.y));
         float block = fault(place.xz * 0.044);
         float sky_view = 1.0 - street * (0.77 - 0.24 * block);
-        AO = sky_view;
-        AO_LIGHT_AFFECT = 0.26;
+        // Local occluders and the distant skyline overlap at street level.
+        AO = min(sky_view, access);
+        AO_LIGHT_AFFECT = mix(0.08, 0.21, street);
         if (finish == TOWER) {
             // Louvres cast a local shadow and attenuate the sky reflection
             // between blocks. Avoid bright mirror glass all the way down.

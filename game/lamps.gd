@@ -1,14 +1,16 @@
 extends MultiMeshInstance3D
 ## The lens and its halo share the same batch and RGB / lift channels.
-var _rig: Array = []
+var _lamp_slots := PackedInt32Array()
+var _lift_slots := PackedInt32Array()
 var _rgb: PackedByteArray
 var _lift: PackedByteArray
 var _strip: ImageTexture
+var _last_rgb := PackedByteArray()
+var _last_lift := PackedByteArray()
 var _last := -1
 var _length := 0
 var _lift_count := 0
 var _origins := PackedVector3Array()
-var _offsets := PackedVector3Array()
 var _spans := PackedVector3Array()
 
 func setup(data: Dictionary) -> void:
@@ -54,10 +56,10 @@ func setup(data: Dictionary) -> void:
         bounds=bounds.expand(p+low).expand(p+high)
         batch.set_instance_transform(dev.lamp_index,Transform3D(Basis.IDENTITY,p))
         if dev.has("lift_index"):
-            _origins.append(p)
-            _offsets.append(low)
+            _lamp_slots.append(int(dev.lamp_index))
+            _lift_slots.append(int(dev.lift_index))
+            _origins.append(p + low)
             _spans.append(high-low)
-            _rig.append(dev)
     batch.custom_aabb = bounds.grow(1.4)
     multimesh=batch
 
@@ -67,11 +69,17 @@ func sample(frame: int) -> void:
     var start := frame * width
     if start < 0 or start + width > _rgb.size(): return
     _last = frame
-    # One upload for all colours. Only moving lifts require CPU transforms.
-    var strip := Image.create_from_data(_length, 1, false, Image.FORMAT_RGB8, _rgb.slice(start, start + width))
-    _strip.update(strip)
-    for i in _rig.size():
-        var dev: Dictionary = _rig[i]
-        var amount := _lift[frame*_lift_count+int(dev.lift_index)] / 255.0
-        var p := _origins[i]+_offsets[i]+_spans[i]*amount
-        multimesh.set_instance_transform(dev.lamp_index,Transform3D(Basis.IDENTITY,p))
+    # The probe follows the timeline even when the colours hold across frames.
+    var colors := _rgb.slice(start, start + width)
+    if colors != _last_rgb:
+        _last_rgb = colors
+        _strip.update(Image.create_from_data(_length, 1, false, Image.FORMAT_RGB8, colors))
+    if _lift_slots.is_empty(): return
+    var travel := _lift.slice(frame * _lift_count, (frame + 1) * _lift_count)
+    if travel == _last_lift: return
+    _last_lift = travel
+    var batch := multimesh
+    for i in _lift_slots.size():
+        var amount := travel[_lift_slots[i]] / 255.0
+        var p := _origins[i] + _spans[i] * amount
+        batch.set_instance_transform(_lamp_slots[i], Transform3D(Basis.IDENTITY, p))

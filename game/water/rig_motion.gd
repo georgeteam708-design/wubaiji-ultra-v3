@@ -7,13 +7,21 @@ const NODE_CAP := 32
 const MODELS := ["jet_dual_rig", "jet_duckbill", "jet_phoenix", "jet_oase"]
 
 var materials := {}
-var _arms := {}
+# The rings share a single MultiMesh across all models. Their local origins
+# are individual lenses, whereas body vertices are in model bind space.
+var ring_joints := PackedVector4Array()
+var ring_material: ShaderMaterial
+var _ring_slots := {}
+var _ring_offsets := PackedVector4Array()
+var _park_texture: Texture2D
+var _parked := false
 var axes: Texture2D
 var _samples: Texture2D
 var _columns := PackedInt32Array()
 
 
 func configure(streams: ShaderMaterial) -> void:
+    ring_joints.resize(NODE_CAP)
     axes = streams.get_shader_parameter("axes") as Texture2D
     _samples = streams.get_shader_parameter("launches") as Texture2D
     if axes:
@@ -52,6 +60,7 @@ func _bind(key: String, data: Dictionary) -> void:
     var joints := PackedVector4Array()
     joints.resize(NODE_CAP)
     var followers := {}
+    var lamp_nodes := 0
     var hub := Vector3.ZERO
     for node: Dictionary in data.nodes:
         if node.get("control_semantic") == "motor_y_rad":
@@ -61,7 +70,7 @@ func _bind(key: String, data: Dictionary) -> void:
         followers[int(link.node_id)] = link
     for node: Dictionary in data.nodes:
         var id := int(node.node_id)
-        if id <= 0 or id >= NODE_CAP:
+        if id <= 0 or id >= NODE_CAP or node.get("kind", "") == "fixed":
             continue
         var semantic: String = node.get("control_semantic", "")
         var driver := 0
@@ -81,20 +90,41 @@ func _bind(key: String, data: Dictionary) -> void:
             var link: Dictionary = followers[id]
             driver = int(link.driver_node_id)
             pivot = Assets.vec(link.target_pivot_bind)
+            lamp_nodes |= 1 << id
         joints[id] = Vector4(pivot.x, pivot.y, pivot.z, driver)
-    var arms := PackedFloat32Array()
+    var slots := PackedInt32Array()
+    # The seal, reflector and chips share a mount on both mesh levels.
+    # Keep the origin in bind space so it tracks the yoke without another pose upload.
+    var optics := PackedVector4Array()
+    optics.resize(NODE_CAP)
     for lamp: Dictionary in data.lamps:
-        var mount := joints[int(lamp.mount_node_id)]
+        var id := int(lamp.get("mount_node_id", 0))
+        if id <= 0 or id >= NODE_CAP:
+            slots.append(-1)
+            continue
+        var mount := joints[id]
         var center := Assets.vec(lamp.lens_center_bind)
-        arms.append(center.y - mount.y if mount.w > 0.0 else 0.0)
+        optics[id] = Vector4(center.x, center.y, center.z, lamp.get("source_radius_reference", 0.0))
+        if mount.w != 1.0 and mount.w != 2.0:
+            slots.append(-1)
+            continue
+        var offset := Vector3(mount.x, mount.y, mount.z) - center
+        var joint := Vector4(offset.x, offset.y, offset.z, mount.w)
+        var slot := -1
+        if _ring_offsets.size() < NODE_CAP:
+            slot = _ring_offsets.size()
+            _ring_offsets.append(joint)
+        slots.append(slot)
     var material := ShaderMaterial.new()
     material.shader = Steel
     material.set_shader_parameter("articulated", true)
     material.set_shader_parameter("axes", axes)
     material.set_shader_parameter("launches", _samples)
     material.set_shader_parameter("linkage", joints)
+    material.set_shader_parameter("lens_optics", optics)
+    material.set_shader_parameter("lamp_nodes", lamp_nodes)
     materials[key] = material
-    _arms[key] = arms
+    _ring_slots[key] = slots
 
 
 func motor(key: String, fixture: Dictionary) -> int:
@@ -104,9 +134,51 @@ func motor(key: String, fixture: Dictionary) -> int:
     return index if index >= 0 and index < axes.get_width() else -1
 
 
-func arm(key: String, index: int) -> float:
-    var lengths: PackedFloat32Array = _arms[key]
-    return lengths[index] if index < lengths.size() else 0.0
+func follows_lamps(key: String, fixture: Dictionary) -> bool:
+    var mode: String = fixture.get("lamp_mount", "sleeve" if key == "jet_oase" else "fixed")
+    return mode == "sleeve" or mode == "frame"
+
+
+func body_custom(key: String, fixture: Dictionary) -> Color:
+    var drive := motor(key, fixture)
+    return Color(column(drive) + 1, drive + 1, 1.0 if follows_lamps(key, fixture) else 0.0, 0)
+
+
+func ring_custom(key: String, j: int, index: int, motor_index: int, model_to_ring: float,
+        follows: bool = true) -> Color:
+    if motor_index < 0 or not _ring_slots.has(key):
+        return Color(index, 0, 0, 0)
+    var slots: PackedInt32Array = _ring_slots[key]
+    var slot := slots[j] if j < slots.size() else -1
+    var seal := 1.0 if column(motor_index) >= 0 else 0.0
+    if slot < 0 or not follows:
+        # Keep the motor index for the shutdown dimmer, without rotating the lamp.
+        return Color(index, -motor_index - 1, 0, seal)
+    if ring_joints[slot].w == 0.0:
+        var lever := _ring_offsets[slot]
+        ring_joints[slot] = Vector4(lever.x * model_to_ring, lever.y * model_to_ring,
+            lever.z * model_to_ring, lever.w)
+    return Color(index, motor_index + 1, slot, seal)
+
+
+func set_park(poses: Texture2D, active: bool) -> void:
+    # The driver updates the same texture in place. Neither the lens table nor
+    # a running water stream is necessary to park a dry installation.
+    var enabled := active and poses != null
+    var texture := poses if enabled else null
+    if _parked == enabled and _park_texture == texture:
+        return
+    _parked = enabled
+    _park_texture = texture
+    for material: ShaderMaterial in materials.values():
+        _set_park_material(material)
+    if ring_material:
+        _set_park_material(ring_material)
+
+
+func _set_park_material(material: ShaderMaterial) -> void:
+    material.set_shader_parameter("park_axes", _park_texture)
+    material.set_shader_parameter("parked", _parked)
 
 
 func set_row(row: int) -> void:

@@ -6,6 +6,9 @@ var pitch := 0.113
 var radius := 60.0
 var water_y := 0.0
 var _drag := 0
+var _input_blocked := false
+var _unfocused := false
+var _held: Dictionary[Key, bool] = {}
 var home := Vector3(0,6,-4.5)
 var distance := 60.0
 var tilt := 0.113
@@ -250,11 +253,43 @@ func construction(active:bool) -> void:
             _fly(_return_pose.target,_return_pose.yaw,_return_pose.pitch,_return_pose.radius)
         _return_pose.clear()
 
+func _cancel_navigation() -> void:
+    _drag = 0
+    _held.clear()
+
+func set_input_blocked(value: bool) -> void:
+    if value == _input_blocked:
+        return
+    _input_blocked = value
+    _cancel_navigation()
+
 func _notification(what: int) -> void:
-    if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or what == NOTIFICATION_DISABLED:
+    match what:
+        NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+            _unfocused = true
+            _cancel_navigation()
+        NOTIFICATION_WM_WINDOW_FOCUS_IN:
+            _unfocused = false
+        NOTIFICATION_DISABLED, NOTIFICATION_EXIT_TREE:
+            _cancel_navigation()
+
+func _editing() -> bool:
+    var focused := get_viewport().gui_get_focus_owner()
+    return focused is LineEdit or focused is TextEdit
+
+# Only an unhandled press can start flying. Releases can be consumed by controls.
+func _input(event: InputEvent) -> void:
+    if event is InputEventMouseButton and not event.pressed and event.button_index == _drag:
         _drag = 0
+    if event is InputEventKey and not _held.is_empty():
+        if event.ctrl_pressed or event.alt_pressed or event.meta_pressed or event.keycode in [KEY_CTRL, KEY_ALT, KEY_META]:
+            _held.clear()
+        elif not event.pressed:
+            _held.erase(event.keycode)
 
 func _unhandled_input(event: InputEvent) -> void:
+    if _input_blocked or _unfocused or not current:
+        return
     if event is InputEventMouseButton:
         if event.button_index in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
             if event.pressed: _interrupt()
@@ -275,24 +310,35 @@ func _unhandled_input(event: InputEvent) -> void:
             pitch = clampf(pitch + event.relative.y * 0.004, -1.27, 1.54)
         elif _drag == MOUSE_BUTTON_MIDDLE and event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
             target += (basis.y * event.relative.y - basis.x * event.relative.x) * radius / get_viewport().size.y
-    if event is InputEventKey and event.pressed and event.keycode == KEY_HOME:
-        reset_view()
-    if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_V:
-        var focused := get_viewport().gui_get_focus_owner()
-        if _construction or not current or event.get_modifiers_mask() != 0:
+    if event is InputEventKey and event.pressed and not event.echo:
+        if event.ctrl_pressed or event.alt_pressed or event.meta_pressed or _editing():
             return
-        if focused is LineEdit or focused is TextEdit or not _has_show:
-            return
-        toggle_spectator()
-        get_viewport().set_input_as_handled()
+        match event.keycode:
+            KEY_W, KEY_A, KEY_S, KEY_D, KEY_Q, KEY_E:
+                _held[event.keycode] = true
+            KEY_HOME:
+                reset_view()
+            KEY_V:
+                if not _construction and not event.shift_pressed and _has_show:
+                    toggle_spectator()
+                    get_viewport().set_input_as_handled()
+
+func _movement() -> Vector3:
+    if _held.is_empty():
+        return Vector3.ZERO
+    if not current or _editing() or Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_ALT) or Input.is_key_pressed(KEY_META):
+        _held.clear()
+        return Vector3.ZERO
+    return Vector3(int(_held.has(KEY_D)) - int(_held.has(KEY_A)),
+        int(_held.has(KEY_E)) - int(_held.has(KEY_Q)),
+        int(_held.has(KEY_S)) - int(_held.has(KEY_W)))
 
 func _process(delta: float) -> void:
-    var move := Vector3(int(Input.is_key_pressed(KEY_D)) - int(Input.is_key_pressed(KEY_A)),
-        int(Input.is_key_pressed(KEY_E)) - int(Input.is_key_pressed(KEY_Q)),
-        int(Input.is_key_pressed(KEY_S)) - int(Input.is_key_pressed(KEY_W)))
-    if get_viewport().gui_get_focus_owner() is LineEdit: move = Vector3.ZERO
-    var speed := clampf(radius * 0.45, 2.0, 80.0) * (2.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
-    if move.length_squared()>0.0: _interrupt()
+    var move := _movement()
+    if move != Vector3.ZERO:
+        _interrupt()
+        var speed := clampf(radius * 0.45, 2.0, 80.0) * (2.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
+        target += move.normalized().rotated(Vector3.UP, yaw) * delta * speed
     if _transition>0.0:
         _transition=maxf(0.0,_transition-delta)
         var t:=smoothstep(0.0,1.0,1.0-_transition/FLIGHT)
@@ -301,7 +347,6 @@ func _process(delta: float) -> void:
         position=_start_target.lerp(target,t)+basis.z*lerpf(_start_radius,radius,t)
         position.y=maxf(position.y,water_y+0.22)
         return
-    target += move.normalized().rotated(Vector3.UP, yaw) * delta * speed
     target.y = maxf(target.y, water_y)
     _place(1.0 - exp(-15.0 * delta))
 

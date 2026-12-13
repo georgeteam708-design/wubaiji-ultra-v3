@@ -1,6 +1,8 @@
 extends Control
 ## Metric, local-only layout. The arc is specified by its signed central angle and chord spacing.
 signal changed
+signal adjustment_started
+signal adjustment_finished
 signal command(id: String)
 const Bar := preload("res://sandbox/bar.gd")
 const MODES := ["single", "arc", "circle", "path"]
@@ -31,8 +33,12 @@ var _show_metric := false
 var _mode := 0
 var _smooth := false
 var _summary := ""
+var _capacity := ""
 var _head := 0.0
 var _active := false
+var _show_summary := false
+var _paused: Array = []
+var _camera_buttons := Rect2()
 
 
 func setup(face: Font) -> void:
@@ -41,6 +47,7 @@ func setup(face: Font) -> void:
     _jet = false
     _smooth = false
     _summary = ""
+    _paused.clear()
     _show_metric = false
     theme = Theme.new()
     theme.default_font = _face
@@ -74,20 +81,23 @@ func setup(face: Font) -> void:
             slider.add_theme_stylebox_override(style, blank)
         for icon in ["grabber", "grabber_highlight", "grabber_disabled"]:
             slider.add_theme_icon_override(icon, thumb)
+        slider.drag_started.connect(adjustment_started.emit)
+        slider.drag_ended.connect(adjustment_finished.emit.unbind(1))
         slider.value_changed.connect(_change.bind(i))
         _sliders.append(slider)
         add_child(slider)
         _edits.append(_editor(i))
     var names := ["Single", "Curve", "Circle", "Path", "Smooth", "Clear", "Apply", "JetLine", "JetRing"]
-    var titles := ["单件", "弧线", "整圆", "自由路径", "平滑", "清空", "完成", "直排", "环形"]
+    var titles := ["单件", "弧线", "整圆", "路径", "平滑", "清空", "放置", "直排", "环形"]
     for i in names.size():
         var button := Button.new()
         button.name = names[i]
         button.accessibility_name = titles[i]
+        button.toggle_mode = i == 4
         button.focus_mode = FOCUS_NONE
         button.mouse_force_pass_scroll_events = false
         button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-        for style in ["normal","pressed","focus","hover"]:
+        for style in ["normal","pressed","focus","hover","hover_pressed"]:
             button.add_theme_stylebox_override(style, blank)
         button.mouse_entered.connect(queue_redraw)
         button.mouse_exited.connect(queue_redraw)
@@ -106,11 +116,22 @@ func setup(face: Font) -> void:
 
 
 func _ready() -> void:
-    get_viewport().size_changed.connect(_layout)
+    get_viewport().size_changed.connect(_resize)
+    _resize()
+
+
+func _resize() -> void:
+    var screen := get_viewport_rect().size
+    _camera_buttons = Rect2()
+    if screen.x >= Bar.MIN_NAV_WIDTH and screen.y >= 460:
+        var regions := Bar.Navigation.regions(screen)
+        var top: Rect2 = regions.Area
+        _camera_buttons = top.merge(regions.Photo).grow(8.0)
     _layout()
 
 
-func set_item(key: String) -> void:
+func set_item(key: String, placed := 0) -> void:
+    _capacity = "%d / %d" % [placed, Bar.Storage.LIMIT]
     var jet := key == "jet"
     if _jet == jet:
         return
@@ -134,6 +155,12 @@ func sync(enabled: bool, title: String, image: Texture2D, extents: Vector3, yaw:
 
 func mode() -> String:
     return MODES[_mode]
+
+
+func set_paused(modes: Array) -> void:
+    if _paused != modes:
+        _paused = modes.duplicate()
+        queue_redraw()
 
 
 func radius() -> float:
@@ -176,12 +203,14 @@ func restore_draft(data: Dictionary) -> void:
     _layout()
 
 
-func summary(amount: int, length_m: float, step_m: float, points: int) -> void:
+func summary(amount: int, length_m: float, step_m: float, points: int, issue := "") -> void:
     var line := ""
-    if _mode == 2:
-        line = "周长 %.2f m   ·   间距 %.2f m" % [length_m, step_m]
-    elif _mode == 3:
-        line = "%d 件   ·   %.2f m   ·   %d 控制点" % [amount, length_m, points]
+    if not issue.is_empty():
+        line = issue
+    elif amount > 0 and _mode == 2:
+        line = "周长 %.2f m · 间距 %.2f m" % [length_m, step_m]
+    elif amount > 0 and _mode == 3:
+        line = "%d 件 · %.2f m · %d 点" % [amount, length_m, points]
         if step_m > 0 and absf(step_m - gap()) >= 0.005:
             line = "%d 件 · %.2f m · 实距 %.2f m · %d 点" % [amount, length_m, step_m, points]
     if _summary != line:
@@ -349,18 +378,39 @@ func _layout() -> void:
     if not _active or not is_inside_tree():
         return
     var screen := get_viewport_rect().size
-    var room := screen.y - Bar.HUD - (173 if screen.x < 700 else 146)
+    var margin := 5.0 if screen.y < 460 else 10.0
+    var room := screen.y - Bar.HUD - Bar.bottom_reserve(screen) - 2 * margin
+    var width := clampf(floorf(screen.x * 0.56), 192.0, 276.0)
     var rows: Array = ROWS[_mode]
-    var footer := 102 if _mode >= 2 else 43
-    visible = room >= 36 + rows.size() * 20 + footer and screen.x >= 460
+    var row_min := maxf(22, ceilf(_edits[0].get_combined_minimum_size().y) + 2)
+    _show_summary = _mode >= 2 and room >= 138 + rows.size() * row_min
+    var footer := 102 if _show_summary else (68 if _mode >= 2 else 43)
+    if room < 72:
+        # Keep the mode strip reachable even below the two-row minimum.
+        footer = 63 if _mode >= 2 and room >= 63 else 34
+    visible = room >= footer and screen.x >= width + 10
     if not visible:
         return
-    _can_expand = room >= 150 + rows.size() * 27 + footer
+    _can_expand = width == 276 and room >= 150 + rows.size() * maxf(27, row_min) + footer
     _expanded = _can_expand and _show_metric
-    _head = 150.0 if _expanded else 36.0
-    var step := minf(28, floorf((room - _head - footer) / rows.size()))
-    size = Vector2(276, _head + step * rows.size() + footer)
-    position = Vector2(screen.x - size.x - 14, Bar.HUD + 10)
+    _head = 150.0 if _expanded else (36.0 if room >= 36 + rows.size() * row_min + footer else 0.0)
+    var available := room - _head - footer
+    var fit := floori(available / row_min)
+    if fit < rows.size():
+        # Keep geometry controls first. Yaw and scale also have keyboard shortcuts.
+        var priority: Array = rows.slice(2) + rows.slice(0, 2)
+        rows = priority.slice(0, fit)
+    var step := minf(maxf(28, row_min), floorf(available / maxi(rows.size(), 1)))
+    size = Vector2(width, _head + step * rows.size() + footer)
+    position = Vector2(screen.x - size.x - (14 if width == 276 else 6), Bar.HUD + margin)
+    if get_rect().intersects(_camera_buttons):
+        position.x = _camera_buttons.position.x - size.x
+    _place_fields(rows, step)
+    _place_commands(footer)
+    queue_redraw()
+
+
+func _place_fields(rows: Array, step: float) -> void:
     for i in _sliders.size():
         var row := rows.find(i)
         var slider := _sliders[i]
@@ -373,24 +423,27 @@ func _layout() -> void:
             slider.size = Vector2(size.x - 149, step)
             edit.position = Vector2(size.x - 90, y + 1)
             edit.size = Vector2(61, step - 2)
+
+
+func _place_commands(footer: float) -> void:
+    _actions[0].set_pressed_no_signal(_smooth)
+    var presets := _jet and size.x == 276
+    var pitch := 42.0 if presets else floorf((size.x - 20) / 4)
     for i in _modes.size():
-        var x := 10 + 64 * i
-        if _jet and i > 0:
-            x = 141 + 42 * (i - 1)
+        var x: float = 141 + 42 * (i - 1) if presets and i > 0 else 10 + pitch * i
         _modes[i].position = Vector2(x, size.y - footer + 4)
-        _modes[i].size = Vector2(39 if _jet else 61, 29)
+        _modes[i].size = Vector2(pitch - 3, 29)
     for i in _presets.size():
         var button := _presets[i]
-        button.visible = _jet
+        button.visible = presets
         button.position = Vector2(52 + 42 * i, size.y - footer + 4)
         button.size = Vector2(39, 29)
     for i in _actions.size():
         var b := _actions[i]
-        b.visible = _mode == 3 or (_mode == 2 and i > 0)
-        var width := 85 if _mode == 3 else 128
-        b.position = Vector2(10 + (i if _mode == 3 else i - 1) * width, size.y - 39)
+        b.visible = footer >= 63 and (_mode == 3 or (_mode == 2 and i > 0))
+        var width := floorf((size.x - 20) / (3 if _mode == 3 else 2))
+        b.position = Vector2(10 + (i if _mode == 3 else i - 1) * width, size.y - (39 if _show_summary else 30))
         b.size = Vector2(width - 3, 29)
-    queue_redraw()
 
 
 func _text(text: String, pos: Vector2, width: float, px: int, color := Bar.INK) -> void:
@@ -409,47 +462,63 @@ func _draw() -> void:
     draw_set_transform(Vector2.ZERO)
     draw_colored_polygon(edge, Bar.PAPER)
     draw_polyline(edge, Color.WHITE, 1.4, true)
-    draw_line(Vector2(16,26),Vector2(24,10),Bar.ORANGE,5,true)
-    draw_string(_face, Vector2(33,25), _title, HORIZONTAL_ALIGNMENT_LEFT,w-40,17,Bar.INK)
-    if _can_expand:
-        var y := -3 if _expanded else 3
-        draw_polyline([Vector2(w-30,18-y),Vector2(w-23,18+y),Vector2(w-16,18-y)],Bar.INK,1.6,true)
-    draw_line(Vector2(10,34),Vector2(w-10,34),Bar.RULE)
+    if _head > 0:
+        _draw_title(w)
     if _expanded:
         _draw_metric()
     for i in _sliders.size():
         if _sliders[i].visible:
             _draw_slider(i)
-    var preset := _active_preset()
+    var preset := _active_preset() if _presets[0].visible else -1
     for i in _modes.size():
         _draw_mode(_modes[i], i == _mode and preset < 0)
-    if _jet:
+        if i >= 2 and i != _mode and MODES[i] in _paused:
+            var button := _modes[i]
+            draw_circle(button.position + Vector2(button.size.x - 4, 4), 2.6, Bar.ORANGE, true, -1, true)
+    if _presets[0].visible:
         var y := _presets[0].position.y
         draw_line(Vector2(137,y+4),Vector2(137,y+25),Bar.RULE)
         for i in _presets.size():
             _draw_mode(_presets[i], i == preset)
-    if _mode >= 2:
+    if _show_summary and not _summary.is_empty():
         var px := 13
         while px > 10 and _face.get_string_size(_summary,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x > w-16:
             px -= 1
         _text(_summary, Vector2(8,h-48),w-16,px)
+    if _mode >= 2:
         for i in _actions.size():
             var b := _actions[i]
             if not b.visible:
                 continue
             var active := i == 2 or (i == 0 and _smooth)
-            draw_rect(b.get_rect(),Color(Bar.ORANGE, 0.21 if active else 0.07 if b.is_hovered() else 0))
-            draw_rect(b.get_rect(),Bar.ORANGE if active else Bar.RULE,false)
-            var title := ("平滑开" if _smooth else "平滑关") if i == 0 else b.accessibility_name
-            _text(title,b.position+Vector2(0,20),b.size.x,14)
+            if i == 2 or b.is_hovered():
+                draw_rect(b.get_rect(),Color(Bar.ORANGE, 0.29 if active else 0.09))
+            if active:
+                draw_rect(Rect2(b.position + Vector2(5,27), Vector2(b.size.x-10,2)), Bar.ORANGE)
+            _text(b.accessibility_name,b.position+Vector2(0,20),b.size.x,14)
+
+
+func _draw_title(w: float) -> void:
+    draw_line(Vector2(16,26),Vector2(24,10),Bar.ORANGE,5,true)
+    var right := w - (43 if _can_expand else 10)
+    var space := right - 102
+    var title_size := 17
+    while title_size > 12 and _face.get_string_size(_title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size).x > space:
+        title_size -= 1
+    draw_string(_face, Vector2(33,24), _title, HORIZONTAL_ALIGNMENT_LEFT,space,title_size,Bar.INK)
+    draw_string(_face, Vector2(right-65,23), _capacity, HORIZONTAL_ALIGNMENT_RIGHT,65,13,Bar.INK)
+    if _can_expand:
+        var y := -3 if _expanded else 3
+        draw_polyline([Vector2(w-30,18-y),Vector2(w-23,18+y),Vector2(w-16,18-y)],Bar.INK,1.6,true)
+    draw_line(Vector2(10,34),Vector2(w-10,34),Bar.RULE)
 
 
 func _draw_mode(button: Button, active: bool) -> void:
-    var tint := Color(Bar.ORANGE, 0.18 if active else (0.08 if button.is_hovered() else 0.0))
-    draw_rect(button.get_rect(), tint)
-    draw_rect(button.get_rect(), Bar.ORANGE if active else Bar.RULE, false)
-    var label := "路径" if _jet and button == _modes[3] else button.accessibility_name
-    _text(label, button.position + Vector2(0,20), button.size.x, 14)
+    if button.is_hovered():
+        draw_rect(button.get_rect(), Color(Bar.ORANGE, 0.09))
+    if active:
+        draw_rect(Rect2(button.position + Vector2(3,27), Vector2(button.size.x-6,2)), Bar.ORANGE)
+    _text(button.accessibility_name, button.position + Vector2(0,20), button.size.x, 14)
 
 
 func _draw_metric() -> void:

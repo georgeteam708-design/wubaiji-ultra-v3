@@ -12,7 +12,9 @@ const GROUPS := {
     "laser": "激光", "projector": "投影", "utility": "配套",
 }
 const SLOTS := 9
-const HUD := 58.0
+const HUD := 62.0
+const Navigation := preload("res://hud/navigation_layout.gd")
+const MIN_NAV_WIDTH := Navigation.INSET + 680.0 + Navigation.EDGE
 const Storage := preload("res://sandbox/storage.gd")
 const INK := Color("30241f")
 const PAPER := Color("f6eadcf7")
@@ -60,6 +62,28 @@ var _rail := 0.0
 var _tools_x := 0.0
 var _collapsed := false
 var _inset := 0.0
+var _device := false
+var _lift := 0.0
+var _pick_tween: Tween
+
+
+static func _compact_width(width: float) -> bool:
+    return width < 692.0
+
+
+static func navigation_area(view: Vector2) -> Rect2:
+    var camera: Rect2 = Navigation.regions(view).Area
+    return Rect2(Navigation.INSET, 0, maxf(0, camera.position.x - Navigation.INSET), view.y)
+
+
+static func _item_height(height: float) -> float:
+    return 32.0 if height < 390.0 else 80.0
+
+
+## Full shelf including its bottom inset. Shared with the layout panel and overlays.
+static func bottom_reserve(screen: Vector2) -> float:
+    var rails := 59.0 if _compact_width(screen.x) else 32.0
+    return rails + _item_height(screen.y) + 4.0 + (6.0 if screen.y < 600 else 10.0)
 
 
 func _init() -> void:
@@ -91,6 +115,10 @@ func setup(face: Font, entries: Array[Dictionary]) -> void:
     _group = "common"
     _scroll = 0.0
     _collapsed = false
+    _device = false
+    _lift = 0.0
+    if _pick_tween:
+        _pick_tween.kill()
     _offset = 0
     _groups[_group] = []
     var nozzle := "jet_oase" if _items.any(func(entry): return entry.key=="jet_oase") else "jet"
@@ -110,7 +138,12 @@ func setup(face: Font, entries: Array[Dictionary]) -> void:
             _buttons.append(_button(id, item.title, picked.emit.bind(id)))
             _buttons.back().hide()
         else:
-            _buttons.append(_button(TOOLS[j], LABELS[j], action.emit.bind(TOOLS[j])))
+            var tool := _button(TOOLS[j], LABELS[j], action.emit.bind(TOOLS[j]))
+            if TOOLS[j] == "snap":
+                tool.tooltip_text = "设备 0.5 m · 地形六角格"
+                tool.toggle_mode = true
+                tool.set_pressed_no_signal(_snap)
+            _buttons.append(tool)
     if _groups["common"].is_empty():
         _groups["common"] = range(mini(SLOTS, _items.size()))
     if _items.size() > SLOTS:
@@ -250,16 +283,30 @@ func sync(key: String, count: int, yaw: float, size: float, snap: bool, can_undo
     _yaw = yaw
     _size = size
     _snap = snap
+    if not _buttons.is_empty():
+        _buttons[_items.size() + TOOLS.find("snap")].set_pressed_no_signal(_snap)
     _grid = grid
     _undo = can_undo
     _redo = can_redo
     _history()
     if changed:
         _collapsed = key == "@edit" and not _tabs.is_empty()
+        _device = _indices.has(key) and _items[_indices[key]].kind == "device"
         _reveal(key)
         _layout()
+        if _pick_tween:
+            _pick_tween.kill()
+        _lift = 0.0
+        if is_visible_in_tree() and _indices.has(key):
+            _pick_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+            _pick_tween.tween_method(_lift_item, 0.0, 3.0, 0.16)
     else:
         queue_redraw()
+
+
+func _lift_item(height: float) -> void:
+    _lift = height
+    queue_redraw()
 
 
 func _history() -> void:
@@ -280,20 +327,25 @@ func _layout() -> void:
     _dock.show()
     var width := size.x if size.x > 0 else 1600.0
     var w := clampf(width - (32 if width > 800 else 12), 1, 1272)
-    _compact = w < 680
+    var x := roundf((width - w) * 0.5)
+    if x < Navigation.INSET and width >= MIN_NAV_WIDTH:
+        x = Navigation.INSET
+        w = minf(w, width - x - Navigation.EDGE)
+    _compact = _compact_width(width)
     _rail = 30 if _compact else 32
-    var h := _rail + (29 if _compact else 0) + (2 if _collapsed else 84)
+    var item_height := _item_height(size.y)
+    var h: float = _rail + (29 if _compact else 0) + (2.0 if _collapsed else item_height + 4.0)
     var cut := 7.0 if _compact else 12.0
     _dock.cut = cut
     _dock.size = Vector2(w, h)
-    _dock.position = Vector2(roundf((width - w) * 0.5), size.y - h - (6 if size.y < 600 else 10))
+    _dock.position = Vector2(x, size.y - h - (6 if size.y < 600 else 10))
     var capacity := clampi(floori((w - 34) / 72), 3, 17) if not _tabs.is_empty() else SLOTS
     _refresh_page(capacity)
     var tools_width := w - 20 if _compact else clampf(w * 0.392, 306, 495)
     _tools_x = 10 if _compact else w - 8 - tools_width
     var step := tools_width / TOOLS.size()
     for i in TOOLS.size():
-        var y := h - 29 if _compact else 1.0
+        var y: float = h - 29.0 if _compact else 1.0
         _place(_buttons[_items.size() + i], _tools_x + i * step, step, y, 27 if _compact else _rail - 2)
     var paging := not _collapsed and _groups[_group].size() > _capacity
     var arrow := 25.0 if paging else 0.0
@@ -301,9 +353,9 @@ func _layout() -> void:
     var slot := minf(108, (w - 2 * padding) / _page.size())
     _inset = (w - slot * _page.size()) * 0.5
     _dock.rail = _rail
-    _dock.gutter = floorf(_inset - 136) if not paging and not _compact and not _collapsed \
-        and _inset > 155 and not _tabs.is_empty() else 0.0
-    var item_height := 80.0
+    var side := 12 if _device else 136
+    _dock.gutter = floorf(_inset - side) if not paging and not _compact and not _collapsed \
+        and _inset > side + 19 and not _tabs.is_empty() else 0.0
     for i in _page.size():
         _place(_buttons[_page[i]], _inset + slot * i, slot, _rail + 1, item_height)
     if not _tabs.is_empty():
@@ -314,7 +366,7 @@ func _layout() -> void:
         for i in _arrows.size():
             _arrows[i].visible = paging
             if paging:
-                _place(_arrows[i], 3 if i == 0 else w - 3 - arrow, arrow, _rail + 4, item_height - 13)
+                _place(_arrows[i], 3 if i == 0 else w - 3 - arrow, arrow, _rail + 3, item_height - 5)
     queue_redraw()
     var keys := visible_keys()
     if keys != _published:
@@ -406,13 +458,15 @@ func _draw() -> void:
         draw_line(Vector2(o.x + 10, y), Vector2(panel.end.x - 16, y), RULE)
     if _tabs.is_empty():
         _brand_mark(o + Vector2(26, _rail * 0.73), _rail * 0.45)
-        _label("建造   ·   %d 件" % _count, o.x + 80, o.y + _rail * 0.67, 126, 16, INK)
+        if not _device:
+            _label("%d / %d 件" % [_count, Storage.LIMIT], o.x + 80, o.y + _rail * 0.67, 126, 16, INK)
     else:
         _draw_tabs(o)
     if not _collapsed:
         for slot in _page.size():
             _draw_item(slot, o)
-        if _inset >= 132 and not _arrows.is_empty() and not _arrows[0].visible:
+        if not _device and _inset >= 132 and not _arrows.is_empty() and not _arrows[0].visible \
+                and _item_height(size.y) >= 60:
             _draw_status(o)
     for i in TOOLS.size():
         _draw_tool(i, o)
@@ -423,13 +477,12 @@ func _draw_status(origin: Vector2) -> void:
     var span := 122.0
     var right := origin.x + _dock.size.x - span - 8 - _dock.gutter
     var y := origin.y + _rail
-    var label := "编辑" if _key == "@edit" else "建造"
+    var off_page := _indices.has(_key) and _indices[_key] not in _page
+    if off_page:
+        _label(_items[_indices[_key]].title, left, y + 36, span, 15, INK)
+    _label("%d / %d 件" % [_count, Storage.LIMIT], left, y + (58 if off_page else 44), span, 13, INK)
     if _indices.has(_key):
-        label = _items[_indices[_key]].title
-    _label(label, left, y + 36, span, 15, INK)
-    _label("%d  /  %d" % [_count, Storage.LIMIT], left, y + 58, span, 12, Color("735949"))
-    _label("%.1f°   ×%.2f" % [_yaw, _size], right, y + 36, span, 13, INK)
-    _label("吸附" if _snap else "自由", right, y + 58, span, 12, Color("735949"))
+        _label("%.1f°  ×%.2f" % [_yaw, _size], right, y + 44, span, 13, INK)
 
 
 func _draw_tabs(origin: Vector2) -> void:
@@ -480,13 +533,12 @@ func _draw_arrows(origin: Vector2) -> void:
         var delta := 5 if i == 0 else -5
         var tint := ORANGE if button.is_hovered() else INK
         _stroke([p + Vector2(delta,-9), p - Vector2(delta,0), p + Vector2(delta,9)], tint)
-    var pages := ceili(float(_groups[_group].size()) / _capacity)
-    var current := floori(float(_offset) / _capacity)
-    var pitch := minf(9.0, (_arrows[0].size.x - 2) / pages)
-    var centre := origin + _arrows[1].get_rect().get_center() + Vector2(0, 19)
-    for i in pages:
-        var p := centre + Vector2((i - (pages - 1) * 0.5) * pitch, 0)
-        draw_circle(p, minf(1.7, pitch / 3), ORANGE if i == current else RULE, true, -1, true)
+    var next := _arrows[1].get_rect()
+    if next.size.y >= 50:
+        var pages := ceili(float(_groups[_group].size()) / _capacity)
+        var current := 1 + floori(float(_offset) / _capacity)
+        _label("%d/%d" % [current, pages], origin.x + next.position.x,
+            origin.y + next.end.y - 5, next.size.x, 11, INK)
 
 
 func _diamond(p: Vector2, d: float, color: Color) -> void:
@@ -524,11 +576,12 @@ func _draw_item(slot: int, origin: Vector2) -> void:
     var id := str(_items[i].key)
     var chosen := id == _key
     var w := box.size.x
+    var short := box.size.y < 50
     if slot > 0:
         var x := box.position.x - 1
-        draw_line(Vector2(x, box.position.y + box.size.y * 0.21), Vector2(x, box.end.y - 27), RULE)
+        draw_line(Vector2(x, box.position.y + box.size.y * 0.21), Vector2(x, box.end.y - (7 if short else 27)), RULE)
     if chosen or b.is_hovered():
-        _plate(box.grow(-3), 8, Color("ffc48b84") if b.is_pressed() else Color("ffdbb46b"))
+        draw_rect(box.grow(-3), Color(ORANGE, 0.17 if b.is_pressed() else (0.12 if chosen else 0.07)))
         var length := minf(74, w * 0.79)
         var accent := Rect2(box.get_center().x - length * 0.5, box.end.y - 3, length, 2)
         draw_rect(accent, ORANGE if chosen else Color("ce8b59"))
@@ -536,8 +589,12 @@ func _draw_item(slot: int, origin: Vector2) -> void:
     if w < 46 and id in ["jet", "jet_line", "jet_ring"]:
         label = label.left(2)
     var pt := 13 if _compact else 14
-    _label(label, box.position.x, box.end.y - 7, w, pt, INK)
+    _label(label, box.position.x, box.end.y - (11 if short else 7), w, pt, INK)
+    if short:
+        return
     var frame := box.grow_individual(-5, -4, -5, -pt - 10)
+    if chosen:
+        frame.position.y -= _lift
     var texture := _thumbnails.get(id) as Texture2D
     if texture and texture.get_width() > 0 and texture.get_height() > 0:
         draw_texture_rect(texture, _fit_thumbnail(frame, texture.get_size()), false)

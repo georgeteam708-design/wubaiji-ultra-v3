@@ -57,7 +57,7 @@ func _ready() -> void:
     environment.ssil_radius = 3.0
     environment.ssil_intensity = 1.5
     environment.volumetric_fog_length = 260.0
-    environment.volumetric_fog_anisotropy = 0.65
+    environment.volumetric_fog_anisotropy = 0.47
     environment.volumetric_fog_ambient_inject = 0.24
     environment.volumetric_fog_sky_affect = 0.16
     sun.name = "Sun"
@@ -120,7 +120,7 @@ func setup(key: String, folder: String, high: bool, bearing: float=0.0) -> void:
     environment.ssao_enabled = true
     environment.ssil_enabled = high
     environment.volumetric_fog_enabled = high
-    environment.volumetric_fog_density = preset[6] * 0.084
+    environment.volumetric_fog_density = preset[6] * 0.065
     environment.fog_enabled = true
     environment.fog_density = preset[6] * (0.19 if high else 0.29)
     environment.fog_light_color = Color(0.28,0.34,0.46) if _dusk else Color(0.82,0.82,0.84)
@@ -155,7 +155,11 @@ func solar(hour:float, start:float, air:Node) -> float:
     environment.adjustment_contrast=lerpf(1.0,1.13,day)
     # Reserve bloom for direct light. Restrict the large kernels in
     # dense shows to avoid a single luminous curtain across the pool.
-    environment.glow_intensity=lerpf(1.25,0.36,day)
+    # The contrast control is applied after tonemapping. A fixed daylight
+    # grade used to crush the first few stops of the night image to black.
+    environment.adjustment_contrast = lerpf(1.015, 1.13, day)
+    environment.adjustment_saturation = lerpf(1.025, 1.09, day)
+    environment.glow_intensity=lerpf(0.96,0.36,day)
     environment.glow_hdr_threshold=lerpf(0.51,1.25,day)
     environment.glow_bloom=0.013
     environment.set_glow_level(0,0.56)

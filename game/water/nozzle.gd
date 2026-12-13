@@ -323,6 +323,7 @@ static func build(mesh: Mesh, fixtures: Array, streams: ShaderMaterial) -> Node3
     rim.inner_radius = 0.66
     rim.outer_radius = 1.14
     var lamp := ShaderMaterial.new()
+    assembly.motion.ring_material = lamp
     lamp.shader = STEEL
     lamp.set_shader_parameter("is_lamp", true)
     if assembly.motion.axes:
@@ -348,6 +349,7 @@ static func build(mesh: Mesh, fixtures: Array, streams: ShaderMaterial) -> Node3
         var orient := Basis.from_euler(Assets.vec(fixture.get("rotation_deg", [0, 0, 0])) * (PI / 180.0))
         var key: String = fixture.get("equipment_id", "")
         var motor := assembly.motion.motor(key, fixture)
+        var follows := assembly.motion.follows_lamps(key, fixture)
         var model_scale := float(fixture.get("model_scale", 1.0))
         if locations.is_empty():
             locations = [fixture.position]
@@ -357,12 +359,12 @@ static func build(mesh: Mesh, fixtures: Array, streams: ShaderMaterial) -> Node3
         var basis := orient.scaled_local(Vector3.ONE * scale)
         for j in locations.size():
             var origin := Assets.vec(locations[j])
-            var radius := assembly.motion.arm(key, j) * model_scale / scale if motor >= 0 else 0.0
             batch.set_instance_transform(cursor, Transform3D(basis, origin))
-            var rim_only := 1.0 if assembly.motion.column(motor) >= 0 else 0.0
-            batch.set_instance_custom_data(cursor, Color(index, motor + 1, radius, rim_only))
+            batch.set_instance_custom_data(cursor, assembly.motion.ring_custom(
+                key, j, index, motor, model_scale / scale, follows))
             bounds = AABB(origin, Vector3.ZERO) if cursor == 0 else bounds.expand(origin)
             cursor += 1
+    lamp.set_shader_parameter("linkage", assembly.motion.ring_joints)
     batch.custom_aabb = bounds.grow(0.5)
     var lamps := MultiMeshInstance3D.new()
     lamps.name = "WetLampRings"
@@ -404,9 +406,7 @@ static func _instances(parent: Detail, mesh: Mesh, fixtures: Array, key: String 
         batch.set_instance_transform(index, pose)
         var custom := Color(0.0, 0.0, 0.0, 0.0)
         if batch.use_custom_data:
-            var motor := parent.motion.motor(key, fixture)
-            custom.r = parent.motion.column(motor) + 1
-            custom.g = motor + 1
+            custom = parent.motion.body_custom(key, fixture)
             batch.set_instance_custom_data(index, custom)
         parent.register(key, batch, index, pose, Vector3(p[0], p[1], p[2]), custom)
         var box := pose * local

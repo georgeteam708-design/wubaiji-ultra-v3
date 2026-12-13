@@ -14,10 +14,9 @@ from PySide6.QtWidgets import QAbstractButton, QApplication, QLineEdit, QMainWin
 from tests.harness import ScenarioHarness
 
 from wubaiji.application.context import ApplicationContext
-from wubaiji.ports.registries import PanelDescriptor
 from wubaiji.ui.panels.minimal import MINIMAL_TIMELINE_DESCRIPTOR, SCENE_VAULT_DESCRIPTOR, UNIFIED_STUDIO_DESCRIPTOR
 from wubaiji.ui.shell.dock_host import _MINIMAL_PANEL_SWAPS, DockWorkspaceHost
-from wubaiji.ui.shell.registry import WorkspaceRegistry, register_simple_panel
+from wubaiji.ui.shell.registry import CHANNEL_CONTROLLER_DESCRIPTOR, WorkspaceRegistry, register_simple_panel
 from wubaiji.ui.shell.shortcuts import ShortcutManager
 from wubaiji.ui.shell.world import StageWorld
 from wubaiji.ui.theme.stylesheet import apply_master_stylesheet
@@ -62,7 +61,7 @@ class _Window(QMainWindow):
         self.status_bar_widget = self.statusBar()
         self.shortcut_manager = ShortcutManager(self)
         for descriptor in (
-            PanelDescriptor("channel_controller", "通道直接测试", "sliders"),
+            CHANNEL_CONTROLLER_DESCRIPTOR,
             MINIMAL_TIMELINE_DESCRIPTOR,
             SCENE_VAULT_DESCRIPTOR,
             UNIFIED_STUDIO_DESCRIPTOR,

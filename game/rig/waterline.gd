@@ -2,8 +2,16 @@ extends RefCounted
 ## WB3D bind poses, in metres. Keep project anchors and model origins separate
 ## from the positions used for water and light. Never mutate the source stage.
 const Assets := preload("res://assets.gd")
+const StreamMesh := preload("res://water/stream_mesh.gd")
 const LEGACY := -0.02
-const SLOT_ROLES := ["fan", "film", "waterscreen", "mist_curtain"]
+const CURVED_SLOT := 11
+
+
+static func stream_type(role: String, equipment_id: String) -> int:
+    var family := StreamMesh.family(role)
+    if family == 1 and equipment_id in ["jet_duckbill", "jet_film"]:
+        return CURVED_SLOT
+    return family
 
 
 static func _pool(heights: Array[float], margin: float) -> float:
@@ -40,19 +48,25 @@ static func _bind(row: Dictionary, models: Dictionary, families: Dictionary, jet
     var model_id := str(row.get("device_library_id", ""))
     # Only unassigned two-axis instances use the new integrated appearance.
     # Keep explicit choices and preserve the authored equipment anchor.
-    if model_id.is_empty() and row.get("family")=="two_axis_jet" and models.has("jet_oase"):
+    if model_id.is_empty() and row.get("family") == "two_axis_jet" and models.has("jet_oase") and row.get("lamp_mount", "") not in ["fixed", "frame"]:
         model_id="jet_oase"
     if not models.has(model_id):
         model_id = families.get(row.get("family", ""), "")
     var spec: Dictionary = models.get(model_id, {})
     var outlet := anchor if row.get("family")=="water_curtain" else anchor + Vector3.UP * 0.26
-    var drop := 0.12 if row.get("role", "") in SLOT_ROLES or spec.get("slot", false) else 0.0
+    var stream := stream_type(row.get("role", "jet"), spec.get("equipment_id", ""))
+    # A curved sheet starts on its actual lip. The shader bows both ends along
+    # the moving axis, so a separate world-Y offset would shear it off the head.
+    var drop := 0.0
+    if stream != CURVED_SLOT and (stream == 1 or spec.get("slot", false)):
+        drop = 0.12
     if not spec.is_empty():
         var rotation := Basis.from_euler(Assets.vec(row.get("rotation_deg", [0, 0, 0])) * (PI / 180.0))
         var origin := anchor - rotation * Assets.vec(spec.anchor)
         copy.model_id = model_id
         copy.model_scale = 1.0
         copy.equipment_id = spec.equipment_id
+        copy.lamp_mount = preload("res://rig/park_pose.gd").lamp_mount(copy)
         copy.model_position = _xyz(origin + rotation.y * float(spec.floor))
         if spec.has("outlet"):
             outlet = origin + rotation * Assets.vec(spec.outlet)

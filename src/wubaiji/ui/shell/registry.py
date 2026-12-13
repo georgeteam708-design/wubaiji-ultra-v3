@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import inspect
 from collections.abc import Callable, Mapping
-from typing import Any
+from typing import Any, Final
 
 from wubaiji.domain.enums import UiMode
 from wubaiji.ports.registries import IPanelDescriptor, PanelDescriptor
@@ -37,6 +37,39 @@ from ._builtin_registry_specs import (
     WorkspaceLayoutSpec,
     WorkspaceSplitSpec,
     WorkspaceTabSpec,
+)
+
+CHANNEL_CONTROLLER_DESCRIPTOR: Final = PanelDescriptor(
+    panel_id="channel_controller",
+    title="通道直接测试",
+    icon_name="adjustments-horizontal",
+    default_dock_zone="bottom",
+    supported_ui_modes=(UiMode.CLASSIC,),
+    workspace_presets=("control",),
+    order=22,
+)
+
+
+def _extension_spec(desc: PanelDescriptor, group: str = "扩展面板") -> PanelSpec:
+    return PanelSpec(
+        panel_id=desc.panel_id,
+        object_name=f"workspace_{desc.panel_id}",
+        title=desc.title,
+        icon_name=desc.icon_name or "layout-sidebar",
+        catalog_group=group,
+        in_panel_catalog=True,
+        default_dock_zone=desc.default_dock_zone.capitalize() or "Right",
+        closable=desc.closable,
+        shortcut=desc.shortcut or None,
+        order=desc.order,
+    )
+
+
+# Keep the original 26 dock specs and all shipped exit codes intact. Only
+# explicitly named extensions can be addressed by the player or command line.
+STUDIO_PANEL_SPECS: Final = (
+    *PANEL_SPECS,
+    _extension_spec(CHANNEL_CONTROLLER_DESCRIPTOR, PANEL_SPECS_BY_ID["patch"].catalog_group),
 )
 
 # =============================================================================
@@ -221,18 +254,7 @@ class WorkspaceRegistry:
         panel_id = desc.panel_id
         self._panels[panel_id] = panel
         if panel_id not in self._specs:
-            self._specs[panel_id] = PanelSpec(
-                panel_id=panel_id,
-                object_name=f"workspace_{panel_id}",
-                title=desc.title,
-                icon_name=desc.icon_name or "layout-sidebar",
-                catalog_group="扩展面板",
-                in_panel_catalog=True,
-                default_dock_zone=desc.default_dock_zone.capitalize() or "Right",
-                closable=desc.closable,
-                shortcut=desc.shortcut or None,
-                order=desc.order,
-            )
+            self._specs[panel_id] = _extension_spec(desc)
         if widget_factory is not None:
             self._widget_factories[panel_id] = widget_factory
         else:
@@ -373,6 +395,7 @@ class WorkspaceRegistry:
 
 __all__ = [
     "ALL_LAYOUT_IDS",
+    "CHANNEL_CONTROLLER_DESCRIPTOR",
     "CLASSIC_LAYOUT_IDS",
     "DEFAULT_CLASSIC_WORKSPACE",
     "MINIMAL_TITLE_OVERRIDES",
@@ -381,6 +404,7 @@ __all__ = [
     "PANEL_SPECS",
     "PANEL_SPECS_BY_ID",
     "STANDALONE_VIEWPORT_GROUP",
+    "STUDIO_PANEL_SPECS",
     "WORKSPACE_LAYOUT_SPECS",
     "BuiltinPanelDescriptor",
     "PanelSpec",

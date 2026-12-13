@@ -3,12 +3,14 @@ extends MultiMeshInstance3D
 ## the water byte. Neither the sampled pressure nor the programme is modified.
 const Nozzle := preload("res://water/nozzle.gd")
 const Assets := preload("res://assets.gd")
-const SHOT := 0.12
+const Pulses := preload("res://water/pulses.gd")
+const SHOT := Pulses.DEFAULT_SHOT
 const REFILL := 0.30
 const MAX_STEP := 0.50
 const WATER := preload("res://rig/cap_water.gdshader")
 
 var _slots := PackedInt32Array()
+var _timings := PackedVector2Array()
 var _rest: Array[Transform3D] = []
 var _throats: Array[Transform3D] = []
 var _phase := PackedFloat32Array()
@@ -44,6 +46,7 @@ func setup(fixtures: Array, content_root: String) -> void:
         var local := AABB(origin,Vector3.ZERO).grow(0.40 * factor)
         bounds = local if _slots.is_empty() else bounds.merge(local)
         _slots.append(i * 4)
+        _timings.append(Vector2(Pulses.shot_seconds(row), Pulses.refill_seconds(row, REFILL)))
         _rest.append(Transform3D(basis, origin))
         # The exported launch point is the closed tip. Connect the exposed seat
         # to that same point without changing the solver's launch history.
@@ -156,14 +159,15 @@ func sample(seconds:float, samples:PackedByteArray) -> void:
             _until[i]=0.0
             _turn(i,1.0 if high else 0.0)
         else:
+            var timing := _timings[i] if i < _timings.size() else Vector2(SHOT, REFILL)
             if high and edge:
                 # Even a single-frame trigger completes one opening stroke.
-                _until[i]=seconds+SHOT
+                _until[i]=seconds+timing.x
             if high or seconds <= _until[i]:
                 if p < 1.0:
-                    _turn(i,minf(1.0,p+dt/SHOT))
+                    _turn(i,minf(1.0,p+dt/timing.x))
             elif p > 0.0:
-                _turn(i,maxf(0.0,p-dt/REFILL))
+                _turn(i,maxf(0.0,p-dt/timing.y) if timing.y > 0.0 else 0.0)
         if high and (p>=0.44) != (_phase[i]>=0.44):
             dirty=true
     if dirty:

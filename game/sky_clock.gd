@@ -19,7 +19,6 @@ var _motion: Tween
 var _clock := -1
 var _state := -1
 var _dragging := false
-var _below := false
 var _font: Font
 var _plate := StyleBoxFlat.new()
 var _ramp := GradientTexture1D.new()
@@ -72,6 +71,7 @@ func setup(app: Node) -> void:
     resized.connect(_layout)
     app.hud.panel.visibility_changed.connect(_options)
     app.hud.visibility_changed.connect(_close)
+    app.studio.visibility_changed.connect(_close)
     _layout()
     _process(0.0)
 
@@ -100,15 +100,10 @@ func _options() -> void:
 func _layout() -> void:
     if not _app:
         return
-    var first := get_parent().get_node_or_null("Navigation/Orbit") as Control
-    var right := first.position.x if first else size.x
-    # Match the top bar's responsive world title, including the four-character free save.
-    var left := 151.0 if right >= 142 else 63.0
-    _below = right - left < 37
-    _dial.position = Vector2(10, 65) if _below else Vector2(left, 7)
-    var width := 111.0 if _below or right - left >= 114 else (90.0 if right - left >= 93 else 35.0)
-    _dial.size = Vector2(width, 39 if _below else 44)
-    var y := _dial.position.y + _dial.size.y + (7.0 if _below else 15.0)
+    var box := preload("res://hud/navigation_layout.gd").environment(size.x)
+    _dial.position = box.position
+    _dial.size = box.size
+    var y := box.end.y + 12.0
     var factor := minf(1.0, minf((size.x - 18) / CARD.x, (size.y - y - 10) / CARD.y))
     _popup.scale = Vector2.ONE * maxf(0.1, factor)
     _popup.position = Vector2(clampf(_dial.position.x - 8, 9, maxf(9, size.x - CARD.x * factor - 9)), y)
@@ -142,9 +137,12 @@ func _input(event: InputEvent) -> void:
     if not _popup.visible or not is_visible_in_tree():
         return
     if event is InputEventMouseButton and event.pressed:
-        var p := get_global_mouse_position()
+        var p: Vector2 = event.position
         if not _popup.get_global_rect().has_point(p) and not _dial.get_global_rect().has_point(p):
             _close()
+            var hud: CanvasLayer = _app.hud
+            if not hud.navigation_hit(p) and not (hud.bottom.visible and hud.bottom.get_global_rect().has_point(p)):
+                get_viewport().set_input_as_handled()
     elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
         _close()
         get_viewport().set_input_as_handled()
@@ -223,10 +221,8 @@ func _draw_dial(b: Button) -> void:
     var hot := _popup.visible or b.is_hovered()
     var ink := Style.COPPER if hot else PAPER
     var y := roundf(b.size.y * 0.5)
-    if _below:
-        b.draw_rect(Rect2(Vector2.ZERO,b.size), Color(INK, 0.79))
-    elif b.position.x >= 100:
-        b.draw_line(Vector2(-4, y-9),Vector2(-4, y+9), Color(PAPER,0.26))
+    if hot:
+        b.draw_rect(Rect2(Vector2(3, 3), b.size - Vector2(6, 6)), Color(PAPER, 0.09))
     if _app.climate_index == 0 and (_clock < 360 or _clock >= 1080):
         b.draw_arc(Vector2(18,y), 9.5, -1.7, 3.28, 30, ink, 1.8, true)
         b.draw_arc(Vector2(9.9,y-8.1), 9.7, -0.165, 1.743, 18, ink, 1.8, true)

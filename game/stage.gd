@@ -11,11 +11,17 @@ var stage := Node3D.new()
 var weather := Atmosphere.new()
 var camera := Rig.new()
 var basin := Basin.new()
+var _pulses := preload("res://water/pulses.gd").new()
 var data: Dictionary
 var bank: PackedByteArray
 var clock := 0.0
 var duration := 1.0
 var playing := true
+var parked := false
+var _park_resume := false
+var _park_clock := 0.0
+var _park_colors := PackedByteArray()
+var _last_dimmer := -1
 var high := true
 var selected := -1
 var root := ""
@@ -27,8 +33,7 @@ var lamps := preload("res://show_devices.gd").new()
 var orbit: Node3D
 var building := false
 var directions := PackedByteArray()
-var music := AudioStreamPlayer.new()
-var _last_song := -1
+var music := preload("res://ambient.gd").new()
 var _custom: Node3D
 var _prefs := ConfigFile.new()
 var _ready_for_input := false
@@ -52,6 +57,8 @@ var _idle_fade:Tween
 var climate:=preload("res://climate.gd").new()
 var track:=preload("res://soundtrack.gd").new()
 var cues:=preload("res://cues/editor.gd").new()
+var score := preload("res://studio/score.gd").new()
+var plan := preload("res://topview/panel.gd").new()
 var probe:=preload("res://probe/inspect.gd").new()
 var studio:=preload("res://studio.gd").new()
 
@@ -70,8 +77,8 @@ func set_weather_auto(value:bool) -> void:
     _next_front=40.0
 
 func _light() -> void:
-    weather.solar(day_hour,STARTS.get(_location,16.0),climate)
-    basin.sync_light()
+    var day := weather.solar(day_hour,STARTS.get(_location,16.0),climate)
+    basin.sync_light(day)
 
 func _cycle(delta: float) -> void:
     if day_minutes>0:
@@ -102,24 +109,59 @@ func _fade_idle(quiet:bool) -> void:
     _idle_fade.tween_property(hud.screen,"modulate:a",0.0 if quiet else 1.0,1.3 if quiet else 0.14)
 
 func _rest(delta:float) -> void:
-    if building or studio.visible or cues.visible or probe.panel.visible or hud.panel.visible or not hud.visible or not playing or sky_clock.get_node("SkyControls").visible:
+    if building or studio.visible or cues.visible or score.visible or plan.visible or probe.panel.visible or hud.panel.visible or not hud.visible or not playing or sky_clock.get_node("SkyControls").visible:
         _idle=0
         _fade_idle(false)
         return
     _idle+=delta
     if _idle>14.0: _fade_idle(true)
 
+func toggle_score() -> void:
+    if plan.visible: plan.close()
+    score.toggle()
+
+
+func toggle_plan() -> void:
+    if plan.visible:
+        plan.close()
+        return
+    if building: build_mode(false)
+    if studio.visible: studio.close()
+    hud.panel.hide()
+    if cues.visible: cues.toggle()
+    score.close()
+    plan.open()
+
+
+func _layout_edits() -> Array:
+    return plan.export_edits() if plan.is_inside_tree() else []
+
+
+func _edit_pending() -> bool:
+    return cues.dirty() or score.dirty() or probe.panel.properties.dirty() \
+        or (plan.is_inside_tree() and plan.plan.has_layout_edits())
+
 func open_cues() -> void:
     if orbit or building: return
+    if plan.visible: plan.close()
     if studio.visible: studio.close()
     probe.clear()
     hud.panel.hide()
     cues.toggle()
 
 func commit_cues() -> void:
-    var changes:=cues.export_changes()
+    var changes := cues.timeline_state()
     if changes.is_empty() or not data.has("revision"):
-        hud.notice("请从工作台重新生成可编辑的演出")
+        hud.notice("工程预览不完整，无法合并")
+        return
+    score.add_changes(changes)
+    var positions := _layout_edits()
+    if not positions.is_empty(): changes["layout_edits"] = positions
+    if probe.panel.properties.dirty():
+        changes["fixture_edits"] = probe.panel.properties.export_edits()
+    if not cues.dirty() and changes.size() == 2: return
+    if JSON.stringify(changes, "", true, true).to_utf8_buffer().size() + 128 > cues.MAX_TRANSFER_BYTES:
+        hud.notice("改动超过 2 MiB，请分批提交")
         return
     if studio.send_cues(changes):
         cues.mark_saved()
@@ -127,18 +169,20 @@ func commit_cues() -> void:
         hud.notice("未能发送，改动已保留")
 
 func confirm_leave(callback:Callable) -> void:
-    if not cues.dirty():
+    if not workshop.prepare_leave():
+        hud.show()
+        return
+    if not _edit_pending():
         callback.call()
         return
     var prompt:=ConfirmationDialog.new()
-    prompt.title="时间线"
-    prompt.dialog_text="标记或循环尚未送至工作台。放弃这些改动？"
+    prompt.title="未提交的编辑"
+    prompt.dialog_text="放弃尚未送回工程的改动？"
     prompt.ok_button_text="放弃改动"
     prompt.cancel_button_text="继续编辑"
     prompt.theme=hud.screen.theme
-    prompt.confirmed.connect(func():
-        cues.mark_saved()
-        callback.call())
+    # A failed editor launch must leave the current timeline dirty.
+    prompt.confirmed.connect(callback)
     prompt.visibility_changed.connect(func():
         if not prompt.visible: prompt.queue_free())
     add_child(prompt)
@@ -149,10 +193,12 @@ func _notification(what:int) -> void:
         confirm_leave(func():get_tree().quit())
 
 func find_device() -> void:
+    if plan.visible: plan.close()
     if building: build_mode(false)
     probe.search()
 
 func open_studio() -> void:
+    if plan.visible: plan.close()
     studio.open()
 
 func _ready() -> void:
@@ -195,16 +241,16 @@ func _ready() -> void:
         return
     add_child(track)
     track.failed.connect(func(reason): hud.notice(reason))
-    track.loaded.connect(func(): music.stop())
     track.setup(data,args.has("--mute"))
     add_child(music)
-    music.finished.connect(_next_song)
+    music.notice.connect(hud.notice)
     add_child(stage)
     stage.add_child(camera)
     stage.add_child(weather)
     stage.add_child(climate)
     stage.add_child(basin)
     climate.changed.connect(func():
+        basin.set_weather(climate.current_weather())
         if not playing: basin.sync_light())
     camera.water_y = data.water_y
     camera.fit(data.fixtures, data.get("devices",[]))
@@ -227,8 +273,7 @@ func _ready() -> void:
     weather.environment.glow_enabled = _prefs.get_value("display","bloom",true)
     weather.environment.tonemap_exposure = _prefs.get_value("display","exposure",1.0)
     get_viewport().use_taa = _prefs.get_value("display","taa",false)
-    if _prefs.get_value("display","music",true) and not provided and not args.has("--mute"):
-        sound(true)
+    music.setup(root, _prefs, track, provided, args.has("--mute"))
     add_child(hud)
     hud.setup(self)
     add_child(studio)
@@ -239,6 +284,15 @@ func _ready() -> void:
     cues.setup(self)
     hud.screen.add_child(sky_clock)
     sky_clock.setup(self)
+    hud.bind_panels()
+    add_child(score)
+    score.setup(self)
+    score.visibility_changed.connect(hud.top.refresh)
+    add_child(plan)
+    plan.setup(self)
+    plan.visibility_changed.connect(hud.top.refresh)
+    plan.visibility_changed.connect(hud.sync_camera)
+    plan.closed.connect(score.plan_selection)
     get_tree().auto_accept_quit=false
     workshop.notice.connect(hud.notice)
     workshop.closed.connect(func(): build_mode(false))
@@ -280,6 +334,8 @@ func _alert(message: String) -> void:
     note.popup_centered()
 
 func choose(key: String) -> void:
+    if _ready_for_input and not workshop.prepare_leave():
+        return
     var index := -1
     for i in data.worlds.size():
         if data.worlds[i].key == key:
@@ -314,8 +370,12 @@ func choose(key: String) -> void:
     if _custom: _custom.visible = selected < 0
     if _ready_for_input:
         hud.refresh()
-    var save_id := str(data.name) + "/" + key + "/" + str(data.fixtures.size())
-    workshop.setup(camera, data.water_y, root, save_id, face)
+    var save_id := preload("res://rig/stage_identity.gd").resolve(self, key)
+    workshop.setup(camera, data.water_y, root, save_id, face, key)
+    if landscape and key == "quay":
+        preload("res://biomes/avenue.gd").populate(landscape, workshop.scenery_tree)
+    if building:
+        workshop.set_active(true)
     _look()
     _draw_frame()
 
@@ -329,22 +389,87 @@ func _look() -> void:
     weather.environment.volumetric_fog_length=260.0*scale_factor
     weather.sun.directional_shadow_max_distance *= scale_factor
     climate.bind(weather,camera,scale_factor)
-    basin.setup(key, data.fixtures, data.water_y, high, root.path_join("jet.bin.zlib"))
-    _light()
+    refresh_equipment(false)
 
-func _draw_frame() -> void:
+
+func refresh_equipment(redraw := true) -> void:
+    var key: String = data.worlds[selected].key if selected >= 0 else ""
+    basin.setup(key, data.fixtures, data.water_y, high, root.path_join("jet.bin.zlib"))
+    _pulses.setup(basin._streams, data.fixtures, bank, data.fps)
+    _light()
+    if redraw: _draw_frame()
+
+func _draw_frame(parked_seek := false) -> void:
+    var at := _park_clock if basin.park.active else clock
+    var seconds := fposmod(at, duration)
     var stride: int = data.fixtures.size() * 4
-    var offset := clampi(floori(fposmod(clock, duration) * data.fps), 0, int(data.frame_count)-1) * stride
-    var frame := offset / stride if stride else clampi(floori(fposmod(clock,duration)*data.fps),0,int(data.frame_count)-1)
+    var frame := clampi(floori(seconds * data.fps), 0, int(data.frame_count)-1)
+    var offset := frame * stride
     var size := int(data.get("direction_count",0)) * 3
-    basin.animate(clock, bank.slice(offset, offset + stride), directions.slice(frame*size,(frame+1)*size))
+    basin.animate(at, bank.slice(offset, offset + stride), directions.slice(frame*size,(frame+1)*size), parked_seek)
+    _pulses.sample(seconds)
     lamps.sample(frame)
+    if basin.park.active:
+        _dim_lamps(true)
+
+
+func set_parked(value: bool) -> void:
+    if value == parked:
+        return
+    parked = value
+    if value and not basin.park.active:
+        _park_resume = playing
+        _park_clock = clock
+        playing = false
+        track.sync(clock, false)
+        basin.begin_park()
+    if _ready_for_input:
+        hud.refresh()
+
+
+func _dim_lamps(force := false) -> void:
+    # The RGBW housings, halos and winches already share one RGB texture.
+    # Dim that presentation strip only. Its source bytes stay seekable.
+    var lights := lamps.lamps
+    if not lights._strip or lights._last_rgb.is_empty():
+        return
+    var value := roundi(255.0 * pow(basin.park_gain, 1.0 / 2.2))
+    if not force and value == _last_dimmer:
+        return
+    _last_dimmer = value
+    var rgb := lights._last_rgb
+    if value < 255:
+        _park_colors.resize(rgb.size())
+        for i in rgb.size():
+            _park_colors[i] = (rgb[i] * value + 127) / 255
+        rgb = _park_colors
+    lights._strip.update(Image.create_from_data(lights._length, 1, false, Image.FORMAT_RGB8, rgb))
+
+
+func _advance_park(delta: float) -> void:
+    # Scrubbing only changes the requested playhead until the last light
+    # goes dark. Evaluate a fresh destination under cover, then reverse.
+    var pending := _park_clock != clock
+    if basin.advance_park(delta, parked or pending):
+        _dim_lamps()
+    if pending and basin.park.closed:
+        _park_clock = clock
+        _draw_frame(true)
+    if not basin.park.active:
+        playing = _park_resume
+        _last_dimmer = -1
+        track.sync(clock, playing and not orbit, true)
+        if _ready_for_input:
+            hud.refresh()
 
 func _process(delta: float) -> void:
     if not _ready_for_input: return
     if not orbit:
         _cycle(delta)
         _rest(delta)
+        if basin.park.active:
+            _advance_park(delta)
+            return
     if not playing or orbit:
         track.sync(fposmod(clock,duration),false)
         return
@@ -364,6 +489,11 @@ func _fit_world(model: Node3D) -> void:
 
 func seek_to(seconds: float) -> void:
     clock = clampf(seconds,0.0,maxf(0.0,duration-0.0001))
+    if basin.park.active:
+        track.sync(clock, false, true)
+        if basin.park.closed:
+            _advance_park(0.0)
+        return
     track.sync(clock,playing and not orbit,true)
     _draw_frame()
 
@@ -372,6 +502,10 @@ func toggle_area() -> void:
     hud.refresh()
 
 func toggle_play() -> void:
+    if basin.park.active:
+        _park_resume = true
+        set_parked(false)
+        return
     playing = not playing
     track.sync(clock,playing and not orbit,true)
     hud.refresh()
@@ -385,23 +519,18 @@ func fullscreen(on: bool) -> void:
     DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
 
 func sound(enabled: bool) -> void:
-    if enabled and not track.has_source() and not OS.get_cmdline_user_args().has("--mute"):
-        _next_song()
-    else:
-        music.stop()
+    music.set_enabled(enabled)
 
-func _next_song() -> void:
-    _last_song = (randi_range(1,2)+_last_song)%3 if _last_song>=0 else randi_range(0,2)
-    var song: String = ["sleep","hymn","unraveling"][_last_song]
-    music.stream = AudioStreamOggVorbis.load_from_file(root.path_join("Ambient/"+song+".ogg"))
-    music.volume_db = -15
-    if music.stream: music.play()
+func toggle_water_view() -> void:
+    if building:
+        basin.inspect_water(not basin.inspecting)
+        hud.refresh()
 
 func build_mode(value: bool) -> void:
     if orbit: return
+    if plan.visible: plan.close()
     if studio.visible: studio.close()
-    if value:
-        probe.clear()
+    if building != value: basin.inspect_water(value)
     building = value
     camera.construction(value)
     workshop.set_active(value)
@@ -410,9 +539,13 @@ func build_mode(value: bool) -> void:
     hud.refresh()
     basin.refresh_reflection()
 
+var _return_hud := true
+
 func show_orbit() -> void:
-    if orbit: return
-    build_mode(false)
+    if orbit or not workshop.prepare_leave(): return
+    if plan.visible: plan.close()
+    _return_hud = hud.visible
+    if building: workshop.set_active(false)
     track.sync(clock,false)
     stage.hide()
     stage.process_mode=Node.PROCESS_MODE_DISABLED
@@ -421,7 +554,7 @@ func show_orbit() -> void:
     add_child(orbit)
     orbit.chosen.connect(_land)
     orbit.closed.connect(_return_stage)
-    orbit.setup(data.worlds, selected if selected>=0 else data.worlds.size(), root, face)
+    orbit.setup(data.worlds, selected if selected>=0 else data.worlds.size(), root, face, is_instance_valid(_custom))
 
 func _return_stage() -> void:
     if not orbit: return
@@ -431,11 +564,17 @@ func _return_stage() -> void:
     stage.show()
     stage.process_mode=Node.PROCESS_MODE_INHERIT
     camera.make_current()
-    hud.show()
+    if building: workshop.set_active(true)
+    hud.visible = _return_hud
     basin.refresh_reflection()
 
 func _land(key: String) -> void:
     _return_stage()
+    if key == "@custom" and is_instance_valid(_custom):
+        if selected >= 0:
+            choose("")
+            camera.reset_view()
+        return
     if not key:
         var picker := FileDialog.new()
         picker.access = FileDialog.ACCESS_FILESYSTEM
@@ -448,17 +587,20 @@ func _land(key: String) -> void:
         picker.file_selected.connect(func(_p):picker.queue_free())
         picker.canceled.connect(picker.queue_free)
         picker.popup_centered_ratio(0.7)
-    else:
+    elif selected < 0 or data.worlds[selected].key != key:
         choose(key)
-        camera.reset_view()
+        if selected >= 0 and data.worlds[selected].key == key:
+            camera.reset_view()
 
 func _import_scene(path: String) -> void:
+    if not workshop.prepare_leave(): return
     var model := catalog.load_glb(path,false)
     if not model:
         hud.notice("无法读取模型")
         return
     if _custom: _custom.free()
     _custom=model
+    _custom.set_meta(&"_sandbox_model_key", path.replace("\\", "/").simplify_path().sha256_text())
     stage.add_child(model)
     choose("")
     camera.reset_view()
@@ -480,6 +622,9 @@ func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseButton and event.pressed and not hud.visible:
         hud.show()
     if not event is InputEventKey or not event.pressed or event.echo: return
+    if event.ctrl_pressed or event.alt_pressed or event.meta_pressed or event.shift_pressed: return
+    var focus := get_viewport().gui_get_focus_owner()
+    if focus is LineEdit or focus is TextEdit: return
     match event.keycode:
         KEY_SPACE: toggle_play()
         KEY_B: build_mode(not building)
@@ -510,6 +655,5 @@ func _exit_tree() -> void:
         _hours[_location]=day_hour
         for zone in _hours:
             _prefs.set_value("hours",zone if zone else "custom",_hours[zone])
-        if input_path==root.path_join("demo.json"): _prefs.set_value("display","music",music.playing)
         _prefs.save("user://settings.cfg")
     catalog.clear()

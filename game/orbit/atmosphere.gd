@@ -33,7 +33,7 @@ var _clouds: ShaderMaterial
 var _surfaces: Array[ShaderMaterial] = []
 
 
-func setup(key: String, body: Node3D, sun_direction: Vector3) -> void:
+func setup(key: String, body: Node3D, sun_direction: Vector3, meshes: Dictionary[float, SphereMesh]) -> void:
     var world := "free" if key.is_empty() else key
     _prepare_surface(body, world)
     _air.shader = AIR
@@ -47,20 +47,23 @@ func setup(key: String, body: Node3D, sun_direction: Vector3) -> void:
         _clouds.set_shader_parameter("weather", WEATHER[world])
         _clouds.set_shader_parameter("ash", world == "ember")
         _clouds.set_shader_parameter("aether", world == "aether")
-        body.add_child(_shell("CloudDeck", 1.019, _clouds))
-    add_child(_shell("Limb", TOP, _air))
+        body.add_child(_shell("CloudDeck", 1.019, _clouds, meshes))
+    add_child(_shell("Limb", TOP, _air, meshes))
     set_sun_direction(sun_direction)
 
 
-func _shell(label: String, height: float, material: ShaderMaterial) -> MeshInstance3D:
-    var sphere := SphereMesh.new()
-    sphere.radius = RADIUS * height
-    sphere.height = 2.0 * sphere.radius
-    sphere.radial_segments = 96
-    sphere.rings = 48
+func _shell(label: String, height: float, material: ShaderMaterial, meshes: Dictionary[float, SphereMesh]) -> MeshInstance3D:
+    # Geometry lives for one selector visit. Weather and scattering stay local.
+    if not meshes.has(height):
+        var sphere := SphereMesh.new()
+        sphere.radius = RADIUS * height
+        sphere.height = 2.0 * sphere.radius
+        sphere.radial_segments = 96
+        sphere.rings = 48
+        meshes[height] = sphere
     var shell := MeshInstance3D.new()
     shell.name = label
-    shell.mesh = sphere
+    shell.mesh = meshes[height]
     shell.material_override = material
     shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     shell.gi_mode = GeometryInstance3D.GI_MODE_DISABLED

@@ -5,6 +5,10 @@ const SOLID := preload("res://living/solid.gdshader")
 const TWO_SIDED := preload("res://living/two_sided.gdshader")
 const MOVING := preload("res://living/moving.gdshader")
 const MOVING_TWO_SIDED := preload("res://living/moving_two_sided.gdshader")
+const CASCADE := preload("res://living/cascade.gdshader")
+const CASCADE_BED := preload("res://living/cascade_bed.gdshader")
+const PALM_HOUSE := preload("res://living/palm_house.gdshader")
+const PALM_FINISH := {"Palm House glass": 0, "Palm House bronze": 1, "Palm House stone": 2}
 const WORLDS := ["tide", "forest", "cloud", "ember", "aurora", "aether", "quay"]
 enum Detail { WEATHER, FOLIAGE, WINDOW, BEACON, FALLS, LAVA, CRYSTAL }
 enum Finish { PLAIN, CLIFF, SUMMIT, CRAG, MASONRY, COPPER, GILT, GLACIER, DRUM, TOWER, ROAD }
@@ -30,6 +34,13 @@ static func animate(model: Node3D, key: String) -> void:
             var source := node.get_active_material(surface) as StandardMaterial3D
             if not source or source.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
                 continue
+            var bed := key == "forest" and node.name.ends_with("cascade beds") and source.resource_name == "Mineral"
+            if bed or (key == "forest" and (source.resource_name == "Tufa cascade" or PALM_FINISH.has(source.resource_name))):
+                var garden_key := [source, bed]
+                if not materials.has(garden_key):
+                    materials[garden_key] = _garden_surface(source, bed)
+                node.set_surface_override_material(surface, materials[garden_key])
+                continue
             var detail := _detail(source.resource_name, str(node.name))
             var finish := _finish(source.resource_name, str(node.name)) if detail == Detail.WEATHER else Finish.PLAIN
             if finish == Finish.SUMMIT:
@@ -43,6 +54,27 @@ static func animate(model: Node3D, key: String) -> void:
                 material.set_shader_parameter("quay", key == "quay")
                 materials[index] = material
             node.set_surface_override_material(surface, materials[index])
+
+
+static func _garden_surface(source: StandardMaterial3D, bed: bool) -> ShaderMaterial:
+    var mat := ShaderMaterial.new()
+    mat.resource_name = source.resource_name
+    if bed:
+        mat.shader = CASCADE_BED
+        mat.set_shader_parameter("paint", source.albedo_texture)
+        mat.set_shader_parameter("relief", source.normal_texture)
+        mat.set_shader_parameter("orm", source.roughness_texture)
+        mat.set_shader_parameter("tint", source.albedo_color)
+        mat.set_shader_parameter("strength", source.normal_scale)
+    elif source.resource_name == "Tufa cascade":
+        mat.shader = CASCADE
+    else:
+        mat.shader = PALM_HOUSE
+        mat.set_shader_parameter("finish", PALM_FINISH[source.resource_name])
+        mat.set_shader_parameter("tint", source.albedo_color)
+        mat.set_shader_parameter("rough", source.roughness)
+        mat.set_shader_parameter("metal", source.metallic)
+    return mat
 
 
 static func _finish(label: String, feature: String) -> Finish:
