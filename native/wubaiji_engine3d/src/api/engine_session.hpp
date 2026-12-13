@@ -25,6 +25,7 @@
 #include <cstdint>
 #include <deque>
 #include <future>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -70,6 +71,7 @@ public:
     WubaijiDx12Status push_spatial_poses(const WubaijiSpatialPose* poses, uint32_t count);
     WubaijiDx12Status push_input(const WubaijiViewportInput& input);
     bool query_json(const std::string& method, const std::string& args_json, std::string& out_result_json, std::string& out_error);
+    bool snapshot_png(std::vector<uint8_t>& png, uint32_t& width, uint32_t& height, std::string& out_error);
     WubaijiDx12Status copy_offline_pixels(
         bool generated, char* out_buffer, size_t capacity, size_t* written, bool allow_fallback = false);
     WubaijiDx12Status render_offline_frame(
@@ -168,7 +170,13 @@ private:
     bool render_synchronous_locked(std::string& out_error, OfflineFrameGeneration generation = OfflineFrameGeneration::None,
                                    bool pack_offline_hdr = false, bool advance_offline_history = false);
     void report_render_thread_failure(const char* description) noexcept;
-    void flush_pending_locked();
+    struct SnapshotPixels {
+        std::vector<uint8_t> raw;
+        std::string encoding;
+        uint32_t width = 0, height = 0;
+    };
+    using SnapshotRequest = std::weak_ptr<std::promise<SnapshotPixels>>;
+    void flush_pending_locked(SnapshotRequest* snapshot = nullptr);
     void reply_operator_read_locked();
     std::optional<nlohmann::json> operator_query_locked(
         const std::string& method, const nlohmann::json& args) const;
@@ -253,6 +261,7 @@ private:
     std::deque<std::string> outgoing_events_;
     std::deque<PendingCommand> pending_commands_;
     std::optional<nlohmann::json> pending_operator_read_;
+    SnapshotRequest pending_snapshot_;
     std::deque<PendingDmx> pending_dmx_;
     std::optional<ProgrammeClock> pending_programme_clock_;
     ProgrammeClock programme_clock_scope_;

@@ -204,6 +204,7 @@ struct FrameRenderInput {
     float dpi_scale = 1.0f;
     glm::uvec2 viewport_pixels{0, 0};
     bool live_mode = false;
+    bool orbit_preview = false;
     bool ortho_override = false;
     bool allow_view_cube = false;
     bool timeline_playing = false;
@@ -310,10 +311,7 @@ public:
                sample_render_stages_.load(std::memory_order_relaxed);
     }
 
-    /* Readback last rendered frame as PNG data URL ("data:image/png;base64,..."). */
-    bool capture_snapshot_png_data_url(std::string& out_data_url);
-
-    /* Readback last rendered frame raw tight pixels (rgba8 or float16). */
+    /* Readback tightly packed pixels (rgba8 or float16). Live targets must be read before Present. */
     bool capture_raw_pixels(std::vector<uint8_t>& out_bytes, std::string& out_encoding, uint32_t& out_w, uint32_t& out_h,
                             bool packed_hdr = false);
     bool begin_offline_frame_generation(const std::filesystem::path& runtime, float white_nits, float peak_nits,

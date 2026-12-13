@@ -27,19 +27,26 @@ void write_pair(Dx12Device& device, DescriptorHandle target,
 }  // namespace
 
 glm::mat4 mirror_projection(const glm::mat4& projection, const glm::mat4& mirror_view, float water_y, double far_plane) {
-    // Three r185 Reflector's perspective oblique near plane uses clipBias .002.
-    // The OpenGL ratio (1 + projection[2][2]) / projection[3][2] equals 1/far.
-    // Convert the replacement clip row to the Direct3D [0,1] depth interval.
-    const auto plane = glm::transpose(glm::inverse(glm::dmat4(mirror_view)))
+    auto plane = glm::transpose(glm::inverse(glm::dmat4(mirror_view)))
         * glm::dvec4(0.0, 1.0, 0.0, -water_y);
     const auto p = glm::dmat4(projection);
-    const glm::dvec4 q((glm::sign(plane.x) + p[2][0]) / p[0][0],
+    const bool ortho = p[3][3] > 0.5;
+    if (ortho) {
+        // Parallel or receding rays cannot enter the reflected scene through the surface.
+        if (plane.z >= -1e-8) return projection;
+        plane.w += 0.001;  // 1 mm in world space, independent of the orthographic far distance.
+    }
+    // Orthographic captures have clip.w == 1. Keep the existing perspective far corner
+    // and Three r185 Reflector bias in D3D's [0,1] depth range.
+    const glm::dvec4 q = ortho
+        ? glm::inverse(p) * glm::dvec4(glm::sign(plane.x), glm::sign(plane.y), 1.0, 1.0)
+        : glm::dvec4((glm::sign(plane.x) + p[2][0]) / p[0][0],
                       (glm::sign(plane.y) + p[2][1]) / p[1][1],
                       -1.0, 1.0 / far_plane);
     const double plane_dot_q = glm::dot(plane, q);
-    if (!std::isfinite(plane_dot_q) || std::abs(plane_dot_q) < 1e-8) return projection;
+    if (!std::isfinite(plane_dot_q) || (ortho ? plane_dot_q : std::abs(plane_dot_q)) < 1e-8) return projection;
 
-    const auto row = glm::vec4(plane / plane_dot_q - glm::dvec4(0.0, 0.0, 0.001, 0.0));
+    const auto row = glm::vec4(plane / plane_dot_q - glm::dvec4(0.0, 0.0, ortho ? 0.0 : 0.001, 0.0));
     auto result = projection;
     for (int column = 0; column < 4; ++column) result[column][2] = row[column];
     return result;

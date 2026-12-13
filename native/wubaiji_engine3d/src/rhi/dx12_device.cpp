@@ -185,7 +185,7 @@ bool Dx12Device::initialize(bool prefer_warp, bool enable_debug_layer, std::stri
 
     /* Probe DX12 hardware architecture & Intel Arc Xe3 / B390 capabilities */
     DXGI_ADAPTER_DESC1 adesc{};
-    adapter_->GetDesc1(&adesc);
+    const bool has_desc = SUCCEEDED(adapter_->GetDesc1(&adesc));
     D3D12_FEATURE_DATA_ARCHITECTURE1 arch{};
     arch.NodeIndex = 0;
     const bool has_arch = SUCCEEDED(device_->CheckFeatureSupport(D3D12_FEATURE_ARCHITECTURE1, &arch, sizeof(arch)));
@@ -194,8 +194,8 @@ bool Dx12Device::initialize(bool prefer_warp, bool enable_debug_layer, std::stri
     const bool has_opt1 = SUCCEEDED(device_->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS1, &opt1, sizeof(opt1)));
     D3D12_FEATURE_DATA_D3D12_OPTIONS4 opt4{};
     const bool has_opt4 = SUCCEEDED(device_->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS4, &opt4, sizeof(opt4)));
-    D3D12_FEATURE_DATA_D3D12_OPTIONS5 opt5{};
-    const bool has_opt5 = SUCCEEDED(device_->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS5, &opt5, sizeof(opt5)));
+    const bool software = is_warp || !has_desc || (adesc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) != 0;
+    dxr_caps_ = query_dxr_caps(device_.Get(), software);
     D3D12_FEATURE_DATA_D3D12_OPTIONS7 opt7{};
     const bool has_opt7 = SUCCEEDED(device_->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS7, &opt7, sizeof(opt7)));
 
@@ -208,7 +208,7 @@ bool Dx12Device::initialize(bool prefer_warp, bool enable_debug_layer, std::stri
         has_opt4 && opt4.Native16BitShaderOpsSupported != FALSE,
         has_opt1 && opt1.WaveOps != FALSE,
         has_opt7 && opt7.MeshShaderTier != D3D12_MESH_SHADER_TIER_NOT_SUPPORTED,
-        has_opt5 && opt5.RaytracingTier != D3D12_RAYTRACING_TIER_NOT_SUPPORTED,
+        dxr_caps_.tier != D3D12_RAYTRACING_TIER_NOT_SUPPORTED,
         is_warp,
         static_cast<uint64_t>(adesc.DedicatedVideoMemory),
         static_cast<uint64_t>(adesc.SharedSystemMemory));
@@ -332,6 +332,7 @@ void Dx12Device::shutdown() {
     srv_heap_.shutdown();
     queue_.Reset();
     device_.Reset();
+    dxr_caps_ = {};
     adapter_.Reset();
     factory_.Reset();
     initialized_ = false;

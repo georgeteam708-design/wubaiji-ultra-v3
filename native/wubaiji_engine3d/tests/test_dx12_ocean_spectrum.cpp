@@ -47,6 +47,23 @@ void check_golden(const OceanSpectrum& ocean, const std::array<GoldenSample, 3>&
     }
 }
 
+void check_orthographic_mirror() {
+    CameraState camera;
+    camera.pitch_radians = 1.2f;
+    camera.target.y = 2.0f;
+    const auto projection = camera.projection_matrix(16.0f / 9.0f, true);
+    auto mirror = glm::mat4(1.0f);
+    mirror[1][1] = -1.0f;
+    mirror[3][1] = 2.0f * camera.target.y;
+    const auto view = camera.view_matrix() * mirror;
+    const auto vp = mirror_projection(projection, view, camera.target.y, camera.effective_far()) * view;
+    const auto above = vp * glm::vec4(2.0f, camera.target.y + 6.0f, 0.0f, 1.0f);
+    const auto below = vp * glm::vec4(2.0f, camera.target.y - 0.1f, 0.0f, 1.0f);
+    check(std::abs(above.x) < above.w && std::abs(above.y) < above.w &&
+          above.z >= 0.0f && above.z <= above.w, "Orthographic mirror clipped an above-water fixture");
+    check(below.z < 0.0f, "Orthographic mirror admitted submerged geometry");
+}
+
 void check_capture_cadence() {
     WaterCaptureCadence cadence;
     const auto expect = [&](double now, bool mirror, bool force, bool live, bool refraction, bool reflection) {
@@ -68,6 +85,7 @@ void check_capture_cadence() {
 
 int main() {
     check_capture_cadence();
+    check_orthographic_mirror();
     OceanSpectrum ocean;
     check(ocean.update(0.0f, 0.0f) && ocean.wind_speed() == 8.0f, "Default sea breeze");
     check_golden(ocean, kBreezeGolden);

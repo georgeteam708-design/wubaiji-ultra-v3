@@ -137,6 +137,7 @@ add_library(wubaiji_engine3d_core STATIC
     src/scene/ocean_level.cpp
     src/scene/ocean_spectrum.cpp
     src/scene/scene_assets.cpp
+    src/scene/scene_asset_mips.cpp
     src/scene/scene_asset_fbx.cpp
     src/scene/programme_visual_sources.cpp
     src/scene/programme_visual_sources_v2.cpp
@@ -401,6 +402,10 @@ if(BUILD_TESTING)
     target_link_libraries(test_dx12_scene_fbx PRIVATE wubaiji_engine3d_core)
     add_test(NAME dx12_scene_fbx COMMAND test_dx12_scene_fbx
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/crate_lamp.fbx")
+
+    add_executable(test_dx12_scene_mips tests/test_dx12_scene_mips.cpp)
+    target_link_libraries(test_dx12_scene_mips PRIVATE wubaiji_engine3d_core)
+    add_test(NAME dx12_scene_mips COMMAND test_dx12_scene_mips)
 
     add_executable(test_dx12_ocean_spectrum tests/test_dx12_ocean_spectrum.cpp)
     target_link_libraries(test_dx12_ocean_spectrum PRIVATE wubaiji_engine3d_core)

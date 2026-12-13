@@ -439,35 +439,6 @@ nlohmann::json fixture_entry_to_json(const wire::FixtureRigEntry* f) {
     return j;
 }
 
-std::vector<uint8_t> decode_base64_str(std::string_view input) {
-    static constexpr int8_t kTable[128] = {
-        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
-        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
-        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,62,-1,-1,-1,63,
-        52,53,54,55,56,57,58,59,60,61,-1,-1,-1,-1,-1,-1,
-        -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10,11,12,13,14,
-        15,16,17,18,19,20,21,22,23,24,25,-1,-1,-1,-1,-1,
-        -1,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,
-        41,42,43,44,45,46,47,48,49,50,51,-1,-1,-1,-1,-1
-    };
-    std::vector<uint8_t> out;
-    out.reserve((input.size() * 3) / 4);
-    uint32_t val = 0;
-    int valb = -8;
-    for (unsigned char c : input) {
-        if (c >= 128) continue;
-        const int8_t d = kTable[c];
-        if (d < 0) continue;
-        val = (val << 6) | static_cast<uint32_t>(d);
-        valb += 6;
-        if (valb >= 0) {
-            out.push_back(static_cast<uint8_t>((val >> valb) & 0xFFu));
-            valb -= 8;
-        }
-    }
-    return out;
-}
-
 void finish_reply_envelope(
     flatbuffers::FlatBufferBuilder& fbb,
     uint64_t query_id,
@@ -1419,16 +1390,9 @@ WubaijiDx12Status execute_query_fb(
         }
 
         case wire::QueryPayload::QuerySnapshotPng: {
-            if (!run_json_query("snapshot")) return WUBAIJI_DX12_ERR_STATE;
-            const auto url = nlohmann::json::parse(raw_json).get<std::string>();
-            constexpr std::string_view kPrefix = "data:image/png;base64,";
-            const std::string_view b64 = url.starts_with(kPrefix) ? std::string_view(url).substr(kPrefix.size()) : std::string_view(url);
-            const auto png = decode_base64_str(b64);
+            std::vector<uint8_t> png;
             uint32_t w = 0, h = 0;
-            if (png.size() >= 24 && png[0] == 0x89 && png[1] == 'P' && png[2] == 'N' && png[3] == 'G') {
-                w = (uint32_t(png[16]) << 24) | (uint32_t(png[17]) << 16) | (uint32_t(png[18]) << 8) | uint32_t(png[19]);
-                h = (uint32_t(png[20]) << 24) | (uint32_t(png[21]) << 16) | (uint32_t(png[22]) << 8) | uint32_t(png[23]);
-            }
+            if (!session->snapshot_png(png, w, h, out_error)) return WUBAIJI_DX12_ERR_STATE;
             const std::string digest = sha256_hex(png.data(), png.size());
             flatbuffers::FlatBufferBuilder fbb(png.size() + 256);
             const auto png_off = fbb.CreateVector(png);

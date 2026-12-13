@@ -278,48 +278,6 @@ int main() {
         std::fprintf(stderr, "FAIL: night benchmark environment: %s\n", err.c_str());
         return 1;
     }
-    session.push_dmx_frame("bench-1536", 1, 1, 0.0, 0.0, true, true, dmx.data(), dmx.size());
-
-    /* Warmup GPU pipelines, shadow map & bring 512 jets to steady-state apex before A/B baseline */
-    for (int w = 0; w < 10; ++w) {
-        session.push_dmx_frame("bench-1536", 1 + w, 1 + w, (w + 1) * 0.12, (w + 1) * 0.12, true, true, dmx.data(), dmx.size());
-        if (!session.render_synchronous(err)) {
-            std::fprintf(stderr, "FAIL: warmup render_synchronous failed: %s\n", err.c_str());
-            return 1;
-        }
-    }
-
-    std::string timing_raw;
-    session.query_json("frameTiming", R"({"action":"startControlStagesGpu"})", timing_raw, err);
-
-    constexpr int kGpuFrames = 30;
-    std::vector<double> gpu_ms;
-    gpu_ms.reserve(kGpuFrames);
-    for (int f = 0; f < kGpuFrames; ++f) {
-        /* Slight DMX motion per frame */
-        dmx[(f * 6) % 512] = static_cast<uint8_t>(180 + (f * 3) % 75);
-        session.push_dmx_frame("bench-1536", 20 + f, 20 + f, 1.2 + (f + 1) * 0.016, 1.2 + (f + 1) * 0.016, true, true, dmx.data(), dmx.size());
-        auto ft0 = clock::now();
-        if (!session.render_synchronous(err)) {
-            std::fprintf(stderr, "FAIL: bench render_synchronous failed: %s\n", err.c_str());
-            return 1;
-        }
-        gpu_ms.push_back(std::chrono::duration<double, std::milli>(clock::now() - ft0).count());
-    }
-
-    std::string timing_stop_raw;
-    session.query_json("frameTiming", R"({"action":"stop"})", timing_stop_raw, err);
-    const auto timing_stop = nlohmann::json::parse(timing_stop_raw, nullptr, false);
-
-    std::string inspect_raw;
-    session.query_json("inspect", "", inspect_raw, err);
-    const auto insp = nlohmann::json::parse(inspect_raw);
-
-    std::sort(gpu_ms.begin(), gpu_ms.end());
-    const double avg_gpu_ms = std::accumulate(gpu_ms.begin(), gpu_ms.end(), 0.0) / static_cast<double>(gpu_ms.size());
-    const double p50_gpu_ms = gpu_ms[gpu_ms.size() / 2];
-    const double p95_gpu_ms = gpu_ms[static_cast<size_t>(gpu_ms.size() * 0.95)];
-    const double est_fps = avg_gpu_ms > 0.01 ? (1000.0 / avg_gpu_ms) : 0.0;
 
     /* 4. Sprint 3C 4-Optics Combined B390 Overhead Delta (4 active R4 optics: waterscreen_mask + keystone + 4-edge blend + chroma + wall + laser fan) */
     nlohmann::json optics4 = {
@@ -336,25 +294,82 @@ int main() {
             {"origin",{0,1,12}},{"from",{-8,2,-6}},{"to",{8,8,-6}},{"emission",{2,14,5}},{"beam_thickness",0.1},{"beam_haze",0.35},{"alpha",1.0},{"water_reflection",false}
         }}}
     };
-    session.invoke_json("setVisualObjects", optics4.dump(), err);
-    for (int w = 0; w < 5; ++w) session.render_synchronous(err);
-    std::string opt_timing_raw;
-    session.query_json("frameTiming", R"({"action":"startControlStagesGpu"})", opt_timing_raw, err);
-    std::vector<double> opt_ms;
-    opt_ms.reserve(kGpuFrames);
-    for (int f = 0; f < kGpuFrames; ++f) {
-        dmx[(f * 6) % 512] = static_cast<uint8_t>(180 + (f * 3) % 75);
-        session.push_dmx_frame("bench-1536", 100 + f, 100 + f, 1.7 + (f + 1) * 0.016, 1.7 + (f + 1) * 0.016, true, true, dmx.data(), dmx.size());
-        auto ft0 = clock::now();
-        if (!session.render_synchronous(err)) {
-            std::fprintf(stderr, "FAIL: 4-optics render_synchronous failed: %s\n", err.c_str());
+    // A jet's particle population is a function of its previous DMX samples.
+    // Replaying consecutive time ranges used to bill the growing plume to the
+    // projectors even with all four switched off. Replay the same full history
+    // in ABBA order to balance GPU warm-up and clock drift across both groups.
+    constexpr int kGpuFrames = 30;
+    constexpr int kWarmup = 32;
+    constexpr double kWarmStep = 0.12;
+    const std::string no_optics = R"({"video_projectors":[],"video_walls":[],"laser_points":[]})";
+    const std::string optics = optics4.dump();
+    const std::string configuration = cfg.dump();
+    std::vector<double> gpu_ms, opt_ms;
+    nlohmann::json timing_stop, opt_timing_stop, insp;
+    std::string timing_raw, inspect_raw;
+    int64_t tick = 0;
+    size_t reference_start = 0, reference_end = 0;
+    for (bool enabled : {false, true, true, false}) {
+        if (!session.invoke_json("configure", configuration, err) ||
+            !session.invoke_json("setVisualObjects", enabled ? optics : no_optics, err)) {
+            std::fprintf(stderr, "FAIL: optics setup: %s\n", err.c_str());
             return 1;
         }
-        opt_ms.push_back(std::chrono::duration<double, std::milli>(clock::now() - ft0).count());
+        auto frame = dmx;
+        const auto submit = [&](double seconds) {
+            ++tick;
+            return session.push_dmx_frame("bench-1536", tick, tick, seconds, seconds, true, true,
+                                          frame.data(), frame.size()) == WUBAIJI_DX12_OK;
+        };
+        if (!submit(0.0)) return 1;
+        for (int w = 1; w <= kWarmup; ++w) {
+            if (!submit(w * kWarmStep) || !session.render_synchronous(err)) {
+                std::fprintf(stderr, "FAIL: warmup: %s\n", err.c_str());
+                return 1;
+            }
+        }
+        if (!session.query_json("inspect", "", inspect_raw, err)) return 1;
+        const auto start = nlohmann::json::parse(inspect_raw).at("submittedWaterParticles").get<size_t>();
+        if (!session.query_json("frameTiming", R"({"action":"startControlStagesGpu"})", timing_raw, err)) return 1;
+        auto& samples = enabled ? opt_ms : gpu_ms;
+        for (int f = 0; f < kGpuFrames; ++f) {
+            frame[(f * 6) % 512] = static_cast<uint8_t>(180 + (f * 3) % 75);
+            if (!submit(kWarmup * kWarmStep + (f + 1) * 0.016)) return 1;
+            const auto ft0 = clock::now();
+            if (!session.render_synchronous(err)) {
+                std::fprintf(stderr, "FAIL: benchmark render: %s\n", err.c_str());
+                return 1;
+            }
+            samples.push_back(std::chrono::duration<double, std::milli>(clock::now() - ft0).count());
+        }
+        if (!session.query_json("frameTiming", R"({"action":"stop"})", timing_raw, err) ||
+            !session.query_json("inspect", "", inspect_raw, err)) return 1;
+        insp = nlohmann::json::parse(inspect_raw);
+        const auto end = insp.at("submittedWaterParticles").get<size_t>();
+        std::printf("Optics %s submitted water particles: %zu -> %zu\n", enabled ? "on" : "off", start, end);
+        if (opt_ms.empty()) {
+            reference_start = start;
+            reference_end = end;
+        }
+        if (!start || !end || start != reference_start || end != reference_end) {
+            std::fprintf(stderr, "FAIL: inconsistent optics water workload\n");
+            return 1;
+        }
+        auto& timing = enabled ? opt_timing_stop : timing_stop;
+        auto run = nlohmann::json::parse(timing_raw);
+        if (timing.is_null()) {
+            timing = std::move(run);
+        } else {
+            for (const auto* key : {"gpuSamples", "waterFxSubpassSamples"}) {
+                for (auto& row : run[key]) timing[key].push_back(std::move(row));
+            }
+        }
     }
-    std::string opt_stop_raw;
-    session.query_json("frameTiming", R"({"action":"stop"})", opt_stop_raw, err);
-    const auto opt_timing_stop = nlohmann::json::parse(opt_stop_raw, nullptr, false);
+    std::sort(gpu_ms.begin(), gpu_ms.end());
+    const double avg_gpu_ms = std::accumulate(gpu_ms.begin(), gpu_ms.end(), 0.0) / static_cast<double>(gpu_ms.size());
+    const double p50_gpu_ms = gpu_ms[gpu_ms.size() / 2];
+    const double p95_gpu_ms = gpu_ms[static_cast<size_t>(gpu_ms.size() * 0.95)];
+    const double est_fps = avg_gpu_ms > 0.01 ? (1000.0 / avg_gpu_ms) : 0.0;
     std::sort(opt_ms.begin(), opt_ms.end());
     const double avg_opt_ms = std::accumulate(opt_ms.begin(), opt_ms.end(), 0.0) / static_cast<double>(opt_ms.size());
     const double p50_opt_ms = opt_ms[opt_ms.size() / 2];
@@ -414,7 +429,6 @@ int main() {
     print_pass_breakdown(opt_timing_stop, "4-Optics WaterFx  ", "waterFxSubpassColumns", "waterFxSubpassSamples");
 
     // Collect timestamped GPU pass measurements for the new style on the same rig and camera.
-    session.invoke_json("setVisualObjects", R"({"video_projectors":[],"video_walls":[],"laser_points":[]})", err);
     if (!set_benchmark_environment(session, 15.0, err)) {
         std::fprintf(stderr, "FAIL: daylight benchmark environment: %s\n", err.c_str());
         return 1;

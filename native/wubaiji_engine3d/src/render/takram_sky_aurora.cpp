@@ -18,7 +18,7 @@ struct AuroraUniforms {
 };
 static_assert(sizeof(AuroraUniforms) == 144);
 
-// Port of the authored 128-triangle NightAurora in assets/fountain_lite/night_aurora.js.
+// Retain NightAurora's 128-triangle shell. The two luminous sheets share a draw.
 constexpr const char* kAuroraHlsl = R"HLSL(
 cbuffer AuroraCB : register(b0) {
     column_major float4x4 uView;
@@ -43,10 +43,7 @@ AuroraVertex vs_aurora(uint vertex : SV_VertexID) {
     AuroraVertex o;
     o.uv = float2(float(segment + cornerX[corner]) / 64.0, float(cornerY[corner]));
     float theta = (o.uv.x * 2.0 - 1.0) * 3.14159265;
-    float time = uTimeWeightResolution.x;
-    float fold = sin(theta * 2.0 + time * 0.025) * 0.045
-        + sin(theta * 6.0 - time * 0.018) * 0.018;
-    float elevation = 0.12 + o.uv.y * 0.36 + fold;
+    float elevation = 0.026 + o.uv.y * 0.47;
     o.ray = float3(sin(theta) * cos(elevation), sin(elevation), -cos(theta) * cos(elevation));
     float4 clip = mul(uProjection, float4(mul((float3x3)uView, o.ray), 1.0));
     // Row zero of the shared raw HDR/opacity targets is WebGL's y=0.
@@ -57,43 +54,50 @@ AuroraVertex vs_aurora(uint vertex : SV_VertexID) {
 float auroraHash(float n) {
     return frac(sin(n) * 43758.5453);
 }
-float auroraNoise(float x) {
+float auroraNoise(float angle, float count) {
+    float x = frac(angle * 0.159154943) * count;
     float i = floor(x), f = frac(x);
     f = f * f * (3.0 - 2.0 * f);
-    return lerp(auroraHash(i), auroraHash(i + 1.0), f);
+    return lerp(auroraHash(i), auroraHash(i + 1.0 >= count ? 0.0 : i + 1.0), f);
 }
-float auroraFbm(float x) {
-    return 0.55 * auroraNoise(x) + 0.3 * auroraNoise(x * 2.1 + 7.0) + 0.15 * auroraNoise(x * 4.3 + 3.0);
-}
-float auroraCurtain(float2 p, float time, float seed, float base) {
-    float bottom = base + 0.09 * (auroraFbm(p.x * 2.6 + time * 0.04 + seed) - 0.5)
-        + 0.03 * sin(p.x * 17.0 + time * 0.07 + seed) + 0.008 * sin(p.x * 61.0 - time * 0.2);
-    float y = p.y - bottom;
-    if (y < -0.015) return 0.0;
-    float fine = auroraNoise(p.x * 340.0 + time * 0.5 + seed * 5.0);
-    float mid = auroraFbm(p.x * 70.0 + time * 0.25 + seed * 3.0);
-    float rays = 0.25 + 0.75 * pow(fine, 2.5) + 0.9 * pow(mid, 3.0);
-    float body = smoothstep(0.22, 0.6, auroraFbm(p.x * 1.7 + time * 0.02 + seed * 1.7));
-    float decay = lerp(9.0, 3.2, saturate(rays * 0.7));
-    float edge = smoothstep(-0.015, 0.01, y) * (1.0 + 0.8 * exp(-max(0.0, y) * 60.0));
-    return edge * exp(-max(0.0, y) * decay) * rays * body;
+
+float3 auroraCurtain(float azimuth, float height, float time, float layer) {
+    // Angle harmonics and wrapped noise close the seam without evaluating a second sky.
+    float phase = time * 0.024 + layer * 1.63;
+    float lean = 0.36 + 0.26 * sin(azimuth * 5.0 + phase);
+    float x = azimuth + (height - 0.14) * lean
+            + 0.015 * sin(38.0 * height + 6.0 * azimuth - phase);
+    float arc = sin(x * 4.0 + 0.45 + phase * 0.36);
+    float curl = x * 24.0 + sin(x * 13.0 - phase) * 1.25 + phase;
+    float fold = sin(curl + 0.85 * sin(curl - 0.73));
+    float foot = 0.187 - layer * 0.057 - (0.072 - layer * 0.028) * arc
+               + 0.017 * fold + 0.006 * sin(49.0 * x - phase);
+    float y = height - foot;
+    float u = x + 0.021 * fold + layer * 1.5 - time * 0.002;
+    float group = auroraNoise(u + 0.12, 142.0);
+    float filament = auroraNoise(u + time * 0.0009, 778.0);
+    float envelope = smoothstep(-0.38, 0.95, cos(8.0 * x + phase + 0.23));
+    float body = (0.06 + 0.94 * envelope) * (0.065 + 0.935 * group);
+    float rays = lerp(0.59, 1.21, filament) * body;
+    float density = smoothstep(-0.013, 0.009, y) * exp2(-max(y, 0.0) * (43.0 - 21.0 * group));
+    float3 mint = lerp(float3(0.066, 0.90, 0.39), float3(0.042, 0.76, 0.61), group);
+    float3 violet = float3(0.32, 0.105, 0.71);
+    float purple = smoothstep(0.012, 0.10, y + 0.026 * fold);
+    return lerp(mint, violet, purple) * (rays * density);
 }
 
 float4 ps_aurora(AuroraVertex input) : SV_Target0 {
-    float2 p = input.uv;
     float time = uTimeWeightResolution.x;
-    float wrap = smoothstep(0.85, 1.0, p.x);
-    float2 q = p - float2(1.0, 0.0);
-    float a1 = lerp(auroraCurtain(p, time, 0.0, 0.2), auroraCurtain(q, time, 0.0, 0.2), wrap);
-    float a2 = lerp(auroraCurtain(p + float2(0.37, 0.0), time * 0.8, 11.0, 0.3),
-                    auroraCurtain(q + float2(0.37, 0.0), time * 0.8, 11.0, 0.3), wrap) * 0.5;
-    float height = max(0.0, p.y - 0.22);
-    float3 color = lerp(float3(0.08, 0.55, 1.0), float3(0.55, 0.12, 0.6), smoothstep(0.18, 0.6, height));
-    color = lerp(color, float3(0.35, 0.12, 0.9), smoothstep(0.0, 0.05, 0.02 - abs(p.y - 0.21)) * 0.5);
-    float ends = 1.0 - smoothstep(0.62, 0.98, p.y);
+    float azimuth = (input.uv.x - 0.5) * 6.28318531;
+    float height = normalize(input.ray).y;
+    float3 color = auroraCurtain(azimuth, height, time, 0.0)
+                 + auroraCurtain(azimuth, height, time * 0.72, 1.0) * 0.52;
+    float peak = max(color.r, max(color.g, color.b));
+    color *= 0.32 / (0.67 + peak);
+    float ends = 1.0 - smoothstep(0.33, 0.46, height);
     float clear = 1.0 - saturate(gCloud.SampleLevel(gLinear, input.position.xy / uTimeWeightResolution.zw, 0).a);
-    float horizon = smoothstep(0.02, 0.14, normalize(input.ray).y);
-    return float4(color * (a1 + a2) * ends * clear * horizon * uTimeWeightResolution.y, 0.0);
+    float horizon = smoothstep(0.033, 0.093, height);
+    return float4(color * ends * clear * horizon * uTimeWeightResolution.y, 0.0);
 }
 )HLSL";
 

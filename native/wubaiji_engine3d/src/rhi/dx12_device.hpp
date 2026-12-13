@@ -12,6 +12,7 @@
 #include <wrl/client.h>
 
 #include "core/platform_intel.hpp"
+#include "rhi/dxr_caps.hpp"
 
 #include <array>
 #include <cstdint>
@@ -121,6 +122,7 @@ public:
     DescriptorHeapAllocator& srv_heap() { return srv_heap_; }
 
     const IntelGpuProfile& gpu_profile() const { return gpu_profile_; }
+    const DxrCaps& dxr_caps() const { return dxr_caps_; }
     const CpuCapabilities& cpu_caps() const { return cpu_caps_; }
     bool tearing_supported() const { return tearing_supported_; }
 
@@ -151,6 +153,7 @@ private:
 
     CpuCapabilities cpu_caps_;
     IntelGpuProfile gpu_profile_;
+    DxrCaps dxr_caps_;
     bool tearing_supported_ = false;
     bool initialized_ = false;
     bool device_removed_ = false;

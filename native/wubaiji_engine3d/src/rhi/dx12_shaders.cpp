@@ -566,6 +566,13 @@ float3 workspaceSkyFog(float3 color, float3 ray) {
     return lerp(color, uSceneFogColor.rgb, uNightSky.w * exp(-max(0.0, ray.y) * uSceneFogParams.w));
 }
 
+float auroraNight() {
+    bool enabled = (((uint)(uMoonDirFlags.w + 0.5)) & 4u) != 0u;
+    bool shaded = uFxViewport.w < 0.5 || uFxViewport.w >= 1.5;
+    return (enabled && shaded && uMiscFlags.y < 0.5 && uProj[3][3] < 0.5)
+        ? saturate(uSkyLowerNight.w) * saturate(uSkyParams.x) : 0.0;
+}
+
 float workspaceCloudMask(float3 dir) {
     if (uMiscFlags.w <= 0.5 || dir.y <= 0.03) return 0.0;
     float2 uv = dir.xz / (dir.y + 0.25) * uSkyParams.z
@@ -925,9 +932,17 @@ MrtOut ps_sky(FsOut i) {
         } else if (!is_main && uEnvironmentView.w >= 0.0) {
             float sunElMirror = smoothstep(0.02, 0.22, uSunDirGolden.y);
             float3 nightMirrorSky = lerp(float3(0.005, 0.012, 0.036), float3(0.014, 0.032, 0.082), pow(saturate(dir.y), 0.55));
-            color = lerp(nightMirrorSky, workspaceSkyFog(publishedSky(dir, false).rgb, dir), sunElMirror);
+            // The reflection pass already has the cloud cube with the animated curtain.
+            color = lerp(nightMirrorSky, workspaceSkyFog(publishedSky(dir, false).rgb, dir),
+                         max(sunElMirror, 0.8 * auroraNight()));
         } else {
             color = workspaceSky(dir, is_main, is_main);
+        }
+        // Keep a little twilight below the curtain. Between the horizon and the
+        // far clip of the sea there is only sky, even when looking down at water.
+        [branch] if (auroraNight() > 0.0) {
+            float haze = exp2(-max(dir.y, 0.0) * 6.0) * smoothstep(-0.035, 0.0, dir.y);
+            color += float3(0.033, 0.076, 0.172) * (haze * auroraNight());
         }
         o.color = float4(color, 1.0);
     }
@@ -1048,28 +1063,30 @@ float interleavedGradientNoiseScene(float2 px) {
     return frac(52.9829189 * frac(dot(px, float2(0.06711056, 0.00583715))));
 }
 
-float sampleShadow(float3 worldPos, float3 normal, float2 screenPx) {
+float sampleShadow(float3 worldPos, float3 normal) {
     if (uKeyDirShadow.w < 0.5) return 1.0;
     float4 lp = mul(uLightViewProj, float4(worldPos + normal * 0.02, 1.0));
     float3 ndc = lp.xyz / max(abs(lp.w), 1e-5);
     float2 uv = float2(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5);
     if (any(uv < 0.0) || any(uv > 1.0) || ndc.z > 1.0) return 1.0;
-    static const float2 kPoisson4[4] = {
-        float2(-0.613, 0.548), float2(0.752, 0.246),
-        float2(-0.318, -0.822), float2(0.454, -0.684)
-    };
-    float ang = interleavedGradientNoiseScene(screenPx) * 6.2831853;
-    float s, c;
-    sincos(ang, s, c);
-    float2x2 rot = float2x2(c, -s, s, c);
-    float radius = 1.65 / 1024.0;
-    float refDepth = ndc.z - 0.00028;
-    float sum = 0.0;
-    [unroll] for (uint k = 0; k < 4u; ++k) {
-        float2 off = mul(rot, kPoisson4[k]) * radius;
-        sum += gShadowMap.SampleCmpLevelZero(gShadowCmp, uv + off, refDepth);
-    }
-    return sum * 0.25;
+    // A separable 1:2:1 tent reconstructed with four hardware comparisons.
+    // The sampling footprint is fixed in shadow texels as the camera moves.
+    uint width, height;
+    gShadowMap.GetDimensions(width, height);
+    const float2 size = max(float2(width, height), 1.0);
+    const float2 texel = uv * size - 0.5;
+    const float2 w = frac(texel);
+    const float2 centre = floor(texel) + 0.5;
+    const float2 a = 3.0 - 2.0 * w;
+    const float2 b = 4.0 - a;
+    const float2 lo = (centre - (1.0 - w) / a) / size;
+    const float2 hi = (centre + 1.0 + w / b) / size;
+    const float refDepth = ndc.z - 0.00028;
+    const float lit00 = gShadowMap.SampleCmpLevelZero(gShadowCmp, lo, refDepth);
+    const float lit01 = gShadowMap.SampleCmpLevelZero(gShadowCmp, float2(lo.x, hi.y), refDepth);
+    const float lit10 = gShadowMap.SampleCmpLevelZero(gShadowCmp, float2(hi.x, lo.y), refDepth);
+    const float lit11 = gShadowMap.SampleCmpLevelZero(gShadowCmp, hi, refDepth);
+    return ((lit00 * a.x + lit10 * b.x) * a.y + (lit01 * a.x + lit11 * b.x) * b.y) * 0.0625;
 }
 
 float2 sampleDfg(float roughness, float normalDotDirection) {
@@ -1537,6 +1554,43 @@ float graphicAerialWeight(float viewDepth) {
     return smoothstep(165.0, 610.0, viewDepth) * 0.94;
 }
 
+// Exponential height fog above the reservoir. Integrate once over the distant part
+// of the ray, preserving the contrast of the foreground fixtures and the waterline.
+float3 basinAerial(float3 col, float3 hit, float depth) {
+    const float sigma = uSceneFogParams.z;
+    if (sigma <= 0.0)
+        return lerp(col, uSceneFogColor.rgb, smoothstep(uSceneFogParams.x, uSceneFogParams.y, depth) * 0.52);
+    const float reach = max(0.0, depth - 75.0);
+    const float optical = reach * sigma;
+    float3 scatter = uSceneFogColor.rgb;
+    float extinction = optical * optical;
+    [branch] if (optical > 0.0 && uWaterParams.w > 0.0 && uSkyParams.w > 0.0 &&
+                 uMiscFlags.x < 0.5 && uMiscFlags.y < 0.5 && uProj[3][3] < 0.5 && uFxViewport.w < 0.5) {
+        float3 origin = uCamPosTime.xyz;
+        float3 ray = hit - origin;
+        float entryY = lerp(origin.y, hit.y, 75.0 / depth);
+        float2 heights = max(float2(entryY, hit.y) - uWaterParams.x, 0.0) * 0.125;
+        float span = abs(heights.y - heights.x);
+        float mean = exp(-min(heights.x, heights.y)) *
+                     (span > 0.001 ? (1.0 - exp(-span)) / span : 1.0 - span * 0.5);
+        // Evaluate drifting wisps in world space. Reflections use the same field as the bank.
+        float2 field = hit.xz * float2(0.029, 0.046) + uCamPosTime.w * float2(0.007, -0.004);
+        float drift = valueNoise(field) + 0.35 * valueNoise(field.yx * 2.71 + 11.3);
+        float forward = saturate(dot(normalize(ray), uKeyDirShadow.xyz));
+        float lobe = forward * forward;
+        lobe *= lobe;
+        lobe *= lobe;
+        float layer = (0.18 + mean * mean * (0.44 + 0.93 * drift)) * smoothstep(0.0, 94.0, reach);
+        float tau = min(0.44, optical * layer * 0.94);
+        // Blend back to the existing authored horizon as optical depth grows.
+        float veil = 1.0 - smoothstep(0.50, 1.75, optical);
+        extinction += tau * veil;
+        float3 light = min(uKeyRadTwilight.rgb * 0.055, float3(0.55, 0.42, 0.29));
+        scatter += light * (0.03 + lobe * 0.44) * veil * uSceneFogColor.w;
+    }
+    return lerp(col, scatter, 1.0 - exp(-extinction));
+}
+
 MrtOut outputPbr(PbrVsOut i, float3 col, float reactive, float outAlpha) {
     MrtOut o;
     const float viewDepth = -mul(uView, float4(i.worldPos, 1.0)).z;
@@ -1545,10 +1599,7 @@ MrtOut outputPbr(PbrVsOut i, float3 col, float reactive, float outAlpha) {
     } else if (uFxViewport.w > 0.5 && uFxViewport.w < 1.5 && uMiscFlags.y <= 0.5) {
         col = lerp(col, graphicHorizon(), 0.74 * graphicAerialWeight(viewDepth));
     } else if (uSceneFogParams.z > 0.0 || uSceneFogParams.y > uSceneFogParams.x) {
-        const float fogDepth = uSceneFogParams.z * max(0.0, viewDepth - 75.0);
-        const float fog = uSceneFogParams.z > 0.0 ? 1.0 - exp(-fogDepth * fogDepth)
-            : (smoothstep(uSceneFogParams.x, uSceneFogParams.y, viewDepth) * 0.52);
-        col = lerp(col, uSceneFogColor.rgb, fog);
+        col = basinAerial(col, i.worldPos, viewDepth);
     }
     float2 currNdc = i.currClip.xy / max(abs(i.currClip.w), 1e-5);
     float2 prevNdc = i.prevClip.xy / max(abs(i.prevClip.w), 1e-5);
@@ -1598,7 +1649,17 @@ float ocean_scene_depth(float2 uv) {
     return gOceanDepth.Load(int3(texel, 0));
 }
 
+float waterProjectionW(float viewZ) {
+    return uProj[3][3] > 0.5 ? 1.0 : -viewZ;
+}
+
+float3 waterViewDir(float3 worldPos) {
+    return uProj[3][3] > 0.5 ? -uCamForwardNear.xyz : normalize(uCamPosTime.xyz - worldPos);
+}
+
 float ocean_view_depth(float hardware_depth) {
+    // The orthographic near plane differs from the perspective near uniform.
+    if (uProj[3][3] > 0.5) return (uProj[2][3] - hardware_depth) / uProj[2][2];
     const float n = uCamForwardNear.w;
     const float f = uCamRightFar.w;
     return n * f / max(f - hardware_depth * (f - n), 0.00001);
@@ -1661,10 +1722,100 @@ float3 evalLocalCausticLight(float3 worldPos) {
 }
 
 
+)HLSL" R"HLSL(
+// The six orbit atlas bodies carry center/profile in tintFlags, a local star
+// direction in emissive.xyz and inverse sea-level radius in stubMaxRadius.z.
+// Work in linear radiance. Terrain normals affect the ground, never the limb.
+float3 orbitScatterColor(float profile) {
+    if (profile < 1.5) return float3(0.095, 0.42, 1.00); // tide
+    if (profile < 2.5) return float3(0.36, 0.56, 1.00);  // cloud
+    if (profile < 3.5) return float3(0.09, 0.82, 0.96);  // aurora
+    if (profile < 4.5) return float3(0.17, 0.60, 0.84);  // forest
+    if (profile < 5.5) return float3(1.00, 0.29, 0.07);  // ember
+    return float3(0.12, 0.50, 0.94);                     // survey
+}
+
+float3 orbitInscatter(float3 air, float sunHeight, float phaseCos) {
+    // Rayleigh phase plus a wider aerosol lobe towards the light source.
+    float rayleigh = 0.80 + 0.38 * phaseCos * phaseCos;
+    float aerosol = 0.045 * pow(max(0.12, 1.36 - 1.2 * phaseCos), -1.5);
+    float twilight = smoothstep(-0.20, 0.21, sunHeight);
+    float3 dusk = float3(1.0, 0.34, 0.10) * (1.0 - smoothstep(-0.07, 0.24, sunHeight));
+    return (air * rayleigh + aerosol + dusk * 0.48) * twilight * (0.42 + 0.93 * saturate(sunHeight));
+}
+
+MrtOut orbitLimb(PbrVsOut i) {
+    // Ray's closest approach, independent of the proxy face hit and camera yaw.
+    float3 V = normalize(uCamPosTime.xyz - i.worldPos);
+    float3 p = (i.worldPos - i.tintFlags.xyz) * i.airburstStubMaxRadius.z;
+    float3 tangent = p - V * dot(p, V);
+    float b = length(tangent);
+    clip(0.08 - abs(b - 1.0));
+    float3 L = i.emissive.xyz;
+    float3 air = orbitScatterColor(-i.tintFlags.w);
+    float sunHeight = dot(tangent, L) / b;
+    float3 scatter = orbitInscatter(air, sunHeight, -dot(L, V));
+    // Exponential density outside the silhouette, fading out inside the proxy.
+    float h = max(0.0, b - 1.002);
+    float density = 0.77 * exp2(-144.0 * h) + 0.11 * exp2(-50.0 * h);
+    float opacity = density * (1.0 - smoothstep(0.05, 0.08, h)) * smoothstep(-0.28, 0.05, sunHeight);
+    return outputPbr(i, scatter, opacity * 0.45, opacity);
+}
+
+float3 orbitSurface(PbrVsOut i, float3 N, float3 V, float3 albedo) {
+    float3 G = normalize(i.worldPos - i.tintFlags.xyz);
+    float3 L = i.emissive.xyz;
+    float mu = saturate(dot(G, V));
+    float sunHeight = dot(G, L);
+    float profile = -i.tintFlags.w;
+    float3 air = orbitScatterColor(profile);
+    // Suppress grazing-angle detail where the hemisphere projection becomes singular.
+    float3 terrain = normalize(lerp(G, N, 0.54 * smoothstep(0.04, 0.60, mu)));
+    float day = smoothstep(-0.09, 0.12, sunHeight);
+    float nl = saturate(dot(terrain, L) + 0.04) * day;
+    float3 sunlight = lerp(float3(1.22, 0.57, 0.32), float3(1.05, 1.0, 0.95),
+                           smoothstep(-0.01, 0.33, sunHeight));
+    float3 diffuse = albedo * (float3(0.015, 0.024, 0.050) + sunlight * (1.43 * nl + 0.07 * day));
+    float3 halfVector = (V + L) * rsqrt(max(1e-5, dot(V + L, V + L)));
+    // Atlas roughness is quantized per triangle. Resolve coastlines from the
+    // continuous albedo instead so the moving sun glint cannot outline facets.
+    float sea = smoothstep(0.014, 0.16, albedo.b - albedo.r) * (1.0 - smoothstep(0.075, 0.40, albedo.r));
+    float gloss = profile > 1.5 && profile < 2.5 ? 0.0 : sea;
+    float nh = saturate(dot(terrain, halfVector));
+    float glint = 0.036 * pow(nh, 18.0) + gloss * 0.36 * pow(nh, 110.0);
+    float3 surface = diffuse + sunlight * glint * nl;
+    // Sample the continuous thermal pattern even across material boundaries.
+    // Isolated triangle groups alone miss the narrow fissures on the night side.
+    if (profile > 4.5 && profile < 5.5) {
+        float heat = smoothstep(0.19, 0.85, albedo.r - albedo.b) * smoothstep(0.24, 0.94, albedo.r);
+        float3 lava = float3(1.08, 0.07 + 0.48 * albedo.g, 0.012 + 0.27 * albedo.b);
+        surface += lava * heat * (1.0 + 0.42 * saturate(i.emissive.w));
+    }
+
+    // Normalized chord through a thin spherical layer, rationalized near zenith.
+    float column = 0.135 / (sqrt(mu * mu + 0.018225) + mu);
+    float3 scatter = orbitInscatter(air, sunHeight, -dot(L, V));
+    float opticalDepth = column * column * 0.81 + column * 0.26;
+    float3 transmission = exp2(-(air + 0.10) * opticalDepth * 1.5);
+    float3 night = float3(0.005, 0.006, 0.009) * (1.0 - day) * (0.62 + 0.38 * mu);
+    return surface * transmission + scatter * opticalDepth + air * (0.003 + 0.013 * column) + night;
+}
+
+)HLSL" R"HLSL(
 MrtOut ps_pbr(PbrVsOut i, bool frontFacing : SV_IsFrontFace) {
+    [branch] if (i.airburstStubMaxRadius.w == -5.0 && i.tintFlags.w < -0.5)
+        return orbitLimb(i);
     clipPbrFixture(i.bindPos, i.airburstStubMinSplit, i.airburstStubMaxRadius, frontFacing);
     if (i.airburstStubMaxRadius.w == -1.0) return markPainterCoverage(outputPbr(i, i.color, 0.0, 1.0), i);
-    float4 texSample = gAlbedoTex.Sample(gLinearWrap, i.uv);
+    // Each orbit hemisphere is its own texture. Wrapping at the limb bleeds the
+    // opposite pole into the silhouette, particularly on the smaller mip levels.
+    const bool hemisphere = i.airburstStubMaxRadius.w == -4.0 && i.tintFlags.w < -0.5;
+    const float2 uvDx = ddx(i.uv), uvDy = ddy(i.uv);
+    float4 texSample;
+    [branch] if (hemisphere)
+        texSample = gAlbedoTex.SampleGrad(gLinearClamp, i.uv, uvDx, uvDy);
+    else
+        texSample = gAlbedoTex.SampleGrad(gLinearWrap, i.uv, uvDx, uvDy);
     float outAlpha = 1.0;
     bool flipBackNormal = false;
     if (i.airburstStubMaxRadius.w == -4.0) {
@@ -1714,7 +1865,7 @@ MrtOut ps_pbr(PbrVsOut i, bool frontFacing : SV_IsFrontFace) {
             }
         }
         float3 wN = normalize(float3(slope.x, 1.0, slope.y));
-        float3 wV = normalize(uCamPosTime.xyz - i.worldPos);
+        float3 wV = waterViewDir(i.worldPos);
         float wFacing = saturate(dot(wN, wV));
         float wFresnel = 0.035 + 0.965 * pow(1.0 - wFacing, 4.8);
         float3 wL = normalize(uKeyDirShadow.xyz);
@@ -1734,8 +1885,8 @@ MrtOut ps_pbr(PbrVsOut i, bool frontFacing : SV_IsFrontFace) {
         bool planarNear = abs(i.worldPos.y - uWaterParams.x) < 0.35;
         if (planarNear && (((uint)(uMoonDirFlags.w + 0.5)) & 8u) != 0u) {
             float3 mv = mul(uView, float4(i.worldPos, 1.0)).xyz;
-            if (mv.z < 0.0) {
-                float projectionW = (rmodeW >= 1.5 && uProj[3][3] > 0.5) ? 1.0 : -mv.z;
+            const float projectionW = waterProjectionW(mv.z);
+            if (projectionW > 0.0) {
                 float2 mNdc = mv.xy * float2(uProj[0][0], uProj[1][1]) / projectionW;
                 float3 pert = mul((float3x3)uView, wN - float3(0.0, 1.0, 0.0));
                 float2 mUv = float2(mNdc.x * 0.5 + 0.5, 0.5 - mNdc.y * 0.5) - pert.xy * (0.006 + 0.028 / max(wDist, 12.0));
@@ -1817,14 +1968,19 @@ MrtOut ps_pbr(PbrVsOut i, bool frontFacing : SV_IsFrontFace) {
 R"HLSL(
     float rmode = uFxViewport.w;
     [branch] if (i.airburstStubMaxRadius.w == -4.0 && i.airburstStubMaxRadius.x > 0.5) {
-        float3 nTex = gNormalTex.Sample(gLinearWrap, i.uv).xyz * 2.0 - 1.0;
+        float3 nTex;
+        [branch] if (hemisphere)
+            nTex = gNormalTex.SampleGrad(gLinearClamp, i.uv, uvDx, uvDy).xyz;
+        else
+            nTex = gNormalTex.SampleGrad(gLinearWrap, i.uv, uvDx, uvDy).xyz;
+        nTex = nTex * 2.0 - 1.0;
         // Style normal gating: Mode 0 = 100% micro-detail, Mode 1 = 15% clean architectural planes, Mode 2 = 25% smooth anime cel!
         float nStrength = (rmode > 0.5 && rmode < 1.5) ? 0.15 : (rmode >= 1.5 ? 0.25 : 1.0);
         nTex.xy *= nStrength;
         float3 dpdx = ddx(i.worldPos);
         float3 dpdy = ddy(i.worldPos);
-        float2 duvdx = ddx(i.uv);
-        float2 duvdy = ddy(i.uv);
+        float2 duvdx = uvDx;
+        float2 duvdy = uvDy;
         float3 dp2perp = cross(dpdy, N);
         float3 dp1perp = cross(N, dpdx);
         float3 T = dp2perp * duvdx.x + dp1perp * duvdy.x;
@@ -1835,6 +1991,10 @@ R"HLSL(
         }
     }
     float3 V = normalize(uCamPosTime.xyz - i.worldPos);
+    [branch] if (hemisphere) {
+        float3 radiance = orbitSurface(i, N, V, i.color * texSample.rgb);
+        return markPainterCoverage(outputPbr(i, radiance, 0.0, outAlpha), i);
+    }
     float3 texLinear = texSample.rgb;
     float3 albedo = i.color * texLinear * i.tintFlags.rgb;
     float metallic = i.matMR.x;
@@ -1848,6 +2008,10 @@ R"HLSL(
     float curbWet = 0.0;
     if (uOpticalParams.w > 0.5 || uWaterParams.y > 0.0 || uMiscFlags.z > 0.5) {
         curbWet = smoothstep(0.16, -0.02, hWater) * smoothstep(-0.75, -0.05, hWater) * (1.0 - metallic);
+        // Fade the wet strip when its 18 cm transition falls below a pixel.
+        [branch] if (auroraNight() > 0.0) {
+            curbWet *= 1.0 - auroraNight() * smoothstep(0.09, 0.28, fwidth(hWater));
+        }
     }
     float totalWet = saturate(max(curbWet, envWet * saturate(N.y * 0.75 + 0.25)));
     albedo *= lerp(1.0, 0.55, curbWet * 0.85 + envWet * 0.22);
@@ -1862,7 +2026,7 @@ R"HLSL(
         float shadow = 1.0;
         float nl = dot(N, L);
         [branch] if (uClipReflParams.x <= 0.5 && nl > -0.25 && any(keyCol != 0.0)) {
-            shadow = nl > 0.0 ? sampleShadow(i.worldPos, N, i.pos.xy) : 0.0;
+            shadow = nl > 0.0 ? sampleShadow(i.worldPos, N) : 0.0;
         }
         [branch] if (rmode > 0.5 && rmode < 1.5) {
             // Slate midtones separate the architecture from brightly lit water and fixtures.
@@ -1950,13 +2114,16 @@ R"HLSL(
             }
             float snowWrap = saturate((nl + 0.24) / 1.24) * saturate(dot(albedo, float3(0.3, 0.5, 0.2)) - 0.45);
             direct += albedo * goldenKey * (0.12 * snowWrap * (0.14 + 0.86 * shadow));
-            float peak = max(uAmbientCloud.r, max(uAmbientCloud.g, uAmbientCloud.b));
-            float weight = N.y * 0.5 + 0.5;
-            float3 hemi = lerp(float3(0.005, 0.010, 0.024), uAmbientCloud.rgb / max(peak, 0.000001), weight);
-            float groundAo = lerp(0.48, 1.0, saturate(i.worldPos.y * 1.8) * (0.42 + 0.58 * weight));
-            // Physically neutral sky-bounce + subtle wetness specular clearcoat micro-contrast
-            float3 skyBounce = lerp(float3(0.56, 0.70, 0.94), float3(1.04, 1.02, 0.98), shadow * saturate(nl + 0.25));
-            ibl = hemi * (max(SKY_PI * peak, 0.34) * uSceneFogColor.w * (0.46 / SKY_PI)) * albedo * (1.0 - effMetal) * groundAo * lerp(0.54, 1.0, shadow) * skyBounce;
+            // Diffuse sky irradiance is continuous across the solar terminator.
+            // Only the key light is occluded by its directional shadow map.
+            float weight = saturate(N.y * 0.5 + 0.5);
+            float3 upper = uAmbientCloud.rgb * 0.40 + uSkyUpperDay.rgb * 0.068;
+            float3 lower = uAmbientCloud.rgb * 0.076 + uSkyLowerNight.rgb * 0.019;
+            float3 horizon = uSkyLowerNight.rgb * (0.044 * (1.0 - abs(N.y)));
+            float3 irradiance = lerp(lower, upper, weight) + horizon;
+            // A soft contact band follows the water line, including offset stages.
+            float contact = lerp(0.68, 1.0, smoothstep(0.0, 0.56, abs(hWater)));
+            ibl = irradiance * albedo * (1.0 - effMetal) * (contact * uSceneFogColor.w);
             if (uEnvironmentView.z > 0.5) {
                 float horizonOcc = saturate(1.0 + dot(reflect(-V, N), normalize(i.worldNormal)));
                 horizonOcc *= horizonOcc;
@@ -2220,7 +2387,7 @@ MrtOut ps_ocean(OceanVsOut i) {
     const bool lamp_only = uMiscFlags.y > 0.5;
     const bool underwater = uCamPosTime.y < i.worldPos.y - 0.12;
     const float3 normal = normalize(float3(slope.x, 1.0, slope.y)) * (underwater ? -1.0 : 1.0);
-    const float3 view_dir = normalize(uCamPosTime.xyz - i.worldPos);
+    const float3 view_dir = waterViewDir(i.worldPos);
     const float incidence = dot(view_dir, normal);
     const float facing = saturate(incidence);
     const float daylight = lamp_only ? 0.0 : uSkyUpperDay.w;
@@ -2272,14 +2439,21 @@ MrtOut ps_ocean(OceanVsOut i) {
     if (!underwater && (((uint)(uMoonDirFlags.w + 0.5)) & 8u) != 0u) {
         const float3 mirror_point = float3(i.worldPos.x, 2.0 * uWaterParams.x - i.worldPos.y, i.worldPos.z);
         const float3 mirror_view = mul(uView, float4(mirror_point, 1.0)).xyz;
-        if (mirror_view.z < 0.0) {
+        const float projectionW = waterProjectionW(mirror_view.z);
+        if (projectionW > 0.0) {
             // Only the projection scales enter the unjittered mirror sample.
-            const float projectionW = (painter_water && uProj[3][3] > 0.5) ? 1.0 : -mirror_view.z;
             const float2 ndc = mirror_view.xy * float2(uProj[0][0], uProj[1][1]) / projectionW;
             const float3 perturbation = mul((float3x3)uView, normal - float3(0.0, 1.0, 0.0));
             // view * mirror_y reverses Reflector's camera X, and DX texture rows reverse WebGL Y.
-            const float2 mirror_uv = float2(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5)
+            float2 mirror_uv = float2(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5)
                 - perturbation.xy * (0.035 + 0.18 / max(dist, 8.0));
+            // At grazing angles view-space Y loses almost the entire wave slope.
+            // Restore its projected component from the filtered spectrum, not screen noise.
+            [branch] if (auroraNight() > 0.0) {
+                float glancing = 1.0 - smoothstep(0.34, 0.82, view_dir.y);
+                float ripple = clamp(perturbation.z * 0.48, -0.022, 0.022);
+                mirror_uv.y += ripple * glancing * auroraNight();
+            }
             if (all(mirror_uv >= 0.0) && all(mirror_uv <= 1.0)) {
                 const float2 edge = min(mirror_uv, 1.0 - mirror_uv);
                 planarCoverage = smoothstep(0.0, 0.04, min(edge.x, edge.y));
@@ -2288,7 +2462,8 @@ MrtOut ps_ocean(OceanVsOut i) {
         }
     }
     const float fresnel_base = 0.0204 + 0.9796 * pow(1.0 - facing, 5.0);
-    const float fresnel = fresnel_base * smoothstep(0.0, 0.18, incidence);
+    float fresnel = fresnel_base * smoothstep(0.0, 0.18, incidence);
+    fresnel = lerp(fresnel, fresnel_base * 0.84, planarCoverage * auroraNight());
     float3 col = lerp(through, reflection, fresnel);
     const float3 half_dir = normalize(view_dir + sun);
     const float nh = max(dot(normal, half_dir), 0.0);
@@ -2350,10 +2525,7 @@ MrtOut ps_ocean(OceanVsOut i) {
         col = painterAerial(col, stage_depth, i.worldPos.y);
     } else if (!(uFxViewport.w > 0.5 && uFxViewport.w < 1.5) && !lamp_only
                && (uSceneFogParams.z > 0.0 || uSceneFogParams.y > uSceneFogParams.x)) {
-        const float fogDepth = uSceneFogParams.z * max(0.0, stage_depth - 75.0);
-        const float fog = uSceneFogParams.z > 0.0 ? 1.0 - exp(-fogDepth * fogDepth)
-            : (smoothstep(uSceneFogParams.x, uSceneFogParams.y, stage_depth) * 0.52);
-        col = lerp(col, uSceneFogColor.rgb, fog);
+        col = basinAerial(col, i.worldPos, stage_depth);
     } else if (!(uFxViewport.w > 0.5 && uFxViewport.w < 1.5) && uSkyParams.w > 0.0 && !lamp_only) {
         const float haze = 1.0 - exp(-pow(dist * max(uSkyParams.w, 0.0), 1.3));
         col = lerp(col, uSkyLowerNight.rgb, haze);
@@ -2379,7 +2551,7 @@ struct WaterVsOut {
     float style : TEXCOORD3;
     float2 motion : TEXCOORD4;
     float3 worldPos : TEXCOORD5;
-    float4 shadeParams : TEXCOORD6; // key directions, Mie boost, optional graphic stream density
+    float4 shadeParams : TEXCOORD6; // key directions, Mie boost, core end falloff or graphic density
 };
 
 WaterVsOut water_billboard_vertex(uint vertexId, GpuWaterBillboard wb, bool writeMotion) {
@@ -2400,15 +2572,31 @@ WaterVsOut water_billboard_vertex(uint vertexId, GpuWaterBillboard wb, bool writ
     bool core = wb.colorStyle.w > 2.5 && wb.colorStyle.w < 3.5;
     bool compact = wb.colorStyle.w > 0.5 && wb.colorStyle.w < 1.5;
     const float pixel = uClipReflParams.w;
-    float floorFactor = core ? 2.2 : (wb.colorStyle.w > 0.5 ? 1.9 : 1.6);
+    const bool graphic = uFxViewport.w > 0.5 && uFxViewport.w < 1.5;
+    float floorFactor = core ? (graphic ? 2.2 : 2.8) : (wb.colorStyle.w > 0.5 ? 1.9 : 1.6);
     float effW = max(width, pixel * floorFactor * max(0.2, -hv.z));
     float coverage = core ? 1.0 : width / max(1e-6, effW);
     if (compact) effW *= wb.velocityAndCrown.w;
 
     float4 pv = lerp(tv, hv, corner.y);
-    const bool waterMark = uFxViewport.w > 0.5 && uFxViewport.w < 1.5 && !core;
+    const bool waterMark = graphic && !core;
     const float minLength = effW * (waterMark ? 0.90 : 0.70);
-    if ((wb.colorStyle.w > 0.5 || waterMark) && !core && axisLen < minLength) {
+    float coreProfile = 0.0;
+    if (core) {
+        coreProfile = max(0.0, -wb.velocityAndCrown.w);
+        if (!graphic) {
+            // Extend only the projected footprint. The two halves of a shared joint
+            // each contribute 50% there, and exposed ends fade instead of cutting off.
+            float aspect = axisLen / max(effW, 1e-5);
+            float overlap = min(0.45, 0.90 / max(aspect, 0.01));
+            pv.xy += axis.xy * ((2.0 * corner.y - 1.0) * overlap);
+            coreProfile = 1.0 + 0.5 / max(overlap, 1e-5);
+            // As the projected stream slows at the crest, let the droplets take over.
+            coverage *= lerp(0.38, 1.0, smoothstep(0.15, 1.65, aspect));
+        }
+    }
+    // A foreshortened streak at the apex still has a finite projected diameter.
+    if (!core && axisLen < minLength) {
         float2 along = axisLen > 1e-5 ? normalize(axis.xy) : float2(0.0, 1.0);
         pv.xy += along * (corner.y - 0.5) * (minLength - axisLen);
     }
@@ -2436,7 +2624,7 @@ WaterVsOut water_billboard_vertex(uint vertexId, GpuWaterBillboard wb, bool writ
     float hgBase = max(0.08, 1.4624 - 1.36 * cosTheta);
     float miePhase = 0.042781 / (hgBase * sqrt(hgBase));
     float mieBoost = saturate(miePhase * 0.85) * (0.25 + 0.75 * saturate(uSkyUpperDay.w));
-    o.shadeParams = float4(dot(cylRight, L), dot(V, L), mieBoost, core ? max(0.0, -wb.velocityAndCrown.w) : 0.0);
+    o.shadeParams = float4(dot(cylRight, L), dot(V, L), mieBoost, coreProfile);
     if (writeMotion) {
         // Jet ribbons write real XeSS motion. Droplet PSOs mask off RT1.
         float dt = clamp(uOpticalParams.x, 0.004, 0.05);
@@ -2472,17 +2660,22 @@ MrtOut ps_water_jets(WaterVsOut i) {
                      cos(i.worldPos.y * 2.3 - uCamPosTime.w * 1.05);
         a = feather * turb * i.alpha;
     } else if (core) {
-        // Core stream ribbon
-        a = (1.0 - smoothstep(0.45, 1.0, abs(i.uv.x))) * i.alpha;
+        // Match the projected overlap without darkening seams on continuous streams.
+        float chord = saturate(1.0 - i.uv.x * i.uv.x);
+        a = chord * (0.68 + 0.32 * chord) * i.alpha;
+        if (uFxViewport.w < 0.5 || uFxViewport.w > 1.5) {
+            float edge = min(i.uv.y, 1.0 - i.uv.y) * i.shadeParams.w;
+            a *= smoothstep(0.0, 1.0, edge);
+        }
     } else if (i.style > 0.5) {
         // Round droplet / film bead
         float2 drop = float2(i.uv.x, i.uv.y * 2.0 - 1.0);
         a = (1.0 - smoothstep(0.12, 1.0, dot(drop, drop))) * i.alpha;
     } else {
-        // Stretched liquid streak
-        float across = smoothstep(0.0, 0.55, 1.0 - i.uv.x * i.uv.x);
-        float along = smoothstep(0.0, 0.35, i.uv.y) * (1.0 - 0.35 * i.uv.y);
-        a = across * along * i.alpha;
+        // The billboard already follows the velocity. Round both ends in its own frame.
+        float2 drop = float2(i.uv.x, i.uv.y * 2.0 - 1.0);
+        float bead = saturate(1.0 - dot(drop, drop));
+        a = bead * (0.76 + 0.24 * bead) * i.alpha;
     }
     if (a <= (core ? 0.006 : 0.010)) discard;
     // Cylindrical normal lighting + Henyey-Greenstein Mie forward scatter (basis & phase precomputed per-vertex).
@@ -2533,29 +2726,22 @@ MrtOut ps_water_jets(WaterVsOut i) {
             float3 water = sky * ((core ? 0.36 : 0.23) + 0.27 * zCyl + (0.72 + 0.48 * backscatter) * glint);
             water += uKeyRadTwilight.rgb * (day * (0.14 * glint + 0.05 * mieBoost));
             float3 baseCel = lamp * (0.88 + 0.37 * zCyl + 0.60 * glint);
-            if (uMiscFlags.y < 0.5) baseCel += water;
-            // Keep sparse airborne highlights below the silhouette's main light edge.
-            if (!mist_screen && !film && zCyl > 0.55) {
-                float3 hp2 = frac(floor(i.worldPos * 6.5) * float3(0.1031, 0.1030, 0.0973));
-                hp2 += dot(hp2, hp2.yzx + 33.33);
-                float starHash = frac((hp2.x + hp2.y) * hp2.z);
-                if (starHash > 0.92) {
-                    float2 dp = float2(i.uv.x, i.uv.y * 2.0 - 1.0);
-                    float star = exp(-18.0 * abs(dp.x) - 3.5 * abs(dp.y)) + exp(-18.0 * abs(dp.y) - 3.5 * abs(dp.x));
-                    baseCel += (water + lamp) * (star * 0.48);
-                }
-            }
+            // The sky contribution accumulates on each overlapping additive sprite.
+            // Keep the painted sky translucent without attenuating the actual lamps.
+            if (uMiscFlags.y < 0.5) baseCel += water * (mist_screen || film ? 1.0 : (core ? 0.46 : 0.32));
+            // Keep the painted highlight attached to the lit side, even as the stream moves.
+            if (core) baseCel *= 1.0 + 0.26 * glint;
             litColor = baseCel;
         }
     } else {
-        // Mode 0: Sparse specular droplet glints (zero-sin ALU hash, skipped on mist/film & rim) + HDR soft-knee shoulder
-        if (!mist_screen && !film && zCyl > 0.68) {
-            float3 hp0 = frac(floor(i.worldPos * 9.0) * float3(0.1031, 0.1030, 0.0973));
-            hp0 += dot(hp0, hp0.yzx + 33.33);
-            float glintHash = frac((hp0.x + hp0.y) * hp0.z);
-            if (glintHash > 0.91) {
-                litColor += (uKeyRadTwilight.rgb * (0.35 * saturate(uSkyUpperDay.w)) + float3(0.45, 0.55, 0.70)) * (mieBoost + 0.55);
-            }
+        // Use the stream normal instead of world-space cells. The highlight inherits the
+        // incident light, including its hue and exact zero under a dark lamp-only rig.
+        if (!mist_screen && !film) {
+            float ridge = saturate(1.0 - 3.4 * abs(xCyl - 0.44 * i.shadeParams.x));
+            float peak = max(litColor.r, max(litColor.g, litColor.b));
+            float sky = core ? lerp(3.10, 5.80, saturate(uSkyLowerNight.w)) : 2.60;
+            float scatter = ((core ? 0.55 : 0.0) + (uMiscFlags.y > 0.5 ? 0.0 : sky)) / (1.0 + 22.0 * peak);
+            litColor *= (1.0 + scatter) * (1.0 + (core ? 0.42 : 0.18) * ridge * ridge);
         }
         float peakL = max(litColor.r, max(litColor.g, litColor.b));
         float softKnee = peakL / (1.0 + 0.28 * peakL);
@@ -3696,9 +3882,10 @@ float3 acesFilmic(float3 color) {
     float l = luma3(v);
     v = max(l + 1.12 * (v - l), 0.0);
     float3 linOut = pow(saturate(mul(agxMatInv, v)), 2.2);
-    // Anchor deep blacks & punchy AAA filmic S-contrast (kills milky gray/lavender washout!)
-    linOut = max(linOut - 0.004, 0.0) * 1.05;
-    linOut = pow(saturate(linOut), 1.18);
+    // Keep the AgX toe continuous. A constant RGB subtraction erased low
+    // radiance channels individually, leaving black bands on twilight rock.
+    float toe = smoothstep(0.0, 0.16, luma3(linOut));
+    linOut = pow(saturate(linOut * 1.04), lerp(1.055, 1.18, toe));
     float lum = luma3(linOut);
     float3 graded = linOut * lerp(float3(0.84, 0.92, 1.16), float3(1.06, 1.00, 0.92), saturate(lum * 1.65));
     return saturate(graded);
@@ -4298,7 +4485,7 @@ bool ShaderPipelineSet::initialize(Dx12Device& dev, std::string& out_error) {
         samplers[0].ShaderRegister = 0;
         samplers[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
 
-        samplers[1].Filter = D3D12_FILTER_COMPARISON_MIN_MAG_MIP_POINT;
+        samplers[1].Filter = D3D12_FILTER_COMPARISON_MIN_MAG_LINEAR_MIP_POINT;
         samplers[1].AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
         samplers[1].AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
         samplers[1].AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;

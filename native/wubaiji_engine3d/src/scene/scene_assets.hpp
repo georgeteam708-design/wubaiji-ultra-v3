@@ -2,6 +2,7 @@
 
 #include "core/math_types.hpp"
 #include "scene/model_loader.hpp"
+#include "scene/scene_asset_mips.hpp"
 #include <glm/gtc/quaternion.hpp>
 #include <nlohmann/json.hpp>
 
@@ -26,14 +27,6 @@ struct ImportedLightSource {
     ImportedLightKind kind = ImportedLightKind::Point;
     float spot_inner_cos = -2.0f;
     float spot_outer_cos = -2.0f;
-};
-
-struct DecodedSceneTexture {
-    uint32_t width = 0;
-    uint32_t height = 0;
-    std::vector<uint8_t> rgba8; /* Tight top-down RGBA8 */
-    bool is_srgb = true;
-    uint32_t gpu_tex_id = 0;
 };
 
 bool decode_image_wic_rgba8(const uint8_t* encoded, size_t encoded_size,

@@ -381,6 +381,7 @@ void EngineSession::shutdown() {
         pending_dmx_.clear();
         pending_programme_clock_.reset();
         pending_operator_read_.reset();
+        pending_snapshot_.reset();
     }
     {
         std::lock_guard elk(event_mutex_);
@@ -618,7 +619,7 @@ void EngineSession::apply_dmx_locked(const PendingDmx& dmx) {
     emit_event("ack", nlohmann::json::array({active_token_, dmx.sequence}));
 }
 
-void EngineSession::flush_pending_locked() {
+void EngineSession::flush_pending_locked(SnapshotRequest* snapshot) {
     std::deque<PendingCommand> cmds;
     std::deque<PendingDmx> frames;
     std::optional<ProgrammeClock> clock;
@@ -629,6 +630,7 @@ void EngineSession::flush_pending_locked() {
         }
         frames.swap(pending_dmx_);
         clock.swap(pending_programme_clock_);
+        if (snapshot) snapshot->swap(pending_snapshot_);
     }
     while (!cmds.empty()) {
         auto cmd = std::move(cmds.front());
@@ -1378,6 +1380,7 @@ void EngineSession::reconcile_scene_selection_locked() {
 
 void EngineSession::populate_visual_inputs_locked(double look_t, bool is_cad, FrameRenderInput& fin) {
     if (is_cad) return;
+    fin.orbit_preview = active_token_ == "orbit";
     visual_drone_scratch_.clear();
     visual_drone_airframe_scratch_.clear();
     visual_firework_scratch_.clear();
@@ -1833,6 +1836,62 @@ bool EngineSession::query_control_present_receipts(const nlohmann::json& args, s
     return true;
 }
 
+bool EngineSession::snapshot_png(
+    std::vector<uint8_t>& png, uint32_t& width, uint32_t& height, std::string& out_error) {
+    SnapshotPixels frame;
+    if (headless_mode_ || offline_.active.load()) {
+        std::lock_guard lk(state_mutex_);
+        if (!headless_mode_ && !offline_.active.load()) {
+            out_error = "Offline snapshot expired";
+            return false;
+        }
+        flush_pending_locked();
+        if ((renderer_.total_frames() == 0 || (headless_mode_ && scene_dirty_)) &&
+            !render_synchronous_locked(out_error)) return false;
+        if (!renderer_.capture_raw_pixels(frame.raw, frame.encoding, frame.width, frame.height)) {
+            out_error = "DX12 snapshot readback failed";
+            return false;
+        }
+    } else {
+        // A live FLIP_DISCARD buffer is valid only before Present. Ask the rendering
+        // thread for a single frame, without holding either lock while waiting.
+        auto request = std::make_shared<std::promise<SnapshotPixels>>();
+        auto ready = request->get_future();
+        {
+            std::lock_guard qlk(queue_mutex_);
+            if (!visible_ || !running_.load() || stop_requested_.load() || !pending_snapshot_.expired()) {
+                out_error = "Windowed snapshot unavailable";
+                return false;
+            }
+            pending_snapshot_ = request;
+        }
+        wake_render_loop();
+        if (ready.wait_for(std::chrono::seconds(1)) != std::future_status::ready) {
+            out_error = "Windowed snapshot timed out";
+            return false;
+        }
+        frame = ready.get();
+    }
+    if (frame.raw.empty()) {
+        out_error = "No visible frame for DX12 snapshot";
+        return false;
+    }
+    // PNG encoding runs on the querying thread after releasing the engine locks.
+    std::vector<uint8_t> rgba8;
+    const uint8_t* ptr = frame.raw.data();
+    if (frame.encoding == "float16") {
+        convert_rgba16f_to_rgba8_srgb(ptr, frame.width, frame.height, rgba8);
+        ptr = rgba8.data();
+    }
+    if (!encode_png_rgba8(ptr, frame.width, frame.height, png)) {
+        out_error = "DX12 snapshot PNG encoding failed";
+        return false;
+    }
+    width = frame.width;
+    height = frame.height;
+    return true;
+}
+
 bool EngineSession::query_json(
     const std::string& method,
     const std::string& args_json,
@@ -1864,6 +1923,13 @@ bool EngineSession::query_json(
     if (method == "controlPresentReceipts") {
         // A reader must not apply queued input or touch the active swap chain.
         return query_control_present_receipts(parsed, out_result_json, out_error);
+    }
+    if (method == "snapshot") {
+        std::vector<uint8_t> png;
+        uint32_t width = 0, height = 0;
+        if (!snapshot_png(png, width, height, out_error)) return false;
+        out_result_json = nlohmann::json("data:image/png;base64," + base64_encode(png.data(), png.size())).dump();
+        return true;
     }
     std::lock_guard<std::mutex> lk(state_mutex_);
     if (headless_mode_ || running_.load()) flush_pending_locked();
@@ -1899,22 +1965,6 @@ bool EngineSession::query_json(
     }
     if (method == "cameraState") {
         out_result_json = navigator_.camera_to_json().dump();
-        return true;
-    }
-    if (method == "snapshot") {
-        if (renderer_.total_frames() == 0 || (headless_mode_ && scene_dirty_)) {
-            std::string err;
-            if (!render_synchronous_locked(err)) {
-                out_error = err;
-                return false;
-            }
-        }
-        std::string url;
-        if (!renderer_.capture_snapshot_png_data_url(url)) {
-            out_error = "DX12 snapshot readback failed";
-            return false;
-        }
-        out_result_json = nlohmann::json(url).dump();
         return true;
     }
     if (method == "offlineVideo") {
@@ -2009,6 +2059,8 @@ std::optional<nlohmann::json> EngineSession::operator_query_locked(
                               {"bookmarks", std::move(bookmarks)}};
     }
     if (method == "gpuHardware") {
+        const auto& dxr = renderer_.device().dxr_caps();
+        const auto sm = static_cast<unsigned>(dxr.shader_model);
         const auto& gp = renderer_.device().gpu_profile();
         return nlohmann::json{
             {"renderer", gp.adapter_name},
@@ -2026,6 +2078,10 @@ std::optional<nlohmann::json> EngineSession::operator_query_locked(
             {"waveOps", gp.has_wave_ops},
             {"meshShaders", gp.has_mesh_shaders},
             {"raytracing", gp.has_raytracing},
+            {"raytracingTier", SUCCEEDED(dxr.options5_hr) ? nlohmann::json(static_cast<int>(dxr.tier)) : nullptr},
+            {"shaderModel", SUCCEEDED(dxr.shader_model_hr)
+                ? nlohmann::json(std::to_string(sm >> 4) + "." + std::to_string(sm & 15u)) : nullptr},
+            {"hardwareRayQuery", dxr.hardware_rayquery()},
             {"maxTextureSize", 16384},
         };
     }
@@ -5647,7 +5703,8 @@ void EngineSession::render_thread_main() try {
             std::lock_guard<std::mutex> lk(state_mutex_);
             if (stop_requested_.load(std::memory_order_acquire)) break;
             if (stages) stages->control_drain_started_qpc = read_frame_timing_qpc();
-            flush_pending_locked();
+            SnapshotRequest snapshot;
+            flush_pending_locked(&snapshot);
             if (stages) stages->control_drain_returned_qpc = read_frame_timing_qpc();
             poll_library_ghost_locked();
             poll_point_layout_models_locked();
@@ -5749,7 +5806,7 @@ void EngineSession::render_thread_main() try {
                 is_active_anim = foreground_motion || ambient || ordered_control_pending || brush_active || clear_brush;
                 limit_fps = foreground_motion || brush_active || !ambient ? quality_.limit_fps
                     : std::min(quality_.limit_fps, kEnvironmentIdleFps);
-                if (is_active_anim || scene_dirty_) {
+                if (is_active_anim || scene_dirty_ || !snapshot.expired()) {
                     if (!is_cad) {
                         const float aspect = static_cast<float>(physical_w_) / static_cast<float>(std::max(1u, physical_h_));
                         const glm::mat4 live_vp = navigator_.state.projection_matrix(aspect, false) * navigator_.state.view_matrix();
@@ -5874,6 +5931,12 @@ void EngineSession::render_thread_main() try {
                     }
                 }
             }
+            if (auto request = snapshot.lock()) {
+                SnapshotPixels frame;
+                if (do_render && !renderer_.capture_raw_pixels(frame.raw, frame.encoding, frame.width, frame.height))
+                    frame.raw.clear();
+                request->set_value(std::move(frame));
+            }
             publish_native_names_change_locked();
             names_presented = renderer_.native_names_presented();
         }
@@ -5916,7 +5979,7 @@ void EngineSession::render_thread_main() try {
             std::unique_lock<std::mutex> qlk(queue_mutex_);
             auto has_queued_work = [&]() {
                 return stop_requested_.load() || !pending_commands_.empty() || !pending_dmx_.empty() ||
-                    pending_programme_clock_.has_value() || pending_operator_read_.has_value() ||
+                    pending_programme_clock_.has_value() || pending_operator_read_.has_value() || !pending_snapshot_.expired() ||
                     queued_viewport_resize_.has_value() || (pending_resize_ && !offline_.active.load()) ||
                     visible_ != host_visible ||
                     (is_vis && !offline_.active.load(std::memory_order_acquire) &&

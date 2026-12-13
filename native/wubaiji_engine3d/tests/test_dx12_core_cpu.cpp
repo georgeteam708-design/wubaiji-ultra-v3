@@ -53,6 +53,40 @@ using namespace e3d::dx12;
 
 #define REQUIRE_NEAR(a, b, eps) REQUIRE(std::abs((a) - (b)) <= (eps))
 
+static void test_imported_light_bulk_order() {
+    SceneAssetManager assets;
+    assets.sync_rows(nlohmann::json::array({{{"id", "mixed"}, {"format", "box"}}}));
+    auto* asset = assets.find("mixed");
+    REQUIRE(asset && asset->loaded);
+    ImportedLightSource sun;
+    sun.kind = ImportedLightKind::Directional;
+    sun.directional = true;
+    auto black = sun;
+    black.color = glm::vec3(0.0f);
+    ImportedLightSource point;
+    point.intensity = 25.0f;
+    auto spot = point;
+    spot.kind = ImportedLightKind::Spot;
+    spot.directional = true;
+    asset->lights = {sun, point, black, spot};
+
+    RigState rig;
+    DeviceModelLibrary models;
+    NozzleScreensaver screensaver;
+    EnvironmentState env;
+    FountainSimulation simulation;
+    simulation.configure(rig, models, 1.0f, env.water_y);
+    simulation.step(0.0, 1.0f / 60.0f, rig, models, assets, screensaver, env,
+                    sample_workspace_look(env, 0.0f, 0.0f), CameraState{}, false);
+    const auto& lamps = simulation.lamps();
+    const auto& pool = simulation.fixture_light_sources();
+    REQUIRE(lamps.size() == 3 && pool.size() == 2);
+    REQUIRE(lamps[0].dir_flags.w == 2.0f);
+    REQUIRE(pool[0].bulk_index == 1);
+    REQUIRE(pool[1].bulk_index == 2);
+    REQUIRE(lamps[1].dir_flags.w == 0.0f && lamps[2].dir_flags.w == 1.0f);
+}
+
 static void test_first_fixture_spot_pool() {
     const glm::dvec3 center(0.0, 0.0, 0.5), up(0.0, 1.0, 0.0), white(0.4);
     const FixtureLightPoolView view{};
@@ -947,6 +981,16 @@ static void test_navigation_and_cad() {
     auto left_pose = CadBlueprintController::projection_pose("left", {0, 0, 0}, 10.0f);
     REQUIRE_NEAR(left_pose.yaw, kPi * 0.5f, 1e-5f);
 }
+
+constexpr DxrCaps kMinInlineDxr{false, D3D12_RAYTRACING_TIER_1_1, D3D_SHADER_MODEL_6_5, S_OK, S_OK, S_OK};
+static_assert(kMinInlineDxr.hardware_rayquery());
+static_assert(!DxrCaps{}.hardware_rayquery());
+static_assert([] { auto c = kMinInlineDxr; c.software = true; return !c.hardware_rayquery(); }());
+static_assert([] { auto c = kMinInlineDxr; c.tier = D3D12_RAYTRACING_TIER_1_0; return !c.hardware_rayquery(); }());
+static_assert([] { auto c = kMinInlineDxr; c.shader_model = D3D_SHADER_MODEL_6_4; return !c.hardware_rayquery(); }());
+static_assert([] { auto c = kMinInlineDxr; c.options5_hr = E_FAIL; return !c.hardware_rayquery(); }());
+static_assert([] { auto c = kMinInlineDxr; c.shader_model_hr = E_FAIL; return !c.hardware_rayquery(); }());
+static_assert([] { auto c = kMinInlineDxr; c.device5_hr = E_NOINTERFACE; return !c.hardware_rayquery(); }());
 
 static void test_intel_b390_profile_and_avx2() {
     auto b390 = classify_gpu_profile(
@@ -2317,6 +2361,7 @@ int main() {
     test_show_package_utf8_chinese_asset_path();
     test_sprint4_visuals_and_upsert();
     test_v2_hydraulics_camera_and_spatial_overrides();
+    test_imported_light_bulk_order();
     test_first_fixture_spot_pool();
     test_look_parity();
     test_environment_art_controls();

@@ -370,12 +370,11 @@ bool decode_image_wic_rgba8(
             const UINT nw = std::max<UINT>(1, static_cast<UINT>(std::round(w * scale)));
             const UINT nh = std::max<UINT>(1, static_cast<UINT>(std::round(h * scale)));
             ComPtr<IWICBitmapScaler> scaler;
-            if (SUCCEEDED(factory->CreateBitmapScaler(&scaler)) &&
-                SUCCEEDED(scaler->Initialize(source.Get(), nw, nh, WICBitmapInterpolationModeFant))) {
-                source = scaler;
-                w = nw;
-                h = nh;
-            }
+            if (FAILED(factory->CreateBitmapScaler(&scaler)) ||
+                FAILED(scaler->Initialize(source.Get(), nw, nh, WICBitmapInterpolationModeFant))) break;
+            source = scaler;
+            w = nw;
+            h = nh;
         }
 
         ComPtr<IWICFormatConverter> conv;
@@ -385,6 +384,8 @@ bool decode_image_wic_rgba8(
             break;
         }
 
+        out_tex.mip_rgba8.clear();
+        out_tex.mip_count = 1;
         out_tex.width = w;
         out_tex.height = h;
         out_tex.rgba8.resize(static_cast<size_t>(w) * h * 4);
@@ -1115,6 +1116,7 @@ std::shared_ptr<SceneAssetGeometry> SceneAssetManager::decode_geometry(
         geom->local_bounds.expand(glm::vec3(0.5f));
         geom->loaded = true;
     }
+    if (geom->loaded && !build_scene_texture_mips(geom->textures, cancelled)) geom->loaded = false;
     return geom;
 }
 

@@ -844,6 +844,8 @@ void FountainSimulation::update_lamps(
         auto bulk_index = static_cast<int32_t>(first->second);
         for (size_t ordinal = 0; ordinal < asset->lights.size() && source_count < 4096; ++ordinal) {
             const auto& l = asset->lights[ordinal];
+            // Every non-black light occupies a bulk slot, even when omitted from the fixture pool.
+            const auto index = glm::dot(l.color, l.color) >= 1e-8f ? bulk_index++ : -1;
             if (l.kind == ImportedLightKind::Directional) continue;
             const glm::vec3 position = glm::vec3(asset->world_matrix * glm::vec4(l.local_pos, 1.0f));
             glm::vec3 direction = glm::mat3(asset->world_matrix) * l.local_dir;
@@ -851,7 +853,6 @@ void FountainSimulation::update_lamps(
             else if (!l.directional) direction = glm::vec3(0.0f, -1.0f, 0.0f);
             const glm::vec3 color = l.color * (l.intensity * asset->light_intensity_scale * 0.05f /
                                                 (base_power * (l.directional ? 1.0f : 0.25f)));
-            const auto index = glm::dot(l.color, l.color) >= 1e-8f ? bulk_index++ : -1;
             append_source({position, direction, color, l.directional, true, index},
                           {asset->palette_serial, static_cast<uint32_t>(ordinal), true});
         }

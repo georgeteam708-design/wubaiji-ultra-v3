@@ -18,6 +18,7 @@
 #include <cstring>
 #include <fstream>
 #include <span>
+#include <string_view>
 
 namespace e3d::dx12 {
 namespace {
@@ -198,6 +199,27 @@ size_t choose_fixture_lod(const ModelPartGroup& group, const glm::mat4& transfor
         if (option.gpu_mesh_id && option.error * scale * pixels <= (previous == level ? 0.6 : 0.5)) return level;
     }
     return 0;
+}
+
+// Sea level in tools/orbit_surface.py, before uniform model scale.
+constexpr float kOrbitSeaRadius = 5.5f;
+
+// Reserved negative tintFlags.w values match the planet profiles in ps_pbr.
+// The loader has already normalized local_path to Windows separators.
+constexpr float orbit_planet_tag(std::string_view id, std::string_view path) noexcept {
+    constexpr std::string_view prefix = "wbj.orbit/";
+    constexpr std::string_view extension = ".glb";
+    if (!id.starts_with(prefix) || !path.ends_with(extension)) return 0.0f;
+    id.remove_prefix(prefix.size());
+    path.remove_suffix(extension.size());
+    if (!path.ends_with(id)) return 0.0f;
+    path.remove_suffix(id.size());
+    if (!path.ends_with(R"(\assets\worlds\orbit\)")) return 0.0f;
+    constexpr std::string_view keys[] = {"tide", "cloud", "aurora", "forest", "ember", "free"};
+    for (size_t i = 0; i < std::size(keys); ++i) {
+        if (id == keys[i]) return -static_cast<float>(i + 1);
+    }
+    return 0.0f;
 }
 
 uint32_t scene_mesh_for_view(const ImportedSceneSubMesh& mesh, const ImportedSceneAsset& asset,
@@ -1042,7 +1064,8 @@ void Dx12Renderer::sync_meshes(DeviceModelLibrary& models, SceneAssetManager* as
         bool reuse_existing = false;
         uint32_t width = 0;
         uint32_t height = 0;
-        uint32_t row_pitch = 0;
+        uint16_t mip_count = 1;
+        std::array<D3D12_PLACED_SUBRESOURCE_FOOTPRINT, D3D12_REQ_MIP_LEVELS> footprints{};
         DXGI_FORMAT format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
         ComPtr<ID3D12Resource> tex_default;
         ComPtr<ID3D12Resource> tex_upload;
@@ -1107,8 +1130,10 @@ void Dx12Renderer::sync_meshes(DeviceModelLibrary& models, SceneAssetManager* as
     };
 
     auto stage_rgba8_tex = [&](uint32_t width, uint32_t height, const std::vector<uint8_t>& rgba8, bool is_srgb,
-                               uint32_t* out_id_ptr, bool* clear_dirty_ptr, uint32_t existing_id) -> bool {
-        if (rgba8.empty() || width == 0 || height == 0) return false;
+                               uint32_t* out_id_ptr, bool* clear_dirty_ptr, uint32_t existing_id,
+                               const DecodedSceneTexture* mip_source = nullptr) -> bool {
+        if (rgba8.empty() || width == 0 || height == 0 ||
+            std::max(width, height) > D3D12_REQ_TEXTURE2D_U_OR_V_DIMENSION) return false;
         const uint64_t row_bytes64 = static_cast<uint64_t>(width) * 4ull;
         const uint64_t required_bytes = row_bytes64 * static_cast<uint64_t>(height);
         if (row_bytes64 == 0 || row_bytes64 > UINT32_MAX || rgba8.size() < required_bytes) return false;
@@ -1126,18 +1151,36 @@ void Dx12Renderer::sync_meshes(DeviceModelLibrary& models, SceneAssetManager* as
         item.width = width;
         item.height = height;
         const uint32_t row_bytes = static_cast<uint32_t>(row_bytes64);
-        item.row_pitch = align_256(row_bytes);
         item.format = is_srgb ? DXGI_FORMAT_R8G8B8A8_UNORM_SRGB : DXGI_FORMAT_R8G8B8A8_UNORM;
-        const uint64_t up_bytes = static_cast<uint64_t>(item.row_pitch) * height;
+        item.mip_count = mip_source ? mip_source->mip_count : 1;
+        if (!item.mip_count || item.mip_count > std::bit_width(width | height) ||
+            item.mip_count > item.footprints.size()) return false;
 
         D3D12_RESOURCE_DESC td{};
         td.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
         td.Width = width;
         td.Height = height;
         td.DepthOrArraySize = 1;
-        td.MipLevels = 1;
+        td.MipLevels = item.mip_count;
         td.Format = item.format;
         td.SampleDesc.Count = 1;
+        uint64_t up_bytes = 0;
+        if (item.mip_count == 1) {
+            // Streaming video and projector textures keep the single-copy path.
+            const auto pitch = align_256(row_bytes);
+            item.footprints[0].Footprint = {item.format, width, height, 1, pitch};
+            up_bytes = static_cast<uint64_t>(pitch) * height;
+        } else {
+            dev_.device()->GetCopyableFootprints(&td, 0, item.mip_count, 0, item.footprints.data(),
+                                                nullptr, nullptr, &up_bytes);
+            if (!up_bytes || up_bytes == UINT64_MAX) return false;
+            uint64_t tight_bytes = 0;
+            for (uint16_t mip = 1; mip < item.mip_count; ++mip) {
+                const auto& level = item.footprints[mip].Footprint;
+                tight_bytes += 4ull * level.Width * level.Height;
+            }
+            if (!mip_source || mip_source->mip_rgba8.size() != tight_bytes) return false;
+        }
         const auto ub_d = make_buf_desc(up_bytes);
         if (FAILED(dev_.device()->CreateCommittedResource(&default_hp, D3D12_HEAP_FLAG_NONE, &td,
                                                           D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&item.tex_default))) ||
@@ -1150,10 +1193,20 @@ void Dx12Renderer::sync_meshes(DeviceModelLibrary& models, SceneAssetManager* as
         if (FAILED(item.tex_upload->Map(0, &none, reinterpret_cast<void**>(&dst))) || !dst) {
             return false;
         }
-        for (uint32_t y = 0; y < height; ++y) {
-            std::memcpy(dst + static_cast<size_t>(y) * item.row_pitch,
-                        rgba8.data() + static_cast<size_t>(y) * row_bytes,
-                        row_bytes);
+        const auto* src = rgba8.data();
+        for (uint16_t mip = 0; mip < item.mip_count; ++mip) {
+            if (mip == 1) src = mip_source->mip_rgba8.data();
+            const auto& layout = item.footprints[mip];
+            const auto& level = layout.Footprint;
+            const size_t bytes = 4ull * level.Width;
+            auto* target = dst + layout.Offset;
+            if (level.RowPitch == bytes) {
+                std::memcpy(target, src, bytes * level.Height);
+            } else {
+                for (uint32_t y = 0; y < level.Height; ++y)
+                    std::memcpy(target + y * level.RowPitch, src + y * bytes, bytes);
+            }
+            src += bytes * level.Height;
         }
         item.tex_upload->Unmap(0, nullptr);
         tex_batch.push_back(std::move(item));
@@ -1162,7 +1215,11 @@ void Dx12Renderer::sync_meshes(DeviceModelLibrary& models, SceneAssetManager* as
 
     auto stage_tex = [&](DecodedSceneTexture& dt) {
         if (dt.gpu_tex_id != 0) return;
-        (void)stage_rgba8_tex(dt.width, dt.height, dt.rgba8, dt.is_srgb, &dt.gpu_tex_id, nullptr, 0u);
+        if (!stage_rgba8_tex(dt.width, dt.height, dt.rgba8, dt.is_srgb, &dt.gpu_tex_id, nullptr, 0u, &dt) &&
+            dt.mip_count > 1) {
+            // A tight VRAM budget must not make a previously usable material disappear.
+            (void)stage_rgba8_tex(dt.width, dt.height, dt.rgba8, dt.is_srgb, &dt.gpu_tex_id, nullptr, 0u);
+        }
     };
 
     for (const auto& [_, asset] : models.assets()) {
@@ -1239,11 +1296,14 @@ void Dx12Renderer::sync_meshes(DeviceModelLibrary& models, SceneAssetManager* as
             D3D12_TEXTURE_COPY_LOCATION src{};
             src.pResource = t.tex_upload.Get();
             src.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
-            src.PlacedFootprint.Footprint = {t.format, t.width, t.height, 1, t.row_pitch};
             D3D12_TEXTURE_COPY_LOCATION dst{};
             dst.pResource = t.tex_default.Get();
             dst.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
-            cmd->CopyTextureRegion(&dst, 0, 0, 0, &src, nullptr);
+            for (uint16_t mip = 0; mip < t.mip_count; ++mip) {
+                src.PlacedFootprint = t.footprints[mip];
+                dst.SubresourceIndex = mip;
+                cmd->CopyTextureRegion(&dst, 0, 0, 0, &src, nullptr);
+            }
             D3D12_RESOURCE_BARRIER b{};
             b.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
             b.Transition = {t.tex_default.Get(), D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES,
@@ -1293,7 +1353,7 @@ void Dx12Renderer::sync_meshes(DeviceModelLibrary& models, SceneAssetManager* as
                 srvd.Format = t.format;
                 srvd.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
                 srvd.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-                srvd.Texture2D.MipLevels = 1;
+                srvd.Texture2D.MipLevels = t.mip_count;
                 dev_.device()->CreateShaderResourceView(existing->second.resource.Get(), &srvd, existing->second.srv.cpu);
                 if (t.out_id_ptr) *t.out_id_ptr = t.assigned_id;
                 if (t.clear_dirty_ptr) *t.clear_dirty_ptr = false;
@@ -1317,7 +1377,7 @@ void Dx12Renderer::sync_meshes(DeviceModelLibrary& models, SceneAssetManager* as
         srvd.Format = t.format;
         srvd.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
         srvd.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-        srvd.Texture2D.MipLevels = 1;
+        srvd.Texture2D.MipLevels = t.mip_count;
         dev_.device()->CreateShaderResourceView(gt.resource.Get(), &srvd, gt.srv.cpu);
         uploaded_textures_[t.assigned_id] = std::move(gt);
         if (t.out_id_ptr) *t.out_id_ptr = t.assigned_id;
@@ -3399,6 +3459,20 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
         /* Imported glTF / GLB / FBX / OBJ scene assets: frustum-culled + textured GPU-instanced submeshes! */
         const auto add_scene_batches = [&](const SceneAssetManager* assets) {
             if (!assets || !in.categories.models) return;
+            const bool orbit_view = in.orbit_preview && assets == in.scene_assets &&
+                                    !for_shadow && lod_pass == FixtureLodPass::Main;
+            glm::vec3 orbit_key(0.0f);
+            if (orbit_view) {
+                proxy_instances_scratch_.clear();
+                if (painter_mode) {
+                    // Match the 21:45, -0.4541 rad preview key in camera space.
+                    // Keep the sky and temporal history independent of this turn.
+                    const float yaw = in.camera->yaw_radians;
+                    const glm::vec3 right(std::cos(yaw), 0.0f, -std::sin(yaw));
+                    const glm::vec3 up(0.0f, 1.0f, 0.0f);
+                    orbit_key = right * 0.878f + up * 0.357f + glm::cross(right, up) * 0.319f;
+                }
+            }
             for (const auto& [id, asset] : assets->entries()) {
                 if (!asset.visible || !asset.loaded || !asset.geometry) continue;
                 AABB safe_box = asset.world_bounds;
@@ -3414,7 +3488,12 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
                 GpuPbrInstance gi;
                 gi.world = asset.world_matrix;
                 gi.prev_world = asset.prev_world_matrix;
-                gi.tint_flags = glm::vec4(1.0f, 1.0f, 1.0f, 0.0f);
+                const float orbit_tag = orbit_view && asset.locked && asset.format == "glb"
+                    ? orbit_planet_tag(id, asset.local_path) : 0.0f;
+                const glm::vec3 orbit_sun = orbit_tag < 0.0f && !painter_mode
+                    ? glm::normalize(glm::mat3(asset.world_matrix) * glm::vec3(-0.82f, 0.51f, 0.31f))
+                    : orbit_key;
+                bool has_atmosphere = false;
                 const glm::vec3 center = asset.world_bounds.valid() ? asset.world_bounds.center() : asset.position;
                 const bool has_dynamic = !asset.animated_submeshes.empty();
                 const auto& submeshes = asset.render_submeshes();
@@ -3466,6 +3545,7 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
                     const float eff_alpha = (sov && sov->has_opacity) ? sov->opacity : sm.base_alpha;
                     const SceneAlphaMode eff_alpha_mode = (eff_alpha < 0.995f && sm.alpha_mode == SceneAlphaMode::Opaque)
                         ? SceneAlphaMode::Blend : sm.alpha_mode;
+                    gi.tint_flags = glm::vec4(1.0f, 1.0f, 1.0f, 0.0f);
                     gi.emissive_rgba = glm::vec4(eff_emissive, 1.0f);
                     gi.airburst_stub_max_radius = glm::vec4(
                         norm_tex_id != 0u ? 1.0f : 0.0f,
@@ -3477,6 +3557,24 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
                         static_cast<float>(eff_alpha_mode),
                         sm.alpha_cutoff,
                         eff_alpha);
+                    // Only the opaque mapped globe uses the planet payload. Free's
+                    // untextured survey rings retain ordinary tint and emission.
+                    if (orbit_tag < 0.0f && tex_id != 0u && eff_alpha_mode == SceneAlphaMode::Opaque) {
+                        gi.tint_flags = glm::vec4(asset.position, orbit_tag);
+                        gi.emissive_rgba = glm::vec4(orbit_sun, eff_emissive.r);
+                        gi.airburst_stub_max_radius.y = 0.0f;
+                        if (!has_atmosphere) {
+                            constexpr float radius = kOrbitSeaRadius;
+                            const float inv_radius = 1.0f / (radius * std::max(0.001f, asset.scale));
+                            // The mirrored unit box rasterizes only its far faces. The
+                            // planet's own depth clips the interior of the visible limb.
+                            auto& shell = proxy_instances_scratch_.emplace_back(gi);
+                            shell.world = glm::scale(gi.world, glm::vec3(-1, 1, 1) * (2.2f * radius));
+                            shell.prev_world = shell.world;
+                            shell.airburst_stub_max_radius = glm::vec4(0.0f, 0.0f, inv_radius, -5.0f);
+                            has_atmosphere = true;
+                        }
+                    }
                     const auto mesh_id = has_dynamic
                         ? static_gpu_mesh_id
                         : scene_mesh_for_view(sm, asset, views_by_pass[static_cast<size_t>(lod_pass)]);
@@ -3491,6 +3589,13 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
                         meta.dynamic_vertex_count = static_cast<uint32_t>(sm.vertices.size());
                     }
                 }
+            }
+            if (orbit_view && !proxy_instances_scratch_.empty()) {
+                const auto count = static_cast<uint32_t>(proxy_instances_scratch_.size());
+                const auto gpu = upload_array(proxy_instances_scratch_.data(), count, sizeof(GpuPbrInstance));
+                // Blended batches run in reverse order. Composite after the sky GLB.
+                if (gpu) out_batches.push_back({&proxy_box_mesh_, default_white_tex_.srv.gpu,
+                    gpu, count, -1.0f, true, false, SceneAlphaMode::Blend});
             }
         };
         add_scene_batches(in.scene_assets);
@@ -5027,6 +5132,23 @@ bool Dx12Renderer::render_frame(const FrameRenderInput& in, bool present_to_scre
     }
     const bool cube_prepared = cube_view && has_hud && viewport_hud_.view_cube_prepared();
     build_overlay_geometry(in, view_w, view_h, ov_3d, ov_2d, cube_prepared);
+    // The orbital picker is live-mode UI. It must never enter a stage or export.
+    if (in.orbit_preview && in.live_mode && !in.is_offline_export && !swapchain_.is_headless() &&
+        !use_ortho && in.categories.models && in.scene_assets) {
+        std::array<glm::vec4, 6> spheres;
+        size_t count = 0;
+        for (const auto& [id, asset] : in.scene_assets->entries()) {
+            if (!asset.visible || !asset.loaded || !asset.geometry || !asset.locked || asset.format != "glb" ||
+                orbit_planet_tag(id, asset.local_path) >= 0.0f) continue;
+            if (count == spheres.size()) break;
+            const glm::vec3 center(view * glm::vec4(asset.position, 1.0f));
+            spheres[count++] = glm::vec4(center, kOrbitSeaRadius * asset.scale);
+        }
+        if (count == spheres.size()) {
+            append_orbit_focus(spheres, glm::vec2(view_w, view_h), std::abs(proj[1][1]) * view_h * 0.5f,
+                               in.dpi_scale, swapchain_.is_hdr_active(), ov_2d);
+        }
+    }
     const bool has_overlays = !ov_3d.empty() || !ov_2d.empty();
     const bool copy_hudless = frame_gen_.is_fg_active() && (has_overlays || has_hud) && hudless_copy_.resource;
     if (copy_hudless) {
@@ -5631,24 +5753,6 @@ bool Dx12Renderer::capture_generated_pixels(std::vector<uint8_t>& out_bytes, boo
     return readback_texture_2d(dev_, target.resource.Get(), target.state,
         target.width, target.height, target.format, out_bytes,
         &readback_staging_, &readback_capacity_);
-}
-
-bool Dx12Renderer::capture_snapshot_png_data_url(std::string& out_data_url) {
-    std::vector<uint8_t> raw;
-    std::string enc;
-    uint32_t w = 0, h = 0;
-    if (!capture_raw_pixels(raw, enc, w, h)) return false;
-
-    std::vector<uint8_t> rgba8;
-    const uint8_t* ptr = raw.data();
-    if (enc == "float16") {
-        convert_rgba16f_to_rgba8_srgb(raw.data(), w, h, rgba8);
-        ptr = rgba8.data();
-    }
-    std::vector<uint8_t> png;
-    if (!encode_png_rgba8(ptr, w, h, png)) return false;
-    out_data_url = "data:image/png;base64," + base64_encode(png.data(), png.size());
-    return true;
 }
 
 } // namespace e3d::dx12

@@ -26,6 +26,7 @@ struct AxisGizmoView;
 struct ViewCubeFrame;
 struct VisualSceneData;
 struct VirtualFillPoint;
+struct OverlayLineVertex;
 class DeviceModelLibrary;
 class SceneAssetManager;
 class ViewportViewCube;
@@ -54,6 +55,10 @@ struct SpatialPointMarker {
     glm::vec3 position;
     float diameter_px = 4.0f;
 };
+
+// View-space centres and radii, projected without the temporal jitter.
+void append_orbit_focus(std::span<const glm::vec4> spheres, glm::vec2 viewport, float focal_px,
+                        float dpi, bool linear, std::vector<OverlayLineVertex>& lines);
 
 struct ViewportHudFrame {
     const RigState& rig;

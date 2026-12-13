@@ -3,6 +3,7 @@
 #include "render/video_projection_pass.hpp"
 
 #include "dmx/rig_decoder.hpp"
+#include "interaction/cad_blueprint.hpp"
 #include "interaction/camera_navigator.hpp"
 #include "interaction/gizmo_controller.hpp"
 #include "scene/model_loader.hpp"
@@ -161,11 +162,16 @@ bool project_label(const ViewportHudFrame& frame, const FixtureRuntime& fixture,
     return std::isfinite(screen.x) && std::isfinite(screen.y);
 }
 
-ImU32 label_color(float r, float g, float b, float alpha, bool linear) {
+glm::vec3 hud_color(float r, float g, float b, bool linear) {
     const auto convert = [linear](float value) {
         return linear ? (value <= 0.04045f ? value / 12.92f : std::pow((value + 0.055f) / 1.055f, 2.4f)) : value;
     };
-    return ImGui::ColorConvertFloat4ToU32({convert(r), convert(g), convert(b), alpha});
+    return {convert(r), convert(g), convert(b)};
+}
+
+ImU32 label_color(float r, float g, float b, float alpha, bool linear) {
+    const auto color = hud_color(r, g, b, linear);
+    return ImGui::ColorConvertFloat4ToU32({color.r, color.g, color.b, alpha});
 }
 
 struct PlannedLabel {
@@ -1277,6 +1283,86 @@ bool draw_volumetric_selection_and_gizmo(const ViewportHudFrame& frame, ImFont* 
 }
 
 } // namespace
+
+void append_orbit_focus(std::span<const glm::vec4> spheres, glm::vec2 viewport, float focal_px,
+                        float dpi, bool linear, std::vector<OverlayLineVertex>& lines) {
+    struct Disc {
+        glm::vec2 center;
+        float radius;
+        float depth;
+    };
+    std::array<Disc, 6> discs;
+    if (spheres.size() != discs.size() || !(focal_px > 0.0f)) return;
+    size_t count = 0;
+    for (const auto& s : spheres) {
+        const float d = -s.z, r = s.w;
+        if (!(d > r && r > 0.0f)) continue;
+        // The tangent cone projects to an ellipse off-axis. Enclose its major
+        // axis so a mark cannot slide onto the globe at the edge of the view.
+        const float q = (d - r) * (d + r);
+        const glm::vec2 offset(s.x, -s.y);
+        const auto center = viewport * 0.5f + offset * (focal_px * d / q);
+        const float radius = focal_px * r * std::sqrt(q + glm::dot(offset, offset)) / q;
+        if (center.x + radius < 0 || center.y + radius < 0 ||
+            center.x - radius > viewport.x || center.y - radius > viewport.y) continue;
+        discs[count++] = {center, radius, d};
+    }
+    if (!count) return;
+    std::sort(discs.begin(), discs.begin() + count, [](const Disc& a, const Disc& b) {
+        return a.depth < b.depth;
+    });
+    const Disc& focus = discs[0];
+    const float unit = std::max(1.0f, dpi);
+    const float radius = focus.radius;
+    const float handoff = count == 1 ? 1.0f :
+        glm::smoothstep(0.0f, 0.55f * radius * focus.depth / focal_px, discs[1].depth - focus.depth);
+    const float fade = handoff * glm::smoothstep(9.0f, 20.0f, radius / unit) *
+        (1.0f - glm::smoothstep(0.42f, 0.52f, radius / std::min(viewport.x, viewport.y)));
+    if (!(fade > 0.01f)) return;
+
+    const float rail = radius * 1.085f + 6.0f * unit;
+    const float span = std::clamp(rail * 0.19f, 6.0f * unit, 23.0f * unit);
+    const auto opacity = [&](glm::vec2 point, float clearance) {
+        float gap = std::min({point.x, point.y, viewport.x - point.x, viewport.y - point.y});
+        for (size_t i = 1; i < count; ++i)
+            gap = std::min(gap, glm::distance(discs[i].center, point) - discs[i].radius * 1.08f);
+        return fade * glm::smoothstep(clearance, clearance + 7.0f * unit, gap);
+    };
+    const auto ivory = hud_color(1.0f, 0.965f, 0.86f, linear);
+    const auto orange = hud_color(242.0f / 255, 118.0f / 255, 36.0f / 255, linear);
+    const auto stroke = [&](glm::vec2 a, glm::vec2 b, glm::vec3 color, float alpha) {
+        if (alpha <= 0.01f) return;
+        lines.push_back({{a.x, a.y, 0.0f}, {color.r, color.g, color.b, alpha}});
+        lines.push_back({{b.x, b.y, 0.0f}, {color.r, color.g, color.b, alpha}});
+    };
+    for (const float side : {-1.0f, 1.0f}) {
+        const glm::vec2 normal(side, 0.0f);
+        const auto anchor = focus.center + normal * rail;
+        const float alpha = opacity(anchor, std::max(span + unit, 10.0f * unit));
+        if (alpha <= 0.01f) continue;
+        // Short tangent scales leave the upper and lower contours open.
+        for (const float sign : {-1.0f, 1.0f}) {
+            const auto point = [&](float t) {
+                const float y = span * t;
+                return focus.center + glm::vec2(side * std::sqrt(rail * rail - y * y), sign * y);
+            };
+            for (int i = 1; i < 6; ++i)
+                stroke(point(i / 6.0f), point((i + 1) / 6.0f), ivory, alpha * (0.95f - i * 0.09f));
+            stroke(point(0.72f), point(0.72f) + normal * (3.0f * unit), ivory, alpha * 0.8f);
+        }
+        for (int row = 0; row < 2; ++row) {
+            const auto start = anchor + glm::vec2(0.0f, row - 0.5f);
+            stroke(start - normal * unit, start + normal * (7.0f * unit), orange, alpha);
+        }
+    }
+    const auto tip = focus.center - glm::vec2(0.0f, rail);
+    const float alpha = opacity(tip, 9.0f * unit);
+    for (const float side : {-1.0f, 1.0f}) {
+        const auto wing = glm::vec2(side * 5.0f, -5.0f) * unit;
+        stroke(tip, tip + wing, orange, alpha);
+        stroke(tip - glm::vec2(0, 1), tip + wing - glm::vec2(0, 1), orange, alpha);
+    }
+}
 
 bool ViewportHud::initialize(Dx12Device& device, DXGI_FORMAT format) {
     if (context_ && format_ == format) return true;
