@@ -25,7 +25,8 @@ def test_initial_map_sync_is_silent_and_stale_previews_do_not_play() -> None:
     stage.home.key = WORLDS[0].key
     sound = stage.owner.sound_player.play_world
     StageWorld.preview(stage, stage.home.key)
-    stage.owner.runtime_driver.sync_scene.assert_called_once()
+    stage.orbit.select.assert_called_once_with(stage.home.key)
+    stage.owner.runtime_driver.sync_scene.assert_not_called()
     sound.assert_not_called()
     StageWorld.preview(stage, stage.home.key, user_action=True)
     sound.assert_called_once_with("map")
@@ -43,6 +44,8 @@ def test_only_confirmed_entry_emits_enter_and_escape_cancels_once() -> None:
     stage._play.assert_called_once()
     stage.owner.sound_player.play_world.assert_called_once_with("enter")
     stage.owner.sound_player.reset_mock()
+    stage._overlay = None
+    stage._command_deck.return_value = None
     stage.builder.active = True
     StageWorld.escape(stage)
     stage.builder.cancel.assert_called_once()

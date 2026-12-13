@@ -61,6 +61,7 @@ def test_weather_is_released_before_map_snapshot_and_late_tick_is_inert(
             tick_scheduler=scheduler,
             show_status_message=Mock(),
         ),
+        options=Mock(),
         view=SimpleNamespace(apply_environment_state=host.set_environment_state),
         top_keys={"sky": Mock(), "map": Mock()},
         _weather=None,
@@ -77,6 +78,7 @@ def test_weather_is_released_before_map_snapshot_and_late_tick_is_inert(
         driver._apply_map(host, request)
 
     switch(source)
+    assert hud.options.apply_stage.call_count == int(bool(source))
     StageWorld.weather(hud, "snow")
     hud._weather_at = monotonic() - 0.8
     hud._step_weather(0.05)
@@ -88,7 +90,9 @@ def test_weather_is_released_before_map_snapshot_and_late_tick_is_inert(
     assert host.environment_state["wetness"] > 0.02
     switch(source)
     assert hud._weather_token == 1
+    hud.options.apply_stage.reset_mock()
     switch(destination, refresh)
+    hud.options.apply_stage.assert_called_once_with()
     scheduler.unregister.assert_called_once_with(1)
     assert hud._weather is None
     assert hud._weather_key == "baseline"

@@ -25,7 +25,7 @@ from wubaiji.domain.enums import PlaybackState, RenderBackendKind
 from wubaiji.domain.project import ProjectDocument
 from wubaiji.infrastructure._wb3d_wire import Wb3dWireCodec
 from wubaiji.infrastructure.native_adapters import Dx12Render3DHost
-from wubaiji.infrastructure.scene_rig import build_scene_fixtures
+from wubaiji.infrastructure.scene_rig import build_scene_rig
 from wubaiji.infrastructure.scene_snapshot import SceneSnapshotSync
 from wubaiji.infrastructure.world_environments import apply_world, restore_world
 from wubaiji.infrastructure.world_maps import world_key
@@ -81,12 +81,14 @@ class _SceneRequest:
         if not self.configure:
             return b""
         try:
+            fixtures, models = build_scene_rig(self.document)
             return Wb3dWireCodec.encode_cmd_configure_scene(
                 token=self.token,
                 document_revision=max(0, self.document.revision),
                 generation=self.generation,
                 domain_universes=self.domain,
-                fixtures=build_scene_fixtures(self.document),
+                fixtures=fixtures,
+                rig_models_json=models,
                 command_id=self.generation,
             )
         except (RuntimeError, ValueError, OSError, LookupError, TypeError, ArithmeticError):
@@ -196,6 +198,7 @@ class MainWindowRuntimeDriver(QObject):
     scene_notice = Signal(str)
     world_changing = Signal()
     world_changed = Signal(str)
+    stage_drained = Signal()
 
     def __init__(
         self,
@@ -210,6 +213,7 @@ class MainWindowRuntimeDriver(QObject):
         self._in_tick: bool = False
         self._last_tick_mono_s: float = time.monotonic()
         self._scene_generation: int = 0
+        self._stage_detached = False
         self._objects = SceneSnapshotSync()
         self._sources: tuple[object, object, str] | None = None
         self._world: str = ""
@@ -287,6 +291,7 @@ class MainWindowRuntimeDriver(QObject):
             doc.fixture_profiles,
             env.owned_positions,
             env.owned_orientations,
+            env.extra.get("whole_rigs"),
         )
 
     @Slot(object)
@@ -298,13 +303,30 @@ class MainWindowRuntimeDriver(QObject):
         if doc is self._active_document():
             self.sync_scene(document=doc)
 
+    def suspend_stage(self) -> None:
+        """Yield the viewport to the orrery after the last in-flight native submit."""
+        self._stage_detached = True
+        self._scene_events.queued = None
+        if self._scene_events.building is not None:
+            self._scene_events.building.cancelled.set()
+
+    def resume_stage(self) -> None:
+        """Rebuild from the current document even when its revision did not change."""
+        if self._stage_detached:
+            self._stage_detached = False
+            self.sync_scene(force=True)
+
     def sync_scene_now(self) -> bool:
         """Request a fresh scene after DX12 native bridge activation."""
+        if self._stage_detached and not self._scene_events.closed:
+            if not self.scene_pending:
+                self.stage_drained.emit()
+            return False
         return self.sync_scene(force=True)
 
     def sync_scene(self, *, document: ProjectDocument | None = None, force: bool = False) -> bool:
         """Push `CmdConfigureScene` FlatBuffer to `ctx.render3d` when scene/patch/bridge changes."""
-        if self._scene_events.closed:
+        if self._stage_detached or self._scene_events.closed:
             return False
         doc = document if document is not None else self._active_document()
         if doc is None:
@@ -354,11 +376,14 @@ class MainWindowRuntimeDriver(QObject):
         return self._start_scene(request)
 
     def _start_scene(self, request: _SceneRequest) -> bool:
-        if request.snapshot is None and len(request.document.fixtures) <= _INLINE_FIXTURES:
-            return self._finish_scene(request, request.encode(), sent=False)
-        self._scene_events.building = request
         host = self._ctx.render3d
         native = host if isinstance(host, Dx12Render3DHost) else None
+        # Even one device may cause a cold mesh load and native LOD generation.
+        # Empty clears and small thread-affine test hosts can still run inline.
+        count = len(request.document.fixtures)
+        if request.snapshot is None and (not count or (native is None and count <= _INLINE_FIXTURES)):
+            return self._finish_scene(request, request.encode(), sent=False)
+        self._scene_events.building = request
         QThreadPool.globalInstance().start(_BuildScene(request, self._scene_events, native))
         return True
 
@@ -368,7 +393,9 @@ class MainWindowRuntimeDriver(QObject):
         queued, self._scene_events.queued = self._scene_events.queued, None
         if self._scene_events.closed:
             return
-        if queued is not None:
+        if self._stage_detached:
+            self.stage_drained.emit()
+        elif queued is not None:
             self._start_scene(queued)
         elif generation == self._scene_generation and request is not None:
             self._finish_scene(request, payload, sent=sent)
@@ -472,7 +499,7 @@ class MainWindowRuntimeDriver(QObject):
         if render3d is None or not getattr(render3d, "is_ready", False):
             return
 
-        if self.scene_pending or self._last_scene_sig is None:
+        if self._stage_detached or self.scene_pending or self._last_scene_sig is None:
             return
         frames = self._collect_mixed_frames(mixer, playback_frames)
         sig = tuple((f.universe, f.revision, f.channels) for f in frames)

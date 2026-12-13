@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterator
+from itertools import combinations
 
 import msgspec
 import pytest
 from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
 from PySide6.QtGui import QKeyEvent, QMouseEvent, QWheelEvent
-from PySide6.QtWidgets import QApplication, QComboBox, QPlainTextEdit, QPushButton, QSpinBox, QWidget
+from PySide6.QtWidgets import QApplication, QComboBox, QDoubleSpinBox, QPlainTextEdit, QPushButton, QSpinBox, QWidget
 from tests.harness import ScenarioHarness
 
 from wubaiji.domain.fixtures import FixtureProfile
@@ -127,7 +128,7 @@ def test_free_repeated_camera_input_and_cancel(stage: Stage) -> None:
     assert len(h.ctx.session.document.substores.engine3d_state.scene_assets) == 1
 
 
-@pytest.mark.parametrize(("mode", "expected"), [("line", 5), ("ring", 5), ("arc", 5), ("mirror", 2)])
+@pytest.mark.parametrize(("mode", "expected"), [("line", 5), ("ring", 5), ("arc", 5), ("curve", 5), ("mirror", 2)])
 def test_draft_commit_then_one_undo(stage: Stage, mode: str, expected: int) -> None:
     h, surface, bar = stage
     before = h.ctx.session.document
@@ -141,7 +142,7 @@ def test_draft_commit_then_one_undo(stage: Stage, mode: str, expected: int) -> N
     _mouse(surface, 540, 210, Qt.MouseButton.NoButton)
     assert not apply.isEnabled()
     _mouse(surface, 540, 210)
-    if mode == "arc":
+    if mode in ("arc", "curve"):
         assert not apply.isEnabled()
         _mouse(surface, 600, 120)
     assert h.ctx.session.document is before
@@ -154,6 +155,154 @@ def test_draft_commit_then_one_undo(stage: Stage, mode: str, expected: int) -> N
     assert h.ctx.commands.undo() is not None
     assert not bar.active
     assert not h.ctx.session.document.substores.engine3d_state.scene_assets
+
+
+def _key(surface: QWidget, key: Qt.Key) -> None:
+    QApplication.sendEvent(surface, QKeyEvent(QEvent.Type.KeyPress, key, _NONE))
+
+
+def test_curve_backspace_then_enter_places_only_the_revised_draft(stage: Stage) -> None:
+    h, surface, bar = stage
+    before = h.ctx.session.document
+    bar.begin("fixture:led")
+    _button(bar, "curve").click()
+    apply = _button(bar, "apply")
+    for x, y in ((200, 200), (400, 70), (600, 220)):
+        _mouse(surface, x, y)
+    assert apply.isEnabled()
+    _key(surface, Qt.Key.Key_Backspace)
+    _key(surface, Qt.Key.Key_Return)
+    assert not apply.isEnabled()
+    assert h.ctx.session.document is before
+    _mouse(surface, 540, 240)
+    _button(bar, "reverse").click()
+    _key(surface, Qt.Key.Key_Return)
+    doc = h.ctx.session.document
+    coords = doc.substores.engine3d_state.owned_positions
+    assert len(doc.fixtures) == 8
+    assert coords[doc.fixtures[0].id] == pytest.approx((7, 0.25, 2))
+    assert coords[doc.fixtures[-1].id] == pytest.approx((-10, 0.25, 0))
+    assert [f.start_channel for f in doc.fixtures] == list(range(1, 25, 3))
+    assert not apply.isEnabled()
+    assert h.ctx.commands.undo() is not None
+    assert not h.ctx.session.document.fixtures
+    assert not h.sent_dmx_frames()
+
+
+@pytest.mark.parametrize(("mode", "count"), [("line", 6), ("ring", 31)])
+def test_control_spacing_updates_without_arming_rejected_drafts(stage: Stage, mode: str, count: int) -> None:
+    h, surface, bar = stage
+    bar.begin("wall")
+    _button(bar, mode).click()
+    measure = bar.findChild(QComboBox, "worldBuild_measure")
+    pitch = bar.findChild(QDoubleSpinBox, "worldBuild_spacing")
+    assert measure is not None
+    assert pitch is not None
+    measure.setCurrentIndex(1)
+    _mouse(surface, 400, 200)
+    _mouse(surface, 600, 200)
+    pitch.setValue(0.01)
+    assert not _button(bar, "apply").isEnabled()
+    _key(surface, Qt.Key.Key_Return)
+    assert not h.ctx.commands.can_undo()
+    pitch.setValue(2.0)
+    _button(bar, "reverse").click()
+    apply = _button(bar, "apply")
+    assert str(count) in apply.text()
+    apply.click()
+    rows = h.ctx.session.document.substores.engine3d_state.scene_assets
+    assert len(rows) == count
+    assert rows[0]["position"] == pytest.approx((10, 0.25, 0))
+    if mode == "line":
+        assert rows[1]["position"] == pytest.approx((8, 0.25, 0))
+        assert rows[-1]["position"] == pytest.approx((0, 0.25, 0))
+    else:
+        assert rows[1]["position"][2] < 0
+        assert rows[-1]["position"][2] > 0
+
+
+def test_bad_adjustment_and_reset_cannot_commit_an_older_draft(stage: Stage) -> None:
+    h, surface, bar = stage
+    before = h.ctx.session.document
+    bar.begin("fixture:led")
+    _button(bar, "line").click()
+    apply = _button(bar, "apply")
+    _mouse(surface, 300, 120)
+    _mouse(surface, 530, 220)
+    assert apply.isEnabled()
+    _mouse(surface, 300, 120)
+    assert not apply.isEnabled()
+    _key(surface, Qt.Key.Key_Return)
+    _mouse(surface, 560, 220)
+    assert apply.isEnabled()
+    _button(bar, "reset").click()
+    assert not apply.isEnabled()
+    _mouse(surface, 460, 210)
+    assert not apply.isEnabled()
+    _key(surface, Qt.Key.Key_Escape)
+    assert not bar.active
+    assert h.ctx.session.document is before
+    assert not h.ctx.commands.can_undo()
+
+
+def _assert_children_fit(widget: QWidget) -> None:
+    children = widget.findChildren(QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly)
+    visible = [item for item in children if item.isVisible()]
+    for child in visible:
+        assert widget.rect().contains(child.geometry()), (child.objectName(), child.geometry(), widget.size())
+    for a, b in combinations(visible, 2):
+        assert not a.geometry().intersects(b.geometry()), (a.objectName(), b.objectName(), widget.size())
+
+
+@pytest.mark.parametrize("tool", ["fixture:led", "brush:village", "brush:tree"])
+def test_stage_strip_fits_narrow_and_full_screens(stage: Stage, tool: str) -> None:
+    _, surface, bar = stage
+    bar.begin(tool)
+    if tool == "fixture:led":
+        _button(bar, "curve").click()
+        measure = bar.findChild(QComboBox, "worldBuild_measure")
+        assert measure is not None
+        measure.setCurrentIndex(1)
+        for pos in ((100, 240), (400, 110), (650, 250)):
+            _mouse(surface, *pos)
+    for width in (750, 680, 636, 635, 525, 524, 495, 414, 413, 398, 397, 375, 340, 296, 750):
+        bar.resize(width, 94)
+        QApplication.processEvents()
+        assert bar.width() == width
+        _assert_children_fit(bar)
+        for item in bar.findChildren(QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly):
+            if item.isVisible():
+                _assert_children_fit(item)
+        if tool == "fixture:led":
+            assert _button(bar, "apply").isEnabled()
+            picker = bar.findChild(QComboBox, "worldBuild_mode")
+            assert picker
+            assert picker.isVisible() != _button(bar, "curve").isVisible()
+            assert picker.currentData() == "curve"
+
+
+def test_compact_selector_preserves_the_current_tool_and_draft_across_resize(stage: Stage) -> None:
+    h, surface, bar = stage
+    bar.resize(380, 94)
+    bar.begin("fixture:led")
+    picker = bar.findChild(QComboBox, "worldBuild_mode")
+    assert picker is not None
+    assert picker.isVisible()
+    picker.activated.emit(picker.findData("line"))
+    assert bar.mode == "line"
+    _mouse(surface, 120, 170)
+    _mouse(surface, 510, 190)
+    bar.resize(750, 94)
+    QApplication.processEvents()
+    assert _button(bar, "line").isChecked()
+    assert _button(bar, "apply").isEnabled()
+    bar.resize(380, 94)
+    QApplication.processEvents()
+    picker.activated.emit(picker.findData("ring"))
+    assert bar.mode == "ring"
+    assert not _button(bar, "apply").isEnabled()
+    _key(surface, Qt.Key.Key_Return)
+    assert not h.ctx.session.document.fixtures
 
 
 def test_coordinates_grid_project_change_and_escape(stage: Stage) -> None:

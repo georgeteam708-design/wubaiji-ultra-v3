@@ -13,13 +13,14 @@ from wubaiji.infrastructure._wb3d_wire import CommandPayloadKind, Wb3dWireCodec
 from wubaiji.infrastructure._wb3d_wire_tables import default_environment_state
 from wubaiji.infrastructure.native_adapters import Dx12Render3DHost
 from wubaiji.infrastructure.world_environments import WORLDS, apply_world, restore_world, world_environment
-from wubaiji.infrastructure.world_weather import WEATHERS, weather_blend, weather_state
+from wubaiji.infrastructure.world_weather import AUTO_WEATHER, WEATHERS, weather_blend, weather_state
 
 pytestmark = pytest.mark.unit
 
 
 def test_weather_choices_own_only_reversible_fields() -> None:
-    assert [item.key for item in WEATHERS] == ["clear", "clouds", "rain", "mist", "snow"]
+    assert [item.key for item in WEATHERS] == ["clear", "clouds", "rain", "mist", "snow", "sky"]
+    assert WEATHERS[-1] is AUTO_WEATHER
     base = default_environment_state()
     base.update(atmosphere_enabled=False, clouds_enabled=False, rain_enabled=False, wetness=0.27, rain_mm_h=3.0)
     base["art"].update(weather=False, aerial=False, cloud_coverage_bias=-0.19, cloud_altitude_km=1.89)

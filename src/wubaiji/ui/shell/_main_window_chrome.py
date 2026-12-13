@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 
 from wubaiji.domain.enums import UiMode, Visual3DMode
 from wubaiji.ui.dialogs import FixtureProfileDialog
-from wubaiji.ui.theme.fonts import build_editor_ivory_palette, install_brand_fonts
+from wubaiji.ui.theme.fonts import build_editor_ivory_palette, current_brand_face, install_brand_fonts
 from wubaiji.ui.theme.icons import load_app_icon
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 
@@ -39,7 +39,8 @@ def bootstrap_main_window_theme(window: QWidget, ctx: Any) -> None:
         app_inst.setStyle("Fusion")
         app_inst.setPalette(build_editor_ivory_palette())
         install_standard_translations(app_inst)
-        install_brand_fonts(app_inst, settings=getattr(ctx, "settings", None))
+        if current_brand_face(app_inst) is None:
+            install_brand_fonts(app_inst, settings=getattr(ctx, "settings", None))
         app_inst.setProperty("_wubaiji_theme_bootstrapped", True)
 
     app_icon = load_app_icon()

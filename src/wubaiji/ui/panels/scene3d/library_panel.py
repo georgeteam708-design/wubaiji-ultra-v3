@@ -75,7 +75,7 @@ class Scene3DLibraryPanel(QWidget):
         self._comp_cards: dict[str, AuxiliaryComponentCard] = {}
 
         self._build_ui()
-        self._unsub = self._vm.subscribe(self._refresh)
+        self._unsub = self._vm.subscribe_hierarchy(self._refresh)
         self._refresh()
 
     @property

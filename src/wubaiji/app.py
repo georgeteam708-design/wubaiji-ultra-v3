@@ -437,8 +437,15 @@ def _run_desktop_gui(options: CliOptions, ctx: Any) -> int:
         app.processEvents()
         return 0
 
+    window.world.music.enable()
     if options.ui_mode is None and options.workspace is None:
         window.world.enter(home=True, fresh=not options.project)
+    else:
+        window.world.enter()
+        if window.world.active:
+            window.world.set_engineering(options.ui_mode == UiMode.CLASSIC)
+            if options.workspace in CLASSIC_LAYOUT_IDS:
+                window.world.commands[f"workspace.{options.workspace}"]()
     window.show()
     if splash is not None:
         splash.begin_exit()

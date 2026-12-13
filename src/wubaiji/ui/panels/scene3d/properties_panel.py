@@ -3,26 +3,29 @@
 Structured scrollable Warm-Ivory cards covering:
 - Scene / Lighting source / Quality preset / Resolution cap (4096×4096) / Refresh target (120 Hz)
 - Render mode (3A 幻想 / 2D 平面 / 原神卡通) + Soft Kuwahara + Look v2 / Hydraulic dialogs
-- Selected object RH Y-up XYZ transform with semantic colored X/Y/Z axis chips
+- Y-up placement and Euler controls for selected fixtures, assets and fill lights
 """
 
 from __future__ import annotations
 
 from typing import Any, override
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSignalBlocker, Qt
+from PySide6.QtGui import QHideEvent, QShowEvent
 from PySide6.QtWidgets import (
+    QAbstractButton,
     QCheckBox,
     QComboBox,
     QDoubleSpinBox,
     QFormLayout,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QSpinBox,
-    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -31,9 +34,9 @@ from wubaiji.domain.enums import Visual3DMode
 from wubaiji.ui.dialogs import Environment3DDialog, HydraulicNetworkDialog
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 from wubaiji.ui.widgets.card import ChamferCard
-from wubaiji.ui.widgets.common_chrome import BadgeLabel
 
-from .viewmodel import LIGHTING_SOURCES, QUALITY_PRESETS, Scene3DViewModel
+from ._stage_move import StageMove
+from .viewmodel import LIGHTING_SOURCES, QUALITY_PRESETS, Scene3DTransformView, Scene3DViewModel
 
 
 class Scene3DPropertiesPanel(QWidget):
@@ -45,7 +48,12 @@ class Scene3DPropertiesPanel(QWidget):
         set_widget_semantic_props(self, role="panel", repolish=False)
         self._ctx = ctx
         self._vm = Scene3DViewModel(ctx)
+        self.destroyed.connect(self._vm.close)
         self._syncing = False
+        self._pose: Scene3DTransformView | None = None
+        self._displayed: tuple[float, ...] = ()
+        self._before_move: tuple[float, ...] = ()
+        self._move = StageMove(self, getattr(ctx, "render3d", None), self._preview_move, self._finish_move)
 
         self._build_ui()
         self._unsub = self._vm.subscribe(self._refresh)
@@ -69,20 +77,9 @@ class Scene3DPropertiesPanel(QWidget):
         root.setContentsMargins(4, 4, 4, 4)
         root.setSpacing(8)
 
-        # Header row ("场景" + active target badge matching v2_scene3d_properties.png)
-        head = QHBoxLayout()
-        head.setSpacing(6)
-        title = QLabel("场景", content)
-        set_widget_semantic_props(title, role="card-title", repolish=False)
-        head.addWidget(title)
-        head.addStretch(1)
-        self._active_badge = BadgeLabel("场景 / 画质", variant="info", parent=content)
-        head.addWidget(self._active_badge)
-        root.addLayout(head)
-
+        root.addWidget(self._build_transform_card(content))
         root.addWidget(self._build_lighting_card(content))
         root.addWidget(self._build_quality_card(content))
-        root.addWidget(self._build_transform_card(content))
         root.addStretch(1)
 
         scroll.setWidget(content)
@@ -115,8 +112,11 @@ class Scene3DPropertiesPanel(QWidget):
         return card
 
     def _build_quality_card(self, parent: QWidget) -> ChamferCard:
-        card = ChamferCard("画质与性能", subtitle="预设、尺寸上限与刷新目标", accent_color="rhine_code", parent=parent)
+        card = ChamferCard(
+            "画质与性能", subtitle="预设、尺寸上限与刷新目标", accent_color="muted_selected", parent=parent
+        )
         form = QFormLayout()
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         form.setContentsMargins(0, 2, 0, 2)
         form.setSpacing(6)
 
@@ -167,53 +167,160 @@ class Scene3DPropertiesPanel(QWidget):
         return card
 
     def _build_transform_card(self, parent: QWidget) -> ChamferCard:
-        card = ChamferCard("对象变换", subtitle="RH Y-up 坐标 (米)", accent_color="accent", parent=parent)
-        self._target_label = QLabel("当前选中：场景环境（选中舞台设备可编辑坐标）", card)
+        card = ChamferCard(accent_color="accent", parent=parent)
+        # The in-stage bottom shelf is shorter than a conventional inspector.
+        actions = QHBoxLayout()
+        title = QLabel("位置与角度", card)
+        set_widget_semantic_props(title, role="card-title", repolish=False)
+        actions.addWidget(title, 1)
+        card.content_layout().addLayout(actions)
+        self._target_label = QLabel(card)
+        self._target_label.setTextFormat(Qt.TextFormat.PlainText)
         self._target_label.setWordWrap(True)
         set_widget_semantic_props(self._target_label, role="panel-subtitle", repolish=False)
         card.content_layout().addWidget(self._target_label)
 
-        self._x_spin = self._make_coord_spin(card)
-        self._y_spin = self._make_coord_spin(card)
-        self._z_spin = self._make_coord_spin(card)
-
-        for axis_key, axis_label, spin in (
-            ("x", "X", self._x_spin),
-            ("y", "Y", self._y_spin),
-            ("z", "Z", self._z_spin),
-        ):
-            row = QHBoxLayout()
-            row.setSpacing(6)
-            chip = QToolButton(card)
-            chip.setText(axis_label)
-            chip.setEnabled(False)
-            set_widget_semantic_props(chip, role="axis_chip", repolish=False)
-            chip.setProperty("axis", axis_key)
-            row.addWidget(chip)
-            row.addWidget(spin, 1)
-            card.content_layout().addLayout(row)
-
-        self._apply_xf_btn = QPushButton("应用坐标", card)
+        self._positions = tuple(self._spin(card, axis, angle=False) for axis in "XYZ")
+        self._angles = tuple(self._spin(card, axis, angle=True) for axis in "XYZ")
+        self._fields = (*self._positions, *self._angles)
+        grid = QGridLayout()
+        grid.setSpacing(4)
+        for column, caption in enumerate(("轴", "位置 · 米", "旋转 · 度")):
+            grid.addWidget(QLabel(caption, card), 0, column)
+        for row, axis in enumerate(("X", "Y 高度", "Z"), 1):
+            grid.addWidget(QLabel(axis, card), row, 0)
+            grid.addWidget(self._positions[row - 1], row, 1)
+            grid.addWidget(self._angles[row - 1], row, 2)
+        grid.setColumnStretch(1, 1)
+        grid.setColumnStretch(2, 1)
+        card.content_layout().addLayout(grid)
+        self._move_btn = QPushButton("舞台移动", card)
+        self._move_btn.setObjectName("sceneTransformMove")
+        self._move_btn.setCheckable(True)
+        self._move_btn.setToolTip("在舞台点选目标位置或拖动。Shift 上下调整高度，Ctrl 左右调整朝向。")
+        set_widget_semantic_props(self._move_btn, role="pill", repolish=False)
+        self._move_btn.toggled.connect(self._toggle_move)
+        actions.addWidget(self._move_btn)
+        self._apply_xf_btn = QPushButton("应用变换", card)
+        self._apply_xf_btn.setObjectName("sceneTransformApply")
         set_widget_semantic_props(self._apply_xf_btn, role="pill", variant="primary", repolish=False)
         self._apply_xf_btn.clicked.connect(self._apply_transform)
-        card.content_layout().addWidget(self._apply_xf_btn, 0, Qt.AlignmentFlag.AlignRight)
+        actions.addWidget(self._apply_xf_btn)
         return card
 
     @staticmethod
-    def _make_coord_spin(parent: QWidget) -> QDoubleSpinBox:
+    def _spin(parent: QWidget, axis: str, *, angle: bool) -> QDoubleSpinBox:
         spin = QDoubleSpinBox(parent)
-        spin.setRange(-1000.0, 1000.0)
+        spin.setObjectName(("sceneRotation" if angle else "scenePosition") + axis)
+        spin.setAccessibleName(f"{axis} 轴旋转角度" if angle else "Y 高度" if axis == "Y" else f"{axis} 坐标")
+        spin.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        spin.setMinimumWidth(94)
+        spin.setRange(-1e6, 1e6)
         spin.setDecimals(3)
-        spin.setSingleStep(0.1)
-        spin.setSuffix(" m")
+        spin.setSingleStep(1 if angle else 0.1)
+        spin.setSuffix("°" if angle else " m")
+        spin.setKeyboardTracking(False)
         return spin
 
+    def _values(self) -> tuple[float, ...]:
+        return tuple(spin.value() for spin in self._fields)
+
     def _apply_transform(self) -> None:
-        self._vm.update_selected_transform(
-            self._x_spin.value(),
-            self._y_spin.value(),
-            self._z_spin.value(),
+        pose = self._pose
+        if pose is None or pose.locked or self._move.active:
+            return
+        # A rounded readout must never quantize untouched axes or discard an imported orientation.
+        original = (pose.x_m, pose.y_m, pose.z_m, *(pose.rotation_deg or (0, 0, 0)))
+        x, y, z, rx, ry, rz = (
+            raw if value == displayed else value
+            for value, displayed, raw in zip(self._values(), self._displayed, original, strict=True)
         )
+        try:
+            rotation = (rx, ry, rz) if pose.rotation_deg is not None else None
+            self._vm.update_selected_transform(x, y, z, rotation_deg=rotation)
+        except ValueError as exc:
+            self._target_label.setText(str(exc))
+
+    def _surface(self) -> QWidget | None:
+        viewport = getattr(self.window(), "dx12_viewport", None)
+        surface = getattr(viewport, "surface", None)
+        if isinstance(surface, QWidget):
+            return surface
+        return self.window().findChild(QWidget, "dx12_native_hwnd_surface")
+
+    def _toggle_move(self, enabled: bool) -> None:
+        if not enabled:
+            self._move.stop()
+            return
+        surface = self._surface()
+        pose = self._pose
+        if not surface or not surface.isVisible() or pose is None or pose.locked:
+            self._move_btn.setChecked(False)
+            self._target_label.setText("请先显示三维舞台并选择可编辑的对象。")
+            return
+        # An expanded tool shelf covers the viewport. Let the shelf finish resizing
+        # the surface before installing a filter whose projection depends on its size.
+        shelf = self.window().findChild(QWidget, "worldToolSheet")
+        if shelf is not None and shelf.isAncestorOf(self):
+            expand = shelf.findChild(QAbstractButton, "worldSheetExpand")
+            if expand is not None and expand.isChecked():
+                expand.click()
+        self._before_move = self._values()
+        x, y, z, _, yaw, _ = self._before_move
+        self._move.begin(surface, (x, y, z), yaw if pose.rotation_deg is not None else None)
+        for widget in (*self._fields, self._apply_xf_btn):
+            widget.setEnabled(False)
+        self._move_btn.setText("取消移动")
+        angle = " · Ctrl 转向" if pose.rotation_deg is not None else ""
+        self._target_label.setText(f"舞台点选或拖动 · Shift 升降{angle} · 右键取消")
+
+    def _preview_move(self, point: tuple[float, float, float], yaw: float | None) -> None:
+        for spin, value in zip(self._positions, point, strict=True):
+            spin.setValue(value)
+        if yaw is not None:
+            self._angles[1].setValue(yaw)
+
+    def _finish_move(self, commit: bool, message: str) -> None:
+        with QSignalBlocker(self._move_btn):
+            self._move_btn.setChecked(False)
+        self._move_btn.setText("舞台移动")
+        if not commit:
+            for spin, value in zip(self._fields, self._before_move, strict=True):
+                spin.setValue(value)
+        self._describe_target()
+        if commit:
+            self._apply_transform()
+        elif message:
+            self._target_label.setText(message)
+
+    def _describe_target(self) -> None:
+        pose = self._pose
+        editable = pose is not None and not pose.locked
+        for spin in self._positions:
+            spin.setEnabled(editable)
+        for spin in self._angles:
+            spin.setEnabled(editable and pose is not None and pose.rotation_deg is not None)
+        self._apply_xf_btn.setEnabled(editable)
+        self._move_btn.setEnabled(editable)
+        if pose is None:
+            self._target_label.setText("在「对象」中选择设备、场景模型或补光点。")
+            return
+        suffix = f" · U{pose.universe}.{pose.start_channel:03d}" if pose.kind == "fixture" else ""
+        if pose.locked:
+            suffix += " · 含锁定对象"
+        elif pose.rotation_deg is None:
+            suffix += " · 补光点仅可移动"
+        if pose.count > 1:
+            suffix += f" · {pose.count} 项按首项差值调整"
+        self._target_label.setText(pose.fixture_name + suffix)
+
+    def showEvent(self, event: QShowEvent) -> None:  # noqa: N802
+        self._move_btn.setVisible(self._surface() is not None)
+        super().showEvent(event)
+
+    def hideEvent(self, event: QHideEvent) -> None:  # noqa: N802
+        self._move.stop()
+        super().hideEvent(event)
 
     def _on_env_changed(self) -> None:
         if self._syncing:
@@ -252,21 +359,14 @@ class Scene3DPropertiesPanel(QWidget):
             self._set_combo_data(self._mode_combo, env.visual_mode)
             self._kuw_chk.setChecked(env.soft_kuwahara)
 
-            xf = self._vm.active_transform()
-            has_sel = xf is not None
-            self._x_spin.setEnabled(has_sel)
-            self._y_spin.setEnabled(has_sel)
-            self._z_spin.setEnabled(has_sel)
-            self._apply_xf_btn.setEnabled(has_sel)
-            if xf is not None:
-                self._active_badge.setText(f"{xf.fixture_name}")
-                self._target_label.setText(f"{xf.fixture_name} (U{xf.universe}.{xf.start_channel})")
-                self._x_spin.setValue(xf.x_m)
-                self._y_spin.setValue(xf.y_m)
-                self._z_spin.setValue(xf.z_m)
-            else:
-                self._active_badge.setText("场景 / 画质")
-                self._target_label.setText("当前选中：场景环境（选中舞台设备可编辑坐标）")
+            self._move.stop()
+            self._pose = xf = self._vm.active_transform()
+            self._describe_target()
+            position = (xf.x_m, xf.y_m, xf.z_m) if xf else (0, 0, 0)
+            rotation = xf.rotation_deg if xf and xf.rotation_deg is not None else (0, 0, 0)
+            for spin, value in zip(self._fields, position + rotation, strict=True):
+                spin.setValue(value)
+            self._displayed = self._values()
         finally:
             self._syncing = False
 

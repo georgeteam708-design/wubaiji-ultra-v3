@@ -16,12 +16,28 @@ _LOG = logging.getLogger(__name__)
 
 _PACK: Final = "assets/ui_mode_audio/Kenney-Interface-Sounds"
 DEFAULT_CLICK_SOUND_REL: Final[str] = f"{_PACK}/click_001.wav"
-# Each gap lasts at least as long as its sample. A quick select must not swallow a placement.
-_WORLD_GAPS_MS: Final = MappingProxyType({"enter": 500, "select": 70, "place": 100, "cancel": 120, "map": 250})
+_WORLD_PACK: Final = "assets/ui_mode_audio/Wubaiji"
+_VOICE_LIMIT: Final = 3
+_ORBIT_GESTURES: Final = frozenset(("hover", "zoom"))
+_PREVIEWS: Final = _ORBIT_GESTURES | {"map", "brush"}
+# Round up each original sample's duration. Different cues have independent deadlines.
+_WORLD_GAPS_MS: Final = MappingProxyType(
+    {
+        "hover": 110,
+        "select": 160,
+        "place": 240,
+        "brush": 190,
+        "cancel": 220,
+        "map": 410,
+        "enter": 640,
+        "zoom": 510,
+        "launch": 1240,
+    }
+)
 
 
 def resolve_ui_sound_path(rel_path: str = DEFAULT_CLICK_SOUND_REL, *, repo_root: Path | None = None) -> Path | None:
-    """Resolve a bundled CC0 UI sound asset on disk, returning `None` if absent."""
+    """Resolve a bundled UI sound asset on disk, returning `None` if absent."""
     root = repo_root if repo_root is not None else resolve_repo_root()
     candidate = root / rel_path
     return candidate if candidate.is_file() else None
@@ -56,6 +72,7 @@ class UiSoundPlayer:
         self._sound_path = sound_path if sound_path is not None else resolve_ui_sound_path()
         self._parent = parent
         self._effects: dict[str, Any | None] = {}
+        self._active: dict[str, Any] = {}
         self._next_ns: dict[str, int] = {}
 
     @property
@@ -90,14 +107,13 @@ class UiSoundPlayer:
                     effect.setVolume(self._volume)
                 except RuntimeError:
                     _LOG.debug("Cannot change UI effect volume", exc_info=True)
-                    self._effects[key] = None
-                    _dispose(effect)
+                    self._invalidate(key, effect)
 
     def _load(self, key: str) -> Any | None:
         effect = None
         try:
             if key:
-                path = resolve_ui_sound_path(f"{_PACK}/world/{key}.wav")
+                path = resolve_ui_sound_path(f"{_WORLD_PACK}/{key}.wav")
             else:
                 path = self._sound_path
                 if path is not None and not path.is_file():
@@ -117,7 +133,42 @@ class UiSoundPlayer:
             _LOG.debug("QtMultimedia QSoundEffect unavailable; UI sound remains silent", exc_info=True)
             return None
 
+    def _invalidate(self, key: str, effect: Any) -> None:
+        self._active.pop(key, None)
+        self._effects[key] = None
+        _dispose(effect)
+
+    def _reap_idle(self) -> None:
+        # Qt can queue play() while Loading, before isPlaying() becomes true.
+        # Poll only the (at most three) dispatched effects and only on a new request.
+        for key, effect in tuple(self._active.items()):
+            try:
+                status = effect.status()
+                if status == effect.Status.Loading:
+                    continue
+                if status == effect.Status.Ready:
+                    if not effect.isPlaying():
+                        del self._active[key]
+                    continue
+            except RuntimeError:
+                _LOG.debug("Cannot query UI effect", exc_info=True)
+            self._invalidate(key, effect)
+
+    def _has_voice(self, key: str) -> bool:
+        if key in self._active or len(self._active) >= _VOICE_LIMIT:
+            return False
+        # Hover and wheel input share a slot so map selection and launch can follow immediately.
+        if key in _ORBIT_GESTURES and not _ORBIT_GESTURES.isdisjoint(self._active):
+            return False
+        # Protect the arrival cue during flight, without cutting another sound's tail.
+        landing = "launch" in self._active and "enter" not in self._active
+        reserve = key in _PREVIEWS or (landing and key != "enter")
+        return not reserve or len(self._active) < _VOICE_LIMIT - 1
+
     def _play(self, key: str) -> bool:
+        self._reap_idle()
+        if not self._has_voice(key):
+            return False
         # Remember missing assets and unavailable backends until the next explicit re-enable.
         if key not in self._effects:
             self._effects[key] = self._load(key)
@@ -125,13 +176,13 @@ class UiSoundPlayer:
         if effect is None:
             return False
         try:
-            if effect.status() != effect.Status.Error:
+            if effect.status() in (effect.Status.Loading, effect.Status.Ready):
                 effect.play()
+                self._active[key] = effect
                 return True
         except RuntimeError:
             _LOG.debug("Cannot play UI effect", exc_info=True)
-        self._effects[key] = None
-        _dispose(effect)
+        self._invalidate(key, effect)
         return False
 
     def play_mode_switch(self) -> bool:
@@ -153,6 +204,7 @@ class UiSoundPlayer:
             if effect is not None:
                 _dispose(effect)
         self._effects.clear()
+        self._active.clear()
         self._next_ns.clear()
 
     def close(self) -> None:

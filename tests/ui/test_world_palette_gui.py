@@ -7,7 +7,7 @@ from itertools import pairwise
 
 import pytest
 from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
-from PySide6.QtGui import QMouseEvent, QWheelEvent
+from PySide6.QtGui import QKeyEvent, QKeySequence, QMouseEvent, QShortcut, QWheelEvent
 from PySide6.QtWidgets import QAbstractButton, QApplication, QComboBox, QLineEdit, QWidget
 from tests.harness import ScenarioHarness
 
@@ -291,3 +291,156 @@ def test_builtin_remains_placeable_after_first_profile_creation(gui: QApplicatio
             bar.close()
             bar.deleteLater()
             gui.processEvents()
+
+
+def _key(target: QWidget, key: Qt.Key, text: str = "") -> None:
+    for event_type in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease):
+        QApplication.sendEvent(target, QKeyEvent(event_type, key, Qt.KeyboardModifier.NoModifier, text))
+
+
+def test_slot_keys_switch_tools_without_typing_into_the_scene(gui: QApplication, palette: WorldPalette) -> None:
+    events = _events(palette)
+    anchor = _button(palette, "page_stage")
+    anchor.setFocus()
+    gui.processEvents()
+    _key(anchor, Qt.Key.Key_1, "1")
+    _key(anchor, Qt.Key.Key_3, "3")
+    assert events == ["projector", "waterscreen_arc"]
+    assert _checked(palette) == ["waterscreen_arc"]
+    _key(anchor, Qt.Key.Key_Slash, "/")
+    assert palette.page == "devices"
+    edit = palette.findChild(QLineEdit, "world_device_filter")
+    assert edit is not None
+    assert edit.hasFocus()
+    _key(edit, Qt.Key.Key_2, "2")
+    _key(edit, Qt.Key.Key_Slash, "/")
+    assert edit.text() == "2/"
+    assert events == ["projector", "waterscreen_arc", "cancelled"]
+    _key(edit, Qt.Key.Key_Escape)
+    assert not edit.text()
+    first = _visible_devices(palette)[0]
+    _key(edit, Qt.Key.Key_Return)
+    assert first.isChecked()
+    assert first.hasFocus()
+    assert events[-1] == first.objectName().removeprefix("world_")
+    _key(first, Qt.Key.Key_1, "1")
+    assert events[-1] == "cancelled"
+
+
+def test_arrow_focus_wraps_without_starting_placement(gui: QApplication, palette: WorldPalette) -> None:
+    events = _events(palette)
+    palette.show_page("terrain")
+    gui.processEvents()
+    first = _button(palette, "brush:land")
+    first.setFocus()
+    _key(first, Qt.Key.Key_Left)
+    last = _button(palette, "brush:erase")
+    assert last.hasFocus()
+    assert not events
+    _key(last, Qt.Key.Key_Right)
+    assert first.hasFocus()
+    _key(first, Qt.Key.Key_Return)
+    assert events == ["brush:land"]
+    _key(first, Qt.Key.Key_7, "7")
+    assert last.isChecked()
+    assert events[-1] == "brush:erase"
+    _button(palette, "fold").click()
+    _key(_button(palette, "fold"), Qt.Key.Key_1, "1")
+    assert events == ["brush:land", "brush:erase"]
+
+
+@pytest.mark.parametrize("width", [296, 440, 559, 560, 620, 739, 740, 980])
+def test_filters_are_reachable_and_stable_when_empty(gui: QApplication, palette: WorldPalette, width: int) -> None:
+    palette.resize(width, palette.height())
+    palette.show_page("devices")
+    gui.processEvents()
+    edit = palette.findChild(QLineEdit, "world_device_filter")
+    origin = palette.findChild(QComboBox, "world_device_group")
+    assert edit is not None
+    assert origin is not None
+    assert edit.isVisible()
+    assert origin.isVisible()
+    assert edit.width() >= 100
+    assert palette.height() == (145 if width < 560 else 112)
+    y = edit.mapTo(palette, QPoint()).y()
+    origin.setCurrentIndex(origin.findData("工程"))
+    edit.setText("找不到的灯")
+    gui.processEvents()
+    assert not _visible_devices(palette)
+    assert edit.mapTo(palette, QPoint()).y() == y
+    reset = _button(palette, "devices_reset")
+    assert reset.isVisible()
+    reset.click()
+    gui.processEvents()
+    assert not edit.text()
+    assert not origin.currentData()
+    assert _visible_devices(palette)
+    assert not reset.isVisibleTo(palette)
+    assert edit.mapTo(palette, QPoint()).y() == y
+
+
+def test_reveal_paged_device_and_anchor_across_folded_resize(gui: QApplication, palette: WorldPalette) -> None:
+    events = _events(palette)
+    palette.resize(980, 112)
+    _button(palette, "quick_search").click()
+    gui.processEvents()
+    button = _visible_devices(palette)[-1]
+    key = button.objectName().removeprefix("world_")
+    label = button.accessibleName()
+    button.click()
+    _key(button, Qt.Key.Key_PageDown)
+    assert not any(b.isChecked() for b in _visible_devices(palette))
+    status = _button(palette, "current")
+    assert label in status.accessibleDescription()
+    status.click()
+    assert _button(palette, key).isChecked()
+    fold = _button(palette, "fold")
+    fold.click()
+    palette.resize(296, 38)
+    gui.processEvents()
+    assert palette.height() == 38
+    assert label in fold.accessibleDescription()
+    fold.click()
+    gui.processEvents()
+    assert _visible_devices(palette) == [_button(palette, key)]
+    assert _button(palette, key).isChecked()
+    assert events == [key]
+    palette.clear_selection()
+    assert not status.accessibleDescription()
+    assert events == [key]
+
+
+def test_viewport_keys_respect_text_editors_hidden_bar_and_custom_bindings(
+    gui: QApplication, palette: WorldPalette
+) -> None:
+    events = _events(palette)
+    host = palette.window()
+    viewport = QWidget(host)
+    viewport.show()
+    viewport.setFocus()
+    primary = QShortcut(QKeySequence("1"), host)
+    primary.activated.connect(lambda: events.append("host"))
+    gui.processEvents()
+    _key(viewport, Qt.Key.Key_1, "1")
+    _key(viewport, Qt.Key.Key_2, "2")
+    assert events == ["host", "wall"]
+    repeat = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_2, Qt.KeyboardModifier.NoModifier, "2", True)
+    QApplication.sendEvent(viewport, repeat)
+    assert events == ["host", "wall"]
+    other = QLineEdit(host)
+    other.show()
+    other.setFocus()
+    _key(other, Qt.Key.Key_3, "3")
+    _key(other, Qt.Key.Key_Slash, "/")
+    assert other.text() == "3/"
+    assert palette.page == "stage"
+    viewport.setFocus()
+    _key(viewport, Qt.Key.Key_Slash, "/")
+    assert palette.page == "devices"
+    viewport.setFocus()
+    first = _visible_devices(palette)[0].objectName()
+    _key(viewport, Qt.Key.Key_PageDown)
+    assert _visible_devices(palette)[0].objectName() != first
+    palette.hide()
+    _key(viewport, Qt.Key.Key_2, "2")
+    assert events == ["host", "wall", "cancelled"]

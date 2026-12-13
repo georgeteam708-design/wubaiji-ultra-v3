@@ -15,6 +15,7 @@ from wubaiji.domain.fixtures import FixtureInstance, FixtureProfile, resolve_fix
 from wubaiji.domain.project import ProjectDocument
 from wubaiji.infrastructure.scene_snapshot import import_model
 
+from ._selection import scene_selection
 from .catalog import (
     AUXILIARY_BY_KEY,
     AUXILIARY_COMPONENTS,
@@ -25,6 +26,7 @@ from .catalog import (
     Scene3DDeviceCard,
     load_builtin_device_cards,
 )
+from .transforms import Scene3DTransformView, apply_transform, read_transform
 from .world_builder import UnknownProfileError, WorldBuilder, library_profiles, plan_addresses
 
 LIGHTING_SOURCES: Final[tuple[tuple[str, str], ...]] = (
@@ -77,19 +79,6 @@ class Scene3DObjectRow:
 
 
 @dataclass(frozen=True, slots=True)
-class Scene3DTransformView:
-    """Editable 3D transform projection in RH Y-up meters for the active fixture selection."""
-
-    fixture_id: str
-    fixture_name: str
-    x_m: float
-    y_m: float
-    z_m: float
-    universe: int
-    start_channel: int
-
-
-@dataclass(frozen=True, slots=True)
 class Scene3DEnvironmentView:
     """Structured Warm-Ivory scene, lighting, quality & water settings projection."""
 
@@ -119,19 +108,13 @@ class Scene3DViewModel:
     def __init__(self, ctx: Any = None) -> None:
         self._ctx = ctx
         self._session = getattr(ctx, "session", None)
-        self._selection = getattr(ctx, "selection", None)
+        self._selection = scene_selection(ctx)
         self._effects = getattr(ctx, "effects", None)
         self._render3d = getattr(ctx, "render3d", None) or getattr(ctx, "render_3d", None)
-        self._hidden_ids: set[str] = set()
-        self._locked_ids: set[str] = set()
-        self._active_item_id: str = "env:scene_quality"
-        self._listeners: list[Callable[[], None]] = []
-        self._unsubs: list[Callable[[], None]] = []
-
-        if self._session is not None and hasattr(self._session, "subscribe_changes"):
-            self._unsubs.append(self._session.subscribe_changes(lambda _doc: self._notify()))
-        if self._selection is not None and hasattr(self._selection, "subscribe"):
-            self._unsubs.append(self._selection.subscribe(lambda _sel: self._notify()))
+        self._hidden_ids = self._selection.hidden
+        self._locked_ids = self._selection.locked
+        self._listeners: list[tuple[Callable[[], None], bool | None]] = []
+        self._unsubs = [self._selection.subscribe(self._notify)]
 
     def close(self) -> None:
         for unsub in self._unsubs:
@@ -143,17 +126,28 @@ class Scene3DViewModel:
         self.close()
 
     def subscribe(self, fn: Callable[[], None]) -> Callable[[], None]:
-        self._listeners.append(fn)
+        return self._listen(fn, None)
+
+    def subscribe_selection(self, fn: Callable[[], None]) -> Callable[[], None]:
+        return self._listen(fn, True)
+
+    def subscribe_hierarchy(self, fn: Callable[[], None]) -> Callable[[], None]:
+        return self._listen(fn, False)
+
+    def _listen(self, fn: Callable[[], None], selection: bool | None) -> Callable[[], None]:
+        entry = (fn, selection)
+        self._listeners.append(entry)
 
         def _unsub() -> None:
-            if fn in self._listeners:
-                self._listeners.remove(fn)
+            if entry in self._listeners:
+                self._listeners.remove(entry)
 
         return _unsub
 
-    def _notify(self) -> None:
-        for fn in tuple(self._listeners):
-            fn()
+    def _notify(self, selection: bool = False) -> None:
+        for fn, kind in tuple(self._listeners):
+            if kind is None or kind == selection:
+                fn()
 
     def _doc(self) -> ProjectDocument:
         if self._session is not None and hasattr(self._session, "document"):
@@ -174,53 +168,46 @@ class Scene3DViewModel:
             self._notify()
 
     def selected_fixture_ids(self) -> tuple[str, ...]:
-        if self._selection is None:
-            return ()
-        direct = getattr(self._selection, "fixture_ids", None)
-        if direct is not None:
-            return tuple(str(x) for x in direct)
-        snap_attr = getattr(self._selection, "snapshot", None)
-        snap = snap_attr() if callable(snap_attr) else snap_attr
-        ids = getattr(snap, "fixture_ids", ())
-        return tuple(str(x) for x in ids)
+        return self._selection.fixtures
 
     def select_fixtures(self, fixture_ids: Sequence[str]) -> None:
-        if fixture_ids:
-            self._active_item_id = str(fixture_ids[0])
-        if self._selection is not None and hasattr(self._selection, "set_fixtures"):
-            self._selection.set_fixtures(tuple(fixture_ids))
-        else:
-            self._notify()
+        self._selection.select(fixture_ids, fixtures=True)
+
+    def selected_asset_ids(self) -> tuple[str, ...]:
+        return self._selection.assets
+
+    def select_assets(self, asset_ids: Sequence[str]) -> None:
+        self._selection.select(asset_ids)
 
     @property
     def active_item_id(self) -> str:
-        return self._active_item_id
+        ids = self._selection.fixtures or self._selection.assets
+        return ids[0] if ids else self._selection.item
 
     def set_active_item(self, item_id: str) -> None:
-        self._active_item_id = str(item_id or "env:scene_quality")
-        self._notify()
+        env = self._doc().substores.engine3d_state
+        if item_id and any(
+            r.get("id") == item_id for rows in (env.scene_assets, env.virtual_fill_points) for r in rows
+        ):
+            self.select_assets((item_id,))
+        else:
+            self._selection.select((), item=item_id)
 
     def toggle_visibility(self, item_id: str) -> bool:
-        key = str(item_id)
-        if key in self._hidden_ids:
-            self._hidden_ids.remove(key)
-            visible = True
-        else:
-            self._hidden_ids.add(key)
-            visible = False
-        self._notify()
-        return visible
+        self.toggle_items((item_id,), lock=False)
+        return item_id not in self._hidden_ids
 
     def toggle_lock(self, item_id: str) -> bool:
-        key = str(item_id)
-        if key in self._locked_ids:
-            self._locked_ids.remove(key)
-            locked = False
-        else:
-            self._locked_ids.add(key)
-            locked = True
-        self._notify()
-        return locked
+        self.toggle_items((item_id,), lock=True)
+        return item_id in self._locked_ids
+
+    def toggle_items(self, ids: Sequence[str], *, lock: bool) -> None:
+        """Publish one hierarchy/inspector refresh for the entire selection."""
+        if not ids:
+            return
+        flags = self._locked_ids if lock else self._hidden_ids
+        flags.symmetric_difference_update(ids)
+        self._selection.notify()
 
     # ── 1. Scene 3D Objects Hierarchy (Always Populated with Default Scene) ──
 
@@ -234,7 +221,7 @@ class Scene3DViewModel:
                 label="场景 / 画质",
                 type_label="环境设置",
                 detail="世界环境 · 渲染与照明",
-                selected=self._active_item_id == "env:scene_quality",
+                selected=self.active_item_id == "env:scene_quality",
                 visible="env:scene_quality" not in self._hidden_ids,
                 locked="env:scene_quality" in self._locked_ids,
                 icon_name="sun",
@@ -246,7 +233,7 @@ class Scene3DViewModel:
                 label="天气与大气",
                 type_label="环境设置",
                 detail=f"太阳时 {env.solar_hour:.1f}h · {'HDR' if env.hdr_preview else 'SDR'}",
-                selected=self._active_item_id == "env:weather",
+                selected=self.active_item_id == "env:weather",
                 visible="env:weather" not in self._hidden_ids,
                 locked="env:weather" in self._locked_ids,
                 icon_name="cloud",
@@ -258,7 +245,7 @@ class Scene3DViewModel:
                 label="默认水面",
                 type_label="水面",
                 detail=f"水池与水面 · Y={env.water_y:.2f}m",
-                selected=self._active_item_id == "env:water_pool",
+                selected=self.active_item_id == "env:water_pool",
                 visible="env:water_pool" not in self._hidden_ids,
                 locked="env:water_pool" in self._locked_ids,
                 icon_name="droplet",
@@ -270,7 +257,7 @@ class Scene3DViewModel:
                 label="主摄像机",
                 type_label="机位",
                 detail=f"FOV {float(cam_fov):.0f}° · 自由编辑视角",
-                selected=self._active_item_id == "env:main_camera",
+                selected=self.active_item_id == "env:main_camera",
                 visible="env:main_camera" not in self._hidden_ids,
                 locked="env:main_camera" in self._locked_ids,
                 icon_name="camera",
@@ -280,6 +267,7 @@ class Scene3DViewModel:
 
     def _dynamic_scene_rows(self, doc: ProjectDocument) -> list[Scene3DObjectRow]:
         selected = set(self.selected_fixture_ids())
+        assets = set(self.selected_asset_ids())
         env = doc.substores.engine3d_state
         families = {profile.id: profile.family for profile in reversed(doc.fixture_profiles)}
         rows: list[Scene3DObjectRow] = []
@@ -316,9 +304,9 @@ class Scene3DViewModel:
                     label=str(asset.get("name") or (spec.label if spec else comp_key)),
                     type_label=spec.badge if spec else "组件",
                     detail=spec.category_label if spec else "场景组件",
-                    selected=self._active_item_id == aid,
+                    selected=aid in assets,
                     visible=aid not in self._hidden_ids,
-                    locked=aid in self._locked_ids,
+                    locked=aid in self._locked_ids or bool(asset.get("locked")) or comp_key == "landscape",
                     icon_name=spec.icon_name if spec else "cube",
                     filter_group=grp,
                     is_model=comp_key == "scene_model",
@@ -335,9 +323,9 @@ class Scene3DViewModel:
                         label=str(fill.get("name", "虚拟补光点")),
                         type_label="补光",
                         detail="氛围补光点",
-                        selected=self._active_item_id == fid,
+                        selected=fid in assets,
                         visible=fid not in self._hidden_ids,
-                        locked=fid in self._locked_ids,
+                        locked=fid in self._locked_ids or bool(fill.get("locked")),
                         icon_name="bulb",
                         filter_group="visual",
                     )
@@ -511,7 +499,6 @@ class Scene3DViewModel:
             )
         except UnknownProfileError:
             return None
-        self.select_fixtures((inst.id,))
         return inst
 
     def import_model_file(self, source: str, *, replace_id: str | None = None) -> str | None:
@@ -534,6 +521,7 @@ class Scene3DViewModel:
             replace=replace_id is not None,
         )
         self._replace_doc(new_doc, label="重新链接三维模型" if replace_id is not None else "导入三维模型")
+        self.select_assets((key,))
         return key
 
     def spawn_component_card(self, component_key: str) -> Scene3DObjectRow | None:
@@ -543,13 +531,11 @@ class Scene3DViewModel:
         env = self._doc().substores.engine3d_state
         x = 1.5 * (len(env.scene_assets) + len(env.virtual_fill_points))
         (aid,) = WorldBuilder(self._ctx).place(spec.key, ((x, 1.2 if spec.key == "camera" else 0.0, 0.0),))
-        self._active_item_id = aid
-        self._notify()
         return next((r for r in self.list_hierarchy_rows() if r.item_id == aid), None)
 
     def delete_selected_fixtures(self) -> int:
         sel = set(self.selected_fixture_ids())
-        if not sel:
+        if not sel or not sel.isdisjoint(self._locked_ids):
             return 0
         doc = self._doc()
         kept = tuple(fx for fx in doc.fixtures if fx.id not in sel)
@@ -567,44 +553,30 @@ class Scene3DViewModel:
     # ── 3. Scene 3D Properties & Environment Settings ────────────────────────
 
     def active_transform(self) -> Scene3DTransformView | None:
-        doc = self._doc()
-        selected = self.selected_fixture_ids()
-        if not selected:
-            return None
-        fx = doc.get_fixture(selected[0])
-        if fx is None:
-            return None
-        xm, ym, zm = resolve_fixture_position_m(fx, doc.substores.engine3d_state.owned_positions)
-        return Scene3DTransformView(
-            fixture_id=fx.id,
-            fixture_name=fx.name,
-            x_m=float(xm),
-            y_m=float(ym),
-            z_m=float(zm),
-            universe=fx.universe,
-            start_channel=fx.start_channel,
+        ids = self.selected_fixture_ids()
+        return read_transform(
+            self._doc(), ids or self.selected_asset_ids(), fixtures=bool(ids), locked_ids=self._locked_ids
         )
 
-    def update_selected_transform(self, x_m: float, y_m: float, z_m: float) -> bool:
+    def update_selected_transform(
+        self, x_m: float, y_m: float, z_m: float, *, rotation_deg: tuple[float, float, float] | None = None
+    ) -> bool:
         doc = self._doc()
-        selected = self.selected_fixture_ids()
-        if not selected:
+        pose = self.active_transform()
+        if pose is None or pose.locked:
             return False
-        fid = selected[0]
-        if doc.get_fixture(fid) is None:
-            return False
-        env3d = doc.substores.engine3d_state
-        owned = dict(env3d.owned_positions)
-        owned[fid] = (float(x_m), float(y_m), float(z_m))
-        new_env = msgspec.structs.replace(env3d, owned_positions=owned)
-        new_sub = msgspec.structs.replace(doc.substores, engine3d_state=new_env)
-        new_fixtures = tuple(
-            msgspec.structs.replace(fx, pos_x=float(x_m) * 100.0, pos_y=float(z_m) * 100.0, pos_z=float(y_m) * 100.0)
-            if fx.id == fid
-            else fx
-            for fx in doc.fixtures
+        ids = self.selected_fixture_ids()
+        changed = apply_transform(
+            doc,
+            ids or self.selected_asset_ids(),
+            (x_m, y_m, z_m),
+            rotation_deg,
+            fixtures=bool(ids),
+            locked_ids=self._locked_ids,
         )
-        self._replace_doc(msgspec.structs.replace(doc, fixtures=new_fixtures, substores=new_sub), label="更新三维坐标")
+        if changed is doc or self._doc() is not doc:
+            return False
+        self._replace_doc(changed, label=f"调整三维位置与角度 × {pose.count}")
         return True
 
     def environment_settings(self) -> Scene3DEnvironmentView:

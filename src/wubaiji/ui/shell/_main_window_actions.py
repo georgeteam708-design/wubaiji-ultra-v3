@@ -46,7 +46,9 @@ def resolve_active_timeline_vm(window: Any) -> Any:
     if world is not None and world.active:
         if world.tool not in ("timeline", "minimal_timeline"):
             return None
-        panel = dock_host.panel_widget(world.tool)
+        # Both pages are mounted on the same timeline dock, including an
+        # explicitly opened Minimal page while the workspace is Classic.
+        panel = dock_host.panel_widget("timeline")
         return getattr(panel, "view_model", None)
     if dock_host.ui_mode == UiMode.MINIMAL:
         minimal = dock_host.panel_widget("minimal_timeline")

@@ -7,17 +7,18 @@ from typing import Any, Final
 
 import msgspec
 
+from wubaiji.application.world_layout import WorldPoint as Point
 from wubaiji.domain.dmx import DMX_CHANNELS_PER_UNIVERSE
 from wubaiji.domain.fixtures import FixtureInstance, FixtureProfile
 from wubaiji.domain.project import ProjectDocument
 from wubaiji.infrastructure.scene_snapshot import MAX_VIRTUAL_FILL_POINTS
+from wubaiji.infrastructure.world_points import MAX_BATCH, validate_points
 
+from ._selection import scene_selection
 from .catalog import AUXILIARY_BY_KEY, load_builtin_device_cards
 
-type Point = tuple[float, float, float]
 type Points = tuple[Point, ...]
 
-MAX_BATCH: Final = 512
 MAX_UNIVERSE: Final = 63999
 
 
@@ -48,22 +49,11 @@ def _profile(doc: ProjectDocument, effects: Any, profile_id: str) -> FixtureProf
                     id=card.card_id,
                     name=card.name,
                     family=card.family_id,
+                    device_library_id=card.model_id,
                     channel_count=card.channel_count,
                     channels=card.channels,
                 )
     raise UnknownProfileError("请从当前工程或设备库选择有效设备。")
-
-
-def _validate(points: Points) -> None:
-    if not isinstance(points, tuple) or not 1 <= len(points) <= MAX_BATCH:
-        raise ValueError(f"一次可放置 1 至 {MAX_BATCH} 个对象。")
-    for point in points:
-        if (
-            not isinstance(point, tuple)
-            or len(point) != 3
-            or not all(type(v) in (int, float) and -1e6 <= v <= 1e6 for v in point)
-        ):
-            raise ValueError("每个位置都需要有效的 X、Y、Z 米制坐标。")
 
 
 def _occupied(doc: ProjectDocument, extra: FixtureProfile | None) -> dict[int, bytearray]:
@@ -125,6 +115,7 @@ class WorldBuilder:
 
     def __init__(self, ctx: Any) -> None:
         self._session = ctx.session
+        self._selection = scene_selection(ctx)
         self._source: ProjectDocument = self._session.document
         self._effects = getattr(ctx, "effects", None)
 
@@ -143,7 +134,7 @@ class WorldBuilder:
         if component.startswith("fixture:"):
             instances = self.place_fixtures(component.removeprefix("fixture:"), points)
             return tuple(fx.id for fx in instances)
-        _validate(points)
+        validate_points(points)
         spec = AUXILIARY_BY_KEY.get(component)
         if spec is None:
             raise ValueError("请选择有效的三维组件。")
@@ -167,6 +158,7 @@ class WorldBuilder:
             updated = msgspec.structs.replace(env, scene_assets=(*env.scene_assets, *entries))
         subs = msgspec.structs.replace(doc.substores, engine3d_state=updated)
         self._commit(msgspec.structs.replace(doc, substores=subs), f"放置{spec.label} × {len(ids)}")
+        self._selection.select(ids)
         return ids
 
     def place_fixtures(
@@ -178,7 +170,7 @@ class WorldBuilder:
         start_channel: int | None = None,
     ) -> tuple[FixtureInstance, ...]:
         self._check_target()
-        _validate(points)
+        validate_points(points)
         doc = self._source
         profile = _profile(doc, self._effects, profile_id)
         plan = plan_addresses(
@@ -215,4 +207,5 @@ class WorldBuilder:
             doc, fixtures=(*doc.fixtures, *fixtures), fixture_profiles=profiles, substores=subs
         )
         self._commit(updated, f"放置{profile.name} × {len(fixtures)}", patch=True)
+        self._selection.select(tuple(fx.id for fx in fixtures), fixtures=True)
         return fixtures

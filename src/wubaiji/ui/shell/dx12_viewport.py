@@ -873,9 +873,10 @@ class Dx12ViewportWidget(QWidget):
             return
         self._closed = True
         if self._host is not None and self._host.is_ready:
-            phys_w, phys_h, dpr = self._surface.physical_metrics()
+            # WB3D accepts 0x0 as visibility-only. Don't queue ResizeBuffers on a retiring HWND.
+            dpr = self._last_viewport[2] if self._last_viewport else 1.0
             try:
-                self._host.configure_viewport(phys_w, phys_h, dpr, visible=False)
+                self._host.configure_viewport(0, 0, dpr, visible=False)
             except (RuntimeError, ValueError, OSError):
                 _LOG.debug("Ignoring configure_viewport(visible=False) during teardown", exc_info=True)
 

@@ -13,6 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Final
 
+from wubaiji.infrastructure._scene_models import DEMO_MODEL, DEMO_SOURCE, FAMILY_DEFAULT_MODEL, signature_models
 from wubaiji.ui.theme.icons import resolve_repo_root
 
 SHELF_CATEGORIES: Final[tuple[tuple[str, str], ...]] = (
@@ -52,14 +53,6 @@ FAMILY_LABELS: Final[dict[str, str]] = {
     "reversible_vario": "百变喷头",
 }
 
-FAMILY_DEFAULT_MODEL: Final[dict[str, str]] = {
-    "two_axis_jet": "numeric2d_short_neck_upright_lamps_v9c_rigid_display_no_hose_candidate",
-    "fan_jet": "duckbill3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate",
-    "three_axis_fan": "phoenix3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate",
-    "axial_vario": "vario_six_fixed_lamps_visual_freeze_v3_candidate",
-    "airburst": "airburst_four_fixed_lamps_visual_freeze_v3_candidate",
-}
-
 FAMILY_SHELF_MAP: Final[dict[str, str]] = {
     "luminaire": "light",
     "lift_luminaire": "light",
@@ -85,7 +78,7 @@ FAMILY_ICON_MAP: Final[dict[str, str]] = {
     "mist": "cloud",
 }
 
-DEMO_MODEL_IDS: Final[frozenset[str]] = frozenset({"original-film-two-axis-demo-v1"})
+DEMO_MODEL_IDS: Final[frozenset[str]] = frozenset({DEMO_SOURCE, DEMO_MODEL})
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,7 +94,7 @@ class Scene3DDeviceCard:
     channels: tuple[str, ...]
     model_id: str
     thumbnail_path: str
-    status_badge: str  # 实景 | 演示 | 待建模
+    status_badge: str  # 实景 | 示意 | 演示 | 待建模
     icon_name: str
     description: str
 
@@ -296,25 +289,6 @@ def _load_thumbnail_map(engine3d_dir: Path) -> dict[str, str]:
     return out
 
 
-def _load_signature_model_map(engine3d_dir: Path) -> dict[str, str]:
-    sig_map: dict[str, str] = {}
-    defaults = _read_json(engine3d_dir / "whole-rig-defaults.json")
-    for rule in defaults.get("rules", ()):
-        if isinstance(rule, dict):
-            sig = str(rule.get("source_signature", "")).strip()
-            asset = str(rule.get("asset_id", "")).strip()
-            if sig and asset:
-                sig_map[sig] = asset
-    integrated = _read_json(engine3d_dir / "integrated-reference-displays.json")
-    for rec in integrated.get("records", ()):
-        if isinstance(rec, dict):
-            sig = str(rec.get("source_signature", "")).strip()
-            model_id = str(rec.get("model_id", "")).strip()
-            if sig and model_id and sig not in sig_map:
-                sig_map[sig] = model_id
-    return sig_map
-
-
 def _build_cards_from_bindings(
     engine3d_dir: Path,
     thumbs: dict[str, str],
@@ -337,7 +311,7 @@ def _build_cards_from_bindings(
             names = [FAMILY_LABELS.get(family, family)]
         model_id = sig_models.get(sig) or FAMILY_DEFAULT_MODEL.get(family, "")
         thumb = thumbs.get(model_id, "")
-        status = "演示" if model_id in DEMO_MODEL_IDS else ("实景" if thumb else "待建模")
+        status = "实景" if sig in sig_models else ("示意" if model_id else "待建模")
         for idx, disp_name in enumerate(names):
             dedup_key = (disp_name, family, ch_count)
             if dedup_key in seen_keys:
@@ -387,14 +361,14 @@ def _append_registry_demo_cards(
                 shelf_category=FAMILY_SHELF_MAP.get(family, "nozzle"),
                 channel_count=8,
                 channels=("R", "G", "B", "pump", "motor_x", "motor_y", "placeholder", "placeholder"),
-                model_id=mid,
+                model_id=DEMO_MODEL if mid == DEMO_SOURCE else mid,
                 thumbnail_path=thumb,
                 status_badge="演示",
                 icon_name=FAMILY_ICON_MAP.get(family, "droplet"),
-                description="原版二维数控示教模型（Rx 外框 / Rz 内框）",
+                description="二维数控示教，场景使用双轴喷头示意模型",
             )
         )
-    phoenix_id = "phoenix3d_direct_mount_upright_lamps_v9c_fullrange_follow_candidate"
+    phoenix_id = FAMILY_DEFAULT_MODEL["three_axis_fan"]
     if phoenix_id in thumbs and phoenix_id not in existing_models:
         cards.append(
             Scene3DDeviceCard(
@@ -430,7 +404,7 @@ def load_builtin_device_cards(engine3d_dir: str | None = None) -> tuple[Scene3DD
     """Load and sort canonical physical fountain & light device cards from `resources/engine3d/`."""
     base = Path(engine3d_dir) if engine3d_dir else (resolve_repo_root() / "resources" / "engine3d")
     thumbs = _load_thumbnail_map(base)
-    sig_models = _load_signature_model_map(base)
+    sig_models = signature_models(base)
     registry = _read_json(base / "verified_visual_registry.json")
     family_reqs = {
         str(f.get("id", "")): str(f.get("requirement", "")) for f in registry.get("families", ()) if isinstance(f, dict)

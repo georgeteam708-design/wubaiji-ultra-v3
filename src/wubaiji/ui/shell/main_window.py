@@ -851,8 +851,11 @@ class MainWindow(QMainWindow):
         if self._shutdown_done:
             return
         self._shutdown_done = True
-        self.world.leave()
+        # Reparenting the borrowed viewport emits hide, resize and show events.
+        if self._dx12_viewport is not None:
+            self._dx12_viewport.close_viewport()
         self._runtime_driver.stop()
+        self.world.leave()
 
         if self._status_tick_token is not None:
             self._tick_scheduler.unregister(self._status_tick_token)
@@ -878,9 +881,6 @@ class MainWindow(QMainWindow):
                 self._settings.flush()
             except (OSError, ValueError, RuntimeError):
                 _LOG.warning("Failed to flush settings during MainWindow shutdown", exc_info=True)
-
-        if self._dx12_viewport is not None:
-            self._dx12_viewport.close_viewport()
 
         self._dock_host.shutdown()
 

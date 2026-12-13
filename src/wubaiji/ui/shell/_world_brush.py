@@ -6,7 +6,7 @@ import time
 from typing import Any
 
 from PySide6.QtCore import QEvent, Qt, Signal
-from PySide6.QtGui import QKeyEvent, QMouseEvent
+from PySide6.QtGui import QKeyEvent, QMouseEvent, QPainter, QPaintEvent, QResizeEvent
 from PySide6.QtWidgets import QCheckBox, QComboBox, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
 from wubaiji.application.landscape import BRUSHES, Cell, LandscapePlan, LandscapeStroke, fixture_cells
@@ -14,6 +14,44 @@ from wubaiji.domain.project import ProjectDocument
 from wubaiji.infrastructure.world_environments import focus_world
 from wubaiji.infrastructure.world_pick import StageView, read_stage_view
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
+
+
+class PlacementLabel(QLabel):
+    """Keep a readable single line as the stage narrows, with the complete text on hover."""
+
+    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent)
+        self.setTextFormat(Qt.TextFormat.PlainText)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self._full = ""
+
+    def describe(self, text: str) -> None:
+        self._full = text
+        self.setToolTip(text)
+        self.setAccessibleName(text)
+        self._fit()
+
+    def _fit(self) -> None:
+        self.setText(
+            self.fontMetrics().elidedText(self._full, Qt.TextElideMode.ElideRight, self.contentsRect().width())
+        )
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        self._fit()
+
+
+class PlacementMenu(QComboBox):
+    """Reserve the stylesheet's drop-down area for a consistent, visible indicator."""
+
+    def paintEvent(self, event: QPaintEvent) -> None:  # noqa: N802
+        super().paintEvent(event)
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(self.palette().text().color())
+            x, y = self.width() - 11, self.height() // 2
+            painter.drawLine(x - 3, y - 1, x, y + 2)
+            painter.drawLine(x, y + 2, x + 3, y - 1)
 
 
 class LandscapeBar(QWidget):
@@ -37,7 +75,7 @@ class LandscapeBar(QWidget):
         self._drag = False
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
-        top, bottom = QHBoxLayout(), QHBoxLayout()
+        self._top, self._bottom = top, bottom = QHBoxLayout(), QHBoxLayout()
         root.addLayout(top)
         root.addLayout(bottom)
         self._title = QLabel(self)
@@ -55,15 +93,14 @@ class LandscapeBar(QWidget):
         self._auto.setChecked(True)
         self._auto.setToolTip("关闭后可在三维中预览，再按 Enter 确认")
         top.addWidget(self._auto)
-        close = self._button("退出", "exit")
+        self._close = close = self._button("退出", "exit")
         close.clicked.connect(self.dismissed.emit)
         top.addWidget(close)
-        self._hint = QLabel(self)
-        self._hint.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self._hint = PlacementLabel(self)
+        set_widget_semantic_props(self._hint, role="muted", repolish=False)
         self._hint.setObjectName("brushHint")
-        self._hint.setTextFormat(Qt.TextFormat.PlainText)
         bottom.addWidget(self._hint, 1)
-        camera = self._button("俯看", "camera")
+        self._camera = camera = self._button("俯看", "camera")
         camera.setToolTip("俯看中心池区，方便勾画岸线")
         camera.clicked.connect(self._overlook)
         bottom.addWidget(camera)
@@ -95,17 +132,48 @@ class LandscapeBar(QWidget):
         return button
 
     def _menu(self, layout: QHBoxLayout, key: str, title: str, labels: tuple[str, ...]) -> QComboBox:
-        box = QComboBox(self)
+        box = PlacementMenu(self)
         box.setObjectName("brush_" + key)
         box.setAccessibleName(title)
-        box.addItems([title + " " + label for label in labels])
-        box.setFixedSize(111, 31)
+        for label in labels:
+            box.addItem(title + " " + label, label)
+        box.setFixedHeight(31)
         layout.addWidget(box)
         return box
 
     def _message(self, text: str) -> None:
-        self._hint.setText(text)
-        self._hint.setToolTip(text)
+        self._hint.describe(text)
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        self._fit_row(event.size().width())
+
+    def _fit_row(self, width: int) -> None:
+        compact = width < 478
+        tiny = width < 338
+        self._top.setSpacing(2 if tiny else 4)
+        self._bottom.setSpacing(3 if compact else 6)
+        self._title.setVisible(not compact)
+        if tiny and self._top.indexOf(self._auto) >= 0:
+            self._top.removeWidget(self._auto)
+            self._bottom.insertWidget(1, self._auto)
+        elif not tiny and self._bottom.indexOf(self._auto) >= 0:
+            self._bottom.removeWidget(self._auto)
+            self._top.insertWidget(self._top.indexOf(self._close), self._auto)
+        self._auto.setText("自动" if compact else "松开落笔")
+        self._auto.setAccessibleName("松开落笔")
+        self._close.setFixedWidth(42 if compact else 48)
+        self._camera.setFixedWidth(42 if compact else 56)
+        self._reset.setFixedWidth(42 if compact else 56)
+        self._apply.setText("落笔" if compact else "确认落笔")
+        self._apply.setFixedWidth(60 if compact else 86)
+        for box in (self._radius, self._level, self._angle, self._reserve):
+            box.setFixedWidth(69 if compact else 94 if width < 530 else 108)
+            for i in range(box.count()):
+                prefix = "" if compact else box.accessibleName() + " "
+                box.setItemText(i, prefix + box.itemData(i))
+            if box is not self._reserve:
+                box.setToolTip(box.accessibleName())
 
     def start(self, kind: str) -> None:
         self._kind = kind
@@ -114,6 +182,7 @@ class LandscapeBar(QWidget):
         self._radius.setVisible(kind in ("tree", "land", "water", "erase"))
         self._level.setVisible(kind in ("land", "tree", "village", "house"))
         self._reserve.setVisible(kind != "erase")
+        self._fit_row(self.width())
         self.reset()
         self.show()
 

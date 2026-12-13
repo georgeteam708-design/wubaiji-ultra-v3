@@ -18,6 +18,7 @@ from wubaiji.domain.dmx import DMX_CHANNELS_PER_UNIVERSE
 from wubaiji.domain.fixtures import FixtureInstance, FixtureProfile, resolve_fixture_position_m
 from wubaiji.domain.project import ProjectDocument
 
+from ._scene_models import Appearance, SceneModels
 from ._wb3d_wire_tables import as_vec3, clamp_finite
 from .native_adapters import resolve_engine3d_resource_root
 
@@ -69,6 +70,7 @@ class _Binding(msgspec.Struct, frozen=True):
     virtual_display: dict[str, Any]
     joints: tuple[_Joint, ...]
     bindings: tuple[dict[str, Any], ...]
+    source_signature: str = ""
 
 
 class _Catalogue(msgspec.Struct, frozen=True):
@@ -105,6 +107,25 @@ def _match(profile: FixtureProfile, catalogue: tuple[_Binding, ...]) -> _Binding
             return None
         match = row
     return match
+
+
+def _card_match(profile: FixtureProfile, catalogue: tuple[_Binding, ...]) -> _Binding | None:
+    """Earlier built-in cards persisted only the channels, not every display metadata map."""
+    if not profile.id.startswith("lib:"):
+        return None
+    for row in catalogue:
+        if row.physical_family != profile.family or profile.name not in row.source_names_for_binding:
+            continue
+        index = row.source_names_for_binding.index(profile.name)
+        key = f"lib:{row.physical_family}:{row.source_signature[:10]}:{index}"
+        definition = row.source_definition
+        if (
+            profile.id == key
+            and profile.channels == tuple(definition.get("channels", ()))
+            and profile.effective_channel_count() == definition.get("channel_count")
+        ):
+            return row
+    return None
 
 
 def _joints(profile: FixtureProfile, binding: _Binding | None) -> list[dict[str, Any]]:
@@ -191,6 +212,7 @@ class _ProfileRig:
     channels: tuple[tuple[int, int, str], ...]
     joints: list[dict[str, Any]]
     water: dict[str, Any]
+    appearance: Appearance
     by_offset: dict[int, str] = field(default_factory=dict)
 
     def spec(self, base: int, physical: dict[str, Any]) -> str:
@@ -211,17 +233,32 @@ class _ProfileRig:
         return encoded
 
 
-def _compile(profile: FixtureProfile, catalogue: tuple[_Binding, ...]) -> _ProfileRig:
+def _compile(profile: FixtureProfile, catalogue: tuple[_Binding, ...], models: SceneModels | None) -> _ProfileRig:
     binding = _match(profile, catalogue)
+    visual = _card_match(profile, catalogue) or binding
+    if binding is None and not (
+        profile.motor_ranges
+        or profile.channel_modes
+        or profile.function_channel_defaults
+        or profile.function_channel_names
+    ):
+        # Restore only preview metadata for exact built-in card identities.
+        # Never populate or modify the project's control definition.
+        binding = visual
+    family = binding.physical_family if binding else profile.family
+    appearance = Appearance("")
+    if models is not None:
+        appearance = models.resolve(profile, family, visual.source_signature if visual else "")
     channels = tuple(
         (c.offset, c.fine_offset if c.fine_offset is not None else -1, c.channel_code.partition("#")[0])
         for c in profile.build_channel_defs()
     )
     return _ProfileRig(
-        binding.physical_family if binding else profile.family,
+        family,
         channels,
         _joints(profile, binding),
         _default_water(profile, binding),
+        appearance,
     )
 
 
@@ -255,11 +292,10 @@ def _entry(fixture: FixtureInstance, doc: ProjectDocument, profile: FixtureProfi
     return row
 
 
-def build_scene_fixtures(document: ProjectDocument) -> tuple[dict[str, Any], ...]:
-    """Build the WB3D rig in patch order, skipping missing or cross-universe definitions."""
+def _rows(document: ProjectDocument, root: str, models: SceneModels | None) -> tuple[dict[str, Any], ...]:
     if not document.fixtures:
         return ()
-    catalogue = _catalogue(resolve_engine3d_resource_root())
+    catalogue = _catalogue(root)
     profiles = {p.id: p for p in document.fixture_profiles}
     rigs: dict[str, _ProfileRig] = {}
     rows: list[dict[str, Any]] = []
@@ -270,6 +306,23 @@ def build_scene_fixtures(document: ProjectDocument) -> tuple[dict[str, Any], ...
         if not 0 <= fixture.start_channel - 1 <= DMX_CHANNELS_PER_UNIVERSE - profile.effective_channel_count():
             continue
         if profile.id not in rigs:
-            rigs[profile.id] = _compile(profile, catalogue)
+            rigs[profile.id] = _compile(profile, catalogue, models)
         rows.append(_entry(fixture, document, profile, rigs[profile.id]))
+        if models is not None:
+            models.add(fixture, rigs[profile.id].appearance)
     return tuple(rows)
+
+
+def build_scene_fixtures(document: ProjectDocument) -> tuple[dict[str, Any], ...]:
+    """Build the WB3D rig in patch order, skipping missing or cross-universe definitions."""
+    return _rows(document, resolve_engine3d_resource_root(), None)
+
+
+def build_scene_rig(document: ProjectDocument) -> tuple[tuple[dict[str, Any], ...], str]:
+    """Build fixtures and the corresponding model indices in a single admission pass."""
+    if not document.fixtures:
+        return (), ""
+    root = resolve_engine3d_resource_root()
+    models = SceneModels(root, document.substores.engine3d_state.extra)
+    rows = _rows(document, root, models)
+    return rows, models.encode()

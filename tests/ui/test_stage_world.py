@@ -57,19 +57,23 @@ def test_home_preview_is_ephemeral_and_commit_is_one_undo(stage: tuple[ScenarioH
     _finish_preview(window)
     assert world.home.isVisible()
     assert world.home.key == WORLDS[0].key
-    assert harness.render3d.environment_state["solar_hour"] == pytest.approx(WORLDS[0].hour)
+    assert world.orbit.active
+    assert harness.render3d.environment_state["solar_hour"] == pytest.approx(baseline)
+    revision = window.runtime_driver.scene_generation
     assert ctx.session.document is source
     assert not ctx.session.is_dirty
 
-    world.home.cards[1].click()
+    world.home.next.click()
     _finish_preview(window)
     assert world.home.key == WORLDS[1].key
-    assert harness.render3d.environment_state["solar_hour"] == pytest.approx(WORLDS[1].hour)
+    assert window.runtime_driver.scene_generation == revision
+    assert harness.render3d.environment_state["solar_hour"] == pytest.approx(baseline)
     assert ctx.session.document is source
     assert not ctx.commands.can_undo()
 
     world.home.start.click()
     assert not world.home.isVisible()
+    assert not world.orbit.active
     assert world.palette_bar.isVisible()
     assert world_key(ctx.session.document) == WORLDS[1].key
     assert ctx.session.is_dirty
@@ -100,6 +104,25 @@ def test_engineering_entry_reuses_viewport_and_restores_live_docks(stage: tuple[
     _finish_preview(window)
     world.home.engineering.click()
     _finish_preview(window)
+    assert world.active
+    assert world.engineering
+    assert world.home.isHidden()
+    assert not window.workspace_bar.isVisible()
+    assert viewport.parentWidget() is world
+    assert world.production.isVisible() == (world.content_left > 116)
+    world.commands["workspace.arrangement"]()
+    assert world.tool == "timeline"
+    assert world.sheet is not None
+    live = world.sheet.widget
+    for enabled in (False, True, False):
+        world.top_keys["exit"].click()
+        QApplication.processEvents()
+        assert world.active
+        assert world.engineering == enabled
+        assert world.sheet_scroll.widget() is live
+        assert viewport.parentWidget() is world
+        assert not window.workspace_bar.isVisible()
+    world.leave()
     assert not world.active
     assert window.workspace_bar.isVisible()
     assert not window.panel_bar.isVisible()
@@ -123,7 +146,7 @@ def test_engineering_entry_reuses_viewport_and_restores_live_docks(stage: tuple[
         assert library.widget() is original_library
         assert world.sheet_scroll.widget() is original_stack
         assert world.tool == "timeline"
-        world.top_keys["exit"].click()
+        world.leave()
         QApplication.processEvents()
         assert not world.active
         assert world.sheet_scroll.widget() is None
@@ -141,7 +164,7 @@ def test_stale_preview_cannot_write_to_a_replacement_project(stage: tuple[Scenar
     world.enter(home=True, fresh=True)
     window.show()
     _finish_preview(window)
-    world.home.cards[1].click()
+    world.home.next.click()
     replacement = harness.ctx.session.new_project("replacement")
     world.home.start.click()
     _finish_preview(window)

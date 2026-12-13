@@ -1,18 +1,22 @@
-"""In-engine map picker and compact controls for the stage workspace."""
+"""Low-profile controls for the native 3D world selector and stage workspace."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from typing import Any
 
-from PySide6.QtCore import QPointF, QRect, QRectF, QSize, Qt, QVariantAnimation, Signal
-from PySide6.QtGui import QColor, QIcon, QKeyEvent, QPainter, QPaintEvent, QPen, QPixmap
-from PySide6.QtWidgets import QAbstractButton, QHBoxLayout, QSizePolicy, QVBoxLayout, QWidget
+from PySide6.QtCore import QEvent, QObject, QRect, QRectF, QSize, Qt, QVariantAnimation, Signal
+from PySide6.QtGui import QColor, QIcon, QKeyEvent, QPainter, QPaintEvent, QPen, QRegion, QResizeEvent
+from PySide6.QtWidgets import QAbstractButton, QSizePolicy, QWidget
 
+from wubaiji.infrastructure.world_environments import ORBIT_KEYS as _WORLD_KEYS
 from wubaiji.infrastructure.world_environments import WORLDS
-from wubaiji.ui.theme.icons import load_tabler_icon, resolve_repo_root
-from wubaiji.ui.theme.painting import mono_font, ui_font
-from wubaiji.ui.theme.tokens import RHINE_PALETTE
+from wubaiji.ui.theme.icons import load_tabler_icon
+from wubaiji.ui.theme.motion import animate_float, should_freeze_ui_motion
+from wubaiji.ui.theme.painting import chamfer_path, mono_font, paint_canvas_bed, ui_font
+from wubaiji.ui.theme.tokens import BRAND_ORANGE, RHINE_PALETTE
+
+from ._world_home_details import map_details
 
 _CENTER = Qt.AlignmentFlag.AlignCenter
 _LEFT = Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft
@@ -56,7 +60,7 @@ class Key(QAbstractButton):
         )
         self.clicked.connect(action)
         self._hover = QVariantAnimation(self)
-        self._hover.setDuration(135)
+        self._hover.setDuration(0 if should_freeze_ui_motion() else 135)
         self._hover.setStartValue(0.0)
         self._hover.setEndValue(1.0)
         self._hover.valueChanged.connect(lambda _v: self.update())
@@ -73,11 +77,13 @@ class Key(QAbstractButton):
         return QSize(33 + len(self.text()) * 15, 38)
 
     def enterEvent(self, event: Any) -> None:  # noqa: N802
+        self._hover.setDuration(0 if should_freeze_ui_motion() else 135)
         self._hover.setDirection(QVariantAnimation.Direction.Forward)
         self._hover.start()
         super().enterEvent(event)
 
     def leaveEvent(self, event: Any) -> None:  # noqa: N802
+        self._hover.setDuration(0 if should_freeze_ui_motion() else 180)
         self._hover.setDirection(QVariantAnimation.Direction.Backward)
         self._hover.start()
         super().leaveEvent(event)
@@ -104,171 +110,298 @@ class Key(QAbstractButton):
                 p.drawRect(rect.adjusted(3, 3, -4, -4))
 
 
-def _planet_icons() -> dict[str, QPixmap]:
-    """Decode each sprite atlas once per launcher and retain only small card images."""
-    root = resolve_repo_root() / "assets" / "worlds"
-    icons: dict[str, QPixmap] = {}
-    for filename, keys in (("planets.png", ("tide", "cloud", "aurora")), ("frontiers.png", ("forest", "ember"))):
-        atlas = QPixmap(str(root / filename))
-        if atlas.isNull():
-            continue
-        width = atlas.width() // len(keys)
-        for i, key in enumerate(keys):
-            sprite = atlas.copy(i * width, 0, width, atlas.height())
-            icons[key] = sprite.scaled(
-                280, 280, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation
-            )
-    return icons
+_BREAKPOINT = 760
+_NAVIGATION = (Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Home, Qt.Key.Key_End)
+_CONFIRM = (Qt.Key.Key_Return, Qt.Key.Key_Enter)
 
 
-class _MapCard(QAbstractButton):
-    def __init__(self, key: str, name: str, subtitle: str, parent: QWidget, icon: QPixmap) -> None:
-        super().__init__(parent)
-        self.key = key
-        self.setObjectName(f"map_{key or 'free'}")
-        self.setText(name)
-        self.setToolTip(subtitle)
-        self.setAccessibleName(f"{name} · {subtitle}")
-        self.setCheckable(True)
-        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        self.photo = icon
-        self._hover = QVariantAnimation(self)
-        self._hover.setDuration(145)
-        self._hover.setStartValue(0.0)
-        self._hover.setEndValue(1.0)
-        self._hover.valueChanged.connect(lambda _: self.update())
+class _HomeAction(Key):
+    """Compact controls for the native stage overlay. No map artwork or viewport of its own."""
 
-    def enterEvent(self, event: Any) -> None:  # noqa: N802
-        self._hover.setDirection(QVariantAnimation.Direction.Forward)
-        self._hover.start()
-        super().enterEvent(event)
-
-    def leaveEvent(self, event: Any) -> None:  # noqa: N802
-        self._hover.setDirection(QVariantAnimation.Direction.Backward)
-        self._hover.start()
-        super().leaveEvent(event)
+    def __init__(
+        self,
+        text: str,
+        icon: str,
+        parent: QWidget,
+        action: Callable[[], Any],
+        *,
+        direction: int = 0,
+        primary: bool = False,
+    ) -> None:
+        super().__init__(text, icon, parent, action, primary=primary)
+        self.direction = direction
+        self.setMinimumHeight(0)
+        self.setMaximumHeight(180)
 
     def paintEvent(self, event: QPaintEvent) -> None:  # noqa: N802
         with QPainter(self) as p:
-            p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
-            r = self.rect()
-            a = r.adjusted(1, 1, -1, -54)
-            p.fillRect(r, tone("selected_soft" if self.isChecked() else "surface"))
-            if not self.photo.isNull():
-                dial = min(a.width(), a.height())
-                cx, cy = a.center().x() + 0.5, a.center().y() + 0.5
-                p.setPen(QPen(tone("hairline"), 1))
-                p.drawEllipse(QPointF(cx, cy), dial * 0.46, dial * 0.46)
-                p.drawLine(3, round(cy), r.width() - 3, round(cy))
-                diameter = dial * (0.96 if self.isChecked() else 0.85 + 0.09 * float(self._hover.currentValue() or 0.0))
-                height = diameter * self.photo.height() / self.photo.width()
-                p.drawPixmap(
-                    QRectF(cx - diameter / 2, cy - height / 2, diameter, height), self.photo, QRectF(self.photo.rect())
-                )
-            else:
-                p.fillRect(a, tone("input"))
-                p.setPen(QPen(tone("hairline"), 1))
-                p.setClipRect(a)
-                for i in range(-a.height(), a.width() + a.height(), 18):
-                    for d in (1, -1):
-                        p.drawLine(i, 0, i + d * a.height(), a.height())
-                p.setClipping(False)
-                p.setPen(QPen(tone("muted"), 2))
-                c = QPointF(a.center())
-                p.drawEllipse(c, 16, 16)
-                p.drawLine(c + QPointF(-8, 0), c + QPointF(8, 0))
-                p.drawLine(c + QPointF(0, -8), c + QPointF(0, 8))
-            p.setFont(ui_font(11 if r.width() >= 94 else 9, bold=True))
-            p.setPen(tone("ink"))
-            p.drawText(2, r.height() - 51, r.width() - 4, 25, _CENTER, self.text())
-            p.setFont(ui_font(8))
-            p.setPen(tone("muted"))
-            p.drawText(2, r.height() - 28, r.width() - 4, 21, _CENTER, self.toolTip())
-            if self.isChecked() or self.hasFocus() or self.underMouse():
-                p.setPen(QPen(tone("accent"), 3 if self.isChecked() else 1))
-                p.drawRect(r.adjusted(1, 1, -2, -2))
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            bounds = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+            face = chamfer_path(bounds, 8 if self.primary else 6)
+            p.fillRect(self.rect(), QColor(BRAND_ORANGE) if self.primary else tone("surface"))
             if self.isChecked():
-                p.fillRect(r.width() - 26, 0, 26, 23, tone("accent"))
-                p.setPen(QPen(tone("accent_fg"), 2))
-                p.drawLine(r.width() - 19, 11, r.width() - 14, 16)
-                p.drawLine(r.width() - 14, 16, r.width() - 7, 6)
+                p.fillPath(face, tone("selected_soft"))
+            progress = float(self._hover.currentValue() or 0)
+            p.setOpacity(0.58 if self.isDown() else 0.34 * progress)
+            p.fillPath(face, tone("selected_strong" if self.primary else "selected_soft"))
+            p.setOpacity(1)
+            p.setPen(tone("accent" if self.isChecked() else "ink"))
+            if self.isDown():
+                p.translate(0, 1)
+            if self.direction:
+                self._arrow(p, progress)
+            elif self.primary:
+                self._enter(p, bounds, progress)
+            else:
+                self._label(p, bounds)
+            if self.hasFocus():
+                inset = chamfer_path(bounds.adjusted(3, 3, -3, -3), 4)
+                if self.focusPolicy() and self.testAttribute(Qt.WidgetAttribute.WA_KeyboardFocusChange):
+                    p.strokePath(inset, QPen(tone("ink" if self.primary else "focus_ring"), 1.3))
+
+    def _arrow(self, p: QPainter, progress: float) -> None:
+        x, y = self.width() / 2, self.height() / 2
+        p.save()
+        p.translate(x + progress * 2 * self.direction, y)
+        p.scale(self.direction, 1)
+        p.setPen(
+            QPen(tone("accent" if self.underMouse() else "ink"), 2.3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+        )
+        p.drawLine(-3, -7, 4, 0)
+        p.drawLine(-3, 7, 4, 0)
+        p.restore()
+
+    def _label(self, p: QPainter, bounds: QRectF) -> None:
+        p.setFont(ui_font(9, bold=True))
+        tw = p.fontMetrics().horizontalAdvance(self.text())
+        advance = 22 if self.width() >= tw + 34 and not self.glyph.isNull() else 0
+        if advance:
+            self.glyph.paint(p, QRect((self.width() - tw - advance) // 2, (self.height() - 17) // 2, 17, 17))
+        p.drawText(bounds.adjusted(advance, 0, 0, 0), _CENTER, self.text())
+
+    def _enter(self, p: QPainter, bounds: QRectF, progress: float) -> None:
+        p.setFont(ui_font(12.5 if self.height() > 42 else 11, bold=True))
+        p.drawText(bounds.adjusted(20, 0, -95, 0), _LEFT, self.text())
+        x, y = self.width() - 32 + round(progress * 6), self.height() // 2
+        if self.hasFocus():
+            p.setFont(mono_font(9, bold=True))
+            p.drawText(QRectF(x - 67, y - 11, 48, 22), _CENTER, "ENTER")
+        p.setPen(QPen(tone("ink"), 1.9))
+        p.drawLine(x - 8, y, x + 10, y)
+        p.drawLine(x + 3, y - 7, x + 10, y)
+        p.drawLine(x + 3, y + 7, x + 10, y)
 
 
 class WorldHome(Surface):
+    """Low-profile controls for the live 3D selector. The host owns picking and document changes."""
+
     chosen = Signal(str)
     preview = Signal(str)
     workbench = Signal()
     open_project = Signal()
+    import_requested = Signal()
 
     def __init__(self, parent: QWidget) -> None:
         super().__init__(parent)
         self.setObjectName("worldHome")
-        self.key = ""
+        self.setAccessibleName("选择星球")
         self.title = ""
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(21, 66, 21, 18)
-        layout.setSpacing(12)
-        row = QHBoxLayout()
-        row.setSpacing(9)
-        layout.addLayout(row, 1)
-        self.cards = []
-        icons = _planet_icons()
-        for key, name, detail in [*((w.key, w.name, w.subtitle) for w in WORLDS), ("", "自由存档", "自建场景")]:
-            card = _MapCard(key, name, detail, self, icons.get(key, QPixmap()))
-            card.clicked.connect(lambda _, k=key: self.select(k))
-            self.cards.append(card)
-            row.addWidget(card, 1)
-        bottom = QHBoxLayout()
-        bottom.setSpacing(8)
-        layout.addLayout(bottom)
-        self.start = Key("进入舞台世界", "player-play", self, lambda: self.chosen.emit(self.key), primary=True)
-        self.start.setObjectName("startWorld")
-        self.engineering = Key("工程工作台", "adjustments", self, self.workbench.emit)
-        self.engineering.setObjectName("startEngineering")
-        self.open = Key("打开工程", "folder-open", self, self.open_project.emit)
-        for widget, weight in ((self.open, 3), (self.engineering, 4), (self.start, 6)):
-            widget.setFixedHeight(46)
-            bottom.addWidget(widget, weight)
+        self.key = ""
+        self._info = QRect()
+        self._index = 0.0
+        self.previous = _HomeAction("上一颗", "", self, lambda: self._step(-1), direction=-1)
+        self.next = _HomeAction("下一颗", "", self, lambda: self._step(1), direction=1)
+        self.start = _HomeAction("进入场地", "", self, lambda: self.chosen.emit(self.key), primary=True)
+        self.free = _HomeAction("自由存档", "box", self, self._custom)
+        self._progress = ""
+        self.open = _HomeAction("打开工程", "folder-open", self, self.open_project.emit)
+        self.engineering = _HomeAction("工程模式", "adjustments", self, self.workbench.emit)
+        self.previous.setToolTip("上一颗星球（←）")
+        self.next.setToolTip("下一颗星球（→）")
+        self._actions = (self.previous, self.next, self.start, self.free, self.open, self.engineering)
+        for button, name in zip(
+            self._actions,
+            ("previousWorld", "nextWorld", "startWorld", "freeWorld", "openWorld", "startEngineering"),
+            strict=True,
+        ):
+            button.setObjectName(name)
+            button.installEventFilter(self)
+        self.select("", notify=False)
 
-    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
-        if event.key() in (Qt.Key.Key_Left, Qt.Key.Key_Right):
-            index = next((i for i, card in enumerate(self.cards) if card.key == self.key), 0)
-            delta = 1 if event.key() == Qt.Key.Key_Right else -1
-            card = self.cards[(index + delta) % len(self.cards)]
-            card.setFocus()
-            self.select(card.key)
-            event.accept()
-        elif event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-            if not event.isAutoRepeat():
-                self.start.click()
-            event.accept()
+    def heightForWidth(self, width: int) -> int:  # noqa: N802
+        return 92 if width >= _BREAKPOINT else 142
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        return QSize(900, self.heightForWidth(900))
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        w, h = self.width(), self.height()
+        compact = w < _BREAKPOINT
+        margin = 1
+        gap = 5 if compact else 7
+        side = min(60, max(46, w // 15))
+        action_w = w - 2 * margin if compact else max(316, round(w * 0.39))
+        x = w - margin - action_w
+        edge = w - margin if compact else x - 14
+        info_h = h - 84 if compact else h - 2 * margin
+        self.previous.setGeometry(margin, margin, side, info_h)
+        self.next.setGeometry(edge - side, margin, side, info_h)
+        self._info = QRect(margin + side + gap, margin, edge - margin - 2 * side - 2 * gap, info_h)
+        if compact:
+            self.start.setGeometry(x, h - margin - 37, action_w, 37)
+            small_y = h - margin - 37 - gap - 33
+            small_h = 33
         else:
-            super().keyPressEvent(event)
+            self.start.setGeometry(x, margin, action_w, h - 2 * margin - gap - 38)
+            small_y = h - margin - 38
+            small_h = 38
+        unit = (action_w - 2 * gap) // 3
+        for i, button in enumerate((self.free, self.open, self.engineering)):
+            left = x + i * (unit + gap)
+            button.setGeometry(left, small_y, unit if i < 2 else w - margin - left, small_h)
+        mask = QRegion()
+        for rect in [self._info, *(control.geometry() for control in self._actions)]:
+            mask |= QRegion(chamfer_path(QRectF(rect), 8).toFillPolygon().toPolygon())
+        self.setMask(mask)
+        self.update()
+
+    def _position(self, index: float) -> None:
+        self._index = index
+        self.update(self._info)
+
+    def show_progress(self, message: str) -> None:
+        if message != self._progress:
+            self._progress = message
+            self.update()
+
+    def _custom(self) -> None:
+        if self.key:
+            self.select("")
+        else:
+            self.import_requested.emit()
+
+    def _step(self, delta: int) -> None:
+        if self.key in _WORLD_KEYS:
+            index = (_WORLD_KEYS.index(self.key) + delta) % len(_WORLD_KEYS)
+        else:
+            index = 0 if delta > 0 else -1
+        self.select(_WORLD_KEYS[index])
 
     def select(self, key: str, *, notify: bool = True) -> None:
+        changed = key != self.key
         self.key = key
-        for card in self.cards:
-            card.setChecked(card.key == key)
-        if notify:
+        if key in _WORLD_KEYS and changed:
+            animate_float(
+                self,
+                "orbit-index",
+                (self._index, _WORLD_KEYS.index(key)),
+                self._position,
+                duration=320,
+                force_instant=not notify,
+            )
+        self.free.setText("自由存档" if key else "导入模型")
+        self.free.setAccessibleName(self.free.text())
+        self.free.setToolTip("前往自建场景" if key else "在自由场地加载 GLB、glTF、FBX 或 OBJ 模型")
+        self.start.setText("进入场地" if key else "空白场地")
+        self.start.setAccessibleName(self.start.text())
+        self.start.setEnabled(key in _WORLD_KEYS)
+        feature, area = map_details(key)
+        name = next((world.name for world in WORLDS if world.key == key), "自由存档" if not key else "未识别地图")
+        description = f"{name}。{feature}。{area}。左右方向键切换星球。"
+        self.setAccessibleDescription(description)
+        self.start.setAccessibleDescription(description)
+        self.start.setToolTip(f"进入{name}" if self.start.isEnabled() else area)
+        self.update()
+        if changed and notify and self.start.isEnabled():
             self.preview.emit(key)
 
+    def _navigate(self, key: int) -> None:
+        if key == Qt.Key.Key_Home:
+            self.select(_WORLD_KEYS[0])
+        elif key == Qt.Key.Key_End:
+            self.select(_WORLD_KEYS[-1])
+        else:
+            self._step(1 if key == Qt.Key.Key_Right else -1)
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802
+        if not isinstance(event, QKeyEvent) or event.modifiers() not in (
+            Qt.KeyboardModifier.NoModifier,
+            Qt.KeyboardModifier.KeypadModifier,
+        ):
+            return False
+        key = event.key()
+        if key not in _NAVIGATION and key not in _CONFIRM and key != Qt.Key.Key_Space:
+            return False
+        if event.type() == QEvent.Type.ShortcutOverride:
+            event.accept()
+            return True
+        if event.type() == QEvent.Type.KeyPress and not event.isAutoRepeat():
+            if key in _NAVIGATION:
+                self._navigate(key)
+            elif isinstance(watched, QAbstractButton) and (key in _CONFIRM or watched is not self.start):
+                watched.click()
+        event.accept()
+        return True
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
+        if event.modifiers() != Qt.KeyboardModifier.NoModifier or event.key() not in (*_NAVIGATION, *_CONFIRM):
+            super().keyPressEvent(event)
+            return
+        if not event.isAutoRepeat():
+            if event.key() in _CONFIRM:
+                self.start.click()
+            else:
+                self._navigate(event.key())
+        event.accept()
+
     def paintEvent(self, event: QPaintEvent) -> None:  # noqa: N802
-        super().paintEvent(event)
         with QPainter(self) as p:
-            p.fillRect(0, 0, 6, 51, tone("accent"))
-            p.setPen(tone("ink"))
-            p.setFont(ui_font(19, bold=True))
-            p.drawText(20, 5, 180, 50, _LEFT, "雾白纪")
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            bounds = QRectF(self.rect())
+            paint_canvas_bed(p, bounds, style="cream")
+            p.fillRect(bounds.adjusted(1, 1, -1, -1), tone("panel"))
+            if not self._info.isEmpty():
+                p.translate(self._info.topLeft())
+                self._paint_info(p)
+
+    def _paint_info(self, p: QPainter) -> None:
+        w, h = self._info.width(), self._info.height()
+        compact = self.width() < _BREAKPOINT
+        feature, _ = map_details(self.key)
+        if self._progress:
+            feature = self._progress
+        world = next((world for world in WORLDS if world.key == self.key), None)
+        name = world.name if world else "自由存档" if not self.key else "未识别地图"
+        box = QRectF(0, 0, w, h)
+        p.setClipRect(box)
+        p.fillRect(box, tone("surface"))
+        p.translate(12, 2 if compact else 8)
+        w -= 24
+        title_h = 25 if compact else 36
+        p.setFont(ui_font(14 if compact else 19, bold=True))
+        p.setPen(tone("ink"))
+        p.drawText(QRectF(1, 0, w, title_h), _LEFT, name)
+        label_w = p.fontMetrics().horizontalAdvance(name) + 13
+        if self.key in _WORLD_KEYS:
+            index = _WORLD_KEYS.index(self.key)
             p.setPen(tone("accent"))
-            p.setFont(mono_font(10, bold=True))
-            p.drawText(115, 10, 94, 43, _LEFT, "ULTRA")
+            p.setFont(mono_font(9, bold=True))
+            if w >= label_w + 120:
+                p.drawText(QRectF(label_w, 1, 70, title_h), _LEFT, f"{index + 1:02} / {len(_WORLD_KEYS):02}")
+            minutes = round(world.hour * 60) if world else 0
             p.setPen(tone("muted"))
-            p.setFont(ui_font(9))
-            text = p.fontMetrics().elidedText(self.title, Qt.TextElideMode.ElideMiddle, max(1, self.width() - 235))
             p.drawText(
-                self.rect().adjusted(205, 0, -22, 56 - self.height()),
+                QRectF(w - 54, 1, 53, title_h),
                 Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
-                text,
+                f"{minutes // 60:02}:{minutes % 60:02}" if world else "自建",
             )
+        p.setPen(tone("muted_selected"))
+        p.setFont(ui_font(9 if compact else 10, bold=True))
+        feature = p.fontMetrics().elidedText(feature, Qt.TextElideMode.ElideRight, w - 2)
+        p.drawText(QRectF(1, title_h, w - 2, 20 if compact else 25), _LEFT, feature)
+        stride = w / len(_WORLD_KEYS)
+        y = h - (7 if compact else 18)
+        for index in range(len(_WORLD_KEYS)):
+            p.fillRect(QRectF(index * stride + 1, y, stride - 4, 2), tone("hairline"))
+        p.fillRect(QRectF(self._index * stride + 1, y - 1, stride - 4, 3), QColor(BRAND_ORANGE))
