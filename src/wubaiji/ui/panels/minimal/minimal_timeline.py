@@ -14,7 +14,7 @@ import json
 import math
 from typing import Any
 
-from PySide6.QtCore import QMimeData, QPoint, QPointF, QRect, QRectF, Qt, QTimer
+from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QColor,
     QDragEnterEvent,
@@ -27,6 +27,7 @@ from PySide6.QtGui import (
     QPainter,
     QPaintEvent,
     QPen,
+    QResizeEvent,
     QWheelEvent,
 )
 from PySide6.QtWidgets import (
@@ -35,6 +36,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QMenu,
     QPushButton,
+    QScrollBar,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -42,25 +44,32 @@ from PySide6.QtWidgets import (
 
 from wubaiji.domain.enums import TrackKind
 from wubaiji.domain.timeline import Clip, Track
-from wubaiji.plugins.tracks.builtin_tracks import BUILTIN_TRACK_KINDS, BuiltinTrackPlugin
-from wubaiji.ui.theme.icons import load_toolbar_icon
 from wubaiji.ui.theme.painting import (
-    mono_font,
     paint_canvas_bed,
-    paint_floating_pill,
     qcolor,
     ui_font,
 )
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
-from wubaiji.ui.widgets.common_chrome import BadgeLabel
 
+from ..timeline._workbench import (
+    FirstTrackActions,
+    add_track_button,
+    icon_button,
+    sync_play_button,
+    sync_record_button,
+    sync_scrollbar,
+    zoom_controls,
+)
+from ..timeline.atmosphere_mode import ClipOrder
 from ._minimal_chrome import (
     HEADER_WIDTH_PX,
     ROW_HEIGHT_PX,
     RULER_HEIGHT_PX,
     MinimalRulerWidget,
     MinimalTrackHeaderWidget,
+    TimelineStatus,
     ruler_step_s,
+    visible_rows,
 )
 from .parameter_lanes import ParameterLanesWidget
 from .radial_menu import RadialWheelWidget
@@ -102,10 +111,13 @@ def _extract_minimal_scene_id(mime: QMimeData | None) -> str:
 class _MinimalCanvas(QWidget):
     """HiDPI QPainter Warm-Ivory canvas for Minimal Timeline gestures, pen-draw, drop preview & radial wheel."""
 
+    resized = Signal()
+
     def __init__(self, vm: MinimalTimelineViewModel, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._vm = vm
         self._wheel = RadialWheelWidget(vm.radial, self)
+        self._orders: dict[str, ClipOrder] = {}
         self._hold_timer = QTimer(self)
         self._hold_timer.setSingleShot(True)
         self._hold_timer.setInterval(PRESS_HOLD_OPEN_MS)
@@ -122,14 +134,44 @@ class _MinimalCanvas(QWidget):
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self._unsub = vm.subscribe(self.update)
+        self.destroyed.connect(self._unsub)
+        self.setMinimumHeight(52)
+        self.setToolTip("右键按住片段 120ms 呼出 8 扇区轮盘 · Alt 拖动绘制占位片段")
 
-    def hideEvent(self, event: QHideEvent) -> None:  # noqa: N802
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        self.resized.emit()
+
+    def reset_clip_orders(self) -> None:
+        self._orders.clear()
+        if self._right_clip is not None or self._brush_track_id is not None:
+            self._cancel_gesture()
+
+    def _visible_clips(self, track: Track, x: float | None = None) -> tuple[Clip, ...]:
+        order = self._orders.get(track.id)
+        if order is None or order.source is not track.clips:
+            order = ClipOrder(track.clips, score=False)
+            self._orders[track.id] = order
+        left, right = (0.0, self.width()) if x is None else (x, x)
+        return order.visible(self._px_to_time(left - 12.0), self._px_to_time(right))
+
+    @staticmethod
+    def _post_button(clip: Clip, rect: QRectF) -> QRectF:
+        if not clip.post.post_process_programs or rect.width() < 48.0:
+            return QRectF()
+        width = 60.0 if rect.width() >= 144.0 else 28.0
+        return QRectF(rect.right() - width - 4.0, rect.top() + 4.0, width, 18.0)
+
+    def _cancel_gesture(self) -> None:
         self._hold_timer.stop()
         self._right_clip = None
         self._right_origin = None
         self._brush_track_id = None
         self._vm.radial.close()
         self._wheel.close_overlay()
+
+    def hideEvent(self, event: QHideEvent) -> None:  # noqa: N802
+        self._cancel_gesture()
         super().hideEvent(event)
 
     def closeEvent(self, event: object) -> None:  # noqa: N802
@@ -144,18 +186,18 @@ class _MinimalCanvas(QWidget):
         return time_s * self._vm.px_per_sec - self._vm.scroll_x_px
 
     def _track_at_y(self, y_px: float) -> Track | None:
-        idx = int(y_px // ROW_HEIGHT_PX)
+        idx = int((y_px + self._vm.scroll_y_px) // ROW_HEIGHT_PX)
         tracks = self._vm.tracks
         return tracks[idx] if 0 <= idx < len(tracks) else None
 
     def _hit_clip(self, pos: QPointF) -> tuple[Track, Clip, QRectF] | None:
         tracks = self._vm.tracks
-        idx = int(pos.y() // ROW_HEIGHT_PX)
+        idx = int((pos.y() + self._vm.scroll_y_px) // ROW_HEIGHT_PX)
         if not (0 <= idx < len(tracks)):
             return None
         tr = tracks[idx]
-        y0 = float(idx * ROW_HEIGHT_PX)
-        for clip in reversed(tr.clips):
+        y0 = float(idx * ROW_HEIGHT_PX - self._vm.scroll_y_px)
+        for clip in reversed(self._visible_clips(tr, pos.x())):
             x0 = self._time_to_px(clip.start_time)
             x1 = self._time_to_px(clip.end_time)
             rect = QRectF(x0, y0 + 5.0, max(12.0, x1 - x0), float(ROW_HEIGHT_PX - 10))
@@ -170,6 +212,7 @@ class _MinimalCanvas(QWidget):
         hit = self._hit_clip(pos)
 
         if event.button() == Qt.MouseButton.RightButton and hit is not None:
+            self.setFocus(Qt.FocusReason.MouseFocusReason)
             _track, clip, _rect = hit
             self._right_clip = clip
             self._right_origin = pos
@@ -193,20 +236,22 @@ class _MinimalCanvas(QWidget):
         super().mousePressEvent(event)
 
     def _handle_left_clip_press(self, clip: Clip, rect: QRectF, pos: QPointF, *, shift: bool = False) -> None:
-        if clip.post.post_process_programs and pos.x() >= rect.right() - 34.0 and pos.y() <= rect.top() + 18.0:
+        cap = self._post_button(clip, rect)
+        if cap.contains(pos) or (shift and cap.isEmpty() and clip.post.post_process_programs):
             if shift:
                 self._open_post_capsule_context_menu(clip, self.mapToGlobal(pos.toPoint()))
             else:
                 self._vm.handle_post_capsule_action(clip.id, "toggle", program_index=0)
             return
-        has_lanes = bool(
-            clip.effect.effect_program_v3 or clip.post.post_process_programs or clip.effect.macro_envelopes
-        )
-        if pos.y() >= rect.bottom() - 9.0 and has_lanes:
+        if pos.y() >= rect.bottom() - 9.0 and self._has_lanes(clip):
             self._vm.parameter_lanes.toggle_for_clip(clip.id)
             return
         self._vm._select_clip(clip.id)
         self.update()
+
+    @staticmethod
+    def _has_lanes(clip: Clip) -> bool:
+        return bool(clip.effect.effect_program_v3 or clip.post.post_process_programs or clip.effect.macro_envelopes)
 
     def _open_post_capsule_context_menu(self, clip: Clip, global_pos: QPoint) -> None:
         menu = QMenu(self)
@@ -245,7 +290,7 @@ class _MinimalCanvas(QWidget):
                 if (dx * dx + dy * dy) >= 18.0 * 18.0:
                     self._on_press_hold_open()
             if self._vm.radial.is_open:
-                self._vm.radial.move_pointer(pos.x(), pos.y())
+                self._wheel.move_pointer(pos)
                 self._wheel.sync_overlay(self._right_origin)
             event.accept()
             return
@@ -255,25 +300,44 @@ class _MinimalCanvas(QWidget):
             self.update()
             event.accept()
             return
+        hit = self._hit_clip(pos)
+        if hit is None:
+            self.setCursor(Qt.CursorShape.CrossCursor if self._vm.pen_mode else Qt.CursorShape.ArrowCursor)
+            self.setToolTip("从效果存储台拖入片段，Alt 拖动绘制「制作效果」占位片段。滚轮缩放，Shift 滚轮平移。")
+        else:
+            _, clip, rect = hit
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
+            if self._post_button(clip, rect).contains(pos):
+                self.setToolTip("切换第一项后处理，Shift 单击打开后处理菜单")
+            elif clip.post.post_process_programs and rect.width() < 48:
+                self.setToolTip("Shift 单击打开后处理菜单，单击底部展开参数轨")
+            elif pos.y() >= rect.bottom() - 9 and self._has_lanes(clip):
+                self.setToolTip("展开或收起参数轨")
+            else:
+                name = clip.metadata.label or clip.effect.preset_name or PLACEHOLDER_LABEL
+                self.setToolTip(f"{name} · {clip.duration:.2f} s\n右键长按打开轮盘")
         super().mouseMoveEvent(event)
+
+    def _commit_wheel(self) -> None:
+        self._hold_timer.stop()
+        clip, self._right_clip = self._right_clip, None
+        self._right_origin = None
+        if clip is None or not self._vm.radial.is_open:
+            return
+        was_subring, hit = self._vm.radial.commit_and_close()
+        self._wheel.close_overlay()
+        if hit is not None and hit.sector is not None and not hit.in_dead_zone:
+            self._vm.execute_radial_action(
+                clip.id,
+                hit.sector.action_id,
+                is_direction=was_subring,
+                measured_rate=hit.measured_rate,
+                measured_group_count=hit.measured_group_count,
+            )
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:  # noqa: N802
         if event.button() == Qt.MouseButton.RightButton and self._right_clip is not None:
-            self._hold_timer.stop()
-            clip = self._right_clip
-            self._right_clip = None
-            self._right_origin = None
-            if self._vm.radial.is_open:
-                was_subring, hit = self._vm.radial.commit_and_close()
-                self._wheel.close_overlay()
-                if hit is not None and hit.sector is not None and not hit.in_dead_zone:
-                    self._vm.execute_radial_action(
-                        clip.id,
-                        hit.sector.action_id,
-                        is_direction=was_subring,
-                        measured_rate=hit.measured_rate,
-                        measured_group_count=hit.measured_group_count,
-                    )
+            self._commit_wheel()
             event.accept()
             return
 
@@ -296,25 +360,38 @@ class _MinimalCanvas(QWidget):
             event.accept()
             return
         if delta_y != 0:
-            factor = 1.15 if delta_y > 0 else (1.0 / 1.15)
-            self._vm.px_per_sec = max(8.0, min(600.0, self._vm.px_per_sec * factor))
-            self._vm._notify()
+            if event.modifiers() & Qt.KeyboardModifier.ShiftModifier:
+                self._vm.scroll_to(self._vm.scroll_x_px - delta_y * 0.45, self._vm.scroll_y_px)
+            else:
+                self._vm.zoom_at(1.15 if delta_y > 0 else 1.0 / 1.15, event.position().x())
             event.accept()
             return
         super().wheelEvent(event)
 
+    def event(self, event: QEvent) -> bool:
+        # Keep Tab within the wheel while it owns keyboard navigation.
+        if (
+            event.type() == QEvent.Type.KeyPress
+            and isinstance(event, QKeyEvent)
+            and event.key() in (Qt.Key.Key_Tab, Qt.Key.Key_Backtab)
+            and self._vm.radial.is_open
+            and not (event.modifiers() & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier))
+        ):
+            self.keyPressEvent(event)
+            return True
+        return super().event(event)
+
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
         if not self._vm.radial.is_open:
+            if event.key() == Qt.Key.Key_Escape and (self._right_clip is not None or self._brush_track_id is not None):
+                self._cancel_gesture()
+                self.update()
+                event.accept()
+                return
             super().keyPressEvent(event)
             return
         if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and self._right_clip is not None:
-            clip = self._right_clip
-            was_subring, hit = self._vm.radial.commit_and_close()
-            self._wheel.close_overlay()
-            self._right_clip = None
-            self._right_origin = None
-            if hit is not None and hit.sector is not None:
-                self._vm.execute_radial_action(clip.id, hit.sector.action_id, is_direction=was_subring)
+            self._commit_wheel()
             event.accept()
             return
         key_map: dict[int, str] = {
@@ -322,7 +399,7 @@ class _MinimalCanvas(QWidget):
             int(Qt.Key.Key_Right): "right",
             int(Qt.Key.Key_Down): "down",
             int(Qt.Key.Key_Left): "left",
-            int(Qt.Key.Key_Tab): "tab",
+            int(Qt.Key.Key_Tab): "backtab" if event.modifiers() & Qt.KeyboardModifier.ShiftModifier else "tab",
             int(Qt.Key.Key_Backtab): "backtab",
             int(Qt.Key.Key_Escape): "escape",
         }
@@ -330,6 +407,8 @@ class _MinimalCanvas(QWidget):
         if mapped is not None:
             self._vm.radial.navigate_key(mapped)
             if not self._vm.radial.is_open:
+                self._right_clip = None
+                self._right_origin = None
                 self._wheel.close_overlay()
             elif self._right_origin is not None:
                 self._wheel.sync_overlay(self._right_origin)
@@ -338,6 +417,7 @@ class _MinimalCanvas(QWidget):
         super().keyPressEvent(event)
 
     def _on_press_hold_open(self) -> None:
+        self._hold_timer.stop()
         if self._right_clip is None or self._right_origin is None:
             return
         checked_act = "tracking" if self._right_clip.light_tracking.enabled else ""
@@ -402,18 +482,17 @@ class _MinimalCanvas(QWidget):
         h = float(self.height())
         paint_canvas_bed(painter, QRectF(0.0, 0.0, w, h), style="paper", top_rim=False)
 
+        painter.fillRect(self.rect(), qcolor("lane_bed", 180))
         self._paint_tracks(painter, w)
         self._paint_vertical_grid(painter, w, h)
         self._paint_clips(painter)
         self._paint_drag_overlays(painter)
         self._paint_playhead(painter, w, h)
-        if not self._vm.tracks:
-            self._paint_empty_hint(painter, w, h)
         painter.end()
 
     def _paint_tracks(self, painter: QPainter, w: float) -> None:
-        for idx, _track in enumerate(self._vm.tracks):
-            y0 = float(idx * ROW_HEIGHT_PX)
+        for idx in visible_rows(self._vm, self.height()):
+            y0 = float(idx * ROW_HEIGHT_PX - self._vm.scroll_y_px)
             painter.fillRect(
                 QRectF(0.0, y0, w, float(ROW_HEIGHT_PX)),
                 qcolor("lane_even" if idx % 2 == 0 else "lane_odd"),
@@ -443,13 +522,17 @@ class _MinimalCanvas(QWidget):
         if raw_cids is None and sel is not None:
             raw_cids = getattr(sel, "selected_clip_ids", ())
         selected_ids = set(raw_cids or ())
-        painter.setFont(ui_font(8.5, bold=True))
+        painter.setFont(ui_font(9.0, bold=True))
 
-        for idx, track in enumerate(self._vm.tracks):
-            y0 = float(idx * ROW_HEIGHT_PX)
-            for clip in track.clips:
+        tracks = self._vm.tracks
+        for idx in visible_rows(self._vm, self.height()):
+            track = tracks[idx]
+            y0 = float(idx * ROW_HEIGHT_PX - self._vm.scroll_y_px)
+            for clip in self._visible_clips(track):
                 x0 = self._time_to_px(clip.start_time)
                 x1 = self._time_to_px(clip.end_time)
+                if max(x0 + 12, x1) < 0:
+                    continue
                 rect = QRectF(x0, y0 + 5.0, max(12.0, x1 - x0), float(ROW_HEIGHT_PX - 10))
                 self._paint_single_clip(painter, track, clip, rect, selected=(clip.id in selected_ids))
 
@@ -463,7 +546,7 @@ class _MinimalCanvas(QWidget):
         selected: bool,
     ) -> None:
         is_ph = self._vm.is_placeholder(clip)
-        if is_ph:
+        if is_ph and not selected:
             bg = qcolor("hold_bg")
             border = qcolor("accent")
             pen_style = Qt.PenStyle.DashLine
@@ -478,34 +561,32 @@ class _MinimalCanvas(QWidget):
 
         painter.setBrush(bg)
         painter.setPen(QPen(border, 1.8 if selected else 1.2, pen_style))
-        painter.drawRoundedRect(rect, 7.0, 7.0)
+        painter.drawRoundedRect(rect, 4.0, 4.0)
+        painter.fillRect(QRectF(rect.left() + 1.0, rect.top() + 3.0, 3.0, rect.height() - 6.0), QColor(track.color))
 
-        # Specular rim + left accent bar
-        painter.setPen(QPen(qcolor("glass_top", 180), 1.0))
-        painter.drawLine(QPointF(rect.left() + 8.0, rect.top() + 1.0), QPointF(rect.right() - 8.0, rect.top() + 1.0))
-        painter.fillRect(QRectF(rect.left() + 1.0, rect.top() + 5.0, 3.5, rect.height() - 10.0), QColor(track.color))
+        cap = self._post_button(clip, rect)
+        label = rect.adjusted(9.0, 0.0, -cap.width() - 8.0 if not cap.isEmpty() else -5.0, -4.0)
+        label.setLeft(max(5.0, label.left()))
+        if label.width() > 12:
+            title = clip.metadata.label or clip.effect.preset_name or PLACEHOLDER_LABEL
+            text = painter.fontMetrics().elidedText(title, Qt.TextElideMode.ElideRight, int(label.width()))
+            painter.setPen(qcolor("ink"))
+            painter.drawText(label, Qt.AlignmentFlag.AlignVCenter, text)
 
-        # Clip label
-        painter.setPen(qcolor("ink"))
-        title = clip.metadata.label or clip.effect.preset_name or PLACEHOLDER_LABEL
-        elided = painter.fontMetrics().elidedText(title, Qt.TextElideMode.ElideRight, max(20, int(rect.width() - 40)))
-        painter.drawText(rect.adjusted(9.0, 0.0, -34.0, -6.0), Qt.AlignmentFlag.AlignVCenter, elided)
-
-        # Post-process capsule pill (top-right)
-        if clip.post.post_process_programs and rect.width() >= 48.0:
-            cap = QRectF(rect.right() - 30.0, rect.top() + 4.0, 26.0, 14.0)
+        if not cap.isEmpty():
             enabled = any(pr.enabled for pr in clip.post.post_process_programs)
-            painter.setBrush(qcolor("accent" if enabled else "input"))
+            painter.setBrush(qcolor("selected_soft" if enabled else "input"))
             painter.setPen(QPen(qcolor("accent" if enabled else "border"), 0.8))
-            painter.drawRoundedRect(cap, 6.0, 6.0)
-            painter.setFont(mono_font(7, bold=True))
-            painter.setPen(qcolor("glass_top" if enabled else "muted"))
-            painter.drawText(cap, Qt.AlignmentFlag.AlignCenter, f"P{len(clip.post.post_process_programs)}")
-            painter.setFont(ui_font(8.5, bold=True))
+            painter.drawRoundedRect(cap, 3.0, 3.0)
+            painter.setFont(ui_font(8.5))
+            painter.setPen(qcolor("ink" if enabled else "muted"))
+            prefix = "后处理 " if cap.width() > 28 else "P"
+            painter.drawText(cap, Qt.AlignmentFlag.AlignCenter, f"{prefix}{len(clip.post.post_process_programs)}")
+            painter.setFont(ui_font(9.0, bold=True))
 
         # Parameter-lanes bottom affordance bar
-        if clip.effect.effect_program_v3 or clip.post.post_process_programs or clip.effect.macro_envelopes:
-            strip = QRectF(rect.left() + 8.0, rect.bottom() - 4.5, max(8.0, rect.width() - 16.0), 2.5)
+        if self._has_lanes(clip):
+            strip = QRectF(rect.left() + 4.0, rect.bottom() - 4.5, rect.width() - 8.0, 2.5)
             painter.fillRect(strip, qcolor("rhine_teal", 190))
 
     def _paint_drag_overlays(self, painter: QPainter) -> None:
@@ -516,7 +597,7 @@ class _MinimalCanvas(QWidget):
                 left, right = sorted((self._brush_start_s, self._brush_end_s))
                 rect = QRectF(
                     self._time_to_px(left),
-                    float(t_idx * ROW_HEIGHT_PX) + 5.0,
+                    float(t_idx * ROW_HEIGHT_PX - self._vm.scroll_y_px) + 5.0,
                     max(10.0, (right - left) * self._vm.px_per_sec),
                     float(ROW_HEIGHT_PX - 10),
                 )
@@ -532,7 +613,7 @@ class _MinimalCanvas(QWidget):
             if t_idx >= 0:
                 rect = QRectF(
                     self._time_to_px(start_s),
-                    float(t_idx * ROW_HEIGHT_PX) + 4.0,
+                    float(t_idx * ROW_HEIGHT_PX - self._vm.scroll_y_px) + 4.0,
                     max(18.0, dur_s * self._vm.px_per_sec),
                     float(ROW_HEIGHT_PX - 8),
                 )
@@ -547,38 +628,6 @@ class _MinimalCanvas(QWidget):
         if 0.0 <= px <= w:
             painter.setPen(QPen(qcolor("fl_playhead"), 1.6))
             painter.drawLine(QPointF(px, 0.0), QPointF(px, h))
-
-    def _paint_empty_hint(self, painter: QPainter, w: float, h: float) -> None:
-        hint = "右键按住片段 120ms 呼出 8 扇区轮盘 · 拖入效果存储台或启用画笔绘制「制作效果」"
-        painter.setFont(ui_font(9.0))
-        fm = painter.fontMetrics()
-        pad_x = 18.0
-        pad_y = 10.0
-        max_pw = max(160.0, w - 24.0)
-        single_w = float(fm.horizontalAdvance(hint)) + pad_x * 2.0
-        if single_w <= max_pw:
-            pw = single_w
-            ph = max(40.0, float(fm.height()) + pad_y * 2.0)
-            flags = int(Qt.AlignmentFlag.AlignCenter)
-        else:
-            pw = max_pw
-            text_w = max(80, int(pw - pad_x * 2.0))
-            wrapped = fm.boundingRect(
-                QRect(0, 0, text_w, 400),
-                int(Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap),
-                hint,
-            )
-            ph = max(44.0, float(wrapped.height()) + pad_y * 2.0)
-            flags = int(Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap)
-
-        pill = QRectF((w - pw) * 0.5, max(16.0, (h - ph) * 0.42), pw, ph)
-        paint_floating_pill(painter, pill, radius=14.0, fill_alpha=240)
-        painter.setPen(qcolor("muted"))
-        painter.drawText(
-            pill.adjusted(pad_x, pad_y * 0.5, -pad_x, -pad_y * 0.5),
-            flags,
-            hint,
-        )
 
 
 class MinimalTimelinePanel(QWidget):
@@ -597,8 +646,13 @@ class MinimalTimelinePanel(QWidget):
         set_widget_semantic_props(self, role="panel", repolish=False)
         self._vm = view_model if view_model is not None else MinimalTimelineViewModel(ctx, scene_vault=scene_vault)
         self._owns_vm = view_model is None
+        if self._owns_vm:
+            self.destroyed.connect(self._vm.dispose)
+        self._track_source: tuple[Track, ...] | None = None
+        self._viewport_state: tuple[float, ...] = ()
         self._build_ui()
         self._unsub = self._vm.subscribe(self._sync_header)
+        self.destroyed.connect(self._unsub)
         self._sync_header()
 
     @property
@@ -634,14 +688,16 @@ class MinimalTimelinePanel(QWidget):
         c_lay = QHBoxLayout(corner)
         c_lay.setContentsMargins(8, 2, 6, 2)
         c_lay.setSpacing(4)
-        c_lbl = QLabel("轨道", corner)
-        set_widget_semantic_props(c_lbl, role="card-title", repolish=False)
-        c_lay.addWidget(c_lbl, 1)
+        self._count = QLabel("轨道", corner)
+        set_widget_semantic_props(self._count, role="card-title", repolish=False)
+        c_lay.addWidget(self._count, 1)
         quick_add = QToolButton(corner)
+        quick_add.setObjectName("minimalQuickAddDmx")
         quick_add.setText("+")
         quick_add.setToolTip("快速添加 DMX 轨道")
+        quick_add.setAccessibleName(quick_add.toolTip())
         set_widget_semantic_props(quick_add, role="tool", density="compact", repolish=False)
-        quick_add.clicked.connect(lambda: self._vm.add_track(TrackKind.DMX))
+        quick_add.clicked.connect(lambda: self._append_track(TrackKind.DMX))
         c_lay.addWidget(quick_add)
 
         self._ruler = MinimalRulerWidget(self._vm, grid_host)
@@ -652,6 +708,18 @@ class MinimalTimelinePanel(QWidget):
         grid.addWidget(self._ruler, 0, 1)
         grid.addWidget(self._headers, 1, 0)
         grid.addWidget(self._canvas, 1, 1)
+        self._first_tracks = FirstTrackActions(self._canvas, self._vm.add_track)
+        self._vscroll = QScrollBar(Qt.Orientation.Vertical, grid_host)
+        self._vscroll.setSingleStep(ROW_HEIGHT_PX)
+        self._vscroll.setAccessibleName("滚动轨道")
+        self._vscroll.valueChanged.connect(lambda value: self._vm.scroll_to(self._vm.scroll_x_px, value))
+        grid.addWidget(self._vscroll, 1, 2)
+        self._hscroll = QScrollBar(Qt.Orientation.Horizontal, grid_host)
+        self._hscroll.setSingleStep(48)
+        self._hscroll.setAccessibleName("滚动时间线")
+        self._hscroll.valueChanged.connect(lambda value: self._vm.scroll_to(value, self._vm.scroll_y_px))
+        grid.addWidget(self._hscroll, 2, 1)
+        self._canvas.resized.connect(self._sync_scrollbars)
         grid.setRowStretch(1, 1)
         grid.setColumnStretch(1, 1)
         root.addWidget(grid_host, 1)
@@ -661,159 +729,114 @@ class MinimalTimelinePanel(QWidget):
 
     def _build_transport_row(self) -> QWidget:
         bar = QWidget(self)
-        set_widget_semantic_props(bar, role="toolbar", density="compact", repolish=False)
+        set_widget_semantic_props(bar, role="toolbar", repolish=False)
         lay = QHBoxLayout(bar)
         lay.setContentsMargins(8, 4, 8, 3)
         lay.setSpacing(4)
 
-        self._rewind_btn = self._icon_tool(bar, "skip_back", "回到起点", lambda: self._vm.scrub_to(0.0))
-        self._play_btn = self._icon_tool(bar, "play", "播放 / 暂停", self._vm.toggle_play_pause, checkable=True)
-        self._stop_btn = self._icon_tool(bar, "stop", "停止并归零", self._vm.stop)
-        self._rec_btn = self._icon_tool(bar, "record", "录制开关", self._vm.toggle_record, checkable=True)
+        self._rewind_btn = icon_button("skip_back", "回到起点", bar)
+        self._rewind_btn.clicked.connect(lambda: self._vm.scrub_to(0.0))
+        self._play_btn = icon_button("play", "播放 / 暂停", bar, object_name="minimalTimelinePlayBtn")
+        self._play_btn.setCheckable(True)
+        self._play_btn.clicked.connect(self._vm.toggle_play_pause)
+        self._stop_btn = icon_button("stop", "停止并归零", bar)
+        self._stop_btn.clicked.connect(self._vm.stop)
+        self._rec_btn = icon_button("record", "录制开关", bar, checkable=True)
+        self._rec_btn.clicked.connect(self._vm.toggle_record)
         for btn in (self._rewind_btn, self._play_btn, self._stop_btn, self._rec_btn):
             lay.addWidget(btn)
-
-        self._pos_lbl = QLabel("位置 0.00 s", bar)
-        self._pos_lbl.setFont(mono_font(8, bold=True))
-        set_widget_semantic_props(self._pos_lbl, role="readout", repolish=False)
-        lay.addWidget(self._pos_lbl)
-
-        self._tc_badge = BadgeLabel("TC 25fps", variant="info", parent=bar)
-        lay.addWidget(self._tc_badge)
-
-        self._status = QLabel("右键按住片段 120ms 呼出 8 扇区轮盘 · Alt+拖拽绘制占位片段", bar)
-        set_widget_semantic_props(self._status, role="status_label", repolish=False)
-        lay.addWidget(self._status, 1)
-
+        lay.addSpacing(6)
         self._tc_readout = QLabel("00:00.00", bar)
-        self._tc_readout.setFont(mono_font(9, bold=True))
+        self._tc_readout.setFixedSize(116, 26)
+        self._tc_readout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         set_widget_semantic_props(self._tc_readout, role="readout", repolish=False)
         lay.addWidget(self._tc_readout)
+        self._seconds = QLabel(bar)
+        self._seconds.setMinimumWidth(88)
+        self._seconds.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        set_widget_semantic_props(self._seconds, role="muted", repolish=False)
+        lay.addWidget(self._seconds)
+        self._tc_badge = QLabel(bar)
+        set_widget_semantic_props(self._tc_badge, role="muted", repolish=False)
+        lay.addWidget(self._tc_badge)
+        lay.addSpacing(8)
+        self._status = TimelineStatus(bar)
+        lay.addWidget(self._status, 1)
         return bar
 
     def _build_tool_row(self) -> QWidget:
         bar = QWidget(self)
-        set_widget_semantic_props(bar, role="panel_header", density="compact", repolish=False)
+        set_widget_semantic_props(bar, role="panel_header", repolish=False)
         lay = QHBoxLayout(bar)
         lay.setContentsMargins(8, 3, 8, 4)
-        lay.setSpacing(5)
-
-        self._select_btn = self._pill_btn(bar, "指针", checkable=True, checked=True)
+        lay.setSpacing(4)
+        lay.addWidget(add_track_button(bar, self._append_track, menu_only=True))
+        lay.addSpacing(6)
+        self._select_btn = QPushButton("指针", bar)
+        self._select_btn.setToolTip("选择片段，右键按住片段 120ms 呼出 8 扇区轮盘")
         self._select_btn.clicked.connect(lambda: self._vm.set_edit_tool("select"))
-        lay.addWidget(self._select_btn)
-
-        self._pen_btn = self._pill_btn(bar, "画笔绘制 (制作效果)", checkable=True, checked=False)
-        self._pen_btn.toggled.connect(self._on_pen_toggled)
-        lay.addWidget(self._pen_btn)
-
-        self._magnet_btn = self._pill_btn(bar, "磁吸", checkable=True, checked=True)
-        self._magnet_btn.toggled.connect(self._on_magnet_toggled)
-        lay.addWidget(self._magnet_btn)
-
-        add_btn = QToolButton(bar)
-        add_btn.setText("+ 轨道")
-        add_btn.setMinimumWidth(84)
-        add_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        set_widget_semantic_props(add_btn, role="pill", variant="primary", repolish=False)
-        add_menu = QMenu(add_btn)
-        for kind in BUILTIN_TRACK_KINDS:
-            plugin = BuiltinTrackPlugin(kind)
-            act = add_menu.addAction(f"{plugin.display_name} ({kind.value})")
-            act.triggered.connect(lambda _=False, k=kind: self._vm.add_track(k))
-        add_btn.setMenu(add_menu)
-        lay.addWidget(add_btn)
-
-        lay.addStretch(1)
-
-        zoom_out = self._pill_btn(bar, "−")
-        zoom_out.setFixedWidth(26)
-        zoom_out.clicked.connect(self._vm.zoom_out)
-        lay.addWidget(zoom_out)
-
-        zoom_in = self._pill_btn(bar, "+")
-        zoom_in.setFixedWidth(26)
-        zoom_in.clicked.connect(self._vm.zoom_in)
-        lay.addWidget(zoom_in)
-
-        fit_btn = self._pill_btn(bar, "适配")
-        fit_btn.clicked.connect(lambda: self._vm.zoom_fit(float(max(320, self._canvas.width()))))
-        lay.addWidget(fit_btn)
+        self._pen_btn = QPushButton("画笔绘制 (制作效果)", bar)
+        self._pen_btn.setToolTip("画笔绘制 (制作效果) · Alt 拖动绘制占位片段")
+        self._pen_btn.clicked.connect(lambda checked: self._vm.set_edit_tool("pen" if checked else "select"))
+        self._magnet_btn = QPushButton("磁吸", bar)
+        self._magnet_btn.setToolTip("切换磁吸")
+        self._magnet_btn.clicked.connect(self._on_magnet_toggled)
+        for btn in (self._select_btn, self._pen_btn, self._magnet_btn):
+            btn.setCheckable(True)
+            btn.setFixedHeight(26)
+            lay.addWidget(btn)
+        zoom_controls(
+            bar,
+            lay,
+            self._vm.zoom_out,
+            self._vm.zoom_in,
+            lambda: self._vm.zoom_fit(float(max(320, self._canvas.width()))),
+            shortcuts=False,
+        )
         return bar
 
-    @staticmethod
-    def _icon_tool(
-        parent: QWidget,
-        icon_name: str,
-        tooltip: str,
-        slot: Any,
-        *,
-        checkable: bool = False,
-    ) -> QToolButton:
-        btn = QToolButton(parent)
-        icon = load_toolbar_icon(icon_name, size=14)
-        if not icon.isNull():
-            btn.setIcon(icon)
-        else:
-            btn.setText(tooltip[:1])
-        btn.setToolTip(tooltip)
-        btn.setCheckable(checkable)
-        btn.setFixedSize(26, 24)
-        set_widget_semantic_props(btn, role="tool", density="compact", repolish=False)
-        btn.clicked.connect(slot)
-        return btn
-
-    @staticmethod
-    def _pill_btn(
-        parent: QWidget,
-        text: str,
-        *,
-        checkable: bool = False,
-        checked: bool = False,
-    ) -> QPushButton:
-        btn = QPushButton(text, parent)
-        btn.setCheckable(checkable)
-        btn.setChecked(checked)
-        set_widget_semantic_props(btn, role="pill", active=checked, repolish=False)
-        return btn
-
-    def _on_pen_toggled(self, checked: bool) -> None:
-        self._vm.set_edit_tool("pen" if checked else "select")
+    def _append_track(self, kind: TrackKind) -> Track:
+        track = self._vm.add_track(kind)
+        self._vscroll.setValue(self._vscroll.maximum())
+        return track
 
     def _on_magnet_toggled(self, checked: bool) -> None:
-        self._vm.magnetic_enabled = bool(checked)
-        set_widget_semantic_props(self._magnet_btn, active=bool(checked))
+        self._vm.magnetic_enabled = checked
+
+    def _sync_scrollbars(self) -> None:
+        vm = self._vm
+        tracks = vm.tracks
+        if self._track_source is not tracks:
+            self._track_source = tracks
+            self._canvas.reset_clip_orders()
+            self._viewport_state = ()
+            self._count.setText(f"轨道  {len(tracks)}" if tracks else "轨道")
+        w, h = self._canvas.width(), self._canvas.height()
+        if self._viewport_state == (w, h, vm.px_per_sec, vm.scroll_x_px, vm.scroll_y_px):
+            return
+        self._first_tracks.sync(self._canvas, not tracks)
+        max_y = max(0, len(tracks) * ROW_HEIGHT_PX - h)
+        span = math.ceil(vm.content_duration_s() * vm.px_per_sec)
+        max_x = span - w + min(160, w // 3) if tracks and span > w else 0
+        vm.scroll_x_px = min(vm.scroll_x_px, float(max_x))
+        vm.scroll_y_px = min(vm.scroll_y_px, max_y)
+        self._viewport_state = (w, h, vm.px_per_sec, vm.scroll_x_px, vm.scroll_y_px)
+        sync_scrollbar(self._hscroll, w, max_x, vm.scroll_x_px)
+        sync_scrollbar(self._vscroll, h, max_y, vm.scroll_y_px)
 
     def _sync_header(self) -> None:
-        self._pos_lbl.setText(f"位置 {self._vm.playhead_s:.2f} s")
-        self._tc_readout.setText(self._vm.formatted_playhead())
-        self._tc_badge.setText(f"TC {round(self._vm.timecode_fps)}fps")
-
-        self._play_btn.blockSignals(True)
-        self._play_btn.setChecked(self._vm.is_playing)
-        set_widget_semantic_props(self._play_btn, active=self._vm.is_playing)
-        self._play_btn.blockSignals(False)
-
-        self._rec_btn.blockSignals(True)
-        self._rec_btn.setChecked(self._vm.is_recording)
-        set_widget_semantic_props(
-            self._rec_btn,
-            variant="danger" if self._vm.is_recording else None,
-            active=self._vm.is_recording,
-        )
-        self._rec_btn.blockSignals(False)
-
-        self._pen_btn.blockSignals(True)
-        self._pen_btn.setChecked(self._vm.pen_mode)
-        set_widget_semantic_props(self._pen_btn, active=self._vm.pen_mode)
-        self._pen_btn.blockSignals(False)
-
-        self._select_btn.blockSignals(True)
-        self._select_btn.setChecked(not self._vm.pen_mode)
-        set_widget_semantic_props(self._select_btn, active=not self._vm.pen_mode)
-        self._select_btn.blockSignals(False)
-
-        if self._vm.status_message:
-            self._status.setText(self._vm.status_message)
+        vm = self._vm
+        self._sync_scrollbars()
+        self._tc_readout.setText(vm.formatted_playhead())
+        self._seconds.setText(f"位置 {vm.playhead_s:.2f} s")
+        self._tc_badge.setText(f"TC {vm.timecode_fps:g}fps")
+        self._play_btn.setChecked(vm.is_playing)
+        sync_play_button(self._play_btn, vm.is_playing)
+        sync_record_button(self._rec_btn, vm.is_recording)
+        self._pen_btn.setChecked(vm.pen_mode)
+        self._select_btn.setChecked(not vm.pen_mode)
+        self._magnet_btn.setChecked(vm.magnetic_enabled)
+        self._status.sync(vm.status_message)
 
 
 __all__ = ["MinimalTimelinePanel"]

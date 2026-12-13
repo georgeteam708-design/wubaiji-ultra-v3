@@ -9,11 +9,12 @@ from typing import Any
 
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QKeyEvent
-from PySide6.QtWidgets import QGridLayout, QScrollBar, QToolButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QScrollBar, QToolButton, QVBoxLayout, QWidget
 
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 
 from ._music_assistant import MusicAssistant
+from ._workbench import FirstTrackActions, sync_scrollbar
 from .atmosphere_mode import TimelineAtmosphereController
 from .canvas import TimelineCanvasWidget
 from .ruler import RULER_HEIGHT_PX, TimelineRulerWidget
@@ -45,6 +46,7 @@ class TimelinePanel(QWidget):
         self._toolbar.bind_atmosphere_controller(self._atmosphere)
         self._canvas.set_atmosphere_controller(self._atmosphere)
         self._unsub = self._vm.subscribe(self._sync_scrollbars)
+        self.destroyed.connect(self._unsub)
         self._sync_scrollbars()
 
     @property
@@ -102,16 +104,24 @@ class TimelinePanel(QWidget):
 
         self._music: MusicAssistant | None = None
         self._grid = grid
-        self._corner = QToolButton(grid_host)
+        corner = QWidget(grid_host)
+        corner.setFixedSize(HEADER_WIDTH_PX, RULER_HEIGHT_PX)
+        set_widget_semantic_props(corner, role="panel_header", repolish=False)
+        row = QHBoxLayout(corner)
+        row.setContentsMargins(10, 0, 6, 0)
+        self._count = QLabel("轨道", corner)
+        set_widget_semantic_props(self._count, role="card-title", repolish=False)
+        row.addWidget(self._count, 1)
+        self._corner = QToolButton(corner)
         self._corner.setObjectName("timelineMusicToggle")
-        self._corner.setText("轨道    /    音符卷帘  ▾")
+        self._corner.setText("音符卷帘  ▾")
         self._corner.setCheckable(True)
         self._corner.setEnabled(getattr(self._vm.ctx, "music_guide", None) is not None)
-        self._corner.setFixedSize(HEADER_WIDTH_PX, RULER_HEIGHT_PX)
+        self._corner.setFixedHeight(26)
         self._corner.setToolTip("展开音符卷帘 · 本机转录、MIDI 和 Qwen4 辅助编排")
         self._corner.toggled.connect(self._toggle_music)
-        set_widget_semantic_props(self._corner, role="tool", repolish=False)
-        grid.addWidget(self._corner, 0, 0)
+        row.addWidget(self._corner)
+        grid.addWidget(corner, 0, 0)
 
         self._ruler = TimelineRulerWidget(self._vm, grid_host)
         grid.addWidget(self._ruler, 0, 1)
@@ -121,12 +131,15 @@ class TimelinePanel(QWidget):
 
         self._canvas = TimelineCanvasWidget(self._vm, grid_host)
         grid.addWidget(self._canvas, 2, 1)
+        self._first_tracks = FirstTrackActions(self._canvas, self._vm.add_track)
 
         self._vscroll = QScrollBar(Qt.Orientation.Vertical, grid_host)
+        self._vscroll.setSingleStep(48)
         self._vscroll.valueChanged.connect(lambda v: self._vm.set_scroll(scroll_y_px=float(v)))
         grid.addWidget(self._vscroll, 2, 2)
 
         self._hscroll = QScrollBar(Qt.Orientation.Horizontal, grid_host)
+        self._hscroll.setSingleStep(48)
         self._hscroll.valueChanged.connect(lambda v: self._vm.set_scroll(scroll_x_px=float(v)))
         grid.addWidget(self._hscroll, 3, 1)
 
@@ -139,7 +152,7 @@ class TimelinePanel(QWidget):
             self._music = MusicAssistant(self._vm, self)
             self._music.preview_changed.connect(self._canvas.set_phrase_preview)
             self._grid.addWidget(self._music, 1, 0, 1, 2)
-        self._corner.setText("收起音符卷帘  ▴" if visible else "轨道    /    音符卷帘  ▾")
+        self._corner.setText("音符卷帘  ▴" if visible else "音符卷帘  ▾")
         if not visible:
             self._music.discard_preview()
         self._music.setVisible(visible)
@@ -153,15 +166,14 @@ class TimelinePanel(QWidget):
         total_w = max(0, int(self._vm.content_duration_s() * vp.px_per_sec + 240.0 - vp.viewport_width_px))
         total_h = max(0, self._vm.total_content_height_px() - int(vp.viewport_height_px))
 
-        self._hscroll.blockSignals(True)
-        self._hscroll.setRange(0, total_w)
-        self._hscroll.setValue(int(vp.scroll_x_px))
-        self._hscroll.blockSignals(False)
-
-        self._vscroll.blockSignals(True)
-        self._vscroll.setRange(0, total_h)
-        self._vscroll.setValue(int(vp.scroll_y_px))
-        self._vscroll.blockSignals(False)
+        count = len(self._vm.tracks)
+        self._count.setText(f"轨道  {count}" if count else "轨道")
+        if vp.scroll_y_px > total_h:
+            self._vm.set_scroll(scroll_y_px=float(total_h))
+            return
+        self._first_tracks.sync(self._canvas, not count)
+        sync_scrollbar(self._hscroll, int(vp.viewport_width_px), total_w, vp.scroll_x_px)
+        sync_scrollbar(self._vscroll, int(vp.viewport_height_px), total_h, vp.scroll_y_px)
 
     def _dispatch_key(self, key: int, mods: Qt.KeyboardModifier) -> bool:
         ctrl = bool(mods & Qt.KeyboardModifier.ControlModifier)

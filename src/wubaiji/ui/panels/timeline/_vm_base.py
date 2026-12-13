@@ -14,13 +14,7 @@ from wubaiji.application.project_session import TOPIC_PROJECT_CREATED, TOPIC_PRO
 from wubaiji.domain.audio import AudioFeatures, BeatGrid, MusicStructureEvent
 from wubaiji.domain.enums import PlaybackState, RecordState, TrackKind
 from wubaiji.domain.project import ProjectDocument
-from wubaiji.domain.timeline import (
-    Clip,
-    LoopRegion,
-    TimelineMarker,
-    Track,
-    normalize_lead_seconds,
-)
+from wubaiji.domain.timeline import Clip, LoopRegion, TimelineMarker, Track, normalize_lead_seconds
 
 from ._landmarks import AudioGrid, ClipEdges, GridLines, MarkerIndex, nearest
 from ._vm_types import (
@@ -68,6 +62,8 @@ class _TimelineViewModelBase:
         self._armed_track_ids: set[str] = set()
         self._locked_track_ids: set[str] = set()
         self._expanded_track_ids: set[str] = set()
+        self._row_source: tuple[Track, ...] | None = None
+        self._rows: tuple[TrackLaneRow, ...] = ()
         self._sublane_cache: dict[str, tuple[TrackKind, tuple[Clip, ...], tuple[SubLaneDescriptor, ...]]] = {}
 
         self._beat_grid: BeatGrid | None = None
@@ -139,6 +135,7 @@ class _TimelineViewModelBase:
         self._unsubscribers.clear()
         self._listeners.clear()
         self._sublane_cache.clear()
+        self._row_source, self._rows = None, ()
 
     def subscribe(self, listener: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(listener)
@@ -156,10 +153,11 @@ class _TimelineViewModelBase:
     def set_track_height_resolver(self, resolver: Callable[[Track, int], int] | None) -> None:
         """Register an optional height resolver (e.g. Atmosphere Mode track morphing)."""
         self._track_height_resolver = resolver
-        self._notify()
+        self.notify_layout_changed()
 
     def notify_layout_changed(self) -> None:
-        """Trigger subscriber refresh after external presentation/layout changes."""
+        """Drop shared row geometry when heights, expansion or button state change."""
+        self._row_source, self._rows = None, ()
         self._notify()
 
     def _clear_drag(self) -> None:
@@ -171,6 +169,8 @@ class _TimelineViewModelBase:
         self._clear_drag()
         self._audio_start_s = None
         tracks = get_document_tracks(_doc)
+        if self._row_source is not tracks:
+            self._row_source, self._rows = None, ()
         if self._clip_edges.tracks is not tracks:
             self._clip_edges = ClipEdges(())
         if self._sublane_cache:
@@ -560,11 +560,14 @@ class _TimelineViewModelBase:
         return entry[2]
 
     def track_rows(self) -> tuple[TrackLaneRow, ...]:
-        """Build vertical lane geometry across all visible polymorphic tracks."""
+        """Reuse the immutable projection across playback, scrolling and selection changes."""
+        tracks = self.tracks
+        if self._row_source is tracks:
+            return self._rows
         rows: list[TrackLaneRow] = []
         y_cursor = 0
         registry = getattr(self.ctx, "track_types", None)
-        for idx, track in enumerate(self.tracks):
+        for idx, track in enumerate(tracks):
             default_name, default_color, default_h, default_dmx, default_mid = TRACK_KIND_META.get(
                 track.kind, ("轨道", TRACK_KIND_META[TrackKind.DMX][1], 48, False, False)
             )
@@ -598,7 +601,8 @@ class _TimelineViewModelBase:
                 )
             )
             y_cursor += total_h
-        return tuple(rows)
+        self._row_source, self._rows = tracks, tuple(rows)
+        return self._rows
 
     def total_content_height_px(self) -> int:
         rows = self.track_rows()
@@ -695,7 +699,7 @@ class _TimelineViewModelBase:
             self._armed_track_ids.remove(track_id)
         else:
             self._armed_track_ids.add(track_id)
-        self._notify()
+        self.notify_layout_changed()
         return True
 
     def toggle_lock(self, track_id: str) -> bool:
@@ -712,7 +716,7 @@ class _TimelineViewModelBase:
                 for tid, _, _ in positions.values()
             ):
                 self._clear_drag()
-        self._notify()
+        self.notify_layout_changed()
         return True
 
     def toggle_move_in_dry(self, track_id: str) -> bool:
@@ -736,7 +740,7 @@ class _TimelineViewModelBase:
             self._sublane_cache.pop(track_id, None)
         else:
             self._expanded_track_ids.add(track_id)
-        self._notify()
+        self.notify_layout_changed()
         return True
 
     def is_track_locked(self, track_id: str) -> bool:

@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QWidget
 
 from wubaiji.application.playback_service import compress_wing_spans
 from wubaiji.domain.timeline import Clip
+from wubaiji.ui.theme.motion import animate_float
 from wubaiji.ui.theme.painting import paint_canvas_bed, paint_grid_lines, qcolor
 
 
@@ -19,9 +20,10 @@ class FadeEnvelope(QWidget):
     def __init__(self, parent: QWidget, *, compact: bool = False) -> None:
         super().__init__(parent)
         self.setAccessibleName("淡入与淡出时长占比")
-        self.setFixedHeight(72 if compact else 120)
+        self.setFixedHeight(66 if compact else 120)
         self._spans = (0.0, 0.0, 0.0)
         self._compressed = False
+        self._emphasis = 0.0
 
     def set_clip(self, clip: Clip) -> None:
         _, fade_in, _, fade_out = compress_wing_spans(
@@ -35,6 +37,7 @@ class FadeEnvelope(QWidget):
         compressed = fade_in < clip.fade.fade_in or fade_out < clip.fade.fade_out
         if spans == self._spans and compressed == self._compressed:
             return
+        newly_compressed = compressed and not self._compressed
         self._spans = spans
         self._compressed = compressed
         text = f"淡入 {fade_in:.3f} s，淡出 {fade_out:.3f} s，片段时长 {clip.duration:.3f} s"
@@ -42,6 +45,13 @@ class FadeEnvelope(QWidget):
             text += "。过渡超出片段时长，播放时按比例压缩。"
         self.setToolTip(text)
         self.setAccessibleDescription(text)
+        if newly_compressed and self.isVisible():
+            # Signal the transition without interpolating effective playback values.
+            animate_float(self, "compression", (1.0, 0.0), self._set_emphasis)
+        self.update()
+
+    def _set_emphasis(self, value: float) -> None:
+        self._emphasis = value
         self.update()
 
     @override
@@ -67,19 +77,31 @@ class FadeEnvelope(QWidget):
             fill.lineTo(plot.bottomRight())
             fill.lineTo(plot.bottomLeft())
             tint = QLinearGradient(plot.topLeft(), plot.bottomLeft())
-            tint.setColorAt(0, qcolor("rhine_teal", 102))
-            tint.setColorAt(1, qcolor("rhine_teal", 18))
+            tint.setColorAt(0, qcolor("brand_orange", 90))
+            tint.setColorAt(1, qcolor("brand_orange", 12))
             painter.fillPath(fill, tint)
-            painter.setPen(QPen(qcolor("rhine_teal"), 2))
+            painter.setPen(QPen(qcolor("brand_orange"), 2))
             painter.drawPath(profile)
             painter.setPen(Qt.PenStyle.NoPen)
             painter.setBrush(qcolor("accent"))
+            radius = 3.0 + 2.0 * self._emphasis if self._compressed else 3.0
             for point in (rise, fall):
-                painter.drawEllipse(point, 3, 3)
-            painter.setPen(qcolor("muted"))
+                painter.drawEllipse(point, radius, radius)
             labels = bounds.adjusted(5, self.height() - caption, -5, 0)
-            painter.drawText(labels, Qt.AlignmentFlag.AlignLeft, f"淡入 {fade_in:.2f} s")
-            painter.drawText(labels, Qt.AlignmentFlag.AlignRight, f"淡出 {fade_out:.2f} s")
-            if self._compressed and labels.width() >= 198:
-                painter.setPen(qcolor("accent"))
-                painter.drawText(labels, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, "已压缩")
+            self._draw_caption(painter, labels)
+
+    def _draw_caption(self, painter: QPainter, labels: QRectF) -> None:
+        _, fade_in, fade_out = self._spans
+        left, right = f"淡入 {fade_in:.2f} s", f"淡出 {fade_out:.2f} s"
+        status = "已压缩" if self._compressed else ""
+        advance = self.fontMetrics().horizontalAdvance
+        available = (labels.width() - advance(status)) / 2 - 4
+        if max(advance(left), advance(right)) > available:
+            left, right = f"{fade_in:.2f} s", f"{fade_out:.2f} s"
+        if max(advance(left), advance(right)) <= available:
+            painter.setPen(qcolor("muted"))
+            painter.drawText(labels, Qt.AlignmentFlag.AlignLeft, left)
+            painter.drawText(labels, Qt.AlignmentFlag.AlignRight, right)
+        if status:
+            painter.setPen(qcolor("accent"))
+            painter.drawText(labels, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, status)

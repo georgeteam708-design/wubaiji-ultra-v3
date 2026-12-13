@@ -1,148 +1,228 @@
-"""Thin PySide6 view for the `programme` (节目) workbench panel."""
+"""Programme workbench with independent row selection and timeline activation."""
 
 from __future__ import annotations
 
 from typing import Any, override
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QModelIndex, Qt
+from PySide6.QtGui import QCloseEvent, QResizeEvent
 from PySide6.QtWidgets import (
+    QBoxLayout,
     QHBoxLayout,
     QInputDialog,
     QLabel,
-    QListWidget,
-    QListWidgetItem,
     QPushButton,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
 
+from wubaiji.ui.theme.icons import load_tabler_icon
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
-from wubaiji.ui.widgets import EmptyStateBanner, SearchFilterBar
+from wubaiji.ui.widgets import SearchFilterBar
 
+from ._table import ProgrammeTable
 from .viewmodel import ProgrammeViewModel
 
 
 class ProgrammePanel(QWidget):
-    """Commercial-grade `programme` panel managing show `TimelineProgram` playlists."""
-
     def __init__(self, ctx: Any = None, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("workspace_programme")
         set_widget_semantic_props(self, role="panel", repolish=False)
         self._vm = ProgrammeViewModel(ctx)
+        self._active_id = ""
 
         root = QVBoxLayout(self)
         root.setContentsMargins(6, 6, 6, 6)
         root.setSpacing(6)
-
-        self._summary_label = QLabel("节目列表", self)
-        set_widget_semantic_props(self._summary_label, role="panel-subtitle", repolish=False)
-        root.addWidget(self._summary_label)
-
-        self._search = SearchFilterBar("筛选节目名称…", show_count_badge=True, parent=self)
-        self._search.text_changed.connect(self._vm.set_filter)
-        root.addWidget(self._search)
-
-        self._empty_banner = EmptyStateBanner(
-            "暂无节目",
-            "点击下方「新建」创建一个节目时间线",
-            icon_name="playlist",
-            action_text="新建节目",
-            parent=self,
-        )
-        self._empty_banner.action_clicked.connect(self._on_create)
-        root.addWidget(self._empty_banner, 1)
-
-        self._list = QListWidget(self)
-        self._list.itemDoubleClicked.connect(self._on_activate_item)
-        root.addWidget(self._list, 1)
-
-        btn_row = QHBoxLayout()
-        btn_row.setSpacing(4)
-
-        add_btn = QPushButton("新建", self)
-        set_widget_semantic_props(add_btn, role="pill", variant="primary", repolish=False)
-        add_btn.clicked.connect(self._on_create)
-        btn_row.addWidget(add_btn)
-
-        dup_btn = QPushButton("复制", self)
-        set_widget_semantic_props(dup_btn, role="pill", repolish=False)
-        dup_btn.clicked.connect(self._on_duplicate)
-        btn_row.addWidget(dup_btn)
-
-        ren_btn = QPushButton("重命名", self)
-        set_widget_semantic_props(ren_btn, role="pill", repolish=False)
-        ren_btn.clicked.connect(self._on_rename)
-        btn_row.addWidget(ren_btn)
-
-        del_btn = QPushButton("删除", self)
-        set_widget_semantic_props(del_btn, role="pill", variant="danger", repolish=False)
-        del_btn.clicked.connect(self._on_delete)
-        btn_row.addWidget(del_btn)
-        root.addLayout(btn_row)
-
+        self._toolbar = self._build_toolbar()
+        root.addWidget(self._toolbar)
+        self._empty = self._build_empty_state()
+        root.addWidget(self._empty, 1)
+        self._table = ProgrammeTable(self)
+        self._table.doubleClicked.connect(self._on_activate)
+        self._table.activated.connect(self._on_activate)
+        self._table.selectionModel().selectionChanged.connect(self._sync_actions)
+        root.addWidget(self._table, 1)
         self._unsub = self._vm.subscribe(self._refresh)
+        self.destroyed.connect(self._vm.close)
         self._refresh()
+
+    def _build_toolbar(self) -> QWidget:
+        toolbar = QWidget(self)
+        set_widget_semantic_props(toolbar, role="panel", repolish=False)
+        # The expanded row must not constrain the width of its own compact layout.
+        toolbar.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self._bar = QHBoxLayout(toolbar)
+        self._bar.setContentsMargins(0, 0, 0, 0)
+        self._bar.setSpacing(6)
+        find = QHBoxLayout()
+        self._search = SearchFilterBar("筛选节目名称…", show_count_badge=True, parent=toolbar)
+        self._search.line_edit.setAccessibleName("筛选节目")
+        self._search.line_edit.setToolTip("按节目名称或 ID 筛选")
+        self._search.setMaximumWidth(360)
+        self._search.text_changed.connect(self._vm.set_filter)
+        self._search.search_submitted.connect(self._focus_results)
+        find.addWidget(self._search, 1)
+        find.addStretch()
+        self._new = QPushButton(load_tabler_icon("plus"), "新建", toolbar)
+        self._new.setToolTip("新建节目时间线")
+        set_widget_semantic_props(self._new, variant="primary", repolish=False)
+        self._new.setMinimumHeight(28)
+        self._new.clicked.connect(self._on_create)
+        find.addWidget(self._new)
+        self._bar.addLayout(find, 1)
+
+        self._actions = QHBoxLayout()
+        self._actions.setSpacing(4)
+        self._actions.addStretch()
+        self._switch = QPushButton(load_tabler_icon("switch-horizontal"), "切换", toolbar)
+        self._switch.setToolTip("切换活动时间线，也可双击节目或按回车")
+        self._switch.clicked.connect(self._on_switch)
+        self._duplicate = QPushButton("复制", toolbar)
+        self._duplicate.clicked.connect(self._on_duplicate)
+        self._rename = QPushButton("重命名", toolbar)
+        self._rename.clicked.connect(self._on_rename)
+        self._delete = QPushButton("删除", toolbar)
+        self._delete.clicked.connect(self._on_delete)
+        for button in (self._switch, self._duplicate, self._rename, self._delete):
+            button.setMinimumHeight(28)
+            self._actions.addWidget(button)
+        self._bar.addLayout(self._actions)
+        return toolbar
+
+    def _build_empty_state(self) -> QWidget:
+        empty = QWidget(self)
+        set_widget_semantic_props(empty, role="panel", repolish=False)
+        layout = QVBoxLayout(empty)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(10)
+        layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._hint = QLabel(empty)
+        self._hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        set_widget_semantic_props(self._hint, role="card-title", repolish=False)
+        layout.addWidget(self._hint)
+        self._start = QPushButton(empty)
+        self._start.setMinimumHeight(30)
+        self._start.clicked.connect(self._on_start)
+        layout.addWidget(self._start, 0, Qt.AlignmentFlag.AlignCenter)
+        return empty
 
     @property
     def view_model(self) -> ProgrammeViewModel:
         return self._vm
 
-    def _selected_program_id(self) -> str | None:
-        item = self._list.currentItem()
-        if item is None:
-            return None
-        pid = item.data(Qt.ItemDataRole.UserRole)
-        return str(pid) if pid else None
+    @override
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        super().resizeEvent(event)
+        self._arrange_toolbar()
 
-    def _on_activate_item(self, item: QListWidgetItem) -> None:
-        pid = item.data(Qt.ItemDataRole.UserRole)
-        if pid:
-            self._vm.activate_program(str(pid))
+    def _arrange_toolbar(self) -> None:
+        if self._toolbar.isHidden():
+            return
+        actions_width = self._actions.minimumSize().width()
+        self._toolbar.setMinimumWidth(actions_width)
+        self._search.count_badge.setVisible(self.width() >= 330)
+        compact = self.width() < actions_width + self._new.sizeHint().width() + 260
+        direction = QBoxLayout.Direction.TopToBottom if compact else QBoxLayout.Direction.LeftToRight
+        if self._bar.direction() != direction:
+            self._bar.setDirection(direction)
+            self._toolbar.updateGeometry()
+            if layout := self.layout():
+                layout.activate()
+
+    def _focus_results(self) -> None:
+        if self._table.isVisible():
+            self._table.setFocus()
+
+    def _on_activate(self, index: QModelIndex) -> None:
+        program_id = index.data(Qt.ItemDataRole.UserRole)
+        # Qt can emit both doubleClicked and activated for one gesture.
+        if program_id and program_id != self._active_id:
+            self._vm.activate_program(program_id)
+
+    def _on_switch(self) -> None:
+        selected = self._table.selected()
+        if selected and not selected.is_active:
+            self._vm.activate_program(selected.program_id)
+
+    def _on_start(self) -> None:
+        if self._vm.total_count:
+            self._search.clear()
+            self._search.line_edit.setFocus()
+        else:
+            self._on_create()
+
+    def _reveal(self, program_id: str) -> None:
+        if not self._table.reveal(program_id):
+            self._search.clear()
+            self._table.reveal(program_id)
+        self._focus_results()
 
     def _on_create(self) -> None:
-        self._vm.create_program()
+        self._reveal(self._vm.create_program().program_id)
 
     def _on_duplicate(self) -> None:
-        pid = self._selected_program_id()
-        if pid:
-            self._vm.duplicate_program(pid)
+        selected = self._table.selected()
+        if selected and (copy := self._vm.duplicate_program(selected.program_id)):
+            self._reveal(copy.program_id)
 
     def _on_rename(self) -> None:
-        pid = self._selected_program_id()
-        if not pid:
+        selected = self._table.selected()
+        if not selected:
             return
-        cur = self._list.currentItem()
-        current_name = cur.text().lstrip("★ ").split(" (", 1)[0] if cur is not None else ""
-        text, ok = QInputDialog.getText(self, "重命名节目", "新节目名称:", text=current_name)
-        if ok and text.strip():
-            self._vm.rename_program(pid, text.strip())
+        text, ok = QInputDialog.getText(self, "重命名节目", "新节目名称", text=selected.name)
+        if ok and text.strip() != selected.name and self._vm.rename_program(selected.program_id, text):
+            self._reveal(selected.program_id)
 
     def _on_delete(self) -> None:
-        pid = self._selected_program_id()
-        if pid:
-            self._vm.delete_program(pid)
+        selected = self._table.selected()
+        if selected:
+            self._vm.delete_program(selected.program_id)
+
+    def _sync_actions(self) -> None:
+        selected = self._table.selected()
+        self._switch.setEnabled(selected is not None and not selected.is_active)
+        self._duplicate.setEnabled(selected is not None)
+        self._rename.setEnabled(selected is not None)
+        can_delete = self._vm.total_count > 1
+        self._delete.setEnabled(selected is not None and can_delete)
+        variant = "danger" if self._delete.isEnabled() else ""
+        if self._delete.property("variant") != variant:
+            set_widget_semantic_props(self._delete, variant=variant)
+        self._delete.setToolTip("删除所选节目" if can_delete else "至少保留一个节目")
 
     def _refresh(self) -> None:
         items = self._vm.list_items()
-        self._list.clear()
-        has_items = bool(items)
-        self._empty_banner.setVisible(not has_items)
-        self._list.setVisible(has_items)
-        for row in items:
-            prefix = "★ " if row.is_active else "  "
-            label = f"{prefix}{row.name} ({row.track_count} 轨 / {row.clip_count} Clips)"
-            item = QListWidgetItem(label, self._list)
-            item.setData(Qt.ItemDataRole.UserRole, row.program_id)
-            if row.audio_path:
-                item.setToolTip(f"伴音: {row.audio_path}")
-            if row.is_active:
-                self._list.setCurrentItem(item)
-        self._search.set_count(len(items))
-        self._summary_label.setText(f"共 {len(items)} 个节目 · 双击切换活动时间线")
+        total = self._vm.total_count
+        selected = self._table.selected()
+        active = self._vm.active_program_id()
+        target = selected.program_id if selected and active == self._active_id else active
+        self._active_id = active
+        self._table.programmes.present(items)
+        self._toolbar.setVisible(bool(total))
+        self._table.setVisible(bool(items))
+        self._empty.setVisible(not items)
+        self._search.set_count(len(items), suffix=f" / {total}" if len(items) != total else "")
+        self._search.count_badge.setToolTip(f"共 {len(items)} 个节目 · 双击切换活动时间线")
+        current = self._table.selected()
+        if not items:
+            self._hint.setText("没有匹配的节目" if total else "每个节目都有独立的时间线和伴音")
+            self._start.setText("清除筛选" if total else "新建节目")
+            self._start.setIcon(load_tabler_icon("x" if total else "plus"))
+            variant = "" if total else "primary"
+            if self._start.property("variant") != variant:
+                set_widget_semantic_props(self._start, variant=variant)
+        elif (not current or current.program_id != target) and not (
+            self._table.reveal(target) or self._table.reveal(active)
+        ):
+            self._table.selectRow(0)
+        self._sync_actions()
+        self._arrange_toolbar()
 
     @override
-    def closeEvent(self, event: object) -> None:
+    def closeEvent(self, event: QCloseEvent) -> None:
         self._unsub()
         self._vm.close()
-        super().closeEvent(event)  # type: ignore[arg-type]
+        super().closeEvent(event)

@@ -11,6 +11,7 @@ import msgspec
 
 from wubaiji.application.project_session import create_programme, programmes_with_current_tracks
 from wubaiji.domain.project import ProjectDocument
+from wubaiji.domain.timeline import TimelineProgram
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,15 +35,20 @@ class ProgrammeViewModel:
         self._selection = getattr(ctx, "selection", None)
         self._listeners: list[Callable[[], None]] = []
         self._filter_text: str = ""
+        self._programs: tuple[TimelineProgram, ...] = ()
+        self._current_id = ""
+        self._rows: tuple[ProgrammeItemView, ...] = ()
         self._unsub_session: Callable[[], None] | None = None
         if self._session is not None and hasattr(self._session, "subscribe_changes"):
-            self._unsub_session = self._session.subscribe_changes(lambda _doc: self._notify())
+            self._unsub_session = self._session.subscribe_changes(self._on_document)
 
     def close(self) -> None:
         if self._unsub_session is not None:
             self._unsub_session()
             self._unsub_session = None
         self._listeners.clear()
+        self._programs = ()
+        self._rows = ()
 
     def dispose(self) -> None:
         self.close()
@@ -80,16 +86,28 @@ class ProgrammeViewModel:
             return active.id
         return doc.metadata.current_program_id
 
-    def list_items(self) -> tuple[ProgrammeItemView, ...]:
-        doc = self._doc()
+    @property
+    def total_count(self) -> int:
+        return len(self._doc().programs)
+
+    def _on_document(self, doc: ProjectDocument) -> None:
+        if self._listeners and self._update_rows(doc):
+            self._notify()
+
+    def _update_rows(self, doc: ProjectDocument) -> bool:
+        """Reuse immutable programme projections across edits, switches and searches."""
+        if doc.programs is self._programs and doc.metadata.current_program_id == self._current_id:
+            return False
         active_id = self.active_program_id()
         rows: list[ProgrammeItemView] = []
-        for prog in doc.programs:
+        for index, prog in enumerate(doc.programs):
+            is_active = prog.id == active_id
             if (
-                self._filter_text
-                and self._filter_text not in prog.name.lower()
-                and self._filter_text not in prog.id.lower()
+                index < len(self._programs)
+                and self._programs[index] is prog
+                and self._rows[index].is_active == is_active
             ):
+                rows.append(self._rows[index])
                 continue
             rows.append(
                 ProgrammeItemView(
@@ -98,10 +116,23 @@ class ProgrammeViewModel:
                     track_count=len(prog.tracks),
                     clip_count=sum(len(t.clips) for t in prog.tracks),
                     audio_path=prog.audio_path,
-                    is_active=prog.id == active_id,
+                    is_active=is_active,
                 )
             )
-        return tuple(rows)
+        self._programs = doc.programs
+        self._current_id = doc.metadata.current_program_id
+        projected = tuple(rows)
+        if projected == self._rows:
+            return False
+        self._rows = projected
+        return True
+
+    def list_items(self) -> tuple[ProgrammeItemView, ...]:
+        self._update_rows(self._doc())
+        query = self._filter_text
+        if not query:
+            return self._rows
+        return tuple(row for row in self._rows if query in row.name.lower() or query in row.program_id.lower())
 
     def _commit(self, new_doc: ProjectDocument, label: str) -> None:
         if self._session is not None and hasattr(self._session, "replace_document"):

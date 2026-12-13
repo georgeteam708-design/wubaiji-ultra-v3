@@ -8,7 +8,7 @@ Design invariants:
     `保存机位`, Grid/Angle Snap, Coordinate Space (`世界`/`局部`), Overlay toggles (`网格`/`视锥`/`HUD`),
     Category Visibility menu (`显示 ▾`), responsive `⋯ 更多` overflow at narrow widths, and
     3-pill Render Style segmented bar (`3A 幻想` | `2D 平面` | `原神卡通`) + `绘本笔触`.
-  - Left vertical transform gizmo rail (`role="gizmo_rail"`): Select / Move / Rotate / Scale
+  - Vertical transform gizmo rail (`role="gizmo_rail"`): Select / Move / Rotate / Scale
     + `X`/`Y`/`Z` colored axis lock chips.
 - Stable child native HWND (`WA_NativeWindow`) survives ADS dock reparenting and Classic <-> Minimal
   380ms FLIP transitions with 0 DX12 black frames.
@@ -23,6 +23,7 @@ from typing import Any
 from PySide6.QtCore import QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup, QHideEvent, QResizeEvent, QShowEvent
 from PySide6.QtWidgets import (
+    QBoxLayout,
     QButtonGroup,
     QComboBox,
     QHBoxLayout,
@@ -40,6 +41,7 @@ from wubaiji.ui.theme.icons import load_tabler_icon
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 from wubaiji.ui.theme.tokens import EDITOR_IVORY
 
+from ._dx12_gizmo_rail import GizmoRail
 from ._dx12_viewport_helpers import (
     _VISUAL_MODE_PILL_SPECS,
     CAMERA_PRESET_WIRE_MAP,
@@ -123,8 +125,6 @@ class Dx12ViewportWidget(QWidget):
         self._mode_menu_actions: dict[Visual3DMode, QAction] = {}
         self._kuwahara_menu_action: QAction | None = None
         self._overlay_buttons: dict[str, QToolButton] = {}
-        self._gizmo_buttons: dict[str, QToolButton] = {}
-        self._axis_buttons: dict[str, QToolButton] = {}
         self._secondary_toolbar_widgets: list[QWidget] = []
 
         root = QVBoxLayout(self)
@@ -135,10 +135,13 @@ class Dx12ViewportWidget(QWidget):
         root.addWidget(self._toolbar)
 
         body = QHBoxLayout()
+        self._viewport_body = body
         body.setContentsMargins(0, 0, 0, 0)
         body.setSpacing(0)
 
-        self._gizmo_rail = self._build_gizmo_rail()
+        self._gizmo_rail = GizmoRail(self._gizmo_mode, self)
+        self._gizmo_rail.tool_selected.connect(self._set_gizmo_mode)
+        self._gizmo_rail.axis_changed.connect(self._set_axis_lock)
         body.addWidget(self._gizmo_rail)
 
         self._surface = _NativeHwndSurface(self)
@@ -178,7 +181,7 @@ class Dx12ViewportWidget(QWidget):
         self._camera_combo = QComboBox(bar)
         self._camera_combo.setObjectName("Viewport_Active_Camera")
         self._camera_combo.setToolTip("选择当前 3D 视口机位")
-        self._camera_combo.addItem(load_tabler_icon("eye", size=14, color=ink), "自由编辑视角", "")
+        self._camera_combo.addItem(load_tabler_icon("eye", size=14, color=ink), "自由视角", "")
         self._camera_combo.activated.connect(self._on_camera_combo_activated)
         lay.addWidget(self._camera_combo)
 
@@ -356,50 +359,6 @@ class Dx12ViewportWidget(QWidget):
         kuwahara_act.setEnabled(self._visual_mode == Visual3DMode.ANIME_GENSHIN)
         kuwahara_act.toggled.connect(self._on_kuwahara_toggled)
         self._kuwahara_menu_action = kuwahara_act
-
-    def _build_gizmo_rail(self) -> QWidget:
-        ink = EDITOR_IVORY["ink"]
-        rail = QWidget(self)
-        rail.setObjectName("dx12_gizmo_rail")
-        rail.setFixedWidth(36)
-        set_widget_semantic_props(rail, role="gizmo_rail", repolish=False)
-
-        lay = QVBoxLayout(rail)
-        lay.setContentsMargins(4, 6, 4, 6)
-        lay.setSpacing(5)
-
-        self._gizmo_group = QButtonGroup(rail)
-        self._gizmo_group.setExclusive(True)
-        for key, icon_name, tip in GIZMO_TOOL_SPECS:
-            btn = QToolButton(rail)
-            btn.setObjectName(f"Viewport_Gizmo_{key}")
-            btn.setCheckable(True)
-            btn.setChecked(key == self._gizmo_mode)
-            btn.setIcon(load_tabler_icon(icon_name, size=15, color=ink))
-            btn.setIconSize(QSize(15, 15))
-            btn.setToolTip(tip)
-            set_widget_semantic_props(btn, role="gizmo_tool", active=(key == self._gizmo_mode), repolish=False)
-            btn.clicked.connect(lambda _c=False, g=key: self._set_gizmo_mode(g))
-            self._gizmo_group.addButton(btn)
-            lay.addWidget(btn)
-            self._gizmo_buttons[key] = btn
-
-        lay.addSpacing(6)
-
-        for axis in ("x", "y", "z"):
-            chip = QToolButton(rail)
-            chip.setObjectName(f"Viewport_Axis_{axis.upper()}")
-            chip.setText(axis.upper())
-            chip.setCheckable(True)
-            chip.setToolTip(f"锁定 {axis.upper()} 轴变换")
-            chip.setProperty("axis", axis)
-            set_widget_semantic_props(chip, role="axis_chip", repolish=False)
-            chip.toggled.connect(lambda chk, ax=axis: self._on_axis_chip_toggled(ax, chk))
-            lay.addWidget(chip)
-            self._axis_buttons[axis] = chip
-
-        lay.addStretch(1)
-        return rail
 
     def minimumSizeHint(self) -> QSize:  # noqa: N802
         return QSize(220, 160)
@@ -620,8 +579,6 @@ class Dx12ViewportWidget(QWidget):
 
     def _set_gizmo_mode(self, mode: str) -> None:
         self._gizmo_mode = mode
-        for key, btn in self._gizmo_buttons.items():
-            set_widget_semantic_props(btn, active=(key == mode))
         self._submit_wire(
             encode_cmd_set_viewport_tools(
                 tool=mode,
@@ -631,16 +588,8 @@ class Dx12ViewportWidget(QWidget):
         )
         self.gizmo_mode_changed.emit(mode)
 
-    def _on_axis_chip_toggled(self, axis: str, checked: bool) -> None:
-        if checked:
-            for other, btn in self._axis_buttons.items():
-                if other != axis and btn.isChecked():
-                    btn.blockSignals(True)
-                    btn.setChecked(False)
-                    btn.blockSignals(False)
-            self._axis_lock = axis
-        elif self._axis_lock == axis:
-            self._axis_lock = ""
+    def _set_axis_lock(self, axis: str) -> None:
+        self._axis_lock = axis
         self._submit_wire(
             encode_cmd_set_viewport_tools(
                 tool=self._gizmo_mode,
@@ -653,6 +602,11 @@ class Dx12ViewportWidget(QWidget):
     def show_edit_tools(self, visible: bool) -> None:
         self._toolbar.setVisible(visible)
         self._gizmo_rail.setVisible(visible)
+
+    def set_stage_navigation(self, active: bool) -> None:
+        """Keep the live surface and its dimensions while clearing the stage's left navigation."""
+        direction = QBoxLayout.Direction.RightToLeft if active else QBoxLayout.Direction.LeftToRight
+        self._viewport_body.setDirection(direction)
 
     def camera_preset(self, key: str) -> None:
         self._activate_camera_preset(key)

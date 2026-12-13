@@ -31,23 +31,36 @@ _REST_AMBIENT_PHASE: Final[float] = 0.35
 _MAX_TRACK_ORDERS: Final[int] = 128
 
 
-class _ClipOrder:
+class ClipOrder:
     """One stable timeline order for an immutable track snapshot."""
 
-    def __init__(self, clips: tuple[Clip, ...]) -> None:
+    def __init__(self, clips: tuple[Clip, ...], *, score: bool = True) -> None:
         self.source = clips
         self.ordered = tuple(sorted(clips, key=lambda clip: clip.start_time))
+        # Imported Minimal tracks can stack later document entries on top of earlier ones.
+        self._stack: dict[int, int] = {}
+        if not score and any(a is not b for a, b in zip(clips, self.ordered, strict=True)):
+            self._stack = {id(clip): index for index, clip in enumerate(clips)}
         self.starts = tuple(clip.start_time for clip in self.ordered)
         self.prefix_ends: list[float] = []
         self.previous: dict[str, Clip] = {}
         reach = -inf
         for i, current in enumerate(self.ordered):
-            if i:
+            if score and i:
                 self.previous.setdefault(current.id, self.ordered[i - 1])
             reach = max(reach, current.end_time)
-            if current.timing.hold_mode != HoldMode.NONE:
+            if score and current.timing.hold_mode != HoldMode.NONE:
                 reach = max(reach, self.starts[i + 1] if i + 1 < len(self.starts) else inf)
             self.prefix_ends.append(reach)
+
+    def visible(self, start: float, end: float) -> tuple[Clip, ...]:
+        """Binary-search a closed interval, retaining clips overlapping from the left."""
+        left = bisect_left(self.prefix_ends, start)
+        right = bisect_right(self.starts, end, lo=left)
+        candidates = self.ordered[left:right]
+        if self._stack:
+            return tuple(sorted(candidates, key=lambda clip: self._stack[id(clip)]))
+        return candidates
 
 
 def _is_instant_motion() -> bool:
@@ -151,7 +164,7 @@ class TimelineAtmosphereController(QObject):
         self._phase: float = _REST_AMBIENT_PHASE
         self._clip_channels: dict[str, str] = {}
         self._score_cache = ClipScoreCache()
-        self._orders: OrderedDict[str, _ClipOrder] = OrderedDict()
+        self._orders: OrderedDict[str, ClipOrder] = OrderedDict()
         self._document_id = id(getattr(vm, "document", None))
         self._mode_switch: SegmentSwitchWidget | None = None
         self._unit_switch: SegmentSwitchWidget | None = None
@@ -280,14 +293,14 @@ class TimelineAtmosphereController(QObject):
             self.invalidate_cache()
         return project
 
-    def _clip_order(self, track: Track) -> _ClipOrder:
+    def _clip_order(self, track: Track) -> ClipOrder:
         order = self._orders.get(track.id)
         if order is None or order.source is not track.clips:
             if order is not None:
                 # Preview revisions may keep the project and predecessor IDs
                 # unchanged while replacing the previous channel's end value.
                 self._score_cache.invalidate()
-            order = _ClipOrder(track.clips)
+            order = ClipOrder(track.clips)
             self._orders[track.id] = order
         self._orders.move_to_end(track.id)
         if len(self._orders) > _MAX_TRACK_ORDERS:
@@ -308,10 +321,7 @@ class TimelineAtmosphereController(QObject):
         self._sync_document()
         if end < start:
             return ()
-        order = self._clip_order(track)
-        left = bisect_left(order.prefix_ends, start)
-        right = bisect_right(order.starts, end, lo=left)
-        return order.ordered[left:right]
+        return self._clip_order(track).visible(start, end)
 
     def drag_candidates(self, track: Track, start: float, end: float, moving: Mapping[str, float]) -> tuple[Clip, ...]:
         """Include the preceding hold and moved sources even when they begin offscreen."""
@@ -360,6 +370,7 @@ class TimelineAtmosphereController(QObject):
 
 __all__ = [
     "ATMOSPHERE_TRACK_HEIGHT",
+    "ClipOrder",
     "SegmentSwitchWidget",
     "TimelineAtmosphereController",
 ]

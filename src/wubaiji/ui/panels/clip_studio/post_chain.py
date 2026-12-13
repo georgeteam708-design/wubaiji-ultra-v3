@@ -31,6 +31,10 @@ class PostChain(QWidget):
         tree.setObjectName("clipPostChain")
         tree.setAccessibleName("后处理程序及输出通道")
         tree.setHeaderLabels(["启用 / 程序", "输出通道"])
+        header_item = tree.headerItem()
+        if header_item is not None:
+            for column in range(tree.columnCount()):
+                header_item.setToolTip(column, header_item.text(column))
         tree.setRootIsDecorated(False)
         tree.setUniformRowHeights(True)
         tree.setAlternatingRowColors(True)
@@ -43,8 +47,20 @@ class PostChain(QWidget):
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Fixed)
         tree.setColumnWidth(1, 92)
+        header.sectionResized.connect(self._fit_heading)
         tree.itemChanged.connect(self._on_changed)
         self._stack.addWidget(tree)
+
+    def _fit_heading(self, column: int, _old: int, width: int) -> None:
+        item = self._tree.headerItem()
+        if item is None:
+            return
+        title = item.toolTip(column)
+        metrics = self._tree.header().fontMetrics()
+        if width < metrics.horizontalAdvance(title) + metrics.height():
+            title = title.replace(" / ", " /\n").replace("输出通道", "输出\n通道")
+        if item.text(column) != title:
+            item.setText(column, title)
 
     def set_programs(self, programs: tuple[ClipPostProgram, ...]) -> None:
         """Reconcile rows in place, preserving scroll position and keyboard focus."""

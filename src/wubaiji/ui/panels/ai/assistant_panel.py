@@ -15,7 +15,10 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QPlainTextEdit,
     QPushButton,
-    QSplitter,
+    QScrollArea,
+    QSizePolicy,
+    QStackedWidget,
+    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
@@ -23,7 +26,6 @@ from PySide6.QtWidgets import (
 from wubaiji.ui.panels.ai.connection_widget import AIConnectionWidget
 from wubaiji.ui.panels.ai.viewmodel import AIViewModel
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
-from wubaiji.ui.widgets.common_chrome import EmptyStateBanner
 
 
 class AIAssistantPanel(QWidget):
@@ -59,78 +61,116 @@ class AIAssistantPanel(QWidget):
         root.setContentsMargins(6, 6, 6, 6)
         root.setSpacing(6)
 
-        self._connection = AIConnectionWidget(self._vm, self)
-        root.addWidget(self._connection)
+        self._tabs = QTabWidget(self)
+        self._tabs.setObjectName("aiWorkspace")
+        self._tabs.setAccessibleName("助手工作区")
+        set_widget_semantic_props(self._tabs, role="subtabs", repolish=False)
+        self._conversation = QStackedWidget(self._tabs)
+        self._welcome_card = self._start_page()
+        self._conversation.addWidget(self._welcome_card)
+        self._chat_log = QPlainTextEdit(self._conversation)
+        self._chat_log.setReadOnly(True)
+        self._chat_log.setAccessibleName("助手对话记录")
+        self._conversation.addWidget(self._chat_log)
+        self._tabs.addTab(self._conversation, "对话")
+        self._tabs.addTab(self._audit_page(), "操作记录")
 
-        self._welcome_card = QFrame(self)
-        set_widget_semantic_props(self._welcome_card, role="card", repolish=False)
-        wlay = QVBoxLayout(self._welcome_card)
-        wlay.setContentsMargins(8, 8, 8, 8)
-        wlay.setSpacing(6)
-        self._welcome_banner = EmptyStateBanner(
-            "雾白纪 AI 创作助手",
-            "选择下方快捷指令，或输入局部灯水效果生成 / Clip 精调需求",
-            icon_name="message-chatbot",
-            icon_size=28,
-            parent=self._welcome_card,
-        )
-        wlay.addWidget(self._welcome_banner)
+        # The model form can be taller than a collapsed stage sheet. Only the
+        # form scrolls, so switching pages never displaces the shared composer.
+        settings = QScrollArea(self._tabs)
+        settings.setWidgetResizable(True)
+        settings.setFrameShape(QFrame.Shape.NoFrame)
+        self._connection = AIConnectionWidget(self._vm, settings)
+        settings.setWidget(self._connection)
+        self._tabs.addTab(settings, "模型连接")
+        self._connection.provider_changed.connect(self._display_provider)
+        self._display_provider(self._vm.selected_provider_id)
+        root.addWidget(self._tabs, 1)
+        root.addLayout(self._composer())
+
+    def _display_provider(self, provider_id: str) -> None:
+        option = next((p for p in self._vm.list_providers() if p.provider_id == provider_id), None)
+        caption = "请选择模型"
+        if option:
+            status = "可用" if option.available else "未就绪"
+            caption = f"{option.display_name} · {status}"
+        self._provider_label.setText(caption)
+        self._provider_label.setToolTip(caption)
+        self._tabs.setTabToolTip(2, caption)
+
+    def _start_page(self) -> QFrame:
+        page = QFrame(self._conversation)
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(8)
+        layout.addStretch()
+        heading = QLabel("从当前选区开始", page)
+        heading.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        set_widget_semantic_props(heading, role="card-title", repolish=False)
+        layout.addWidget(heading)
+        self._provider_label = QLabel(page)
+        self._provider_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._provider_label.setTextFormat(Qt.TextFormat.PlainText)
+        self._provider_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        set_widget_semantic_props(self._provider_label, role="muted", repolish=False)
+        layout.addWidget(self._provider_label)
         chips = QHBoxLayout()
+        chips.addStretch()
         for label, prompt, mode in (
             ("核对选中设备", "核对当前选中设备的通道配置与空闲地址", "layout_refine"),
             ("优化淡入淡出", "将当前选区 Clip 淡入淡出平滑至 0.4s", "clip_post_refine"),
             ("创作喷泉律动", "创作一段水柱随主拍递增涟漪效果", "effect_v3_create"),
         ):
-            chip = QPushButton(label, self._welcome_card)
+            chip = QPushButton(label, page)
+            chip.setToolTip(prompt)
             set_widget_semantic_props(chip, role="pill", repolish=False)
             chip.clicked.connect(lambda _c=False, p=prompt, m=mode: self._apply_starter(p, m))
             chips.addWidget(chip)
-        wlay.addLayout(chips)
-        root.addWidget(self._welcome_card)
+        chips.addStretch()
+        layout.addLayout(chips)
+        layout.addStretch()
+        return page
 
-        splitter = QSplitter(Qt.Orientation.Vertical, self)
-        self._chat_log = QPlainTextEdit(splitter)
-        self._chat_log.setReadOnly(True)
-        self._chat_log.setPlaceholderText("输入局部效果生成、Clip 后处理精调或工具指令…")
-        splitter.addWidget(self._chat_log)
+    def _audit_page(self) -> QWidget:
+        page = QWidget(self._tabs)
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(6, 6, 6, 6)
+        self._audit_list = QListWidget(page)
+        self._audit_list.setAccessibleName("助手操作记录")
+        self._audit_empty = QLabel("暂无操作记录", page)
+        self._audit_empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        set_widget_semantic_props(self._audit_empty, role="muted", repolish=False)
+        layout.addWidget(self._audit_empty, 1)
+        self._audit_list.hide()
+        layout.addWidget(self._audit_list, 1)
+        rollback = QPushButton("撤销选中操作", page)
+        set_widget_semantic_props(rollback, role="pill", repolish=False)
+        rollback.setEnabled(False)
+        self._audit_list.currentRowChanged.connect(lambda row: rollback.setEnabled(row >= 0))
+        rollback.clicked.connect(self._rollback_selected)
+        layout.addWidget(rollback, 0, Qt.AlignmentFlag.AlignRight)
+        return page
 
-        audit_box = QWidget(splitter)
-        set_widget_semantic_props(audit_box, role="inspector", repolish=False)
-        audit_lay = QVBoxLayout(audit_box)
-        audit_lay.setContentsMargins(6, 6, 6, 6)
-        audit_bar = QHBoxLayout()
-        hdr = QLabel("FastMCP PolicyGate 审计与回滚:", audit_box)
-        set_widget_semantic_props(hdr, role="zone-header", repolish=False)
-        audit_bar.addWidget(hdr, 1)
-        rollback_btn = QPushButton("撤销选中操作 (Undo)", audit_box)
-        set_widget_semantic_props(rollback_btn, role="pill", repolish=False)
-        rollback_btn.clicked.connect(self._rollback_selected)
-        audit_bar.addWidget(rollback_btn)
-        audit_lay.addLayout(audit_bar)
-
-        self._audit_list = QListWidget(audit_box)
-        audit_lay.addWidget(self._audit_list, 1)
-        splitter.addWidget(audit_box)
-        splitter.setSizes([240, 140])
-        root.addWidget(splitter, 1)
-
-        input_bar = QHBoxLayout()
+    def _composer(self) -> QHBoxLayout:
+        row = QHBoxLayout()
         self._mode_combo = QComboBox(self)
-        self._mode_combo.addItem("生成效果 (effect_v3_create)", "effect_v3_create")
-        self._mode_combo.addItem("选区精调 (clip_post_refine)", "clip_post_refine")
-        self._mode_combo.addItem("布局辅助 (layout_refine)", "layout_refine")
-        input_bar.addWidget(self._mode_combo)
+        self._mode_combo.setAccessibleName("助手任务")
+        self._mode_combo.addItem("生成效果", "effect_v3_create")
+        self._mode_combo.addItem("选区精调", "clip_post_refine")
+        self._mode_combo.addItem("布局辅助", "layout_refine")
+        row.addWidget(self._mode_combo)
 
         self._prompt_edit = QLineEdit(self)
+        self._prompt_edit.setAccessibleName("助手指令")
         self._prompt_edit.setPlaceholderText("描述局部灯水效果或通道微调需求…")
         self._prompt_edit.returnPressed.connect(self._send_prompt)
-        input_bar.addWidget(self._prompt_edit, 1)
+        row.addWidget(self._prompt_edit, 1)
 
-        send_btn = QPushButton("执行", self)
-        set_widget_semantic_props(send_btn, role="pill", variant="primary", repolish=False)
-        send_btn.clicked.connect(self._send_prompt)
-        input_bar.addWidget(send_btn)
-        root.addLayout(input_bar)
+        send = QPushButton("执行", self)
+        set_widget_semantic_props(send, role="pill", variant="primary", repolish=False)
+        send.clicked.connect(self._send_prompt)
+        row.addWidget(send)
+        return row
 
     def _apply_starter(self, prompt: str, mode_id: str) -> None:
         idx = self._mode_combo.findData(mode_id)
@@ -162,7 +202,9 @@ class AIAssistantPanel(QWidget):
             target_clip_id=clip_id,
             target_track_id=track_id,
         )
+        self._tabs.setCurrentWidget(self._conversation)
         self._refresh_views()
+        self._prompt_edit.setFocus()
 
     def _rollback_selected(self) -> None:
         it = self._audit_list.currentItem()
@@ -173,11 +215,14 @@ class AIAssistantPanel(QWidget):
             self._refresh_views()
 
     def _refresh_views(self) -> None:
-        self._welcome_card.setVisible(len(self._vm.messages) == 0)
+        self._conversation.setCurrentWidget(self._chat_log if self._vm.messages else self._welcome_card)
         lines = [f"[{m.role}] {m.text}" for m in self._vm.messages]
         self._chat_log.setPlainText("\n".join(lines))
 
+        self._chat_log.verticalScrollBar().setValue(self._chat_log.verticalScrollBar().maximum())
         self._audit_list.clear()
+        self._audit_empty.setVisible(not self._vm.audits)
+        self._audit_list.setVisible(bool(self._vm.audits))
         for audit in self._vm.audits:
             rb = " [已回滚]" if audit.rolled_back else ""
             item = QListWidgetItem(

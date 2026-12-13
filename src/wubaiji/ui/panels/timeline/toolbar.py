@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import override
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QResizeEvent
 from PySide6.QtWidgets import (
     QComboBox,
@@ -18,40 +18,17 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from wubaiji.domain.enums import TrackKind
-from wubaiji.ui.theme.icons import load_tabler_icon, load_toolbar_icon
+from wubaiji.ui.theme.icons import load_toolbar_icon
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 
+from ._workbench import add_track_button, icon_button, sync_play_button, sync_record_button, zoom_controls
 from .atmosphere_mode import SegmentSwitchWidget, TimelineAtmosphereController
 from .viewmodel import (
-    ALL_CANONICAL_TRACK_KINDS,
     MAGNETIC_TARGET_LABELS,
     SNAP_LABELS,
     SNAP_MODES,
-    TRACK_KIND_META,
     TimelineViewModel,
 )
-
-
-def _icon_btn(
-    icon_key: str,
-    tooltip: str,
-    parent: QWidget,
-    *,
-    object_name: str = "",
-    checkable: bool = False,
-    use_toolbar_map: bool = True,
-) -> QToolButton:
-    btn = QToolButton(parent)
-    if object_name:
-        btn.setObjectName(object_name)
-    btn.setCheckable(checkable)
-    btn.setToolTip(tooltip)
-    btn.setIcon(load_toolbar_icon(icon_key, size=14) if use_toolbar_map else load_tabler_icon(icon_key, size=14))
-    btn.setIconSize(QSize(14, 14))
-    btn.setFixedSize(26, 24)
-    set_widget_semantic_props(btn, role="tool", density="compact", repolish=False)
-    return btn
 
 
 class TimelineToolbarWidget(QWidget):
@@ -61,9 +38,8 @@ class TimelineToolbarWidget(QWidget):
         super().__init__(parent)
         self._vm = vm
         self.setObjectName("timelineToolbar")
-        set_widget_semantic_props(self, role="panel_header", density="compact", repolish=False)
+        set_widget_semantic_props(self, role="panel_header", repolish=False)
         self._secondary_controls: list[QWidget] = []
-        self._playing: bool | None = None
         self._build_ui()
         self._unsub = vm.subscribe(self._sync_from_vm)
         self.destroyed.connect(self._unsub)
@@ -77,7 +53,31 @@ class TimelineToolbarWidget(QWidget):
     @override
     def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)
-        compact = self.width() < 620
+        self._adapt_width()
+
+    @override
+    def event(self, event: QEvent) -> bool:
+        if event.type() == QEvent.Type.LayoutRequest:
+            self._adapt_width()
+        return super().event(event)
+
+    def _adapt_width(self) -> None:
+        # The same logical dock width can have very different system and editor font sizes.
+        budget = self.width() - 12
+        current = max(self._options_btn.minimumWidth(), self._options_btn.sizeHint().width())
+        # Compare with normal spacing even when already compact, to avoid resize oscillation.
+        regular_gaps = (self._tools.count() - 2) * (4 - self._tools.spacing())
+        tight = budget < self._tools.sizeHint().width() - current + 80 + regular_gaps
+        spacing = 1 if tight else 4
+        if self._tools.spacing() != spacing:
+            self._tools.setSpacing(spacing)
+        style = Qt.ToolButtonStyle.ToolButtonIconOnly if tight else Qt.ToolButtonStyle.ToolButtonTextOnly
+        if self._options_btn.toolButtonStyle() != style:
+            self._options_btn.setToolButtonStyle(style)
+        minimum = 36 if tight else 60
+        if self._options_btn.minimumWidth() != minimum:
+            self._options_btn.setMinimumWidth(minimum)
+        compact = self.width() < 620 or (tight and self._unit_switch.isVisible())
         for widget in self._secondary_controls:
             widget.setVisible(not compact)
 
@@ -98,53 +98,54 @@ class TimelineToolbarWidget(QWidget):
         root.setContentsMargins(6, 4, 6, 4)
         root.setSpacing(4)
         root.addLayout(self._build_transport_row())
-        root.addLayout(self._build_tools_row())
+        self._tools = self._build_tools_row()
+        root.addLayout(self._tools)
 
     def _build_transport_row(self) -> QHBoxLayout:
         row = QHBoxLayout()
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(4)
 
-        self._prev_btn = _icon_btn("skip_back", "回到起点", self)
+        self._prev_btn = icon_button("skip_back", "回到起点", self)
         self._prev_btn.clicked.connect(lambda: self._vm.scrub_to(0.0))
         row.addWidget(self._prev_btn)
 
-        self._play_btn = _icon_btn("play", "播放 / 暂停 (Space)", self, object_name="timelinePlayBtn")
+        self._play_btn = icon_button("play", "播放 / 暂停 (Space)", self, object_name="timelinePlayBtn")
         self._play_btn.clicked.connect(self._vm.toggle_play_pause)
         row.addWidget(self._play_btn)
 
-        self._play_btn.setFixedWidth(38)
-
-        self._stop_btn = _icon_btn("stop", "停止并归零", self, object_name="timelineStopBtn")
+        self._stop_btn = icon_button("stop", "停止并归零", self, object_name="timelineStopBtn")
         self._stop_btn.clicked.connect(self._vm.stop)
         row.addWidget(self._stop_btn)
 
-        self._rec_btn = _icon_btn("record", "录制模式", self, object_name="timelineRecordBtn", checkable=True)
+        self._rec_btn = icon_button("record", "录制模式", self, object_name="timelineRecordBtn", checkable=True)
         self._rec_btn.clicked.connect(self._vm.toggle_record)
         row.addWidget(self._rec_btn)
 
-        self._next_btn = _icon_btn("skip_forward", "跳到末尾", self)
+        self._next_btn = icon_button("skip_forward", "跳到末尾", self)
         self._next_btn.clicked.connect(lambda: self._vm.scrub_to(self._vm.content_duration_s()))
         row.addWidget(self._next_btn)
 
         row.addSpacing(6)
         self._tc_edit = QLineEdit("00:00.00", self)
         self._tc_edit.setObjectName("timelineTimecodeJump")
-        self._tc_edit.setFixedSize(108, 24)
+        self._tc_edit.setFixedSize(116, 26)
+        self._tc_edit.setAccessibleName("跳转时间码")
         self._tc_edit.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._tc_edit.setToolTip("输入时间码并按回车跳转 (MM:SS.ff)")
         self._tc_edit.returnPressed.connect(self._on_tc_return)
+        self._tc_edit.editingFinished.connect(self._restore_timecode)
         row.addWidget(self._tc_edit)
 
         self._pos_readout = QLabel("0.00 s", self)
-        self._pos_readout.setFixedWidth(84)
+        self._pos_readout.setFixedWidth(88)
         self._secondary_controls.append(self._pos_readout)
         self._pos_readout.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        set_widget_semantic_props(self._pos_readout, role="readout", repolish=False)
+        set_widget_semantic_props(self._pos_readout, role="muted", repolish=False)
         row.addWidget(self._pos_readout)
 
         self._fps_badge = QLabel("TC 25fps", self)
-        set_widget_semantic_props(self._fps_badge, role="badge", repolish=False)
+        set_widget_semantic_props(self._fps_badge, role="muted", repolish=False)
         row.addWidget(self._fps_badge)
         self._secondary_controls.append(self._fps_badge)
 
@@ -178,30 +179,17 @@ class TimelineToolbarWidget(QWidget):
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(4)
 
-        self._add_track_btn = QToolButton(self)
-        self._add_track_btn.setObjectName("timelineAddTrackBtn")
-        self._add_track_btn.setText("+ 轨道")
-        self._add_track_btn.setFixedHeight(24)
-        self._add_track_btn.setMinimumWidth(86)
-        self._add_track_btn.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
-        set_widget_semantic_props(self._add_track_btn, role="pill", variant="primary", repolish=False)
-        self._add_track_btn.clicked.connect(lambda: self._vm.add_track(TrackKind.DMX))
-        add_menu = QMenu(self._add_track_btn)
-        for kind in ALL_CANONICAL_TRACK_KINDS:
-            disp_name = TRACK_KIND_META[kind][0]
-            add_menu.addAction(disp_name, lambda k=kind: self._vm.add_track(k))
-        self._add_track_btn.setMenu(add_menu)
+        self._add_track_btn = add_track_button(self, self._vm.add_track)
         row.addWidget(self._add_track_btn)
 
-        row.addSpacing(6)
         self._loop_btn = QToolButton(self)
         self._loop_btn.setObjectName("timelineLoopBtn")
         self._loop_btn.setText("循环")
         self._loop_btn.setCheckable(True)
-        self._loop_btn.setFixedSize(68, 24)
+        self._loop_btn.setMinimumWidth(68)
+        self._loop_btn.setFixedHeight(26)
         self._loop_btn.setToolTip("开关循环，展开菜单可在播放头处设置入点和出点")
         self._loop_btn.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
-        set_widget_semantic_props(self._loop_btn, role="tool", repolish=False)
         self._loop_btn.clicked.connect(self._vm.toggle_loop)
         loop_menu = QMenu(self._loop_btn)
         loop_menu.addAction("在播放头设置入点", self._on_set_loop_in)
@@ -210,11 +198,12 @@ class TimelineToolbarWidget(QWidget):
         self._clear_loop = loop_menu.addAction("清除循环区间", self._vm.clear_loop)
         self._loop_btn.setMenu(loop_menu)
         row.addWidget(self._loop_btn)
-        row.addSpacing(6)
 
         self._snap_combo = QComboBox(self)
-        self._snap_combo.setFixedHeight(24)
-        self._snap_combo.setMinimumWidth(92)
+        self._snap_combo.setFixedHeight(26)
+        self._snap_combo.setMinimumWidth(78)
+        self._snap_combo.setToolTip("切换时间吸附 (V)，磁吸单独控制片段和标记")
+        self._snap_combo.setAccessibleName("时间吸附")
         for mode in SNAP_MODES:
             self._snap_combo.addItem(SNAP_LABELS[mode], mode)
         self._snap_combo.currentIndexChanged.connect(self._on_snap_combo_changed)
@@ -223,11 +212,11 @@ class TimelineToolbarWidget(QWidget):
         self._mag_btn = QToolButton(self)
         self._mag_btn.setObjectName("timelineMagneticSnapBtn")
         self._mag_btn.setText("磁吸")
-        self._mag_btn.setFixedHeight(24)
+        self._mag_btn.setToolTip("开关磁吸，展开选择吸附目标")
+        self._mag_btn.setFixedHeight(26)
         self._mag_btn.setMinimumWidth(68)
         self._mag_btn.setCheckable(True)
         self._mag_btn.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
-        set_widget_semantic_props(self._mag_btn, role="tool", repolish=False)
         self._mag_btn.clicked.connect(self._vm.set_magnetic_enabled)
         self._mag_menu = QMenu(self._mag_btn)
         self._mag_actions = {}
@@ -237,23 +226,25 @@ class TimelineToolbarWidget(QWidget):
             act.setChecked(key in self._vm.magnetic_targets)
             act.toggled.connect(lambda checked, k=key: self._vm.set_magnetic_target(k, checked))
             self._mag_actions[key] = act
+        self._mag_menu.aboutToShow.connect(self._sync_magnets)
         self._mag_btn.setMenu(self._mag_menu)
         row.addWidget(self._mag_btn)
 
         self._grid_btn = QPushButton("网格", self)
         self._grid_btn.setCheckable(True)
-        self._grid_btn.setFixedHeight(24)
-        set_widget_semantic_props(self._grid_btn, role="tool", repolish=False)
+        self._grid_btn.setToolTip("显示或隐藏时间网格")
+        self._grid_btn.setFixedHeight(26)
         self._grid_btn.clicked.connect(self._vm.set_show_grid)
         row.addWidget(self._grid_btn)
 
         self._options_btn = QToolButton(self)
         self._options_btn.setObjectName("timelineTrackOptions")
         self._options_btn.setText("更多")
-        self._options_btn.setFixedSize(60, 24)
+        self._options_btn.setIcon(load_toolbar_icon("smooth", size=16))
+        self._options_btn.setAccessibleName("更多轨道设置")
+        self._options_btn.setFixedHeight(26)
         self._options_btn.setToolTip("选中轨道的干态预移与全局水泵预充预览")
         self._options_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        set_widget_semantic_props(self._options_btn, role="tool", repolish=False)
         menu = QMenu(self._options_btn)
         self._mid_action = menu.addAction("选中轨道 · 干态预移", self._on_toggle_selected_mid)
         self._mid_action.setCheckable(True)
@@ -263,22 +254,7 @@ class TimelineToolbarWidget(QWidget):
         self._options_btn.setMenu(menu)
         row.addWidget(self._options_btn)
 
-        row.addStretch(1)
-
-        zoom_out_btn = _icon_btn("zoom_out", "缩小时间线 (-)", self)
-        zoom_out_btn.clicked.connect(self._on_zoom_out)
-        row.addWidget(zoom_out_btn)
-
-        zoom_in_btn = _icon_btn("zoom_in", "放大时间线 (=)", self)
-        zoom_in_btn.clicked.connect(self._on_zoom_in)
-        row.addWidget(zoom_in_btn)
-
-        fit_btn = QPushButton("适配", self)
-        fit_btn.setFixedHeight(24)
-        fit_btn.setToolTip("适配全部 (F)")
-        set_widget_semantic_props(fit_btn, role="tool", repolish=False)
-        fit_btn.clicked.connect(self._on_zoom_fit)
-        row.addWidget(fit_btn)
+        zoom_controls(self, row, self._vm.zoom_out, self._vm.zoom_in, self._vm.zoom_fit)
         return row
 
     def _on_set_loop_in(self) -> None:
@@ -287,18 +263,13 @@ class TimelineToolbarWidget(QWidget):
     def _on_set_loop_out(self) -> None:
         self._vm.set_loop_out()
 
-    def _on_zoom_in(self) -> None:
-        self._vm.zoom_in()
-
-    def _on_zoom_out(self) -> None:
-        self._vm.zoom_out()
-
-    def _on_zoom_fit(self) -> None:
-        self._vm.zoom_fit()
+    def _restore_timecode(self) -> None:
+        self._tc_edit.setText(self._vm.formatted_playhead())
 
     def _on_tc_return(self) -> None:
-        if self._vm.jump_timecode(self._tc_edit.text()) is None:
-            self._tc_edit.setText(self._vm.formatted_playhead())
+        self._vm.jump_timecode(self._tc_edit.text())
+        self._restore_timecode()
+        self._tc_edit.clearFocus()
 
     def _on_snap_combo_changed(self, index: int) -> None:
         mode = self._snap_combo.itemData(index)
@@ -310,6 +281,13 @@ class TimelineToolbarWidget(QWidget):
         if selected:
             self._vm.toggle_move_in_dry(selected[0])
 
+    def _sync_magnets(self) -> None:
+        targets = self._vm.magnetic_targets
+        for key, action in self._mag_actions.items():
+            previous = action.blockSignals(True)
+            action.setChecked(key in targets)
+            action.blockSignals(previous)
+
     def _sync_options(self) -> None:
         selected = self._vm.selected_track_ids
         track = next((t for t in self._vm.tracks if selected and t.id == selected[0]), None)
@@ -318,13 +296,10 @@ class TimelineToolbarWidget(QWidget):
         self._precharge_action.setChecked(self._vm.precharge_global)
 
     def _sync_from_vm(self) -> None:
-        if self._playing != self._vm.is_playing:
-            self._playing = self._vm.is_playing
-            self._play_btn.setIcon(load_toolbar_icon("pause" if self._playing else "play", size=14))
-            set_widget_semantic_props(self._play_btn, active=self._playing)
-        self._rec_btn.setChecked(self._vm.is_recording)
+        sync_play_button(self._play_btn, self._vm.is_playing)
+        sync_record_button(self._rec_btn, self._vm.is_recording)
         self._pos_readout.setText(f"{self._vm.playhead_s:.2f} s")
-        self._fps_badge.setText(f"TC {round(self._vm.timecode_fps)}fps")
+        self._fps_badge.setText(f"TC {self._vm.timecode_fps:g}fps")
         if not self._tc_edit.hasFocus():
             self._tc_edit.setText(self._vm.formatted_playhead())
         loop = self._vm.loop_region
@@ -337,6 +312,8 @@ class TimelineToolbarWidget(QWidget):
             self._snap_combo.blockSignals(False)
         self._mag_btn.setChecked(self._vm.magnetic_enabled)
         self._grid_btn.setChecked(self._vm.show_grid)
+        if self._mag_menu.isVisible():
+            self._sync_magnets()
         if self._options_btn.menu().isVisible():
             self._sync_options()
 

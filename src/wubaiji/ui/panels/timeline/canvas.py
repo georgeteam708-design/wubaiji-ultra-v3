@@ -32,11 +32,12 @@ from PySide6.QtWidgets import QMenu, QWidget
 
 from wubaiji.domain.enums import HoldMode, TrackKind
 from wubaiji.domain.timeline import Clip
-from wubaiji.ui.theme.painting import paint_canvas_bed, paint_floating_pill, qcolor
+from wubaiji.ui.theme.painting import paint_canvas_bed, qcolor
 
 from ._atmosphere_fx import paint_ambient_dot_lattice
 from ._clip_paint import CompactClipPainter, clip_tooltip, paint_drag_origin, paint_drag_time, paint_waveform
 from ._vm_types import DragSession
+from ._workbench import visible_track_rows
 from .atmosphere_mode import TimelineAtmosphereController
 from .atmosphere_paint import (
     AtmosphereCardHitZones,
@@ -172,7 +173,9 @@ class TimelineCanvasWidget(QWidget):
             _track, clip, zone = hit
             mods = event.modifiers()
             if mods & Qt.KeyboardModifier.ControlModifier:
-                self._vm.select_clip(clip.id, toggle=True)
+                if clip.id not in self._vm.select_clip(clip.id, toggle=True):
+                    event.accept()
+                    return
             elif mods & Qt.KeyboardModifier.ShiftModifier:
                 self._vm.select_clip(clip.id, additive=True)
             elif clip.id not in self._vm.selected_clip_ids:
@@ -433,11 +436,10 @@ class TimelineCanvasWidget(QWidget):
         scroll_y = self._vm.viewport.scroll_y_px
         t_vis_0, t_vis_1 = self._vm.viewport.visible_time_range()
         rows = self._vm.track_rows()
+        visible = visible_track_rows(rows, scroll_y, h)
 
-        for row in rows:
+        for row in visible:
             y0 = float(row.y_top) - scroll_y
-            if y0 + row.total_height < 0.0 or y0 > h:
-                continue
             lane_token = "lane_even" if row.index % 2 == 0 else "lane_odd"
             painter.fillRect(QRectF(0.0, y0, w, float(row.base_height)), qcolor(lane_token))
             if row.sublanes:
@@ -465,10 +467,8 @@ class TimelineCanvasWidget(QWidget):
         live = drag if drag and drag.initial_clips != drag.preview_clips else None
         moved = self._drag_layout(rows, painter, scroll_y) if live else {}
         anchor_rect: QRectF | None = None
-        for row in rows:
+        for row in visible:
             y0 = float(row.y_top) - scroll_y
-            if y0 + row.total_height < 0.0 or y0 > h:
-                continue
             clips = moved.get(row.track.id)
             if clips is None:
                 clips = (
@@ -485,9 +485,6 @@ class TimelineCanvasWidget(QWidget):
                 self._paint_phrase(painter, row, y0, w)
             if row.sublanes:
                 self._paint_sublanes(painter, row, clips, y0, w)
-
-        if not rows and w >= 220.0 and h >= 72.0:
-            self._paint_empty_hint(painter, w, h)
 
         self._paint_drop_preview(painter, rows, scroll_y)
         self._paint_snap_guide(painter, h)
@@ -529,17 +526,6 @@ class TimelineCanvasWidget(QWidget):
         painter.setPen(QPen(qcolor("accent"), 1.4, Qt.PenStyle.DashLine))
         painter.drawRoundedRect(rect, 5.0, 5.0)
         self._paint_clip_label(painter, rect, label)
-
-    def _paint_empty_hint(self, painter: QPainter, w: float, h: float) -> None:
-        pill_w = min(280.0, w - 32.0)
-        pill_h = 34.0
-        rect = QRectF((w - pill_w) * 0.5, (h - pill_h) * 0.5, pill_w, pill_h)
-        paint_floating_pill(painter, rect, radius=10.0)
-        painter.setPen(qcolor("muted"))
-        font = QFont(self.font())
-        font.setPixelSize(11)
-        painter.setFont(font)
-        painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, "点击「+ 轨道」添加 DMX / 视觉轨开始编排")
 
     def _paint_grid(self, painter: QPainter, h: float) -> None:
         lines = self._vm.visible_grid()

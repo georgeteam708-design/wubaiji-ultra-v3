@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
-from html import escape
+from functools import lru_cache
+from html import escape, unescape
 from pathlib import Path
 
 from wubaiji.ui.theme.icons import resolve_repo_root
@@ -20,6 +22,51 @@ class TutorialDocumentEntry:
     path: Path | None = None
     html_content: str = ""
     summary: str = ""
+    anchors: tuple[str, ...] = ()
+
+
+_CHAPTER = re.compile(r"""<section\s+class=["']chapter["']\s+id=["']([^"']+)["'][^>]*>""", re.IGNORECASE)
+_TITLE = re.compile(r"<h2\b[^>]*>(.*?)</h2>", re.IGNORECASE | re.DOTALL)
+_ANCHOR = re.compile(r"""\sid=["']([^"']+)["']""")
+
+
+@lru_cache(maxsize=2)
+def _read_manual(path: Path, _modified: int, _size: int) -> tuple[TutorialDocumentEntry, ...]:
+    """Split only at the bundled document's top-level chapter markers.
+
+    Keep the cover, nested sections, footer and every byte of chapter markup in
+    order. The cache holds immutable strings, never a document tied to Qt's GUI.
+    """
+    source = path.read_text(encoding="utf-8-sig")
+    chapters = tuple(_CHAPTER.finditer(source))
+    stops = [match.start() for match in chapters] + [len(source)]
+    front = source[: stops[0]]
+    entries = [
+        TutorialDocumentEntry(
+            doc_id="user_manual",
+            title="雾白纪 ULTRA 用户手册（完整离线版）",
+            category="核心手册",
+            path=path,
+            html_content=front,
+            summary="完整中文用户手册（离线 HTML，可直接在面板或系统浏览器中查阅）",
+            anchors=tuple(_ANCHOR.findall(front)),
+        )
+    ]
+    for i, marker in enumerate(chapters):
+        body = source[stops[i] : stops[i + 1]]
+        heading = _TITLE.search(body)
+        name = unescape(re.sub("<[^>]+>", "", heading[1])).strip() if heading else marker[1]
+        entries.append(
+            TutorialDocumentEntry(
+                doc_id=f"chapter:{marker[1]}",
+                title=name,
+                category="手册章节",
+                path=path,
+                html_content=body,
+                anchors=tuple(_ANCHOR.findall(body)),
+            )
+        )
+    return tuple(entries)
 
 
 def _render_card_html(title: str, category: str, lead: str, sections: tuple[tuple[str, tuple[str, ...]], ...]) -> str:
@@ -209,17 +256,16 @@ class TutorialViewModel:
 
     def _scan_docs(self) -> tuple[TutorialDocumentEntry, ...]:
         items: list[TutorialDocumentEntry] = []
-        manual = self._repo_root / "assets" / "tutorial" / "用户手册.html"
-        if manual.is_file():
-            items.append(
-                TutorialDocumentEntry(
-                    doc_id="user_manual",
-                    title="雾白纪 ULTRA 用户手册（完整离线版）",
-                    category="核心手册",
-                    path=manual,
-                    summary="完整中文用户手册（离线 HTML，可直接在面板或系统浏览器中查阅）",
-                )
-            )
+        manual = self.manual_path()
+        pages: tuple[TutorialDocumentEntry, ...] = ()
+        if manual:
+            try:
+                info = manual.stat()
+                pages = _read_manual(manual, info.st_mtime_ns, info.st_size)
+            except (OSError, UnicodeError):
+                # Preserve the built-in chapters even on an incomplete installation.
+                pages = ()
+        items.extend(pages[:1])
         for doc_id, title, category, summary, sections in _BUILTIN_CHAPTER_SPECS:
             items.append(
                 TutorialDocumentEntry(
@@ -231,6 +277,7 @@ class TutorialViewModel:
                     summary=summary,
                 )
             )
+        items.extend(pages[1:])
         return tuple(items)
 
     def manual_path(self) -> Path | None:

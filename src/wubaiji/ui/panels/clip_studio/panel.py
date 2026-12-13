@@ -26,14 +26,12 @@ from PySide6.QtWidgets import (
 
 from wubaiji.domain.enums import ClipRunMode, HoldMode, MotorForcePreset, SpatialScope
 from wubaiji.domain.timeline import Clip
-from wubaiji.ui.theme.painting import mono_font
 from wubaiji.ui.theme.stylesheet import set_widget_semantic_props
 from wubaiji.ui.theme.tokens import RHINE_PALETTE
-from wubaiji.ui.widgets.common_chrome import BadgeLabel, EmptyStateBanner
 
 from .envelope import FadeEnvelope
 from .post_chain import PostChain
-from .sections import ClipChoice, ClipName, ClipPage, ClipTabs
+from .sections import ClipChoice, ClipName, ClipPage, ClipPrompt, ClipTabs
 from .viewmodel import (
     FADE_DIRECTIONS,
     FADE_EDGES,
@@ -120,6 +118,9 @@ class ClipStudioPanel(QWidget):
         self._shown_clip: Clip | None = None
         self._build_ui()
         self._unsub = self._vm.subscribe(self._sync_from_vm)
+        self.destroyed.connect(self._unsub)
+        if self._owns_vm:
+            self.destroyed.connect(self._vm.dispose)
         self._sync_from_vm()
 
     @property
@@ -137,28 +138,24 @@ class ClipStudioPanel(QWidget):
         root.setContentsMargins(6, 6, 6, 6)
         root.setSpacing(6)
 
-        header_bar = QWidget(self)
-        set_widget_semantic_props(header_bar, role="panel_header", density="compact", repolish=False)
-        h_lay = QHBoxLayout(header_bar)
-        h_lay.setContentsMargins(8, 4, 8, 4)
+        self._header_bar = QWidget(self)
+        set_widget_semantic_props(self._header_bar, role="subpage", repolish=False)
+        h_lay = QHBoxLayout(self._header_bar)
+        h_lay.setContentsMargins(6, 2, 6, 2)
         h_lay.setSpacing(6)
 
-        self._header = ClipName(header_bar)
+        self._header = ClipName(self._header_bar)
         set_widget_semantic_props(self._header, role="card-title", repolish=False)
         h_lay.addWidget(self._header, 1)
 
-        self._dur_badge = BadgeLabel("—", variant="info", parent=header_bar)
-        self._dur_badge.setFont(mono_font(8, bold=True))
+        self._dur_badge = QLabel(self._header_bar)
+        set_widget_semantic_props(self._dur_badge, role="muted", repolish=False)
         h_lay.addWidget(self._dur_badge)
-        root.addWidget(header_bar)
+        root.addWidget(self._header_bar)
 
         self._stack = QStackedWidget(self)
-        self._empty_banner = EmptyStateBanner(
-            "选择要编辑的片段",
-            "在时间线或极简时间线中单击一个片段，即可调整时序、过渡、灯光、机泵与效果。",
-            icon_name="cards",
-            parent=self._stack,
-        )
+        set_widget_semantic_props(self._stack, role="panel", repolish=False)
+        self._empty_banner = ClipPrompt(self._stack)
         self._stack.addWidget(self._empty_banner)
 
         self._tabs = ClipTabs(self._stack)
@@ -367,6 +364,7 @@ class ClipStudioPanel(QWidget):
         self._lt_max_b.valueChanged.connect(
             lambda v: self._guard(lambda: self._vm.update_light_tracking(max_brightness=v))
         )
+        self._lt_max_b.setToolTip("设为 0 时熄灯")
         form.addRow("最大亮度 (0=灭灯)", self._lt_max_b)
 
         form = w.section("响应与颜色", "palette")
@@ -465,6 +463,7 @@ class ClipStudioPanel(QWidget):
         self._precharge_lead.valueChanged.connect(
             lambda v: self._guard(lambda: self._vm.update_motor_and_precharge(precharge_lead_ms=v))
         )
+        self._precharge_lead.setToolTip("设为 0 ms 时不提前预充")
         form.addRow("预充提前量 (允许 0ms)", self._precharge_lead)
 
         self._precharge_level = QSpinBox(w)
@@ -489,11 +488,9 @@ class ClipStudioPanel(QWidget):
         set_widget_semantic_props(self._program, role="muted", repolish=False)
         form.addRow("效果程序", self._program)
 
-        self._post_summary = QLabel("无后处理程序", w)
+        self._post_summary = QLabel(w)
         set_widget_semantic_props(self._post_summary, role="muted", repolish=False)
-        form.addRow("后处理链", self._post_summary)
-
-        form = w.section("后处理链", "stack-2")
+        form = w.section("后处理链", "stack-2", summary=self._post_summary)
         self._post_chain = PostChain(w)
         self._post_chain.toggled.connect(lambda i: self._guard(lambda: self._vm.toggle_post_program(i)))
         form.addRow(self._post_chain)
@@ -550,7 +547,7 @@ class ClipStudioPanel(QWidget):
         self._shown_clip = clip
         self._syncing = True
         try:
-            self._dur_badge.setVisible(clip is not None)
+            self._header_bar.setVisible(clip is not None)
             self._tabs.setEnabled(clip is not None)
             if clip is None:
                 self._header.show_name("片段处理")
@@ -613,6 +610,7 @@ class ClipStudioPanel(QWidget):
         self._post_summary.setText(
             f"已启用 {sum(p.enabled for p in programs)} / {len(programs)}" if programs else "无后处理程序"
         )
+        self._post_summary.setVisible(bool(programs))
         self._post_chain.set_programs(programs)
         self._vm_asset.setEnabled(clip.visual_media is not None)
         self._vm_water_refl.setEnabled(clip.visual_media is not None)

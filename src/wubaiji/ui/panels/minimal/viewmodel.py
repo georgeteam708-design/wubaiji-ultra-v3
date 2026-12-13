@@ -34,6 +34,7 @@ from wubaiji.domain.timeline import Clip, ClipEffectRef, ClipMetadata, ClipTimin
 from wubaiji.plugins.tracks.builtin_tracks import BUILTIN_TRACK_KINDS, BuiltinTrackPlugin
 from wubaiji.ui.theme.tokens import clamp01
 
+from ..timeline.viewmodel import format_mmss_ff
 from ._vm_actions import (
     build_default_post_program,
     compile_clip_post_program,
@@ -117,21 +118,6 @@ from ._vm_types import (
 )
 
 
-def _format_minimal_tc(seconds: float, fps: float = 25.0) -> str:
-    rate = max(1.0, float(fps) if math.isfinite(fps) and fps > 0.0 else 25.0)
-    val = max(0.0, float(seconds)) if math.isfinite(seconds) else 0.0
-    total_frames = round(val * rate)
-    rate_int = max(1, round(rate))
-    ff = total_frames % rate_int
-    total_sec = total_frames // rate_int
-    sec = total_sec % 60
-    mins = (total_sec // 60) % 60
-    return f"{mins:02d}:{sec:02d}.{ff:02d}"
-
-
-# ── 4. MinimalTimeline ViewModel ─────────────────────────────────────────────
-
-
 class MinimalTimelineViewModel:
     """Headless ViewModel for `极简时间线` sharing exact `ctx.session`/`ctx.playback`/`ctx.selection` truth."""
 
@@ -153,6 +139,9 @@ class MinimalTimelineViewModel:
         self.magnetic_enabled: bool = True
         self.px_per_sec: float = 52.0
         self.scroll_x_px: float = 0.0
+        self.scroll_y_px = 0
+        self._duration_source: tuple[Track, ...] | None = None
+        self._duration_s = 45.0
         self._playhead_s: float = 0.0
         self._playback_state: PlaybackState = PlaybackState.IDLE
         self._recording: bool = False
@@ -169,7 +158,12 @@ class MinimalTimelineViewModel:
     def _bind_services(self) -> None:
         session = getattr(self.ctx, "session", None)
         if session is not None and hasattr(session, "subscribe_changes"):
-            unsub = session.subscribe_changes(lambda _doc: self._notify())
+            unsub = session.subscribe_changes(self._on_document_changed)
+            if callable(unsub):
+                self._unsubs.append(unsub)
+        selection = getattr(self.ctx, "selection", None)
+        if selection is not None and hasattr(selection, "subscribe"):
+            unsub = selection.subscribe(lambda _event: self._notify())
             if callable(unsub):
                 self._unsubs.append(unsub)
         events = getattr(self.ctx, "events", None)
@@ -202,6 +196,13 @@ class MinimalTimelineViewModel:
         if self._owns_parameter_lanes and hasattr(self.parameter_lanes, "dispose"):
             self.parameter_lanes.dispose()
         self._listeners.clear()
+        self._duration_source = None
+
+    def _on_document_changed(self, doc: ProjectDocument) -> None:
+        tracks = get_document_tracks(doc)
+        if self._duration_source is not tracks:
+            self._duration_source = None
+        self._notify()
 
     def _on_playback_telemetry(self, payload: Any) -> None:
         if payload is None:
@@ -265,7 +266,7 @@ class MinimalTimelineViewModel:
         return self._recording
 
     def formatted_playhead(self) -> str:
-        return _format_minimal_tc(self._playhead_s, self.timecode_fps)
+        return format_mmss_ff(self._playhead_s, self.timecode_fps)
 
     def scrub_to(self, time_s: float) -> float:
         pos = max(0.0, float(time_s)) if math.isfinite(time_s) else 0.0
@@ -334,7 +335,8 @@ class MinimalTimelineViewModel:
                 self.ctx,
                 self.document,
                 self._armed_track_ids,
-                f"录制 {self.formatted_playhead()}",
+                # Existing minimal recordings use MM:SS.ff even when the readout shows hours.
+                "录制 " + ":".join(self.formatted_playhead().split(":")[-2:]),
             )
             self._record_track_id = tid
             self._recording = started
@@ -353,15 +355,24 @@ class MinimalTimelineViewModel:
         self.pen_mode = self.edit_tool == "pen"
         self._notify()
 
-    def zoom_in(self) -> float:
-        self.px_per_sec = max(8.0, min(600.0, self.px_per_sec * 1.25))
+    def scroll_to(self, x: float, y: int) -> None:
+        x, y = max(0.0, x), max(0, y)
+        if (x, y) != (self.scroll_x_px, self.scroll_y_px):
+            self.scroll_x_px, self.scroll_y_px = x, y
+            self._notify()
+
+    def zoom_at(self, factor: float, anchor_px: float = 0.0) -> float:
+        at_s = (self.scroll_x_px + anchor_px) / self.px_per_sec
+        self.px_per_sec = max(8.0, min(600.0, self.px_per_sec * factor))
+        self.scroll_x_px = max(0.0, at_s * self.px_per_sec - anchor_px)
         self._notify()
         return self.px_per_sec
 
+    def zoom_in(self) -> float:
+        return self.zoom_at(1.25)
+
     def zoom_out(self) -> float:
-        self.px_per_sec = max(8.0, min(600.0, self.px_per_sec * 0.8))
-        self._notify()
-        return self.px_per_sec
+        return self.zoom_at(0.8)
 
     def zoom_fit(self, viewport_w: float = 800.0) -> float:
         dur = max(12.0, self.content_duration_s()) * 1.08
@@ -371,11 +382,11 @@ class MinimalTimelineViewModel:
         return self.px_per_sec
 
     def content_duration_s(self) -> float:
-        end_s = 45.0
-        for tr in self.tracks:
-            for cl in tr.clips:
-                end_s = max(end_s, cl.end_time)
-        return end_s
+        tracks = self.tracks
+        if self._duration_source is not tracks:
+            self._duration_s = max(45.0, max((c.end_time for t in tracks for c in t.clips), default=0.0))
+            self._duration_source = tracks
+        return self._duration_s
 
     def add_track(self, kind: TrackKind = TrackKind.DMX, name: str = "") -> Track:
         tid = f"trk_{uuid.uuid4().hex[:10]}"

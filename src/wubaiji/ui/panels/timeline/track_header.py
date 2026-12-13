@@ -9,17 +9,27 @@ from __future__ import annotations
 from typing import Final, override
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QMouseEvent, QPainter, QPaintEvent, QPen
+from PySide6.QtGui import QColor, QFont, QMouseEvent, QPainter, QPaintEvent, QPen, QWheelEvent
 from PySide6.QtWidgets import QWidget
 
 from wubaiji.ui.theme.painting import qcolor
 
+from ._workbench import visible_track_rows
 from .viewmodel import TimelineViewModel, TrackLaneRow
 
 HEADER_WIDTH_PX: Final[int] = 206
 STRIPE_WIDTH_PX: Final[float] = 4.0
 BTN_SIZE_PX: Final[float] = 19.0
 BTN_GAP_PX: Final[float] = 3.0
+STACKED_HEIGHT: Final[int] = 46
+_BUTTON_HINTS: Final = {
+    "M": "静音",
+    "S": "独奏",
+    "R": "准备录制",
+    "L": "锁定轨道",
+    "MID": "干态预移",
+    "EXP": "展开或收起子轨道",
+}
 
 
 class TrackHeaderWidget(QWidget):
@@ -34,6 +44,7 @@ class TrackHeaderWidget(QWidget):
         self.setFixedWidth(HEADER_WIDTH_PX)
         self.setMouseTracking(True)
         self._unsub = vm.subscribe(self.update)
+        self.destroyed.connect(self._unsub)
 
     @override
     def closeEvent(self, event: object) -> None:
@@ -43,6 +54,11 @@ class TrackHeaderWidget(QWidget):
     def _button_rects(self, row: TrackLaneRow, y_screen: float) -> dict[str, QRectF]:
         by = y_screen + row.base_height - BTN_SIZE_PX - 5.0
         bx = 12.0
+        if row.base_height < STACKED_HEIGHT:
+            by = y_screen + (row.base_height - BTN_SIZE_PX) / 2.0
+            bx = float(self.width()) - 26.0 - 4.0 * (BTN_SIZE_PX + BTN_GAP_PX)
+            if row.supports_move_in_dry:
+                bx -= 39.0
         rects: dict[str, QRectF] = {}
         for code in ("M", "S", "R", "L"):
             rects[code] = QRectF(bx, by, BTN_SIZE_PX, BTN_SIZE_PX)
@@ -75,6 +91,16 @@ class TrackHeaderWidget(QWidget):
     @override
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
         if self._drag_track_id is None:
+            pos = event.position()
+            row = self._vm.row_at_y(pos.y())
+            code, hint = "", ""
+            if row is not None:
+                rects = self._button_rects(row, row.y_top - self._vm.viewport.scroll_y_px)
+                code = next((name for name, rect in rects.items() if rect.contains(pos)), "")
+                kind = f"U{row.track.primary_universe}" if row.supports_dmx else row.kind.value.upper()
+                hint = _BUTTON_HINTS.get(code, f"{row.track.name} · {row.display_name} · {kind}")
+            self.setCursor(Qt.CursorShape.PointingHandCursor if code else Qt.CursorShape.ArrowCursor)
+            self.setToolTip(hint)
             super().mouseMoveEvent(event)
             return
         row = self._vm.row_at_y(event.position().y())
@@ -82,6 +108,16 @@ class TrackHeaderWidget(QWidget):
             self._drag_target_index = row.index
             self.update()
         event.accept()
+
+    @override
+    def wheelEvent(self, event: QWheelEvent) -> None:
+        delta = event.pixelDelta().y() or round(event.angleDelta().y() * 0.45)
+        maximum = self._vm.total_content_height_px() - self.height()
+        if delta and maximum > 0:
+            self._vm.set_scroll(scroll_y_px=min(maximum, self._vm.viewport.scroll_y_px - delta))
+            event.accept()
+            return
+        super().wheelEvent(event)
 
     @override
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
@@ -120,11 +156,8 @@ class TrackHeaderWidget(QWidget):
         painter.fillRect(QRectF(0.0, 0.0, w, h), qcolor("panel"))
 
         selected_tracks = set(self._vm.selected_track_ids)
-        for row in self._vm.track_rows():
+        for row in visible_track_rows(self._vm.track_rows(), scroll_y, h):
             y0 = float(row.y_top) - scroll_y
-            y1 = y0 + row.total_height
-            if y1 < 0.0 or y0 > h:
-                continue
             self._paint_row(painter, row, y0, w, row.track.id in selected_tracks)
 
         if self._drag_track_id is not None and self._drag_target_index is not None:
@@ -144,31 +177,29 @@ class TrackHeaderWidget(QWidget):
         painter.fillRect(base_rect, qcolor(bg_token))
         painter.fillRect(QRectF(0.0, y0, STRIPE_WIDTH_PX, float(row.total_height)), QColor(row.accent_color))
 
-        title_font = QFont(self.font())
-        title_font.setPixelSize(12)
-        title_font.setBold(is_selected)
-        painter.setFont(title_font)
-        painter.setPen(qcolor("ink"))
-        painter.drawText(
-            QRectF(12.0, y0 + 4.0, w - 70.0, 18.0),
-            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-            row.track.name,
-        )
-
-        badge_font = QFont(self.font())
-        badge_font.setPixelSize(9)
-        painter.setFont(badge_font)
-        badge_text = f"U{row.track.primary_universe}" if row.supports_dmx else row.kind.value.upper()
-        badge_rect = QRectF(w - 56.0, y0 + 5.0, 48.0, 15.0)
-        badge_bg = QColor(row.accent_color)
-        badge_bg.setAlpha(32)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(badge_bg)
-        painter.drawRoundedRect(badge_rect, 4.0, 4.0)
-        painter.setPen(qcolor("ink"))
-        painter.drawText(badge_rect, Qt.AlignmentFlag.AlignCenter, badge_text)
-
         rects = self._button_rects(row, y0)
+        compact = row.base_height < STACKED_HEIGHT
+        title_rect = QRectF(10.0, y0 + 2.0, w - 72.0, 18.0)
+        if compact:
+            title_rect = QRectF(10.0, y0, rects["M"].left() - 14.0, float(row.base_height))
+        font = QFont(self.font())
+        font.setPixelSize(12)
+        font.setBold(is_selected)
+        painter.setFont(font)
+        painter.setPen(qcolor("ink"))
+        title = painter.fontMetrics().elidedText(row.track.name, Qt.TextElideMode.ElideRight, int(title_rect.width()))
+        painter.drawText(title_rect, Qt.AlignmentFlag.AlignVCenter, title)
+
+        if not compact:
+            font.setPixelSize(11)
+            font.setBold(False)
+            painter.setFont(font)
+            text = f"U{row.track.primary_universe}" if row.supports_dmx else row.kind.value.upper()
+            badge = QRectF(w - 60.0, y0 + 2.0, 52.0, 18.0)
+            painter.setPen(qcolor("muted"))
+            text = painter.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, int(badge.width()))
+            painter.drawText(badge, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, text)
+
         states = {
             "M": (row.track.muted, "status_err"),
             "S": (row.track.solo, "fl_led_solo"),
@@ -178,7 +209,7 @@ class TrackHeaderWidget(QWidget):
             "EXP": (row.expanded, "accent"),
         }
         btn_font = QFont(self.font())
-        btn_font.setPixelSize(9)
+        btn_font.setPixelSize(11)
         btn_font.setBold(True)
         painter.setFont(btn_font)
         for code, rect in rects.items():
@@ -192,7 +223,7 @@ class TrackHeaderWidget(QWidget):
 
         sub_y = y0 + row.base_height
         sub_font = QFont(self.font())
-        sub_font.setPixelSize(10)
+        sub_font.setPixelSize(11)
         painter.setFont(sub_font)
         for sub in row.sublanes:
             sub_rect = QRectF(STRIPE_WIDTH_PX, sub_y, w - STRIPE_WIDTH_PX, float(sub.height_px))
@@ -201,7 +232,7 @@ class TrackHeaderWidget(QWidget):
             painter.drawText(
                 sub_rect.adjusted(10.0, 0.0, -6.0, 0.0),
                 Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                f"↳ {sub.label}",
+                painter.fontMetrics().elidedText(f"↳ {sub.label}", Qt.TextElideMode.ElideRight, int(w - 22)),
             )
             painter.setPen(QPen(qcolor("lane_grid"), 1.0))
             painter.drawLine(QPointF(STRIPE_WIDTH_PX, sub_y), QPointF(w, sub_y))
